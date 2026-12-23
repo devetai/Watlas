@@ -6,25 +6,34 @@ const required = [
   'AGENTS.md','README.md','docs/product/PRD.md','docs/product/MVP_SCOPE.md',
   'docs/architecture/ARCHITECTURE.md','docs/architecture/MODULE_BOUNDARIES.md',
   'docs/specifications/WORKFLOW_ENGINE.md','docs/specifications/CONTENT_PIPELINE.md',
-  'docs/design/DESIGN_SYSTEM.md','docs/development/QUALITY_GATES.md',
+  'docs/specifications/PROGRESS_STORAGE.md','docs/specifications/SEARCH.md',
+  'docs/design/DESIGN_SYSTEM.md','docs/design/WORKFLOW_UX.md','docs/design/ACCESSIBILITY.md',
+  'docs/development/AGENT_WORKFLOW.md','docs/development/CONVENTIONS.md','docs/development/TESTING_STRATEGY.md',
+  'docs/development/OPEN_DECISIONS.md','docs/development/QUALITY_GATES.md','docs/decisions/README.md',
   'docs/delivery/CURRENT.md','docs/delivery/ROADMAP.md','docs/delivery/phases/g0.md',
   'docs/delivery/phases/phase-00.md','docs/delivery/tasks/WTL-G0-001.md',
+  'docs/delivery/tasks/WTL-P00-001.md','docs/delivery/tasks/WTL-P00-002.md',
+  'docs/delivery/tasks/WTL-P00-003.md','docs/delivery/tasks/WTL-P00-004.md',
+  'docs/delivery/reports/G0.md','docs/delivery/reports/PHASE-00.md','docs/delivery/reports/REVIEW-PR-001.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];
 for (const x of required) if (!existsSync(resolve(root,x))) errors.push('missing '+x);
+function checkLinks(path) {
+  if (!existsSync(path)) return;
+  for (const match of readFileSync(path,'utf8').matchAll(/\]\(([^)]+\.md)\)/g)) {
+    if (!existsSync(resolve(dirname(path),match[1]))) errors.push('broken link: '+path+' -> '+match[1]);
+  }
+}
 function walk(dir) {
   for (const entry of readdirSync(dir,{withFileTypes:true})) {
     const path = resolve(dir,entry.name);
     if (entry.isDirectory()) walk(path);
-    else if (entry.name.endsWith('.md')) {
-      for (const match of readFileSync(path,'utf8').matchAll(/\]\(([^)]+\.md)\)/g)) {
-        if (!existsSync(resolve(dirname(path),match[1]))) errors.push('broken link: '+path+' -> '+match[1]);
-      }
-    }
+    else if (entry.name.endsWith('.md')) checkLinks(path);
   }
 }
 walk(resolve(root,'docs'));
+for (const x of ['AGENTS.md','README.md']) checkLinks(resolve(root,x));
 const sibling = resolve(root,'../watlas-workflows');
 if (existsSync(sibling) || process.argv.includes('--require-peer')) {
   for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','.git']) {

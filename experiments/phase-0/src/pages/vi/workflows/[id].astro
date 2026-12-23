@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Workspace from "../../../components/Workspace";
+import {domainLabel} from "../../../lib/domain";
 import {loadFixtures} from "../../../lib/content";
 export function getStaticPaths(){return loadFixtures().map(workflow=>({params:{id:workflow.definition.id},props:{workflow}}))}
 const {workflow}=Astro.props;
@@ -9,7 +10,7 @@ const w=workflow.definition;
 <Base title={w.title} description={w.summary}>
  <a class="back-link" href="/">← Thư viện workflow</a>
  <section class="workflow-overview">
-  <span class="small-label">{w.domain==="development"?"DEVELOPMENT":"CONTENT CREATION"}</span>
+  <span class="small-label">{domainLabel(w.domain)}</span>
   <h1>{w.title}</h1><p>{w.summary}</p><div class="meta-line"><span>{w.estimatedMinutes} phút ước tính</span><span>·</span><span>Interactive workflow</span></div>
   <div class="overview-rule"></div>
  </section>

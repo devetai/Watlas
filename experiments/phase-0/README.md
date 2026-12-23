@@ -21,7 +21,9 @@ pnpm dev
 
 For systems with a preinstalled Chromium, optionally set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its trusted executable before `pnpm test:e2e`.
-The browser tests serve the built static distribution on localhost:4321 using
+Only for a constrained, isolated local test environment that cannot launch a sandboxed browser,
+explicitly set `WATLAS_ALLOW_UNSANDBOXED_TEST_BROWSER=1`; do not use this opt-in
+for untrusted web browsing or production. The browser tests serve the built static distribution on localhost:4321 using
 a small test-only Node server. Do not expose that server to the public internet.
 
 Open the local development URL printed by Astro. Routes: /,

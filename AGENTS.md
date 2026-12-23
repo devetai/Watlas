@@ -25,6 +25,7 @@ instructions. Report conflicts instead of picking the most convenient requiremen
 Analyze → plan → approval → implementation → verification → report → acceptance.
 Owner approval may explicitly authorize multiple tasks or conditional progression.
 Agents may mark Ready for Review or Blocked, but cannot accept their own work.
+Owner-delegated independent review and merge follows AGENT_WORKFLOW; it does not waive quality gates.
 Stop before the next phase unless the owner has authorized progression.
 
 Run relevant checks in [QUALITY_GATES](docs/development/QUALITY_GATES.md).

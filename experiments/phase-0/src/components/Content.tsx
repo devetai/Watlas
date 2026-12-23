@@ -2,7 +2,8 @@ import {useState,type ReactNode} from "react";
 import type {Block} from "../lib/restricted-content";
 function CopyCode({value,lang}:{value:string;lang?:string}){
  const [copied,setCopied]=useState(false);
- return <div className="code-block"><div className="code-bar"><span>{lang||"Code"}</span><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}}}>{copied?"Đã sao chép":"Sao chép"}</button></div><pre><code>{value}</code></pre></div>
+ const [copyError,setCopyError]=useState(false);
+ return <div className="code-block"><div className="code-bar"><span>{lang||"Code"}</span><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopyError(false);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false);setCopyError(true)}}}>{copied?"Đã sao chép":"Sao chép"}</button></div>{copyError&&<p role="status">Không thể sao chép tự động. Hãy chọn và sao chép đoạn mã.</p>}<pre><code>{value}</code></pre></div>
 }
 const names:Record<string,string>={Tip:"Gợi ý",Warning:"Lưu ý",ExpectedOutput:"Kết quả kỳ vọng",PromptBlock:"Prompt"};
 function render(b:Block,index:number):ReactNode{

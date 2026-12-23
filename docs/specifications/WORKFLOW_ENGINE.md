@@ -5,7 +5,7 @@ Node types MVP: start, action, decision, checkpoint, end. DAG, exactly one entry
 one or more ends, unique stable node and edge IDs, no missing references, every node
 reachable from start and capable of reaching an end, no cycles. A decision option must
 resolve exactly one outgoing edge; non-decision actionable nodes have deterministic next edge.
-Loop, parallel, subworkflow deferred. Final machine-readable schema to be frozen in Phase 1
+Loop, parallel, subworkflow deferred. The Phase 0 experimental schema also requires distinct targets per decision option to avoid unsupported parallel-edge rendering. Final machine-readable schema to be frozen in Phase 1
 after Phase 0; Phase 0 fixture contracts are experimental.
 
 One immutable definition drives overview, diagram and guided experience.

@@ -14,12 +14,20 @@ export default function Workspace({workflow}:{workflow:LoadedWorkflow}){
  const [mounted,setMounted]=useState(false);
  const [warning,setWarning]=useState<string|null>(null);
  const [showDiagram,setShowDiagram]=useState(false);
+ const [isMobile,setIsMobile]=useState(false);
+ useEffect(()=>{
+  const media=window.matchMedia("(max-width: 700px)");
+  const sync=()=>setIsMobile(media.matches);sync();
+  media.addEventListener("change",sync);
+  return ()=>media.removeEventListener("change",sync);
+ },[]);
  useEffect(()=>{
   setMounted(true);
   try{const result=readProgress(w,window.localStorage);setSession(result.session);setWarning(result.warning);setView(result.session?.activeNodeId??null)}
   catch{setWarning("Trình duyệt không cho phép lưu tiến độ.")}
  },[w]);
  const active=session?.activeNodeId??null;
+ const diagramVisible=!isMobile||showDiagram;
  const viewed=nodeOf(w,view??active??w.entryNode);
  const diagram=useMemo(()=>layout(w,session,view),[w,session,view]);
  function persist(next:Session){
@@ -49,9 +57,9 @@ export default function Workspace({workflow}:{workflow:LoadedWorkflow}){
   <div className="workspace-grid">
    <div className={"diagram-panel "+(showDiagram?"show":"")}>
     <div className="panel-heading"><strong>Sơ đồ quy trình</strong><span>Chọn bước để xem</span></div>
-    <div className="diagram-canvas">{mounted?<ReactFlow nodes={diagram.nodes} edges={diagram.edges} fitView fitViewOptions={{padding:.12}} minZoom={.2} maxZoom={2} nodesDraggable={false} nodesConnectable={false} elementsSelectable={true} onNodeClick={(_event,n)=>setView(n.id)} onNodeDragStop={()=>{}} proOptions={{hideAttribution:false}}><Background gap={22} color="#d9dee6"/><Controls showInteractive={false}/></ReactFlow>:<div className="diagram-loading">Sơ đồ đang tải…</div>}</div>
+    <div className="diagram-canvas">{mounted&&diagramVisible?<ReactFlow nodes={diagram.nodes} edges={diagram.edges} fitView fitViewOptions={{padding:.12}} minZoom={.2} maxZoom={2} nodesDraggable={false} nodesConnectable={false} elementsSelectable={true} onNodeClick={(_event,n)=>setView(n.id)} onNodesChange={changes=>{const selected=changes.getByType("select").find(change=>change.selected);if(selected)setView(selected.id)}} proOptions={{hideAttribution:false}}><Background gap={22} color="#d9dee6"/><Controls showInteractive={false}/></ReactFlow>:<div className="diagram-loading">Sơ đồ đang tải…</div>}</div>
     <details className="node-list" open><summary>Danh sách bước</summary>
-     <ul>{w.nodes.filter(n=>n.type!=="start").map(n=><li key={n.id}><button type="button" className={viewed.id===n.id?"active":""} onClick={()=>setView(n.id)}><span>{session?.completedNodeIds.includes(n.id)?"✓ ":n.id===active?"→ ":""}{n.label}</span><span aria-hidden="true">›</span></button></li>)}</ul>
+     <ul>{w.nodes.filter(n=>n.type!=="start").map(n=><li key={n.id}><button type="button" className={viewed.id===n.id?"active":""} onClick={()=>setView(n.id)}><span>{session?.completedNodeIds.includes(n.id)||(n.id===active&&session?.status==="completed")?"✓ ":n.id===active&&session?.status==="in-progress"?"→ ":""}{n.label}</span><span aria-hidden="true">›</span></button></li>)}</ul>
     </details>
    </div>
    <div className="guide-panel">
@@ -59,7 +67,7 @@ export default function Workspace({workflow}:{workflow:LoadedWorkflow}){
      {view&&viewed.type!=="start"&&<div className="preview"><span>Đang xem trước</span><h3>{viewed.label}</h3><Content blocks={workflow.content[viewed.id]??[]}/></div>}
      <button className="primary" type="button" disabled={!mounted} onClick={()=>{if(!warning||confirm("Bắt đầu phiên mới và thay thế tiến độ không tương thích?"))persist(start(w))}}>Bắt đầu workflow →</button>
     </div>:<>
-     {!onActive&&<div className="preview-banner"><span>Đang xem trước — không thay đổi tiến độ.</span><button type="button" onClick={()=>setView(active)}>Về bước đang làm</button></div>}
+     {!onActive&&<div className="preview-banner"><span>Đang xem trước — không thay đổi tiến độ.</span><button type="button" onClick={()=>setView(active)}>{session.status==="completed"?"Về kết quả":"Về bước đang làm"}</button></div>}
      {viewed.type==="end"?<div className="completion"><span className="completion-mark">✓</span><h3>{session.status==="completed"&&onActive?"Hoàn thành workflow":"Kết thúc quy trình"}</h3><p>{session.status==="completed"&&onActive?"Bạn đã hoàn thành tất cả bước bắt buộc trên nhánh đã chọn.":"Hoàn thành các bước bắt buộc trước khi kết thúc."}</p>{session.status==="completed"&&onActive&&<a href="/" className="secondary link-button">Khám phá workflow khác</a>}</div>:
      <>
       <span className="small-label">{viewed.type==="decision"?"ĐIỂM QUYẾT ĐỊNH":viewed.type==="checkpoint"?"CHECKPOINT":viewed.type==="start"?"BẮT ĐẦU":"HƯỚNG DẪN"}</span>

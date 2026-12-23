@@ -30,18 +30,25 @@ test("search, branch, persistence, branch switch, checkpoint and completion",asy
  await page.getByRole("checkbox",{name:"Đã kiểm tra kết quả theo hướng dẫn"}).check();
  await page.getByRole("button",{name:"Hoàn thành bước này →"}).click();
  await expect(page.getByRole("heading",{name:"Hoàn thành workflow",exact:true})).toBeVisible();
+ await expect(page.locator('.react-flow__node[data-id="end"]')).toHaveAttribute("aria-label","✓ Hoàn thành");
+ await expect(page.getByRole("button",{name:/✓ Hoàn thành/})).toBeVisible();
  await page.reload();
  await expect(page.getByRole("heading",{name:"Hoàn thành workflow",exact:true})).toBeVisible();
  expect(errors).toEqual([]);
 });
-test("mobile guided-first allows diagram preview without overflow",async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto(route);
+for(const width of [320,390])test(`mobile guided-first allows diagram preview without overflow at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:844});await page.goto(route);
  await page.getByRole("button",{name:"Bắt đầu workflow →"}).click();
  await expect(page.locator(".diagram-panel")).toBeHidden();
  await page.getByRole("button",{name:"Xem sơ đồ"}).click();
  await expect(page.locator(".diagram-panel")).toBeVisible();
- await expect(page.locator(".react-flow__node").first()).toBeVisible();
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await expect(page.locator(".react-flow__node")).toHaveCount(7);
+ await expect.poll(async()=>page.locator(".diagram-canvas").evaluate(canvas=>{
+  const bounds=canvas.getBoundingClientRect();
+  const nodes=[...canvas.querySelectorAll(".react-flow__node")];
+  return nodes.filter(node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1}).length;
+ })).toBe(7);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 test("static overview remains readable without JavaScript",async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
@@ -50,4 +57,17 @@ test("static overview remains readable without JavaScript",async({browser})=>{
  await expect(page.getByRole("button",{name:"Bắt đầu workflow →"})).toBeDisabled();
  expect(await response?.text()).toContain("Bật JavaScript để thực hiện workflow tương tác.");
  await context.close();
+});
+
+test("keyboard activates a preview node without advancing the session",async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.goto(route);
+ await page.getByRole("button",{name:"Bắt đầu workflow →"}).click();
+ const planning=page.locator('.react-flow__node[data-id="planning"]');
+ await planning.focus();
+ await planning.press("Enter");
+ await expect(page.getByRole("heading",{name:"Lập kế hoạch",exact:true})).toBeVisible();
+ await expect(page.getByText("Đang xem trước — không thay đổi tiến độ.")).toBeVisible();
+ await page.getByRole("button",{name:"Về bước đang làm"}).click();
+ await expect(page.getByRole("heading",{name:"Xác định yêu cầu",exact:true})).toBeVisible();
 });

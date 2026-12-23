@@ -1,6 +1,7 @@
 import { describe,it,expect } from "vitest";
 import { readFileSync } from "node:fs";
-import {validateWorkflow,start,transition,canComplete,restore,selectedPath,type Workflow,type Session} from "../src/lib/engine";
+import {start,transition,canComplete,restore,selectedPath,type Workflow,type Session} from "../src/lib/engine";
+import {validateWorkflow} from "../src/lib/validation";
 import {makeSearch,readSearch} from "../src/lib/search";
 import {readProgress,saveProgress} from "../src/lib/storage";
 import {layout} from "../src/lib/layout";
@@ -18,6 +19,7 @@ describe("structural and semantic validation",()=>{
  it("rejects duplicate node IDs",()=>{const bad=fixture();bad.nodes.push({...bad.nodes[0]});expect(()=>validateWorkflow(bad)).toThrow(/Duplicate node/)});
  it("rejects duplicate edge IDs",()=>{const bad=fixture();bad.edges[1].id=bad.edges[0].id;expect(()=>validateWorkflow(bad)).toThrow(/Duplicate edge/)});
  it("rejects missing edge references",()=>{const bad=fixture();bad.edges[0].target="missing";expect(()=>validateWorkflow(bad)).toThrow(/Unknown node/)});
+ it("rejects parallel decision edges to one destination",()=>{const bad=fixture();const simple=bad.edges.find(e=>e.option==="simple")!;bad.edges.find(e=>e.option==="complex")!.target=simple.target;expect(()=>validateWorkflow(bad)).toThrow(/distinct targets/)});
  it("rejects missing decision mapping",()=>{const bad=fixture();bad.edges=bad.edges.filter(e=>e.option!=="simple");expect(()=>validateWorkflow(bad)).toThrow(/Decision|decision/)});
  it("rejects cyclic graph",()=>{const bad=fixture();bad.edges.find(e=>e.source==="review")!.target="complexity";expect(()=>validateWorkflow(bad)).toThrow(/Cycle/)});
  it("rejects unreachable node",()=>{const bad=fixture();bad.nodes.push({id:"orphan",type:"end",label:"Orphan"});expect(()=>validateWorkflow(bad)).toThrow(/Unreachable/)});
@@ -43,6 +45,7 @@ describe("workflow transitions",()=>{
  it("enforces checkpoint before completing",()=>{let s=simple();s=toggle(w,s,"implementation","scope");s=complete(w,s,"implementation");expect(canComplete(w,s,"review")).toBe(false);expect(()=>complete(w,s,"review")).toThrow();s=transition(w,s,{type:"confirm",nodeId:"review",checked:true});s=complete(w,s,"review");expect(s.status).toBe("completed");expect(s.activeNodeId).toBe("end");expect(restore(w,s)).toEqual(s)});
  it("completes linear workflow",()=>{let s=start(linear);s=toggle(linear,s,"outline","outline");s=complete(linear,s,"outline");s=complete(linear,s,"draft");expect(s.status).toBe("completed")});
  it("rejects forged restored progress",()=>{const s=start(w);expect(()=>restore(w,{...s,completedNodeIds:["implementation"]})).toThrow(/completed path/)});
+ it("canonicalizes restored session to known fields",()=>{const s=start(w);const extra={...s,secret:"untrusted extra"};expect(restore(w,extra)).toEqual(s);expect(Object.keys(restore(w,extra))).not.toContain("secret")});
  it("rejects incompatible restore version",()=>{expect(()=>restore(w,{...start(w),progressVersion:2})).toThrow(/version/)});
  it("preserves progress on compatible text-only version updates",()=>{const updated={...w,version:"0.0.2"};expect(restore(updated,complex()).workflowVersion).toBe("0.0.2")});
 });
