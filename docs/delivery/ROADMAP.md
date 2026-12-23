@@ -1,0 +1,10 @@
+# Release roadmap
+
+G0 governance: documents, local repo separation, task/report templates. No feature/dependency.
+Phase 0 technical feasibility: isolated Astro/React + workflow DAG + safe content + layout/search/storage
++ static build and browser evidence. Phase 1 platform foundation: approved contracts, tooling, design tokens,
+safe content ingestion. Phase 2 core experience: real workflow UI, branching/checkpoints/persistence/migration.
+Phase 3 discovery + My Workflows: pages, search/facets/collections/bookmarks/guides.
+Phase 4 content: 9 reviewed VI workflows, 3 collections, no placeholders, licensing/contribution.
+Phase 5 release: security/accessibility/SEO/performance/regression, deploy and rollback.
+Each phase has review/acceptance gate. Owner has authorized self-scheduled G0 → Phase 0.

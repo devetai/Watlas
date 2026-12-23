@@ -1,0 +1,22 @@
+# Product requirements — accepted direction
+
+Watlas is an interactive workflow atlas for developers and tech creators.
+Vietnamese first; prepare English localization but do not publish placeholder English content.
+Three domains: AI, Development, Content Creation.
+
+Core user journey: discover a workflow → understand problem, prerequisites and expected output →
+follow interactive guided steps and synchronized diagram → validate outcome → save progress or discover related work.
+
+Content as code: JSON graph/metadata and Restricted MDX authored separately from the private website.
+Public content repository and closed platform source. Website frontend code is observable in browsers;
+secrets must never enter bundles.
+
+Information architecture: Home, Explore (domain/topic browsing + filtering), workflow overview/workspace,
+Collections, My Workflows (saved/in progress/completed), Guides and About.
+Primary domain exactly one, primary topic exactly one, up to two same-domain secondary topics.
+Controlled intent, audience, tag and tool registries, difficulty beginner/intermediate/advanced,
+estimated duration. Domain determined by outcome, not tool. Collection references IDs across domains.
+
+Stable slugs/IDs independent of locale; /vi/workflows/<id>, /vi/explore/<domain>,
+/vi/collections/<id>, /vi/my-workflows, /vi/guides/<slug>. Graph shared across locales.
+Related workflows: editorial links first, topic then intent/tags/tools/domain.
