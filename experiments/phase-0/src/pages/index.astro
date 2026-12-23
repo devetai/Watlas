@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import Search from "../components/Search";
+import {loadFixtures} from "../lib/content";
+import {makeSearch} from "../lib/search";
+const workflows=loadFixtures().map(x=>x.definition);
+const serialized=makeSearch(workflows);
+---
+<Base title="Khám phá workflow" description="Thư viện prototype Watlas dành cho developer và tech creator.">
+ <div class="hero"><div class="hero-copy"><span class="small-label">WORKFLOW ATLAS</span><h1>Khám phá cách<br/>làm việc tốt hơn<span class="dot">.</span></h1><p>Quy trình thực tế dành cho developer và tech creator. Thực hiện từng bước, hiểu từng quyết định và theo dõi tiến độ.</p></div><div class="hero-graphic" aria-hidden="true"><svg viewBox="0 0 275 180"><g fill="none" stroke="#2855C5" stroke-width="1.5"><path d="M137 31V55M137 89V110H64V126M137 110H211V126M64 150V166H211V150"/><rect x="97" y="5" width="80" height="26" rx="12" fill="#f7f7f2"/><path d="M137 55 181 72 137 89 93 72Z" fill="#e0e9ff"/><rect x="20" y="126" width="88" height="24" rx="6" fill="#f7f7f2"/><rect x="167" y="126" width="88" height="24" rx="6" fill="#f7f7f2"/><circle cx="137" cy="166" r="5" fill="#2855C5"/></g><g fill="#2855C5" font-family="system-ui" font-size="10" text-anchor="middle"><text x="137" y="22">START</text><text x="137" y="76">DECISION</text><text x="64" y="141">BRANCH A</text><text x="211" y="141">BRANCH B</text></g></svg></div></div>
+ <Search client:load serialized={serialized} workflows={workflows}/>
+</Base>

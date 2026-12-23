@@ -1,0 +1,12 @@
+---
+const {title,description}=Astro.props;
+import "../styles.css";
+---
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content={description}/><meta name="robots" content="noindex,nofollow"/><title>{title} · Watlas (Phase 0)</title></head>
+<body>
+<header class="site-header"><div class="header-inner"><a href="/" class="brand"><svg width="36" height="32" viewBox="0 0 40 34" aria-hidden="true"><path d="M4 5 14 29 20 13 26 29 36 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="2.8" fill="currentColor"/><circle cx="14" cy="29" r="2.8" fill="currentColor"/><circle cx="20" cy="13" r="2.8" fill="currentColor"/><circle cx="26" cy="29" r="2.8" fill="currentColor"/><circle cx="36" cy="5" r="2.8" fill="currentColor"/></svg><span>watlas<span class="dot">.</span></span></a><nav><a href="/">Thư viện workflow</a></nav><span class="prototype-label">Phase 0 · Prototype</span></div></header>
+<main class="main"><slot/></main>
+<footer class="site-footer"><span>Watlas · Prototype kiểm chứng kỹ thuật</span><span>Nội dung mẫu, chưa phát hành.</span></footer>
+</body></html>

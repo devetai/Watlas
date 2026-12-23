@@ -1,0 +1,134 @@
+{
+  "id": "ai-assisted-development",
+  "schemaVersion": 1,
+  "version": "0.0.1",
+  "progressVersion": 1,
+  "title": "Phát triển tính năng với AI Coding Agent",
+  "summary": "Phân tích yêu cầu, chọn cách triển khai phù hợp và kiểm thử tính năng trước khi bàn giao.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "ai coding",
+    "kiem thu",
+    "code review",
+    "lập trình"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "requirements",
+      "type": "action",
+      "label": "Xác định yêu cầu",
+      "contentFile": "requirements.mdx",
+      "checklist": [
+        {
+          "id": "goal",
+          "label": "Đã xác định mục tiêu",
+          "required": true
+        },
+        {
+          "id": "criteria",
+          "label": "Đã thống nhất tiêu chí nghiệm thu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "complexity",
+      "type": "decision",
+      "label": "Độ phức tạp?",
+      "contentFile": "complexity.mdx",
+      "options": [
+        {
+          "id": "simple",
+          "label": "Đơn giản"
+        },
+        {
+          "id": "complex",
+          "label": "Phức tạp"
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "type": "action",
+      "label": "Lập kế hoạch",
+      "contentFile": "planning.mdx",
+      "checklist": [
+        {
+          "id": "plan",
+          "label": "Kế hoạch đã được xác nhận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "implementation",
+      "type": "action",
+      "label": "Triển khai",
+      "contentFile": "implementation.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Mã nguồn đúng phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "checkpoint",
+      "label": "Kiểm thử & review",
+      "contentFile": "review.mdx"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "requirements"
+    },
+    {
+      "id": "edge-2",
+      "source": "requirements",
+      "target": "complexity"
+    },
+    {
+      "id": "edge-3",
+      "source": "complexity",
+      "target": "implementation",
+      "option": "simple"
+    },
+    {
+      "id": "edge-4",
+      "source": "complexity",
+      "target": "planning",
+      "option": "complex"
+    },
+    {
+      "id": "edge-5",
+      "source": "planning",
+      "target": "implementation"
+    },
+    {
+      "id": "edge-6",
+      "source": "implementation",
+      "target": "review"
+    },
+    {
+      "id": "edge-7",
+      "source": "review",
+      "target": "end"
+    }
+  ]
+}
