@@ -23,14 +23,14 @@ function destination(filters: Filters) {
 
 type Option = { id: string; label: string };
 
-function Facet({ label, name, value, options, onChange }: {
+function Facet({ label, name, value, options, onChange, disabled }: {
   label: string; name: string; value: string; options: readonly Option[];
-  onChange: (name: string, value: string) => void;
+  onChange: (name: string, value: string) => void; disabled: boolean;
 }) {
   return (
     <label className="facet">
       {label}
-      <select name={name} value={value} onChange={event => onChange(name, event.target.value)}>
+      <select name={name} value={value} disabled={disabled} onChange={event => onChange(name, event.target.value)}>
         <option value="">Tất cả</option>
         {options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
       </select>
@@ -97,24 +97,22 @@ export default function Explore({ workflows, initialDomain = "" }: {
 
   return (
     <div className="explore">
-      {ready && (
-        <form className="discovery-filters" aria-label="Bộ lọc workflow" onSubmit={submit}>
-          <label htmlFor="explore-query">Từ khóa</label>
-          <input id="explore-query" name="q" type="search" value={draft.q} maxLength={200} onChange={event => change("q", event.target.value)} placeholder="Tìm workflow…" />
-          <div className="facet-grid">
-            <Facet label="Lĩnh vực" name="domain" value={draft.domain} options={TAXONOMY.domains} onChange={change} />
-            <Facet label="Chủ đề" name="topic" value={draft.topic} options={topics} onChange={change} />
-            <Facet label="Độ khó" name="difficulty" value={draft.difficulty} options={TAXONOMY.difficulties} onChange={change} />
-            <Facet label="Mục đích" name="intent" value={draft.intent} options={TAXONOMY.intents} onChange={change} />
-            <Facet label="Thời lượng" name="duration" value={draft.duration} options={TAXONOMY.durations} onChange={change} />
-            <Facet label="Công cụ" name="tool" value={draft.tool} options={TAXONOMY.tools} onChange={change} />
-          </div>
-          <div className="filter-actions">
-            <button className="discovery-primary" type="submit">Áp dụng bộ lọc</button>
-            <button className="discovery-secondary" type="button" onClick={() => apply(parseFilters(new URLSearchParams()))}>Xóa bộ lọc</button>
-          </div>
-        </form>
-      )}
+      <form className="discovery-filters" data-pending={!ready ? "" : undefined} aria-label="Bộ lọc workflow" onSubmit={submit}>
+        <label htmlFor="explore-query">Từ khóa</label>
+        <input id="explore-query" name="q" type="search" disabled={!ready} value={draft.q} maxLength={200} onChange={event => change("q", event.target.value)} placeholder="Tìm workflow…" />
+        <div className="facet-grid">
+          <Facet label="Lĩnh vực" name="domain" value={draft.domain} options={TAXONOMY.domains} onChange={change} disabled={!ready} />
+          <Facet label="Chủ đề" name="topic" value={draft.topic} options={topics} onChange={change} disabled={!ready} />
+          <Facet label="Độ khó" name="difficulty" value={draft.difficulty} options={TAXONOMY.difficulties} onChange={change} disabled={!ready} />
+          <Facet label="Mục đích" name="intent" value={draft.intent} options={TAXONOMY.intents} onChange={change} disabled={!ready} />
+          <Facet label="Thời lượng" name="duration" value={draft.duration} options={TAXONOMY.durations} onChange={change} disabled={!ready} />
+          <Facet label="Công cụ" name="tool" value={draft.tool} options={TAXONOMY.tools} onChange={change} disabled={!ready} />
+        </div>
+        <div className="filter-actions">
+          <button className="discovery-primary" type="submit" disabled={!ready}>Áp dụng bộ lọc</button>
+          <button className="discovery-secondary" type="button" disabled={!ready} onClick={() => apply(parseFilters(new URLSearchParams()))}>Xóa bộ lọc</button>
+        </div>
+      </form>
       <section className="explore-results" aria-labelledby="explore-results-title" aria-busy={waiting}>
         <h2 id="explore-results-title">Workflow phù hợp</h2>
         {waiting ? <output>Đang tải chỉ mục tìm kiếm…</output> : failed ? (

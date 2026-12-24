@@ -34,3 +34,12 @@ writes a per-file SHA-256 manifest with source revision. The pinned copy is comm
 the private platform so CI needs no network/companion checkout; no contributor code is executed.
 The separate Phase 0 fixture remains for regression. Public remote/approved license and
 remote source provenance remain pending explicit owner approval.
+
+Phase 5 import hardening: exclusive destination lock, strict Git object integrity
+check before reading the pin, bounded Git commands, sanitized ambient Git context
+and disabled lazy fetch/transport. Import only a reviewed local object store that
+is not being mutated concurrently. A stale lock or backup after process termination
+requires inspection before further import: preserve the original pin and both
+candidate and backup directories, verify the committed release hashes, then restore
+the known-good snapshot/manifest together or explicitly resume from a re-reviewed
+commit. Never blindly clear another process's lock.

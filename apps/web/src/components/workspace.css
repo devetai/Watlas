@@ -4,6 +4,15 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
+/* Keep the static step summary below the initial viewport while the
+   interactive diagram and persisted progress are restored. */
+.workspace-loading { min-height: 14rem; }
+@media (min-width: 48rem) {
+  .workspace-loading { min-height: 100dvh; }
+}
+@media (scripting: none) {
+  .workspace-loading { display: none; }
+}
 .workspace-bar, .workspace-actions {
   display: flex;
   align-items: center;
@@ -44,7 +53,7 @@
   padding: var(--space-2) var(--space-3);
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-md);
   font-weight: 600;
   font-size: .9375rem;
@@ -76,15 +85,15 @@
 .step-content:empty { display: none; }
 .step-content :is(h3, h4, pre) { margin: 0; }
 .step-content :is(h3, h4) { font-size: 1rem; }
-.step-content > * + *, .step-content aside > * + * { margin-top: var(--space-3); }
-.step-content aside, .code-block {
+.step-content > * + *, .step-content [role="note"] > * + * { margin-top: var(--space-3); }
+.step-content [role="note"], .code-block {
   padding: var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--paper);
 }
-.step-content aside { border-left: 3px solid var(--accent); }
-.step-content aside[data-kind="Warning"] { border-color: var(--warning); }
-.step-content aside[data-kind="ExpectedOutput"] { border-color: var(--success); }
+.step-content [role="note"] { border-left: 3px solid var(--accent); }
+.step-content [role="note"][data-kind="Warning"] { border-color: var(--warning); }
+.step-content [role="note"][data-kind="ExpectedOutput"] { border-color: var(--success); }
 .step-content pre { font-size: .9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-block { border: 1px solid var(--line); }
 .code-block .workspace-actions { margin-bottom: var(--space-2); }

@@ -100,7 +100,13 @@ export default function Workspace({ workflow, content }: Props) {
     if (action.type === "choose" || action.type === "complete") focusGuide();
   }
 
-  if (mobile === null) return null;
+  // Reserve workspace space during static-first hydration; the no-JS stylesheet
+  // hides this inert loading region so the static summary stays accessible.
+  if (mobile === null) return (
+    <section className="workspace workspace-loading" aria-label="Không gian workflow" aria-busy="true">
+      <div className="workspace-bar"><output>Đang chuẩn bị workflow…</output></div>
+    </section>
+  );
   const diagram = !mobile || showDiagram ? (
     <WorkflowDiagram workflow={workflow} session={session} view={node.id} onPreview={inspect} />
   ) : null;

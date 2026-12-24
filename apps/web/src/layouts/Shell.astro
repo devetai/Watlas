@@ -3,9 +3,10 @@ import "@watlas/design-system/tokens.css";
 import "@watlas/design-system/primitives.css";
 import "../site.css";
 import Theme from "../components/Theme";
+import { pageMetadata, readReleaseSettings } from "../release-site";
 
-interface Props { title: string; summary: string }
-const { title, summary } = Astro.props;
+interface Props { title: string; summary: string; errorPage?: boolean }
+const { title, summary, errorPage = false } = Astro.props;
 const navigation = [
   { href: "/vi/explore/", label: "Khám phá" },
   { href: "/vi/collections/", label: "Bộ sưu tập" },
@@ -14,15 +15,23 @@ const navigation = [
   { href: "/vi/about/", label: "Giới thiệu" }
 ];
 const path = Astro.url.pathname;
+const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/404/" : path);
 ---
 <!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
+    <meta name="robots" content={metadata.robots} />
+    {metadata.canonical && <link rel="canonical" href={metadata.canonical} />}
     <meta name="description" content={summary} />
     <title>{title} · Watlas</title>
+    <meta property="og:title" content={`${title} · Watlas`} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Watlas" />
+    {metadata.canonical && <meta property="og:url" content={metadata.canonical} />}
     <script is:inline>
       try {
         const theme = localStorage.getItem("watlas:theme");

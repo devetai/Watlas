@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 15
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
+      WATLAS_PUBLIC_INDEXING: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

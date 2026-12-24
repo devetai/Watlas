@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+test("trusted static CSP preserves hydration without allowing arbitrary scripts", async ({ page }) => {
+  const violations: string[] = [];
+  await page.exposeFunction("recordPolicyViolation", (directive: string) => violations.push(directive));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      // Record in the test runner, outside the document.
+      (window as unknown as { recordPolicyViolation: (value: string) => void }).recordPolicyViolation(event.effectiveDirective);
+    });
+  });
+  const response = await page.goto("/vi/workflows/rag-design/");
+  expect(response?.ok()).toBe(true);
+  const headers = response?.headers() ?? {};
+  expect(headers["content-security-policy"]).toContain("script-src 'self' 'sha256-");
+  expect(headers["content-security-policy"]).toContain("script-src-attr 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  await expect(page.getByRole("button", { name: "Bắt đầu workflow", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
+  await expect(page.locator(".diagram-steps").first()).toBeAttached();
+  await expect(page.getByRole("button", { name: "Hoàn thành bước này", exact: true })).toBeVisible();
+  expect(violations).toEqual([]);
+  // Actual inline injection must be rejected; Playwright's own evaluate is exempt,
+  // but a script element created by it is not.
+  await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.textContent = "window.watlasUnsafeScriptExecuted = true";
+    document.head.append(script);
+  });
+  await expect.poll(() => violations).toContain("script-src-elem");
+  expect(await page.evaluate(() => (window as unknown as { watlasUnsafeScriptExecuted?: boolean }).watlasUnsafeScriptExecuted)).toBeUndefined();
+});
+
+test("static preview rejects unsafe methods and preserves error status", async ({ request }) => {
+  const post = await request.post("/");
+  expect(post.status()).toBe(405);
+  expect(post.headers().allow).toBe("GET, HEAD");
+  const head = await request.head("/");
+  expect(head.status()).toBe(200);
+  expect((await head.body()).length).toBe(0);
+  const missing = await request.get("/vi/does-not-exist/");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["x-content-type-options"]).toBe("nosniff");
+});

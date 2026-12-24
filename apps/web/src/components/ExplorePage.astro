@@ -9,7 +9,9 @@ interface Props { domain?: string }
 const { domain = "" } = Astro.props;
 const label = TAXONOMY.domains.find(item => item.id === domain)?.label;
 const title = label ? `Khám phá ${label}` : "Khám phá workflow";
-const summary = "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.";
+const summary = label
+  ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.`
+  : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.";
 const { workflows } = readDiscovery();
 ---
 <Shell title={title} summary={summary}>

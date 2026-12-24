@@ -53,10 +53,10 @@ function render(block: Blocks[number], index: number): ReactNode {
     case "component": {
       const title = names.get(block.name ?? "");
       return title ? (
-        <aside key={key} data-kind={block.name}>
+        <div role="note" key={key} data-kind={block.name}>
           <strong>{block.title || title}</strong>
           {children}
-        </aside>
+        </div>
       ) : null;
     }
     default: return null;

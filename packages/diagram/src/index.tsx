@@ -66,6 +66,7 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
     ariaRole: "button",
     deletable: false,
   }));
+  const nodeLabels = new Map(model.nodes.map(node => [node.id, node.label]));
   const edges: Edge[] = model.edges.map(edge => {
     const stroke = edge.selected ? "var(--accent)" : "var(--muted)";
     return {
@@ -75,12 +76,13 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
       labelBgStyle: { fill: "var(--surface)" },
       style: { stroke, strokeWidth: edge.selected ? 3 : 2, strokeDasharray: edge.inactive ? "6 6" : "none" },
       markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
+      ariaLabel: `Từ ${nodeLabels.get(edge.source)} đến ${nodeLabels.get(edge.target)}${edge.label ? ` · ${edge.label}` : ""}${edge.selected ? " · Đường đi đã chọn" : edge.inactive ? " · Nhánh không chọn" : ""}`,
       selectable: false, deletable: false,
     };
   });
   return <div className="watlas-diagram">
     <div className="diagram-canvas" ref={canvas}>
-      {visible && <ReactFlow edgeTypes={edgeTypes} nodes={nodes} edges={edges} fitView fitViewOptions={fit}
+      {visible && <ReactFlow aria-label="Sơ đồ các bước và nhánh" edgeTypes={edgeTypes} nodes={nodes} edges={edges} fitView fitViewOptions={fit}
         minZoom={fit.minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false}
         edgesFocusable={false} edgesReconnectable={false} deleteKeyCode={null}
         onInit={instance => { flow.current = instance; }}

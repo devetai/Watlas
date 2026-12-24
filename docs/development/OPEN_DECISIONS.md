@@ -8,3 +8,6 @@
 - Git remote connection: direct HTTPS TLS certificate error in this environment; do not disable
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.
 - Production logo/font verification and performance budgets: prototype/release review.
+
+- Phase 5 dependency audit: two high/seven moderate transitive advisories; no compatible upstream
+  patch identified. Public launch blocked pending safe fix or explicit scoped owner risk decision.
