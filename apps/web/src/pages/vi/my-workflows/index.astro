@@ -1,0 +1,15 @@
+---
+import { readCatalog } from "../../../catalog";
+import Shell from "../../../layouts/Shell.astro";
+import MyWorkflows from "../../../components/MyWorkflows";
+const workflows = readCatalog();
+const summary = "Xem các workflow bạn đã lưu, đang thực hiện và đã hoàn thành.";
+---
+<Shell title="Workflow của tôi" summary={summary}>
+  <section class="intro">
+    <h1>Workflow của tôi</h1>
+    <p>{summary} Dữ liệu được lưu trên trình duyệt này, không đồng bộ giữa các thiết bị.</p>
+  </section>
+  <MyWorkflows client:load workflows={workflows} />
+  <noscript><p>Bật JavaScript để đọc danh sách đã lưu và tiến độ trên trình duyệt. Bạn vẫn có thể <a href="/vi/explore/">khám phá workflow</a>.</p></noscript>
+</Shell>

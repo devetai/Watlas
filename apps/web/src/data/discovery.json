@@ -1,0 +1,62 @@
+{
+  "workflows": {
+    "ai-assisted-development": {
+      "topic": "feature-development",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": ["implement"],
+      "audiences": ["developer"],
+      "tags": ["planning", "testing", "code-review"],
+      "tools": ["ai-coding-agent"],
+      "relatedIds": ["technical-blog"]
+    },
+    "technical-blog": {
+      "topic": "technical-writing",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": ["publish"],
+      "audiences": ["developer", "tech-creator"],
+      "tags": ["writing"],
+      "tools": [],
+      "relatedIds": ["ai-assisted-development"]
+    }
+  },
+  "collections": [
+    {
+      "id": "ai-powered-developer",
+      "title": "AI-Powered Developer",
+      "summary": "Dùng trợ lý lập trình AI để phát triển tính năng có kế hoạch và kiểm thử rõ ràng.",
+      "aliases": ["AI developer", "lập trình với AI"],
+      "workflowIds": ["ai-assisted-development"]
+    },
+    {
+      "id": "tech-creator-toolkit",
+      "title": "Tech Creator Toolkit",
+      "summary": "Biến câu hỏi kỹ thuật thành bài viết có cấu trúc và ví dụ thực tế.",
+      "aliases": ["technical writing", "content creation", "blog kỹ thuật"],
+      "workflowIds": ["technical-blog"]
+    }
+  ],
+  "guides": [
+    {
+      "id": "using-watlas",
+      "title": "Cách sử dụng Watlas",
+      "summary": "Tìm workflow phù hợp, thực hiện từng bước và tiếp tục công việc đang dở.",
+      "aliases": ["bắt đầu", "hướng dẫn", "getting started", "workflow guide"],
+      "sections": [
+        {
+          "title": "Chọn workflow",
+          "paragraphs": ["Tìm theo từ khóa hoặc lọc theo lĩnh vực, độ khó, mục tiêu, thời lượng và công cụ. Đọc mô tả để quyết định quy trình có phù hợp với mục tiêu của bạn không."]
+        },
+        {
+          "title": "Thực hiện và kiểm tra",
+          "paragraphs": ["Bắt đầu workflow, đọc hướng dẫn của bước hiện tại và tự thực hiện trong môi trường làm việc của bạn. Đánh dấu checklist bắt buộc và xác nhận checkpoint sau khi kiểm tra kết quả.", "Bạn có thể xem trước các bước trên sơ đồ mà không thay đổi tiến độ. Khi đổi lựa chọn ở một nhánh đã qua, xác nhận để bỏ tiến độ phía sau điểm rẽ."]
+        },
+        {
+          "title": "Lưu tiến độ",
+          "paragraphs": ["Watlas lưu tiến độ trong bộ nhớ của trình duyệt này. Không có tài khoản hoặc đồng bộ thiết bị. Xóa dữ liệu trang hoặc dùng chế độ riêng tư có thể làm mất tiến độ."]
+        }
+      ]
+    }
+  ]
+}

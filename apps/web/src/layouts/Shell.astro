@@ -6,6 +6,14 @@ import Theme from "../components/Theme";
 
 interface Props { title: string; summary: string }
 const { title, summary } = Astro.props;
+const navigation = [
+  { href: "/vi/explore/", label: "Khám phá" },
+  { href: "/vi/collections/", label: "Bộ sưu tập" },
+  { href: "/vi/guides/", label: "Hướng dẫn" },
+  { href: "/vi/my-workflows/", label: "Workflow của tôi" },
+  { href: "/vi/about/", label: "Giới thiệu" }
+];
+const path = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="vi">
@@ -29,7 +37,15 @@ const { title, summary } = Astro.props;
         <a class="brand" href="/" aria-label="Watlas – Trang chủ">
           <span class="mark" aria-hidden="true"><i></i><i></i></span>watlas
         </a>
-        <Theme client:load />
+        <div class="header-tools">
+          <Theme client:load />
+        </div>
+        <nav class="main-nav" aria-label="Điều hướng chính">
+          <a href="/#tim-kiem">Tìm kiếm</a>
+          {navigation.map(item => (
+            <a href={item.href} aria-current={path === item.href ? "page" : path.startsWith(item.href) ? "location" : undefined}>{item.label}</a>
+          ))}
+        </nav>
       </div>
     </header>
     <main class="wrap" id="main" tabindex="-1"><slot /></main>

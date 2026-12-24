@@ -1,0 +1,8 @@
+{
+  "name": "@watlas/search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {"minisearch": "7.2.0", "@watlas/contracts": "workspace:*"}
+}
