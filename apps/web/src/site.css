@@ -11,8 +11,8 @@ main { padding-bottom: var(--space-8); }
 .intro { padding-block: clamp(3rem, 8vw, 6rem); }
 .intro em { color: var(--accent); }
 .intro p, article > p:not(.metadata) { max-width: 55ch; margin-top: var(--space-5); color: var(--muted); font-size: 1.125rem; }
-ul { margin: 0; list-style: none; padding: 0; border-top: 1px solid var(--line); }
-li { border-bottom: 1px solid var(--line); }
+.catalog, .steps { margin: 0; list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.catalog > li, .steps > li { border-bottom: 1px solid var(--line); }
 .entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-4); padding-block: var(--space-6); color: inherit; text-decoration: none; }
 .entry div p { max-width: 62ch; margin-top: var(--space-2); color: var(--muted); }
 .metadata { color: var(--muted); font-size: .875rem; flex-wrap: wrap; }
@@ -20,10 +20,10 @@ li { border-bottom: 1px solid var(--line); }
 .metadata [data-domain="development"] { color: var(--development); }
 .metadata [data-domain="content-creation"] { color: var(--creation); }
 .arrow { grid-area: 1/2; font-size: 1.5rem; color: var(--accent); line-height: 1; }
-article { max-width: 48rem; margin: 0 auto; }
+.workflow-page { min-width: 0; }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-block: var(--space-6); }
 article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
-article h2 { margin-block: var(--space-7) var(--space-5); }
+.static-steps summary { font-weight: 600; padding-block: var(--space-4); cursor: pointer; }
 .entry:hover h2, .entry:focus-visible h2 { text-decoration: underline; text-underline-offset: .18em; color: var(--accent); }
 .steps li { padding-block: var(--space-4); }
 .steps p { color: var(--muted); margin-top: var(--space-1); }

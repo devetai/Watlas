@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState } from "react";
+import type { Workflow } from "@watlas/contracts";
+import { WorkflowDiagram } from "@watlas/diagram";
+import {
+  type Action, type Session, canComplete, itemKey, nodeOf, progressSummary,
+  start, transition, wouldInvalidate,
+} from "@watlas/workflow-core";
+import type { CatalogEntry } from "../catalog";
+import { readProgress, saveProgress } from "../lib/progress";
+import { Content } from "./Content";
+import "./workspace.css";
+
+type Props = { workflow: Workflow; content: CatalogEntry["content"] };
+const unavailable = "Trình duyệt không cho phép lưu tiến độ. Bạn vẫn có thể tiếp tục trong trang này.";
+
+export default function Workspace({ workflow, content }: Props) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [view, setView] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
+  const [transitionError, setTransitionError] = useState(false);
+  const [requiresReset, setRequiresReset] = useState(false);
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  const [showDiagram, setShowDiagram] = useState(false);
+  const memoryOnly = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const media = matchMedia("(max-width: 767px)");
+    const sync = () => {
+      if (!media.matches) {
+        dialog.current?.close();
+        setShowDiagram(false);
+      }
+      setMobile(media.matches);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    try {
+      const saved = readProgress(workflow, localStorage);
+      memoryOnly.current = !!saved.warning && !saved.requiresReset;
+      setSession(saved.session);
+      setWarning(saved.warning);
+      setRequiresReset(saved.requiresReset);
+    } catch {
+      memoryOnly.current = true;
+      setWarning(unavailable);
+    }
+    return () => media.removeEventListener("change", sync);
+  }, [workflow]);
+
+  const active = session?.activeNodeId;
+  const node = nodeOf(workflow, view ?? active ?? workflow.entryNode);
+  const preview = node.id !== (active ?? workflow.entryNode);
+  const progress = session && progressSummary(workflow, session);
+  const finished = session?.status === "completed";
+
+  function focusGuide() {
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  function inspect(id: string) {
+    dialog.current?.close();
+    setView(id);
+    focusGuide();
+  }
+
+  function persist(next: Session) {
+    setTransitionError(false);
+    setSession(next);
+    setView(null);
+    setRequiresReset(false);
+    if (memoryOnly.current) return;
+    try {
+      setWarning(saveProgress(workflow, next, localStorage));
+    } catch {
+      memoryOnly.current = true;
+      setWarning(unavailable);
+    }
+  }
+
+  function restart() {
+    if ((requiresReset || session) &&
+        !window.confirm("Xóa tiến độ đã lưu và bắt đầu lại workflow?")) return;
+    persist(start(workflow));
+    focusGuide();
+  }
+
+  function dispatch(action: Action) {
+    if (!session) return;
+    if (action.type === "choose" &&
+        wouldInvalidate(workflow, session, action.nodeId, action.optionId) &&
+        !window.confirm("Đổi nhánh sẽ xóa tiến độ sau lựa chọn này. Tiếp tục?")) return;
+    try {
+      persist(transition(workflow, session, action));
+    } catch {
+      setTransitionError(true);
+      return;
+    }
+    if (action.type === "choose" || action.type === "complete") focusGuide();
+  }
+
+  if (mobile === null) return null;
+  const diagram = !mobile || showDiagram ? (
+    <WorkflowDiagram workflow={workflow} session={session} view={node.id} onPreview={inspect} />
+  ) : null;
+
+  return (
+    <section className="workspace" aria-label="Không gian workflow">
+      <div className="workspace-bar">
+        <span className="workspace-progress" aria-live="polite">
+          {progress ? (progress.total === null
+            ? `${progress.completed} bước đã xong`
+            : `${progress.completed}/${progress.total} bước`) : "Chưa bắt đầu"}
+        </span>
+        <div className="workspace-actions">
+          {mobile && (
+            <button type="button" aria-haspopup="dialog" onClick={() => {
+              dialog.current?.showModal();
+              setShowDiagram(true);
+            }}>Xem sơ đồ</button>
+          )}
+          {session && <button type="button" onClick={restart}>Đặt lại</button>}
+        </div>
+      </div>
+      {transitionError && <p className="workspace-warning" role="alert">Không thể cập nhật bước này. Hãy kiểm tra các mục bắt buộc và thử lại.</p>}
+      {warning && <output className="workspace-warning">{warning}</output>}
+      <div className="workspace-grid">
+        {mobile ? (
+          <dialog ref={dialog} aria-label="Sơ đồ quy trình" onClose={() => setShowDiagram(false)}>
+            <div className="workspace-actions">
+              <strong>Sơ đồ quy trình</strong>
+              <button type="button" onClick={() => dialog.current?.close()}>Đóng sơ đồ</button>
+            </div>
+            {diagram}
+          </dialog>
+        ) : <div className="workspace-map">{diagram}</div>}
+        <div className="workspace-guide">
+          {preview && (
+            <div className="workspace-actions">
+              <strong>Đang xem trước</strong>
+              <button type="button" onClick={() => inspect(active ?? workflow.entryNode)}>
+                {finished ? "Về kết quả" : session ? "Về bước đang làm" : "Về đầu quy trình"}
+              </button>
+            </div>
+          )}
+          <h2 ref={heading} tabIndex={-1}>
+            {node.type === "end" ? (finished && !preview ? "Hoàn thành workflow" : "Kết thúc quy trình") : node.label}
+          </h2>
+          {node.type === "start" && <p>Chọn một bước trên sơ đồ để đọc trước hướng dẫn.</p>}
+          {node.type === "end" && finished && !preview && <a href="/">Khám phá workflow khác</a>}
+          <Content key={node.id} blocks={content[node.id] ?? []} />
+          {node.options?.map(option => (
+            <button key={option.id} className="choice" type="button"
+              aria-pressed={session?.decisions[node.id] === option.id}
+              disabled={!session || (preview && !session.completedNodeIds.includes(node.id))}
+              onClick={() => dispatch({ type: "choose", nodeId: node.id, optionId: option.id })}>
+              {option.label}
+            </button>
+          ))}
+          {!!node.checklist?.length && (
+            <fieldset disabled={!session || preview}>
+              <legend>Checklist</legend>
+              {node.checklist.map(item => (
+                <label key={item.id}>
+                  <input type="checkbox" checked={session?.checklist[itemKey(node.id, item.id)] === true}
+                    onChange={event => dispatch({ type: "toggle", nodeId: node.id, itemId: item.id, checked: event.target.checked })} />
+                  <span>{item.label}{item.required && <small> · Bắt buộc</small>}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {node.type === "checkpoint" && (
+            <label>
+              <input type="checkbox" disabled={!session || preview}
+                checked={session?.checkpoints[node.id] === true}
+                onChange={event => dispatch({ type: "confirm", nodeId: node.id, checked: event.target.checked })} />
+              Đã kiểm tra kết quả theo hướng dẫn
+            </label>
+          )}
+          {!session && (
+            <button type="button" className="primary-action" onClick={restart}>
+              {requiresReset ? "Đặt lại tiến độ" : "Bắt đầu workflow"}
+            </button>
+          )}
+          {session && !preview && (node.type === "action" || node.type === "checkpoint") && (
+            <button type="button" className="primary-action" disabled={!canComplete(workflow, session, node.id)}
+              onClick={() => dispatch({ type: "complete", nodeId: node.id })}>Hoàn thành bước này</button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

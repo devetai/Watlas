@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@watlas/content-pipeline": "workspace:*",
+    "@watlas/contracts": "workspace:*",
+    "@watlas/workflow-core": "workspace:*",
+    "@watlas/diagram": "workspace:*",
     "@watlas/design-system": "workspace:*",
     "@astrojs/react": "7.1.11",
     "astro": "7.5.3",

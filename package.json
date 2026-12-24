@@ -11,7 +11,7 @@
     "dev": "pnpm content:build && pnpm --filter @watlas/web dev",
     "lint": "node scripts/quality/check-governance.mjs && node scripts/quality/boundaries.mjs && biome lint --error-on-warnings packages apps/web/src apps/web/e2e scripts/quality playwright.config.ts",
     "typecheck": "pnpm content:build && tsc --noEmit && pnpm --filter @watlas/web typecheck",
-    "test": "vitest run packages",
+    "test": "vitest run packages apps/web/src/lib/progress.test.ts",
     "content:validate": "node --import tsx packages/content-pipeline/src/cli.ts validate",
     "build": "pnpm content:build && pnpm --filter @watlas/web build",
     "test:e2e": "playwright test",

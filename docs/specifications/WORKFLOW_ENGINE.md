@@ -22,5 +22,9 @@ completed nodes, decisions, checklist/checkpoint state, status. Stable IDs acros
 No silent migration/reset if incompatible; user explicitly chooses reset. Corrupt storage
 must be handled safely. Version and graph changes subject to tests.
 
-Candidate API actions: START, COMPLETE_NODE, SELECT_OPTION, TOGGLE_CHECKLIST_ITEM,
-CHECKPOINT_CONFIRM, GO_BACK, RESET. Exact names freeze in Phase 1/2 specs.
+Phase 2 public API: start, transition, restore, selectedPath, canComplete,
+progressSummary and wouldInvalidate. Action discriminants: toggle, confirm,
+complete and choose. Explicit reset creates a new start session after consent;
+back/preview is UI view state and does not change execution. The progress summary
+counts actions/checkpoints/decisions on the selected path and reports unknown total
+while a decision remains unresolved.

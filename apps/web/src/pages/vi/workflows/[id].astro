@@ -1,24 +1,28 @@
 ---
-import { readCatalog } from "../../../catalog";
+import { readEntries } from "../../../catalog";
+import Workspace from "../../../components/Workspace";
 import Shell from "../../../layouts/Shell.astro";
 import Metadata from "../../../components/Metadata.astro";
 
 export function getStaticPaths() {
-  return readCatalog().map(workflow => ({
+  return readEntries().map(({ definition: workflow, content }) => ({
     params: { id: workflow.id },
-    props: { workflow }
+    props: { workflow, content }
   }));
 }
-const { workflow } = Astro.props;
+const { workflow, content } = Astro.props;
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
 <Shell title={workflow.title} summary={workflow.summary}>
-  <article>
+  <article class="workflow-page">
     <a class="back" href="/">← Thư viện workflow mẫu</a>
     <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
     <h1>{workflow.title}</h1>
     <p>{workflow.summary}</p>
-    <h2>Các bước trong quy trình</h2>
+    <Workspace client:load workflow={workflow} content={content} />
+    <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>
+    <details open class="static-steps">
+    <summary>Các bước trong quy trình</summary>
     <ul class="steps">
       {steps.map(step => (
         <li>
@@ -32,5 +36,6 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
         </li>
       ))}
     </ul>
+    </details>
   </article>
 </Shell>

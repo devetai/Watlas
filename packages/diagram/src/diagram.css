@@ -1,0 +1,91 @@
+.watlas-diagram {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--body);
+}
+.watlas-diagram .diagram-canvas {
+  height: clamp(360px, 56dvh, 600px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.watlas-diagram .react-flow__node {
+  font: 600 17px/1.2 var(--body);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--muted);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+}
+.watlas-diagram .react-flow__node .diagram-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.watlas-diagram .react-flow__node.terminal { border-radius: 40px; }
+.watlas-diagram .react-flow__node.active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border: 3px solid var(--accent);
+}
+.watlas-diagram .react-flow__node.completed { border-color: var(--success); }
+.watlas-diagram .react-flow__node.inactive {
+  color: var(--muted);
+  border-style: dashed;
+  background: var(--paper);
+}
+.watlas-diagram .react-flow__node.preview { box-shadow: 0 0 0 4px var(--warning); }
+.watlas-diagram .react-flow__node:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 6px;
+}
+.watlas-diagram .react-flow__handle { visibility: hidden; }
+.watlas-diagram .react-flow__attribution { background: var(--surface); }
+.watlas-diagram .react-flow__attribution a { color: var(--muted); }
+.watlas-diagram .diagram-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.watlas-diagram button {
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  min-height: 44px;
+  min-width: 44px;
+}
+.watlas-diagram button:hover, .watlas-diagram button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.watlas-diagram .diagram-steps summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  font-weight: 600;
+}
+.watlas-diagram .diagram-steps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+.watlas-diagram .diagram-steps button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.watlas-diagram .diagram-state { color: var(--muted); font-size: .85em; }
+.watlas-diagram .active .diagram-state { color: var(--accent); }
+.watlas-diagram .completed .diagram-state { color: var(--success); }
