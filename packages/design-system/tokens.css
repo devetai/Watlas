@@ -5,8 +5,10 @@
   --ink: light-dark(#181c25, #f6f7fa);
   --muted: light-dark(#565f6d, #b8c0d0);
   --line: light-dark(#d2d6dd, #3d4658);
+  /* Functional control boundaries need non-text contrast on both surfaces. */
+  --control-line: light-dark(#7c8696, #768397);
   --accent: light-dark(#2855c5, #8ba8ff);
-  --success: light-dark(#15803d, #81dda0);
+  --success: light-dark(#147538, #81dda0);
   --warning: light-dark(#905707, #ffca77);
   --error: light-dark(#b91c1c, #ff9b9b);
   --ai: light-dark(#7034cd, #c2a1ff);

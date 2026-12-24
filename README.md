@@ -42,3 +42,7 @@ environment, WATLAS_ALLOW_UNSANDBOXED_TEST_BROWSER=1 allows testing without Chro
 sandboxing; CI keeps it enabled. The browser tests serve the built dist on loopback only.
 
 See [Phase 4 report](docs/delivery/reports/PHASE-04.md), [Phase 3 report](docs/delivery/reports/PHASE-03.md) and [Phase 2 report](docs/delivery/reports/PHASE-02.md) for evidence and limitations.
+
+## Release preparation
+
+See [release and rollback runbook](docs/development/RELEASE_RUNBOOK.md) and [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. Keep the manifest private; publish only dist after owner approval.
