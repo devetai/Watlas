@@ -8,7 +8,9 @@ const modules = new Map([
   ["@watlas/contracts", { path: "packages/contracts", deps: [], buildOnly: true }],
   ["@watlas/content-pipeline", { path: "packages/content-pipeline", deps: ["@watlas/contracts"], buildOnly: true }],
   ["@watlas/design-system", { path: "packages/design-system", deps: [] }],
-  ["@watlas/web", { path: "apps/web", deps: ["@watlas/content-pipeline", "@watlas/design-system"] }],
+  ["@watlas/workflow-core", { path: "packages/workflow-core", deps: ["@watlas/contracts"], pure: true }],
+  ["@watlas/diagram", { path: "packages/diagram", deps: ["@watlas/contracts", "@watlas/workflow-core"] }],
+  ["@watlas/web", { path: "apps/web", deps: ["@watlas/contracts", "@watlas/content-pipeline", "@watlas/design-system", "@watlas/workflow-core", "@watlas/diagram"] }],
 ]);
 const issues = [];
 const within = (path, dir) => path === dir || path.startsWith(dir + sep);
@@ -23,9 +25,11 @@ function checkImport(file, owner, specifier, typeOnly) {
     if (typeof pkg.exports === "string" ? subpath !== "." : !Object.hasOwn(pkg.exports ?? {}, subpath)) {
       issues.push(`${file}: private package import ${specifier}`);
     }
-    if (owner.path === "apps/web" && target.buildOnly && !typeOnly) {
+    if (!owner.buildOnly && target.buildOnly && !typeOnly) {
       issues.push(`${file}: build-only package cannot be imported at runtime ${specifier}`);
     }
+  } else if (owner.pure && !specifier.startsWith(".") && !typeOnly && !file.includes(`${sep}tests${sep}`)) {
+    issues.push(`${file}: workflow-core must not import runtime dependencies (${specifier})`);
   } else if (specifier.startsWith("@watlas/")) {
     issues.push(`${file}: unknown package ${specifier}`);
   } else if (specifier.startsWith(".")) {
