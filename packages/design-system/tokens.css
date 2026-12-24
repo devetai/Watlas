@@ -1,0 +1,32 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f7f2, #11141b);
+  --surface: light-dark(#fff, #1c212b);
+  --ink: light-dark(#181c25, #f6f7fa);
+  --muted: light-dark(#565f6d, #b8c0d0);
+  --line: light-dark(#d2d6dd, #3d4658);
+  --accent: light-dark(#2855c5, #8ba8ff);
+  --success: light-dark(#15803d, #81dda0);
+  --warning: light-dark(#905707, #ffca77);
+  --error: light-dark(#b91c1c, #ff9b9b);
+  --ai: light-dark(#7034cd, #c2a1ff);
+  --development: var(--accent);
+  --creation: light-dark(#aa390c, #ffa279);
+  --body: "Be Vietnam Pro", system-ui, sans-serif;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --code: "IBM Plex Mono", ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

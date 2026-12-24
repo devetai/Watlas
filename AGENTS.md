@@ -32,3 +32,13 @@ Run relevant checks in [QUALITY_GATES](docs/development/QUALITY_GATES.md).
 Do not weaken tests, validation, strictness or accessibility to make checks pass.
 Report actual commands, outcomes and limitations; label unrun checks Not run.
 See [AGENT_WORKFLOW](docs/development/AGENT_WORKFLOW.md) for handoff and review.
+
+## Merged branches
+
+After every successful merge, verify the PR is merged and delete its source branch
+when it still points to the reviewed head. Verify deletion. Preserve the default
+branch, protected or long-lived branches, foreign forks, bases of open PRs, and
+any branch with newer work. For default-branch merges, the cleanup workflow
+handles disposable task branches matching project conventions. For other cases,
+verify safety before removal.
+Report any cleanup that could not be completed.

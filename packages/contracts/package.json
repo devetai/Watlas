@@ -1,0 +1,13 @@
+{
+  "name": "@watlas/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workflow.v1.schema.json": "./src/workflow.v1.schema.json"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  }
+}

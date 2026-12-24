@@ -1,0 +1,13 @@
+{
+  "name": "@watlas/content-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@watlas/contracts": "workspace:*",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
+  }
+}

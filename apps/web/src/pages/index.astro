@@ -1,0 +1,29 @@
+---
+import { readCatalog } from "../catalog";
+import Shell from "../layouts/Shell.astro";
+import Metadata from "../components/Metadata.astro";
+
+const workflows = readCatalog();
+const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
+---
+<Shell title="Thư viện workflow mẫu" summary={summary}>
+  <section class="intro">
+    <h1>Thư viện <em>workflow mẫu</em></h1>
+    <p>{summary}</p>
+  </section>
+  <ul class="catalog">
+    {workflows.map(workflow => (
+      <li>
+        <a href={`/vi/workflows/${workflow.id}/`} class="entry">
+          <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
+          <div>
+            <h2>{workflow.title}</h2>
+            <p>{workflow.summary}</p>
+          </div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {!workflows.length && <p>Chưa có workflow mẫu.</p>}
+</Shell>

@@ -1,0 +1,87 @@
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateWorkflow, type Workflow } from "@watlas/contracts";
+import { parseRestricted, type Block } from "./restricted";
+import snapshot from "../snapshot.json" with { type: "json" };
+
+export const fixtureRoot = fileURLToPath(new URL("../../../experiments/phase-0/fixtures/", import.meta.url));
+type DigestMap = Readonly<Record<string, string>>;
+type Entry = { definition: Workflow; content: Record<string, Block[]> };
+const allowedPath = /^[a-z][a-z0-9-]*\/(?:workflow\.json|vi\/[a-z][a-z0-9-]*\.mdx)$/;
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+// A private reviewed manifest is the allowlist. Never discover input by following links.
+function readPinned(root: string, manifest: DigestMap): Map<string, string> {
+  const paths = Object.keys(manifest).sort();
+  if (!paths.length || paths.length > 1000) throw new Error("Invalid snapshot size");
+  const directories = new Map<string, Set<string>>();
+  for (const path of paths) {
+    if (!allowedPath.test(path)) throw new Error(`Invalid manifest path ${path}`);
+    let parent = "";
+    for (const part of path.split("/")) {
+      if (!directories.has(parent)) directories.set(parent, new Set());
+      directories.get(parent)?.add(part);
+      parent = parent ? `${parent}/${part}` : part;
+    }
+  }
+  for (const [relative, expected] of directories) {
+    const dir = join(root, relative);
+    if (!lstatSync(dir).isDirectory() || realpathSync(dir) !== resolve(dir)) {
+      throw new Error(`Invalid snapshot directory ${relative}`);
+    }
+    const actual = readdirSync(dir);
+    if (actual.length !== expected.size || actual.some(name => !expected.has(name))) {
+      throw new Error(`Snapshot file list mismatch ${relative}`);
+    }
+  }
+  const files = new Map<string, string>();
+  let bytes = 0;
+  for (const path of paths) {
+    const name = join(root, path);
+    const stat = lstatSync(name);
+    const limit = path.endsWith(".json") ? 256_000 : 50_000;
+    bytes += stat.size;
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size > limit || bytes > 8_000_000) {
+      throw new Error(`Invalid or oversized file ${path}`);
+    }
+    const data = readFileSync(name);
+    if (createHash("sha256").update(data).digest("hex") !== manifest[path]) {
+      throw new Error(`Snapshot digest mismatch ${path}`);
+    }
+    files.set(path, utf8.decode(data));
+  }
+  return files;
+}
+
+export function loadSnapshot(root = fixtureRoot, manifest: DigestMap = snapshot): Entry[] {
+  const files = readPinned(root, manifest);
+  const entries: Entry[] = [];
+  const unused = new Set(files.keys());
+  for (const [path, source] of files) {
+    if (!path.endsWith("/workflow.json")) continue;
+    const definition = validateWorkflow(JSON.parse(source));
+    if (path !== `${definition.id}/workflow.json`) throw new Error("Workflow ID mismatch");
+    unused.delete(path);
+    const content: Record<string, Block[]> = Object.create(null);
+    for (const node of definition.nodes) {
+      if (!node.contentFile) continue;
+      const local = `${definition.id}/vi/${node.contentFile}`;
+      const text = files.get(local);
+      if (!text || !unused.delete(local)) throw new Error(`Missing or reused content ${local}`);
+      content[node.id] = parseRestricted(text);
+    }
+    entries.push({ definition, content });
+  }
+  if (!entries.length || unused.size) throw new Error("Incomplete snapshot or orphan files");
+  return entries;
+}
+
+export function loadCatalog(): Workflow[] {
+  return loadSnapshot().map(entry => entry.definition);
+}
+
+export function serializeCatalog(): string {
+  return `${JSON.stringify({ schemaVersion: 1, locale: "vi", snapshot, workflows: loadSnapshot() }, null, 2)}\n`;
+}
