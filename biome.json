@@ -1,0 +1,6 @@
+{
+  "files": {
+    "includes": ["**", "!**/*.astro", "!**/node_modules", "!**/dist", "!**/.astro"]
+  },
+  "linter": { "enabled": true, "rules": { "recommended": true } }
+}

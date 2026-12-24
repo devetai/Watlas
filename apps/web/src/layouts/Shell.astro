@@ -1,0 +1,37 @@
+---
+import "@watlas/design-system/tokens.css";
+import "@watlas/design-system/primitives.css";
+import "../site.css";
+import Theme from "../components/Theme";
+
+interface Props { title: string; summary: string }
+const { title, summary } = Astro.props;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content={summary} />
+    <title>{title} · Watlas</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("watlas:theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Đến nội dung chính</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Watlas – Trang chủ">
+          <span class="mark" aria-hidden="true"><i></i><i></i></span>watlas
+        </a>
+        <Theme client:load />
+      </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1"><slot /></main>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+import { readCatalog } from "../../../catalog";
+import Shell from "../../../layouts/Shell.astro";
+import Metadata from "../../../components/Metadata.astro";
+
+export function getStaticPaths() {
+  return readCatalog().map(workflow => ({
+    params: { id: workflow.id },
+    props: { workflow }
+  }));
+}
+const { workflow } = Astro.props;
+const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
+---
+<Shell title={workflow.title} summary={workflow.summary}>
+  <article>
+    <a class="back" href="/">← Thư viện workflow mẫu</a>
+    <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
+    <h1>{workflow.title}</h1>
+    <p>{workflow.summary}</p>
+    <h2>Các bước trong quy trình</h2>
+    <ul class="steps">
+      {steps.map(step => (
+        <li>
+          <strong>{step.label}</strong>
+          {step.options?.map(option => (
+            <p>{option.label} → {workflow.nodes.find(node =>
+              node.id === workflow.edges.find(edge => edge.source === step.id && edge.option === option.id)?.target
+            )?.label}</p>
+          ))}
+          {step.checklist?.map(item => <p>{item.label}{item.required ? " (bắt buộc)" : ""}</p>)}
+        </li>
+      ))}
+    </ul>
+  </article>
+</Shell>

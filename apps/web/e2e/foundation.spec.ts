@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+test("static catalog and branch labels work without JavaScript", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện workflow mẫu");
+  await expect(page.locator(".entry")).toHaveCount(2);
+  await page.getByRole("link", { name: /AI Coding Agent/ }).click();
+  await expect(page.getByText("Đơn giản → Triển khai")).toBeVisible();
+  await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
+  await page.getByRole("link", { name: /Thư viện workflow mẫu/ }).click();
+  await page.getByRole("link", { name: /Technical Blog/ }).click();
+  await expect(page.getByText("Viết bản nháp")).toBeVisible();
+  await page.close();
+});
+
+test("keyboard skip link, palette persistence and system reset", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  const theme = page.getByRole("combobox", { name: "Giao diện" });
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.reload();
+  await expect(theme).toHaveValue("dark");
+  await theme.selectOption("system");
+  const original = await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).not.toHaveCSS("background-color", original);
+});
+
+test("320px mobile catalog and previews have no page overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const path of ["/", "/vi/workflows/technical-blog/", "/vi/workflows/ai-assisted-development/"]) {
+    await page.goto(path);
+    await expect(page.getByRole("combobox")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+});

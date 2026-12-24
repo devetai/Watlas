@@ -12,3 +12,10 @@ Prompt/code contents displayed as text only.
 Pin content to reviewed commit SHA, verify revision, validate again before trusted build.
 Produce manifest/catalog, locale index, normalized workflows/collections, graph previews.
 No deploy secrets, no privileged fork execution. Public contributor CLI must validate independently.
+
+Phase 1 implementation: the private contracts package contains the reviewed v1 schema
+snapshot, identical to the local companion copy. The pipeline validates a SHA-256-pinned
+fixture manifest and emits a normalized deterministic catalog. The web build imports
+only the generated JSON. Public commit-pinned ingestion, expanded content metadata and
+collection references will be integrated when the reviewed public content repository
+exists; no contributor code is executed.

@@ -15,6 +15,7 @@ const required = [
   'docs/delivery/tasks/WTL-P00-001.md','docs/delivery/tasks/WTL-P00-002.md',
   'docs/delivery/tasks/WTL-P00-003.md','docs/delivery/tasks/WTL-P00-004.md',
   'docs/delivery/reports/G0.md','docs/delivery/reports/PHASE-00.md','docs/delivery/reports/REVIEW-PR-001.md',
+  'docs/delivery/phases/phase-01.md','docs/delivery/tasks/WTL-P01-001.md','docs/delivery/tasks/WTL-P01-002.md','docs/delivery/tasks/WTL-P01-003.md','docs/delivery/tasks/WTL-P01-004.md','docs/delivery/reports/PHASE-01.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];
@@ -36,8 +37,13 @@ walk(resolve(root,'docs'));
 for (const x of ['AGENTS.md','README.md']) checkLinks(resolve(root,x));
 const sibling = resolve(root,'../watlas-workflows');
 if (existsSync(sibling) || process.argv.includes('--require-peer')) {
-  for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','.git']) {
+  for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','schemas/workflow.v1.schema.json','.git']) {
     if (!existsSync(resolve(sibling,x))) errors.push('missing companion '+x);
+  }
+  const peerSchema = resolve(sibling,'schemas/workflow.v1.schema.json');
+  const localSchema = resolve(root,'packages/contracts/src/workflow.v1.schema.json');
+  if (existsSync(peerSchema) && existsSync(localSchema) && !readFileSync(peerSchema).equals(readFileSync(localSchema))) {
+    errors.push('companion schema differs from platform snapshot');
   }
 } else console.log('Peer repository not checked (standalone private checkout).');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode=1; }

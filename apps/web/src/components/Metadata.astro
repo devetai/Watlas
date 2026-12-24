@@ -1,0 +1,11 @@
+---
+interface Props { domain: string; minutes: number }
+const { domain, minutes } = Astro.props;
+const labels: Record<string, string> = {
+  ai: "AI", development: "Development", "content-creation": "Content Creation"
+};
+---
+<p class="metadata">
+  <strong data-domain={domain}>{labels[domain] ?? domain}</strong>
+  <span>{minutes} phút</span>
+</p>

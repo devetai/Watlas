@@ -1,0 +1,29 @@
+{
+  "name": "watlas-platform",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "24.x",
+    "pnpm": "11.25.0"
+  },
+  "scripts": {
+    "dev": "pnpm content:build && pnpm --filter @watlas/web dev",
+    "lint": "node scripts/quality/check-governance.mjs && node scripts/quality/boundaries.mjs && biome lint --error-on-warnings packages apps/web/src apps/web/e2e scripts/quality playwright.config.ts",
+    "typecheck": "pnpm content:build && tsc --noEmit && pnpm --filter @watlas/web typecheck",
+    "test": "vitest run packages",
+    "content:validate": "node --import tsx packages/content-pipeline/src/cli.ts validate",
+    "build": "pnpm content:build && pnpm --filter @watlas/web build",
+    "test:e2e": "playwright test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build && pnpm test:e2e",
+    "content:build": "node --import tsx packages/content-pipeline/src/cli.ts build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.8",
+    "typescript": "6.0.3",
+    "tsx": "4.23.16",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5"
+  }
+}
