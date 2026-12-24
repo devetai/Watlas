@@ -44,6 +44,9 @@ importers:
       '@watlas/diagram':
         specifier: workspace:*
         version: link:../../packages/diagram
+      '@watlas/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@watlas/workflow-core':
         specifier: workspace:*
         version: link:../../packages/workflow-core
@@ -126,6 +129,15 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
+
+  packages/search:
+    dependencies:
+      '@watlas/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      minisearch:
+        specifier: 7.2.0
+        version: 7.2.0
 
   packages/workflow-core:
     dependencies:
@@ -1728,6 +1740,9 @@ packages:
 
   micromark@4.0.3:
     resolution: {integrity: sha512-oGYfQzHSG5dOMovQcJ3fyTmZlWAWpi0XA0sJwJs+i6OT88o1+Jtw/8z0CmdowSLxGhhFK89rQ/oXph/wN02PNw==}
+
+  minisearch@7.2.0:
+    resolution: {integrity: sha512-dqT2XBYUOZOiC5t2HRnwADjhNS2cecp9u+TJRiJ1Qp/f5qjkeT5APcGPjHw+bz89Ms8Jp+cG4AlE+QZ/QnDglg==}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -4058,6 +4073,8 @@ snapshots:
       micromark-util-types: 2.0.3
     transitivePeerDependencies:
       - supports-color
+
+  minisearch@7.2.0: {}
 
   mri@1.2.0: {}
 

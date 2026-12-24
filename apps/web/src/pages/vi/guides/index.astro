@@ -1,0 +1,20 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { readDiscovery } from "../../../catalog-discovery";
+const { guides } = readDiscovery();
+const summary = "Tìm hiểu cách duyệt, thực hiện và lưu lại workflow trên Watlas.";
+---
+<Shell title="Hướng dẫn" summary={summary}>
+  <section class="page-intro">
+    <h1>Hướng dẫn</h1>
+    <p>{summary}</p>
+  </section>
+  <ul class="document-list">
+    {guides.map(guide => (
+      <li><a href={`/vi/guides/${guide.id}/`}>
+        <h2>{guide.title}</h2>
+        <p>{guide.summary}</p>
+      </a></li>
+    ))}
+  </ul>
+</Shell>

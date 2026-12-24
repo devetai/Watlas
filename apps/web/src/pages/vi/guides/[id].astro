@@ -1,0 +1,22 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { readDiscovery } from "../../../catalog-discovery";
+export function getStaticPaths() {
+  return readDiscovery().guides.map(guide => ({ params: { id: guide.id }, props: { guide } }));
+}
+const { guide } = Astro.props;
+---
+<Shell title={guide.title} summary={guide.summary}>
+  <article class="guide-article">
+    <a class="back" href="/vi/guides/">← Hướng dẫn</a>
+    <h1>{guide.title}</h1>
+    <p>{guide.summary}</p>
+    {guide.sections.map(section => (
+      <section>
+        <h2>{section.title}</h2>
+        {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      </section>
+    ))}
+    <a class="back" href="/vi/explore/">Khám phá workflow</a>
+  </article>
+</Shell>

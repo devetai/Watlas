@@ -1,0 +1,31 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import DiscoveryList from "../../../components/DiscoveryList";
+import { readDiscovery } from "../../../catalog-discovery";
+
+export function getStaticPaths() {
+  const { collections, workflows } = readDiscovery();
+  return collections.map(collection => ({
+    params: { id: collection.id },
+    props: {
+      collection,
+      workflows: collection.workflowIds.flatMap(id => workflows.filter(workflow => workflow.id === id))
+    }
+  }));
+}
+const { collection, workflows } = Astro.props;
+---
+<Shell title={collection.title} summary={collection.summary}>
+  <a class="back" href="/vi/collections/">← Bộ sưu tập</a>
+  <section class="page-intro compact-intro">
+    <h1>{collection.title}</h1>
+    <p>{collection.summary}</p>
+  </section>
+  <section aria-labelledby="collection-workflows">
+    <div class="section-heading">
+      <h2 id="collection-workflows">Workflow trong bộ sưu tập</h2>
+      <span class="document-meta">{workflows.length} workflow</span>
+    </div>
+    <DiscoveryList workflows={workflows} />
+  </section>
+</Shell>

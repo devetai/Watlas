@@ -10,7 +10,8 @@ const modules = new Map([
   ["@watlas/design-system", { path: "packages/design-system", deps: [] }],
   ["@watlas/workflow-core", { path: "packages/workflow-core", deps: ["@watlas/contracts"], pure: true }],
   ["@watlas/diagram", { path: "packages/diagram", deps: ["@watlas/contracts", "@watlas/workflow-core"] }],
-  ["@watlas/web", { path: "apps/web", deps: ["@watlas/contracts", "@watlas/content-pipeline", "@watlas/design-system", "@watlas/workflow-core", "@watlas/diagram"] }],
+  ["@watlas/search", { path: "packages/search", deps: ["@watlas/contracts"] }],
+  ["@watlas/web", { path: "apps/web", deps: ["@watlas/contracts", "@watlas/content-pipeline", "@watlas/design-system", "@watlas/workflow-core", "@watlas/diagram", "@watlas/search"] }],
 ]);
 const issues = [];
 const within = (path, dir) => path === dir || path.startsWith(dir + sep);

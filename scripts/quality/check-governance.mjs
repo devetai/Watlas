@@ -17,6 +17,7 @@ const required = [
   'docs/delivery/reports/G0.md','docs/delivery/reports/PHASE-00.md','docs/delivery/reports/REVIEW-PR-001.md',
   'docs/delivery/phases/phase-01.md','docs/delivery/tasks/WTL-P01-001.md','docs/delivery/tasks/WTL-P01-002.md','docs/delivery/tasks/WTL-P01-003.md','docs/delivery/tasks/WTL-P01-004.md','docs/delivery/reports/PHASE-01.md',
   'docs/delivery/phases/phase-02.md','docs/delivery/tasks/WTL-P02-001.md','docs/delivery/tasks/WTL-P02-002.md','docs/delivery/tasks/WTL-P02-003.md','docs/delivery/tasks/WTL-P02-004.md','docs/delivery/reports/PHASE-02.md',
+  'docs/delivery/phases/phase-03.md','docs/delivery/tasks/WTL-P03-001.md','docs/delivery/tasks/WTL-P03-002.md','docs/delivery/tasks/WTL-P03-003.md','docs/delivery/tasks/WTL-P03-004.md','docs/delivery/reports/PHASE-03.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];

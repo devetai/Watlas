@@ -1,0 +1,10 @@
+---
+import ExplorePage from "../../../components/ExplorePage.astro";
+import { TAXONOMY } from "@watlas/search";
+
+export function getStaticPaths() {
+  return TAXONOMY.domains.map(domain => ({ params: { domain: domain.id }, props: { domain: domain.id } }));
+}
+const { domain } = Astro.props;
+---
+<ExplorePage domain={domain} />

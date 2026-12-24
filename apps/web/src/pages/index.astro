@@ -1,29 +1,55 @@
 ---
-import { readCatalog } from "../catalog";
+import { readDiscovery } from "../catalog-discovery";
 import Shell from "../layouts/Shell.astro";
-import Metadata from "../components/Metadata.astro";
+import DiscoveryList from "../components/DiscoveryList";
+import GlobalSearch from "../components/GlobalSearch";
+import DomainLinks from "../components/DomainLinks.astro";
 
-const workflows = readCatalog();
+const { workflows, collections, guides } = readDiscovery();
 const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
 ---
 <Shell title="Thư viện workflow mẫu" summary={summary}>
-  <section class="intro">
+  <section class="intro home-intro">
     <h1>Thư viện <em>workflow mẫu</em></h1>
     <p>{summary}</p>
+    <GlobalSearch client:load />
+    <noscript><p class="discovery-note">Bật JavaScript để tìm kiếm toàn bộ thư viện. Các workflow, hướng dẫn và bộ sưu tập vẫn có thể mở trực tiếp.</p></noscript>
   </section>
-  <ul class="catalog">
-    {workflows.map(workflow => (
-      <li>
-        <a href={`/vi/workflows/${workflow.id}/`} class="entry">
-          <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
-          <div>
-            <h2>{workflow.title}</h2>
-            <p>{workflow.summary}</p>
-          </div>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      </li>
-    ))}
-  </ul>
-  {!workflows.length && <p>Chưa có workflow mẫu.</p>}
+  <section aria-labelledby="home-workflows">
+    <div class="section-heading">
+      <h2 id="home-workflows">Duyệt workflow</h2>
+      <a href="/vi/explore/">Xem toàn bộ</a>
+    </div>
+    <DomainLinks />
+    <DiscoveryList workflows={workflows} />
+  </section>
+  <section class="discovery-section" aria-labelledby="home-collections">
+    <div class="section-heading">
+      <h2 id="home-collections">Bộ sưu tập</h2>
+      <a href="/vi/collections/">Xem toàn bộ</a>
+    </div>
+    <ul class="editorial-grid">
+      {collections.map(collection => (
+        <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
+          <strong>{collection.title}</strong>
+          <p>{collection.summary}</p>
+          <span class="document-meta">{collection.workflowIds.length} workflow</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+  <section class="discovery-section" aria-labelledby="home-guides">
+    <div class="section-heading">
+      <h2 id="home-guides">Hướng dẫn sử dụng</h2>
+      <a href="/vi/guides/">Xem hướng dẫn</a>
+    </div>
+    <ul class="document-list">
+      {guides.map(guide => (
+        <li><a href={`/vi/guides/${guide.id}/`}>
+          <strong>{guide.title}</strong>
+          <p>{guide.summary}</p>
+        </a></li>
+      ))}
+    </ul>
+  </section>
 </Shell>

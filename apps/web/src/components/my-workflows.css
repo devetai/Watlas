@@ -1,0 +1,49 @@
+.bookmark { min-width: 0; }
+.bookmark-status { display: inline-block; margin: var(--space-2); color: var(--muted); font-size: .875rem; }
+.bookmark button, .saved-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+}
+.bookmark button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bookmark button:not(:disabled):hover, .saved-action:hover { color: var(--accent); border-color: var(--accent); }
+.bookmark button:disabled { cursor: not-allowed; opacity: .65; }
+.saved-warning { display: block; color: var(--warning); font-size: .95rem; }
+.bookmark .saved-warning { margin-top: var(--space-2); }
+.my-workflows { display: grid; gap: var(--space-7); }
+.my-workflows section { min-width: 0; }
+.my-workflows section h2 { margin-block-end: var(--space-4); }
+.my-workflows h2 span { color: var(--muted); font-size: .8em; }
+.my-workflows .saved-warning { margin-block: var(--space-3); }
+.saved-empty { padding-block: var(--space-5); border-block-start: 1px solid var(--line); color: var(--muted); }
+.saved-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--line); }
+.saved-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-6);
+  row-gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+.saved-row > div:first-child { flex: 1 1 18rem; min-width: 0; }
+.saved-row h3 { margin: var(--space-2) 0; font-size: 1.15rem; line-height: 1.4; }
+.saved-row h3 a { color: var(--ink); text-decoration: none; }
+.saved-row h3 a:hover, .saved-row h3 a:focus-visible { text-decoration: underline; color: var(--accent); }
+.saved-row h3 + p { color: var(--muted); }
+@media (max-width: 40rem) {
+  .saved-row { flex-direction: column; align-items: stretch; }
+  .saved-row > div:first-child { flex: 1 1 auto; }
+  .saved-row .bookmark button { width: 100%; }
+}

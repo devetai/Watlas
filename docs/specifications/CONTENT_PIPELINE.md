@@ -19,3 +19,9 @@ fixture manifest and emits a normalized deterministic catalog. The web build imp
 only the generated JSON. Public commit-pinned ingestion, expanded content metadata and
 collection references will be integrated when the reviewed public content repository
 exists; no contributor code is executed.
+
+Phase 3 adds a private, strictly validated discovery metadata sidecar for the existing
+demo catalog, preserving the canonical v1 graph schema and pinned fixture hashes.
+The static routes validate taxonomy, stable IDs, collection/related references and guide
+text, then serialize metadata-only Vietnamese search index. This bridge is not a public
+content contract; Phase 4 must review final metadata, content and release licensing.

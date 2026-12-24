@@ -1,0 +1,23 @@
+---
+import Shell from "../layouts/Shell.astro";
+import DomainLinks from "./DomainLinks.astro";
+import Explore from "./Explore";
+import { readDiscovery } from "../catalog-discovery";
+import { TAXONOMY } from "@watlas/search";
+
+interface Props { domain?: string }
+const { domain = "" } = Astro.props;
+const label = TAXONOMY.domains.find(item => item.id === domain)?.label;
+const title = label ? `Khám phá ${label}` : "Khám phá workflow";
+const summary = "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.";
+const { workflows } = readDiscovery();
+---
+<Shell title={title} summary={summary}>
+  <section class="page-intro">
+    <h1>{title}</h1>
+    <p>{summary}</p>
+  </section>
+  <DomainLinks current={domain} />
+  <noscript><p class="discovery-note">Bạn có thể duyệt theo lĩnh vực và mở workflow mà không cần JavaScript. Bật JavaScript để tìm kiếm và kết hợp bộ lọc.</p></noscript>
+  <Explore client:load workflows={workflows} initialDomain={domain} />
+</Shell>

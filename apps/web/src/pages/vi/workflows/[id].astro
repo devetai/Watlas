@@ -1,5 +1,9 @@
 ---
 import { readEntries } from "../../../catalog";
+import { readDiscovery } from "../../../catalog-discovery";
+import { relatedWorkflows } from "@watlas/search";
+import DiscoveryList from "../../../components/DiscoveryList";
+import Bookmark from "../../../components/Bookmark";
 import Workspace from "../../../components/Workspace";
 import Shell from "../../../layouts/Shell.astro";
 import Metadata from "../../../components/Metadata.astro";
@@ -11,6 +15,7 @@ export function getStaticPaths() {
   }));
 }
 const { workflow, content } = Astro.props;
+const related = relatedWorkflows(readDiscovery().workflows, workflow.id);
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
 <Shell title={workflow.title} summary={workflow.summary}>
@@ -19,6 +24,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
     <h1>{workflow.title}</h1>
     <p>{workflow.summary}</p>
+    <div class="bookmark-slot"><Bookmark client:load workflowId={workflow.id} title={workflow.title} /></div>
     <Workspace client:load workflow={workflow} content={content} />
     <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>
     <details open class="static-steps">
@@ -37,5 +43,14 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
       ))}
     </ul>
     </details>
+    {related.length > 0 && (
+      <section class="discovery-section" aria-labelledby="related-workflows">
+        <div class="section-heading">
+          <h2 id="related-workflows">Workflow liên quan</h2>
+          <a href="/vi/explore/">Khám phá thêm</a>
+        </div>
+        <DiscoveryList workflows={related} />
+      </section>
+    )}
   </article>
 </Shell>

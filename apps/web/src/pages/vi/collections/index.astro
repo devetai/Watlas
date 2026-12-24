@@ -1,0 +1,21 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { readDiscovery } from "../../../catalog-discovery";
+const { collections } = readDiscovery();
+const summary = "Các workflow được chọn theo nhóm mục tiêu để bạn dễ tìm tài liệu phù hợp.";
+---
+<Shell title="Bộ sưu tập" summary={summary}>
+  <section class="page-intro">
+    <h1>Bộ sưu tập</h1>
+    <p>{summary}</p>
+  </section>
+  <ul class="editorial-grid">
+    {collections.map(collection => (
+      <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
+        <h2>{collection.title}</h2>
+        <p>{collection.summary}</p>
+        <span class="document-meta">{collection.workflowIds.length} workflow</span>
+      </a></li>
+    ))}
+  </ul>
+</Shell>
