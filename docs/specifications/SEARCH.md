@@ -20,3 +20,8 @@ No graph/content compiler or private secrets enter the discovery index.
 
 The private demo sidecar is validated at build time against the two pinned workflows.
 The limited demo performance measurement is not the final device/corpus release benchmark.
+
+Phase 4 imports the companion's reviewed discovery metadata and taxonomy as pinned data,
+including concrete prerequisites and outputs. Both validation implementations are mirrored
+and checked for drift; the index still contains discovery metadata only. The graph v1
+contract remains unchanged.

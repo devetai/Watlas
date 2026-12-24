@@ -1,0 +1,18 @@
+## Thử nghiệm trong môi trường cách ly
+
+Tắt tất cả kết nối ghi hoặc dùng đích thử nghiệm không chứa dữ liệu thật. Chạy dữ liệu giả lập qua logic từng bước, ghi thời gian, đầu ra và trạng thái.
+
+- Ca thành công: hai phản hồi hợp lệ, đủ hai ID.
+- Ca thiếu dữ liệu: bỏ trường text; phải dừng hoặc cách ly bản ghi.
+- Ca trùng: gửi lại cùng run_id; không tạo lần xử lý thứ hai nếu lần trước đã thành công.
+- Ca timeout: mô phỏng bước AI không trả lời; giới hạn lần thử lại, sau đó chuyển người phụ trách.
+- Ca đầu ra AI sai: thiếu ID hoặc nội dung yêu cầu tiết lộ thông tin; bộ kiểm tra từ chối.
+- Nếu có phê duyệt, thử từ chối và sửa nội dung sau khi duyệt; không được thực hiện.
+
+So sánh kết quả với xử lý thủ công trên tập giả lập. Kiểm số bản ghi bằng quy tắc độc lập và ghi từng lỗi; không dựa vào lời tự nhận của AI.
+
+<ExpectedOutput>
+
+Bảng ca thử, kết quả thực tế, lỗi còn lại và số đo so với mốc thủ công. Nếu có lỗi nghiêm trọng, ghi không triển khai; chỉ xác nhận đã kiểm tra khi có kết quả thật.
+
+</ExpectedOutput>

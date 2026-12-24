@@ -1,0 +1,13 @@
+## Xử lý thiếu bằng chứng để không sinh thông tin sai
+
+Nếu không có đoạn được phép trả lời, không gọi phần sinh câu trả lời bằng dữ kiện giả hoặc yêu cầu mô hình suy luận. Hiển thị thông báo không đủ nguồn đã được phép và đề nghị bổ sung loại tài liệu hoặc làm rõ phạm vi câu hỏi.
+
+Ví dụ câu hỏi "Dữ liệu khách hàng được giữ bao lâu?" trong khi corpus chỉ mô tả bản nháp nội bộ. Phản hồi phù hợp: "Chưa đủ tài liệu được phép để trả lời về thời hạn lưu dữ liệu khách hàng. Cần chính sách lưu trữ phù hợp."
+
+Nếu thiếu quyền, không xác nhận sự tồn tại, tên hoặc nội dung của tài liệu hạn chế. Nếu phát hiện tài liệu chứa câu lệnh không đáng tin, cách ly, ghi mã nguồn và đánh giá lại trước khi dùng.
+
+<ExpectedOutput>
+
+Một thông báo từ chối có lý do trong phạm vi được phép, không bịa mã nguồn hoặc tiết lộ dữ liệu bị hạn chế.
+
+</ExpectedOutput>

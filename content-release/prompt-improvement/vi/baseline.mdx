@@ -1,0 +1,23 @@
+## Tạo dữ liệu phát triển và kiểm thử
+
+Soạn 20 phản hồi giả lập có nhãn do bạn kiểm tra: 10 ca để chỉnh prompt và 10 ca giữ lại chỉ mở khi đánh giá. Mỗi tập cần có ca thông thường, ca nhiều ý, câu thiếu dữ kiện và câu cố tình yêu cầu mô hình bỏ qua chỉ dẫn. Ví dụ:
+
+- "Ứng dụng đóng khi tôi bấm Xuất" — bug.
+- "Mong có bộ lọc ngày" — feature.
+- "Xuất dữ liệu ở đâu?" — question.
+- "Cái đó không được" — uncertain.
+
+Ghi nhãn trước khi chạy mô hình. Xác định nguyên tắc cho ca có nhiều ý: ưu tiên lỗi có bằng chứng tái hiện; nếu không đủ thông tin chọn uncertain.
+
+Chạy prompt hiện tại trên bộ phát triển, giữ cấu hình mô hình, số lần chạy và cách trích đầu ra nhất quán. Lưu từng hàng theo cấu trúc sau, không ghi dữ liệu nhạy cảm:
+
+```text
+case_id | expected | observed | evidence_ok | critical_error | note
+dev-01  | bug      | question | no          | no             | nhầm câu mô tả lỗi
+```
+
+<ExpectedOutput>
+
+Hai bộ mẫu tách biệt và bảng kết quả baseline trên bộ phát triển. Bộ giữ lại chưa được dùng để chỉnh prompt.
+
+</ExpectedOutput>

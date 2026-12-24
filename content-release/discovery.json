@@ -1,0 +1,410 @@
+{
+  "workflows": {
+    "ai-assisted-development": {
+      "topic": "feature-development",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "code-review"
+      ],
+      "tools": [
+        "ai-coding-agent"
+      ],
+      "relatedIds": [
+        "technical-blog",
+        "ai-coding-agent-setup",
+        "ai-code-review"
+      ],
+      "prerequisites": [
+        "Repository được phép sửa với nhánh thử riêng",
+        "Yêu cầu tính năng, môi trường test và quy ước dự án",
+        "AI coding agent có quyền phù hợp, không chứa dữ liệu nhạy cảm"
+      ],
+      "outputs": [
+        "Yêu cầu và tiêu chí nghiệm thu đo được",
+        "Diff mã đúng phạm vi cùng test liên quan",
+        "Báo cáo kiểm thử và trạng thái sẵn sàng bàn giao"
+      ]
+    },
+    "ai-code-review": {
+      "topic": "code-review",
+      "secondaryTopics": [
+        "feature-development"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "code-review",
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "ai-coding-agent",
+        "git"
+      ],
+      "relatedIds": [
+        "ai-assisted-development",
+        "ai-coding-agent-setup"
+      ],
+      "prerequisites": [
+        "PR hoặc bản vá có base/head rõ ràng và quyền đọc mã nguồn",
+        "Yêu cầu, tiêu chí nghiệm thu và quy ước dự án",
+        "Môi trường kiểm thử cô lập không chứa secret, dữ liệu thật"
+      ],
+      "outputs": [
+        "Ma trận tác động/rủi ro và nhận xét có bằng chứng",
+        "Kết quả quality gates cùng phần chưa kiểm thử",
+        "Verdict review gắn với commit và hành động tiếp theo"
+      ]
+    },
+    "ai-coding-agent-setup": {
+      "topic": "agent-setup",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "setup"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "privacy"
+      ],
+      "tools": [
+        "ai-coding-agent",
+        "git"
+      ],
+      "relatedIds": [
+        "ai-assisted-development",
+        "ai-code-review"
+      ],
+      "prerequisites": [
+        "Repository được phép sử dụng và bản sao thử không chứa secret",
+        "Git và tài liệu lệnh kiểm thử của dự án",
+        "Môi trường agent hỗ trợ quyền tối thiểu hoặc cách cô lập bên ngoài"
+      ],
+      "outputs": [
+        "Quy tắc làm việc và danh sách quyền đã kiểm chứng",
+        "Bản ghi commit gốc, trạng thái và tác vụ thử",
+        "Báo cáo smoke test cùng hạn chế và cách thu hồi quyền"
+      ]
+    },
+    "automation-design": {
+      "topic": "ai-automation",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "automate"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "privacy"
+      ],
+      "tools": [
+        "automation-tool",
+        "llm"
+      ],
+      "relatedIds": [
+        "prompt-improvement",
+        "rag-design",
+        "ai-assisted-development"
+      ],
+      "prerequisites": [
+        "Mô tả một tác vụ lặp lại có đầu vào và đầu ra rõ",
+        "Dữ liệu giả lập và môi trường thử nghiệm cách ly",
+        "Người sở hữu quy trình và quyền truy cập đã được xác định"
+      ],
+      "outputs": [
+        "Sơ đồ luồng tác vụ và hợp đồng dữ liệu",
+        "Thiết kế chống trùng, xử lý lỗi và phê duyệt nếu cần",
+        "Bảng bằng chứng dry-run và quyết định vận hành hoặc chưa triển khai"
+      ]
+    },
+    "build-in-public-video": {
+      "topic": "build-in-public",
+      "secondaryTopics": [
+        "idea-research"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "planning",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "video-editor"
+      ],
+      "relatedIds": [
+        "technical-idea-research",
+        "technical-blog"
+      ],
+      "prerequisites": [
+        "Một cột mốc dự án được phép chia sẻ",
+        "Môi trường demo an toàn hoặc ví dụ minh họa tự tạo",
+        "Công cụ chỉnh sửa và xem lại video"
+      ],
+      "outputs": [
+        "Kịch bản, danh sách cảnh và phụ đề",
+        "Bản video đã xem lại và ghi chú về quyền sử dụng, độ chính xác"
+      ]
+    },
+    "prompt-improvement": {
+      "topic": "prompt-engineering",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "rag-design",
+        "automation-design",
+        "ai-assisted-development"
+      ],
+      "prerequisites": [
+        "Một prompt hiện hành hoặc phiên bản đơn giản nhất để so sánh",
+        "Mô hình ngôn ngữ được phép sử dụng và dữ liệu ví dụ đã ẩn danh",
+        "Khả năng tự gắn nhãn và kiểm tra kết quả"
+      ],
+      "outputs": [
+        "Bộ dữ liệu phát triển và bộ kiểm thử độc lập",
+        "Prompt được chọn có ghi phiên bản và giới hạn",
+        "Bảng điểm từng ca, quyết định triển khai và phương án khôi phục"
+      ]
+    },
+    "rag-design": {
+      "topic": "rag",
+      "secondaryTopics": [],
+      "difficulty": "advanced",
+      "intents": [
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "vector-search",
+        "llm"
+      ],
+      "relatedIds": [
+        "prompt-improvement",
+        "automation-design",
+        "ai-assisted-development"
+      ],
+      "prerequisites": [
+        "Tập 5–10 tài liệu ngắn được phép sử dụng",
+        "Công cụ truy xuất từ khóa hoặc vector và mô hình ngôn ngữ được phép nếu chạy phần sinh",
+        "Bộ câu hỏi có đáp án và không có đáp án do người đánh giá kiểm tra"
+      ],
+      "outputs": [
+        "Corpus được gắn mã nguồn, phiên bản và quyền truy cập",
+        "Cấu hình truy xuất, prompt dẫn nguồn, quy tắc từ chối",
+        "Báo cáo hit rate, độ đúng dẫn nguồn, quyền truy cập và điều kiện sử dụng"
+      ]
+    },
+    "technical-blog": {
+      "topic": "technical-writing",
+      "secondaryTopics": [
+        "idea-research"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "planning",
+        "testing",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-idea-research",
+        "build-in-public-video"
+      ],
+      "prerequisites": [
+        "Một câu hỏi kỹ thuật có phạm vi hẹp",
+        "Môi trường để tái hiện và kiểm tra ví dụ"
+      ],
+      "outputs": [
+        "Dàn ý có đối tượng, câu hỏi và tiêu chí kiểm chứng",
+        "Bản thảo kỹ thuật kèm ví dụ, kết quả kiểm tra và giới hạn"
+      ]
+    },
+    "technical-idea-research": {
+      "topic": "idea-research",
+      "secondaryTopics": [
+        "technical-writing",
+        "build-in-public"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "research"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "planning",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-blog",
+        "build-in-public-video"
+      ],
+      "prerequisites": [
+        "Một nhóm độc giả và bối cảnh công việc cụ thể",
+        "Tài liệu kỹ thuật hoặc ví dụ có thể kiểm tra"
+      ],
+      "outputs": [
+        "Sổ bằng chứng có nguồn, giới hạn và trạng thái xác minh",
+        "Brief ý tưởng nội dung có phạm vi, ví dụ và bước tiếp theo"
+      ]
+    }
+  },
+  "collections": [
+    {
+      "id": "ai-powered-developer",
+      "title": "AI-Powered Developer",
+      "summary": "Thiết lập môi trường trợ lý lập trình an toàn, triển khai tính năng có kiểm chứng và review mã nguồn trước khi bàn giao.",
+      "aliases": [
+        "AI developer",
+        "lập trình với AI",
+        "coding agent"
+      ],
+      "workflowIds": [
+        "ai-coding-agent-setup",
+        "ai-assisted-development",
+        "ai-code-review"
+      ]
+    },
+    {
+      "id": "ai-builder-essentials",
+      "title": "AI Builder Essentials",
+      "summary": "Từ cách cải thiện prompt, thiết kế tự động hóa có kiểm soát đến đánh giá hệ thống RAG dựa trên dữ liệu.",
+      "aliases": [
+        "AI builder",
+        "prompt engineering",
+        "automation",
+        "RAG"
+      ],
+      "workflowIds": [
+        "prompt-improvement",
+        "automation-design",
+        "rag-design"
+      ]
+    },
+    {
+      "id": "tech-creator-toolkit",
+      "title": "Tech Creator Toolkit",
+      "summary": "Nghiên cứu ý tưởng kỹ thuật, viết bài có dẫn chứng và chuyển tiến trình xây dựng thành video có giá trị cho người xem.",
+      "aliases": [
+        "technical writing",
+        "content creation",
+        "blog kỹ thuật",
+        "build in public"
+      ],
+      "workflowIds": [
+        "technical-idea-research",
+        "technical-blog",
+        "build-in-public-video"
+      ]
+    }
+  ],
+  "guides": [
+    {
+      "id": "using-watlas",
+      "title": "Cách sử dụng Watlas",
+      "summary": "Tìm workflow phù hợp, thực hiện từng bước và tiếp tục công việc đang dở.",
+      "aliases": [
+        "bắt đầu",
+        "hướng dẫn",
+        "getting started",
+        "workflow guide"
+      ],
+      "sections": [
+        {
+          "title": "Chọn workflow",
+          "paragraphs": [
+            "Tìm theo từ khóa hoặc lọc theo lĩnh vực, độ khó, mục tiêu, thời lượng và công cụ. Đọc mô tả để quyết định quy trình có phù hợp với mục tiêu của bạn không."
+          ]
+        },
+        {
+          "title": "Thực hiện và kiểm tra",
+          "paragraphs": [
+            "Bắt đầu workflow, đọc hướng dẫn của bước hiện tại và tự thực hiện trong môi trường làm việc của bạn. Đánh dấu checklist bắt buộc và xác nhận checkpoint sau khi kiểm tra kết quả.",
+            "Bạn có thể xem trước các bước trên sơ đồ mà không thay đổi tiến độ. Khi đổi lựa chọn ở một nhánh đã qua, xác nhận để bỏ tiến độ phía sau điểm rẽ."
+          ]
+        },
+        {
+          "title": "Lưu tiến độ",
+          "paragraphs": [
+            "Watlas lưu tiến độ trong bộ nhớ của trình duyệt này. Không có tài khoản hoặc đồng bộ thiết bị. Xóa dữ liệu trang hoặc dùng chế độ riêng tư có thể làm mất tiến độ."
+          ]
+        },
+        {
+          "title": "Duyệt bộ sưu tập và sử dụng kết quả",
+          "paragraphs": [
+            "Mỗi bộ sưu tập nhóm các workflow cùng mục tiêu. Không bắt buộc hoàn thành theo thứ tự; chọn quy trình dựa trên kiến thức và công cụ bạn đã có.",
+            "Trước khi sử dụng prompt hoặc ví dụ, thay dữ liệu minh họa bằng thông tin đã được phép dùng và tự kiểm chứng kết quả. Watlas không gửi dữ liệu hoặc tự thực thi tác vụ."
+          ]
+        }
+      ]
+    }
+  ]
+}

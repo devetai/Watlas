@@ -1,0 +1,21 @@
+## So sánh có kiểm soát
+
+Khóa prompt ứng viên trước khi mở bộ giữ lại. Chạy prompt gốc và ứng viên với cùng mô hình, cấu hình, thứ tự ca và số lần lặp. Nếu hệ thống có biến thiên ngẫu nhiên, chạy lặp tối thiểu hai lần và ghi kết quả từng lần; đừng chỉ chọn lần đẹp nhất.
+
+- Điểm đúng nhãn = số lần đúng chia tổng số lần kiểm thử.
+- Đánh dấu riêng lỗi không có căn cứ, lỗi định dạng và lỗi nghiêm trọng đã quy định ban đầu.
+- Ghi chi phí hoặc thời gian nếu có số đo; không suy đoán dựa trên độ dài prompt.
+
+Ví dụ tổng hợp giả lập 10 ca: baseline 6 đúng, ứng viên 9 đúng, không lỗi nghiêm trọng. Đó là căn cứ chọn ứng viên nếu các tiêu chí khác cũng đạt. Nếu ứng viên không đạt, giữ prompt gốc hoặc không sử dụng cả hai nếu có rủi ro nghiêm trọng.
+
+<Warning>
+
+Không sửa ứng viên dựa trên bộ giữ lại rồi tiếp tục coi bộ đó là độc lập. Nếu cần cải thiện lại, đưa các lỗi vừa thấy vào tập phát triển và soạn một bộ giữ lại mới.
+
+</Warning>
+
+<ExpectedOutput>
+
+Bảng so sánh từng ca, điểm tổng hợp, các lỗi nghiêm trọng và quyết định dùng hay không dùng ứng viên. Chỉ xác nhận checkpoint khi có bằng chứng, kể cả quyết định không triển khai.
+
+</ExpectedOutput>

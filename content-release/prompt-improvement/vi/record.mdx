@@ -1,0 +1,20 @@
+## Lưu quyết định và cách quay lại
+
+Lưu prompt được chọn cùng dữ liệu giả lập, mã phiên bản, ngày đánh giá, tiêu chí, cấu hình thử và kết quả tổng hợp. Ví dụ cấu trúc:
+
+```text
+prompt-v2
+- Nhiệm vụ: phân loại phản hồi hỗ trợ.
+- Kết quả giả lập: 9/10 đúng, 0 lỗi nghiêm trọng.
+- Giới hạn: phản hồi nhiều ngôn ngữ chưa kiểm thử.
+- Quyết định: chỉ thử nghiệm với dữ liệu đã ẩn danh.
+- Quay lại: khôi phục prompt-v1 khi có suy giảm.
+```
+
+Nếu không đạt, lưu trạng thái không triển khai và lý do. Nếu đạt, áp dụng ở phạm vi nhỏ với quyền phù hợp, giám sát ca sai và kiểm thử lại trước mỗi thay đổi prompt hoặc mô hình.
+
+<ExpectedOutput>
+
+Một prompt đã chọn có phiên bản, bằng chứng kiểm thử và hướng dẫn quay lại; hoặc biên bản không triển khai có bước cải thiện tiếp theo.
+
+</ExpectedOutput>

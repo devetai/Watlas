@@ -1,0 +1,193 @@
+{
+  "id": "automation-design",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết kế tự động hóa tác vụ AI an toàn",
+  "summary": "Lập sơ đồ quy trình lặp lại, quyết định mức tự động hóa phù hợp và thử nghiệm trên dữ liệu giả lập có kiểm soát trước khi vận hành.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "AI automation",
+    "workflow automation",
+    "tự động hóa công việc",
+    "human in the loop",
+    "dry run"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "scope",
+      "type": "action",
+      "label": "Chọn tác vụ và đo hiện trạng",
+      "contentFile": "scope.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã chọn một tác vụ lặp lại với đầu vào, đầu ra rõ",
+          "required": true
+        },
+        {
+          "id": "permission",
+          "label": "Đã xác định quyền truy cập và dữ liệu được phép",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "map-flow",
+      "type": "action",
+      "label": "Lập bản đồ dữ liệu và lỗi",
+      "contentFile": "map-flow.mdx",
+      "checklist": [
+        {
+          "id": "flow",
+          "label": "Đã ghi trigger, đầu vào, từng bước và đường xử lý lỗi",
+          "required": true
+        },
+        {
+          "id": "idempotency",
+          "label": "Đã định nghĩa khóa chống trùng và timeout",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-access",
+      "type": "decision",
+      "label": "Có thay đổi hệ thống bên ngoài?",
+      "contentFile": "choose-access.mdx",
+      "options": [
+        {
+          "id": "read-only",
+          "label": "Chỉ đọc hoặc sinh bản nháp"
+        },
+        {
+          "id": "external-write",
+          "label": "Có gửi hoặc ghi dữ liệu"
+        }
+      ]
+    },
+    {
+      "id": "read-only-plan",
+      "type": "action",
+      "label": "Thiết kế chế độ chỉ đọc",
+      "contentFile": "read-only-plan.mdx",
+      "checklist": [
+        {
+          "id": "read-only",
+          "label": "Đầu ra chỉ là bản nháp và có quy tắc kiểm tra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "approval-plan",
+      "type": "action",
+      "label": "Thiết kế bước phê duyệt",
+      "contentFile": "approval-plan.mdx",
+      "checklist": [
+        {
+          "id": "approval",
+          "label": "Đã thiết kế xác nhận của người có thẩm quyền",
+          "required": true
+        },
+        {
+          "id": "rollback",
+          "label": "Đã thiết kế biện pháp khôi phục hoặc dừng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "dry-run",
+      "type": "checkpoint",
+      "label": "Chạy thử và kiểm tra lỗi",
+      "contentFile": "dry-run.mdx",
+      "checklist": [
+        {
+          "id": "tests",
+          "label": "Đã thử thành công, dữ liệu thiếu, trùng, timeout và đầu ra mẫu sai",
+          "required": true
+        },
+        {
+          "id": "unsafe",
+          "label": "Chưa có tác động thật ngoài phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "type": "action",
+      "label": "Chuẩn bị vận hành giới hạn",
+      "contentFile": "handoff.mdx",
+      "checklist": [
+        {
+          "id": "handoff",
+          "label": "Đã ghi điều kiện dừng, người phụ trách và quy trình quay lại thủ công",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "scope"
+    },
+    {
+      "id": "edge-2",
+      "source": "scope",
+      "target": "map-flow"
+    },
+    {
+      "id": "edge-3",
+      "source": "map-flow",
+      "target": "choose-access"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-access",
+      "target": "read-only-plan",
+      "option": "read-only"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-access",
+      "target": "approval-plan",
+      "option": "external-write"
+    },
+    {
+      "id": "edge-6",
+      "source": "read-only-plan",
+      "target": "dry-run"
+    },
+    {
+      "id": "edge-7",
+      "source": "approval-plan",
+      "target": "dry-run"
+    },
+    {
+      "id": "edge-8",
+      "source": "dry-run",
+      "target": "handoff"
+    },
+    {
+      "id": "edge-9",
+      "source": "handoff",
+      "target": "end"
+    }
+  ]
+}

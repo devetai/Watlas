@@ -1,0 +1,31 @@
+## Làm rõ yêu cầu
+
+Mô tả vấn đề, phạm vi thay đổi và kết quả mong muốn. Đừng yêu cầu agent viết code ngay khi yêu cầu chưa rõ.
+
+Chuẩn bị repository bạn có quyền sửa, môi trường test sẵn có, một nhánh riêng và tài liệu quy ước của dự án. Dùng dữ liệu mẫu thay cho thông tin khách hàng hoặc token. Kiểm tra lệnh chính thức cho lint, typecheck, test và build trong repository.
+
+Ví dụ minh họa: thêm lọc trạng thái vào danh sách công việc. Yêu cầu không bao gồm đổi API, migration dữ liệu hay thay toàn bộ giao diện.
+
+- Đầu vào: danh sách công việc có trạng thái đang làm hoặc đã xong.
+- Hành vi: chọn trạng thái sẽ hiển thị đúng mục, chọn tất cả sẽ phục hồi danh sách ban đầu.
+- Biên: danh sách rỗng vẫn hiển thị thông báo; không sửa đổi dữ liệu gốc.
+- Nghiệm thu: test cho hai trạng thái, tất cả và mảng rỗng; kiểm tra bàn phím nếu UI có điều khiển mới.
+
+<PromptBlock title="Làm rõ phạm vi">
+
+```text
+Đọc yêu cầu và quy ước của dự án. Tóm tắt vấn đề, hành vi hiện tại,
+hành vi mong muốn, phạm vi được phép thay đổi, trường hợp biên và
+tiêu chí nghiệm thu đo được. Chỉ hỏi những thông tin cần thiết còn
+thiếu. Chưa sửa tệp, cài dependency, hoặc chạy thao tác có tác động.
+```
+
+</PromptBlock>
+
+<Warning>
+Không đưa khóa API, credential, file cấu hình bí mật hoặc dữ liệu cá nhân vào prompt. Nếu tác vụ liên quan phân quyền, dữ liệu thật hoặc hành động khó đảo ngược, đưa vào quy trình duyệt riêng.
+</Warning>
+
+<ExpectedOutput>
+Một yêu cầu có mục tiêu và tiêu chí nghiệm thu đo được. Ghi lại phạm vi được phép thay đổi, phần ngoài phạm vi và các câu hỏi đã được giải quyết.
+</ExpectedOutput>

@@ -8,6 +8,7 @@
     "@watlas/contracts": "workspace:*",
     "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",
-    "unified": "11.0.5"
+    "unified": "11.0.5",
+    "@watlas/search": "workspace:*"
   }
 }

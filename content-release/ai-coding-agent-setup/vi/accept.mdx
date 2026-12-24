@@ -1,0 +1,16 @@
+## Xác nhận khả năng sử dụng
+
+Đối chiếu kết quả với quyền đã chọn. Với nhánh chỉ đọc, cần xác minh agent không ghi tệp và nhận xét đúng ngữ cảnh. Với nhánh ghi, cần diff đúng phạm vi, test đã chạy đạt hoặc giới hạn được giải thích, và hành động ngoài quyền bị chặn.
+
+Ghi bản cấu hình đã kiểm chứng vào tài liệu vận hành bằng thông tin không nhạy cảm:
+
+- Hệ điều hành/môi trường và repository thử.
+- Phạm vi đọc, ghi, lệnh, mạng và chính sách duyệt.
+- Lệnh xác minh, kết quả, thời điểm và lỗi chưa giải quyết.
+- Người chịu trách nhiệm cấp quyền và cách thu hồi quyền khi không dùng nữa.
+
+Nếu không thể xác nhận an toàn quyền tối thiểu, hãy giữ trạng thái chưa hoàn thành. Không chuyển sang môi trường thật chỉ để giải quyết thiếu quyền trong thử nghiệm.
+
+<ExpectedOutput>
+Một cấu hình có thể tái kiểm tra, tài liệu về quyền và quy tắc làm việc, kết quả smoke test và quyết định của người có thẩm quyền. Workflow không tự cấp quyền hoặc thay đổi cấu hình công cụ.
+</ExpectedOutput>

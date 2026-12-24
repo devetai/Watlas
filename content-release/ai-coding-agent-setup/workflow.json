@@ -1,0 +1,188 @@
+{
+  "id": "ai-coding-agent-setup",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết lập AI Coding Agent",
+  "summary": "Chuẩn bị môi trường thử nghiệm, quy tắc làm việc và quyền tối thiểu để AI hỗ trợ coding mà không tự ý thay đổi dự án.",
+  "domain": "development",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "ai coding agent",
+    "setup agent",
+    "agent workflow",
+    "quyền tối thiểu",
+    "sandbox"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inventory",
+      "type": "action",
+      "label": "Khảo sát dự án",
+      "contentFile": "inventory.mdx",
+      "checklist": [
+        {
+          "id": "clean",
+          "label": "Đã xác định nhánh và trạng thái làm việc",
+          "required": true
+        },
+        {
+          "id": "checks",
+          "label": "Đã xác định lệnh kiểm thử chính thức",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "action",
+      "label": "Đặt quy tắc",
+      "contentFile": "policy.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã giới hạn phạm vi tệp được đọc và sửa",
+          "required": true
+        },
+        {
+          "id": "secrets",
+          "label": "Đã loại dữ liệu nhạy cảm khỏi ngữ cảnh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "decision",
+      "label": "Chọn quyền?",
+      "contentFile": "access.mdx",
+      "options": [
+        {
+          "id": "readonly",
+          "label": "Chỉ đọc"
+        },
+        {
+          "id": "bounded",
+          "label": "Sửa có giới hạn"
+        }
+      ]
+    },
+    {
+      "id": "readonly",
+      "type": "action",
+      "label": "Thiết lập chỉ đọc",
+      "contentFile": "readonly.mdx",
+      "checklist": [
+        {
+          "id": "no-write",
+          "label": "Đã kiểm tra agent không có quyền ghi hoặc chạy lệnh ngoài phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "bounded",
+      "type": "action",
+      "label": "Giới hạn ghi",
+      "contentFile": "bounded.mdx",
+      "checklist": [
+        {
+          "id": "isolation",
+          "label": "Đã tạo môi trường thử nghiệm cô lập",
+          "required": true
+        },
+        {
+          "id": "approval",
+          "label": "Đã bật cơ chế xin duyệt tác vụ có tác động",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "smoke",
+      "type": "action",
+      "label": "Thử tác vụ nhỏ",
+      "contentFile": "smoke.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Đã so sánh kết quả với tiêu chí và trạng thái ban đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "type": "checkpoint",
+      "label": "Xác nhận cấu hình",
+      "contentFile": "accept.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã ghi rõ quyền thực tế và những hạn chế chưa giải quyết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inventory"
+    },
+    {
+      "id": "edge-2",
+      "source": "inventory",
+      "target": "policy"
+    },
+    {
+      "id": "edge-3",
+      "source": "policy",
+      "target": "access"
+    },
+    {
+      "id": "edge-4",
+      "source": "access",
+      "target": "readonly",
+      "option": "readonly"
+    },
+    {
+      "id": "edge-5",
+      "source": "access",
+      "target": "bounded",
+      "option": "bounded"
+    },
+    {
+      "id": "edge-6",
+      "source": "readonly",
+      "target": "smoke"
+    },
+    {
+      "id": "edge-7",
+      "source": "bounded",
+      "target": "smoke"
+    },
+    {
+      "id": "edge-8",
+      "source": "smoke",
+      "target": "accept"
+    },
+    {
+      "id": "edge-9",
+      "source": "accept",
+      "target": "end"
+    }
+  ]
+}

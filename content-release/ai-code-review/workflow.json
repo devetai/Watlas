@@ -1,0 +1,183 @@
+{
+  "id": "ai-code-review",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Review mã nguồn với AI",
+  "summary": "Dùng AI để hỗ trợ thu hẹp phạm vi review, phát hiện lỗi có bằng chứng, kiểm thử hồi quy và đưa ra quyết định của con người trước khi merge.",
+  "domain": "development",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "ai code review",
+    "pull request review",
+    "review diff",
+    "đánh giá mã nguồn",
+    "code audit"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "context",
+      "type": "action",
+      "label": "Xác định phạm vi",
+      "contentFile": "context.mdx",
+      "checklist": [
+        {
+          "id": "base",
+          "label": "Đã ghi base, head và tiêu chí nghiệm thu",
+          "required": true
+        },
+        {
+          "id": "safe",
+          "label": "Đã lọc thông tin nhạy cảm khỏi ngữ cảnh gửi AI",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "triage",
+      "type": "action",
+      "label": "Đọc diff và rủi ro",
+      "contentFile": "triage.mdx",
+      "checklist": [
+        {
+          "id": "impact",
+          "label": "Đã xác định các bề mặt hành vi bị ảnh hưởng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "type": "decision",
+      "label": "Mức rủi ro?",
+      "contentFile": "risk.mdx",
+      "options": [
+        {
+          "id": "normal",
+          "label": "Thông thường"
+        },
+        {
+          "id": "sensitive",
+          "label": "Nhạy cảm"
+        }
+      ]
+    },
+    {
+      "id": "targeted",
+      "type": "action",
+      "label": "Review trọng tâm",
+      "contentFile": "targeted.mdx",
+      "checklist": [
+        {
+          "id": "findings",
+          "label": "Đã đối chiếu nhận xét với dòng mã và tình huống tái hiện",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "deep",
+      "type": "action",
+      "label": "Review mở rộng",
+      "contentFile": "deep.mdx",
+      "checklist": [
+        {
+          "id": "expert",
+          "label": "Đã yêu cầu reviewer chuyên trách khi cần",
+          "required": true
+        },
+        {
+          "id": "boundaries",
+          "label": "Đã kiểm tra ranh giới dữ liệu và quyền",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "action",
+      "label": "Kiểm thử có bằng chứng",
+      "contentFile": "verify.mdx",
+      "checklist": [
+        {
+          "id": "tested",
+          "label": "Đã ghi kết quả kiểm thử thực tế và phần chưa chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "type": "checkpoint",
+      "label": "Kết luận review",
+      "contentFile": "verdict.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi verdict và người chịu trách nhiệm duyệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "context"
+    },
+    {
+      "id": "edge-2",
+      "source": "context",
+      "target": "triage"
+    },
+    {
+      "id": "edge-3",
+      "source": "triage",
+      "target": "risk"
+    },
+    {
+      "id": "edge-4",
+      "source": "risk",
+      "target": "targeted",
+      "option": "normal"
+    },
+    {
+      "id": "edge-5",
+      "source": "risk",
+      "target": "deep",
+      "option": "sensitive"
+    },
+    {
+      "id": "edge-6",
+      "source": "targeted",
+      "target": "verify"
+    },
+    {
+      "id": "edge-7",
+      "source": "deep",
+      "target": "verify"
+    },
+    {
+      "id": "edge-8",
+      "source": "verify",
+      "target": "verdict"
+    },
+    {
+      "id": "edge-9",
+      "source": "verdict",
+      "target": "end"
+    }
+  ]
+}

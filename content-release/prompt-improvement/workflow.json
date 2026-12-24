@@ -1,0 +1,188 @@
+{
+  "id": "prompt-improvement",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Cải thiện prompt bằng bộ kiểm thử",
+  "summary": "Biến prompt trả lời thất thường thành phiên bản có mục tiêu rõ, tiêu chí đo được và bằng chứng kiểm thử để quyết định có sử dụng hay không.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "prompt engineering",
+    "prompt optimization",
+    "cải thiện câu lệnh",
+    "prompt evaluation",
+    "few shot"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-objective",
+      "type": "action",
+      "label": "Xác định mục tiêu và chuẩn đầu ra",
+      "contentFile": "define-objective.mdx",
+      "checklist": [
+        {
+          "id": "objective",
+          "label": "Đã xác định đầu vào, đầu ra và tiêu chí chấp nhận",
+          "required": true
+        },
+        {
+          "id": "privacy",
+          "label": "Bộ ví dụ không chứa dữ liệu riêng tư hoặc bí mật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "type": "action",
+      "label": "Lập bộ mẫu và ghi baseline",
+      "contentFile": "baseline.mdx",
+      "checklist": [
+        {
+          "id": "samples",
+          "label": "Đã chuẩn bị ca thường, ca biên và ca thiếu thông tin",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Đã lưu kết quả prompt gốc cùng cấu hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-technique",
+      "type": "decision",
+      "label": "Chọn cách cải thiện",
+      "contentFile": "choose-technique.mdx",
+      "options": [
+        {
+          "id": "structure",
+          "label": "Chuẩn hóa cấu trúc"
+        },
+        {
+          "id": "examples",
+          "label": "Bổ sung ví dụ"
+        }
+      ]
+    },
+    {
+      "id": "structured-prompt",
+      "type": "action",
+      "label": "Viết prompt có cấu trúc",
+      "contentFile": "structured-prompt.mdx",
+      "checklist": [
+        {
+          "id": "constraints",
+          "label": "Đã mô tả ràng buộc, dữ kiện và định dạng đầu ra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "example-prompt",
+      "type": "action",
+      "label": "Thêm ví dụ vào prompt",
+      "contentFile": "example-prompt.mdx",
+      "checklist": [
+        {
+          "id": "examples",
+          "label": "Ví dụ minh họa đúng tiêu chí và không lẫn bộ kiểm thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "type": "checkpoint",
+      "label": "So sánh trên bộ kiểm thử độc lập",
+      "contentFile": "evaluate.mdx",
+      "checklist": [
+        {
+          "id": "paired-tests",
+          "label": "Đã chạy cả hai phiên bản trên cùng bộ kiểm thử giữ lại",
+          "required": true
+        },
+        {
+          "id": "score",
+          "label": "Đã ghi điểm, lỗi nghiêm trọng và quyết định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "type": "action",
+      "label": "Ghi lại phiên bản và cách sử dụng",
+      "contentFile": "record.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu phiên bản được chọn, giới hạn và cách quay lại prompt gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-objective"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-objective",
+      "target": "baseline"
+    },
+    {
+      "id": "edge-3",
+      "source": "baseline",
+      "target": "choose-technique"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-technique",
+      "target": "structured-prompt",
+      "option": "structure"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-technique",
+      "target": "example-prompt",
+      "option": "examples"
+    },
+    {
+      "id": "edge-6",
+      "source": "structured-prompt",
+      "target": "evaluate"
+    },
+    {
+      "id": "edge-7",
+      "source": "example-prompt",
+      "target": "evaluate"
+    },
+    {
+      "id": "edge-8",
+      "source": "evaluate",
+      "target": "record"
+    },
+    {
+      "id": "edge-9",
+      "source": "record",
+      "target": "end"
+    }
+  ]
+}

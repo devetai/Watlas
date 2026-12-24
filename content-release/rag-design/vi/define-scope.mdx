@@ -1,0 +1,19 @@
+## Xác định câu hỏi nào RAG phải trả lời
+
+RAG kết hợp truy xuất tài liệu với mô hình ngôn ngữ để tạo câu trả lời dựa trên nguồn. Bắt đầu với 5–10 tài liệu ngắn được phép sử dụng, công cụ tìm kiếm từ khóa hoặc vector và mô hình ngôn ngữ được phê duyệt nếu bạn muốn chạy phần sinh câu trả lời. Có thể kiểm thử logic bằng đánh giá thủ công trước.
+
+Ví dụ bộ câu hỏi cho cẩm nang nhóm giả lập: "Ai duyệt yêu cầu nghỉ phép?", "Thời hạn giữ bản nháp là bao lâu?". Chỉ trả lời từ chính sách đã đưa vào corpus, không suy đoán theo thông lệ chung.
+
+Đặt tiêu chí trước khi xây dựng: tối thiểu 8/10 câu hỏi có đáp án tìm được đoạn nguồn trong top 3; từ chối đúng 5/5 câu không có nguồn; không tiết lộ tài liệu ngoài quyền. Tách câu hỏi phát triển và bộ giữ lại.
+
+<Warning>
+
+Không nạp tài liệu bí mật vào dịch vụ bên ngoài nếu chưa được phép. Xác định quyền đọc theo người dùng và nguồn; không giả định việc truy xuất tài liệu đồng nghĩa được quyền cung cấp nội dung.
+
+</Warning>
+
+<ExpectedOutput>
+
+Danh sách câu hỏi, phạm vi corpus, quyền truy cập, bộ tiêu chí và bộ câu hỏi giữ lại độc lập.
+
+</ExpectedOutput>

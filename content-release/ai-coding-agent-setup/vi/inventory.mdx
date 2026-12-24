@@ -1,0 +1,21 @@
+## Chụp lại trạng thái ban đầu
+
+Cần một repository được phép truy cập và một môi trường thử nghiệm không chứa dữ liệu thật. Chọn một việc nhỏ làm bài kiểm tra cấu hình, chẳng hạn đọc cách chạy test hoặc bổ sung unit test cho hàm thuần đã có.
+
+Tự kiểm tra repository trước khi đưa nó cho agent. Với dự án dùng Git, các lệnh đọc sau giúp ghi nhận trạng thái:
+
+```sh
+git status --short
+git branch --show-current
+git log -1 --oneline
+git diff --stat
+git diff --cached --stat
+```
+
+Đọc README và quy tắc đóng góp hoặc hướng dẫn dành cho agent. Kiểm tra manifest, CI và tài liệu để xác minh lệnh lint, test, build; không đoán lệnh dựa trên tên framework.
+
+Nếu working tree có thay đổi chưa commit, ghi nhận chúng và bảo vệ tệp người dùng đang sửa. Dùng bản sao thử nghiệm riêng nếu chưa rõ cách cô lập. Không đặt lại hay dọn working tree để tạo trạng thái sạch.
+
+<ExpectedOutput>
+Một bản ghi nhánh, commit gốc, danh sách thay đổi đang có, lệnh quality gate của dự án và một tác vụ thử nhỏ có tiêu chí đo được.
+</ExpectedOutput>

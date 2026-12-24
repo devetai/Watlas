@@ -1,0 +1,21 @@
+## Chọn việc nhỏ có thể đo được
+
+Chuẩn bị một mô tả tác vụ, một vài bản ghi giả lập và công cụ tự động hóa hoặc môi trường thử nghiệm cục bộ. Chọn tác vụ làm lặp thường xuyên, không bắt đầu với quy trình xử lý tiền, cấp quyền, xóa dữ liệu hoặc quyết định có rủi ro cao.
+
+Ví dụ: mỗi tuần tổng hợp phản hồi kỹ thuật thành bản nháp cho nhóm. Đầu vào là danh sách phản hồi đã lọc thông tin nhạy cảm, đầu ra là bản nháp gồm chủ đề, số phản hồi và liên kết nội bộ do người dùng kiểm tra.
+
+- Đo thời gian xử lý thủ công trên một tập giả lập.
+- Ghi việc nào cần suy luận và việc nào chỉ cần quy tắc tuyến tính.
+- Định nghĩa thành công: không bỏ sót bản ghi, tổng số khớp, không gửi bản nháp tự động.
+
+<Warning>
+
+Dữ liệu công ty chỉ được dùng khi có quyền phù hợp. Không đưa token, mật khẩu, thông tin khách hàng vào prompt hoặc nhật ký. Dùng dữ liệu giả lập trong toàn bộ lần chạy thử.
+
+</Warning>
+
+<ExpectedOutput>
+
+Một phiếu phạm vi có chủ sở hữu, tần suất, nguồn vào được phép, đầu ra, số đo thủ công và tiêu chí đạt.
+
+</ExpectedOutput>

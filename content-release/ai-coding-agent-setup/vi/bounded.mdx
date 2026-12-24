@@ -1,0 +1,16 @@
+## Thiết lập vùng ghi thử nghiệm
+
+Tạo bản sao cô lập, ưu tiên môi trường dùng một lần không có credential và dữ liệu thật. Nếu dùng Git, tạo nhánh thử trong bản sao sau khi đã ghi nhận commit gốc; tránh ảnh hưởng working tree đang sử dụng.
+
+- Chỉ cho phép sửa các thư mục mã và test liên quan. Không cấp quyền quản trị hệ thống hoặc thông tin để truy cập remote.
+- Giới hạn lệnh theo các quality gate đã kiểm tra trong manifest/CI. Lệnh không nằm trong danh sách phải được duyệt riêng.
+- Chặn truy cập mạng khi không cần. Cài dependency, sửa cấu hình quyền, migration và các thao tác phá hủy phải có quy trình phê duyệt riêng.
+- Kiểm tra các file hoặc thư mục bên ngoài vùng cho phép không thể bị sửa trong môi trường thử. Không thử trên máy hoặc hệ thống thật.
+
+<Tip>
+Nhánh Git hỗ trợ review và hoàn tác nhưng không phải sandbox. Tiến trình có quyền ghi rộng vẫn có thể sửa file ngoài repository.
+</Tip>
+
+<ExpectedOutput>
+Môi trường thử cho phép tạo một diff nhỏ và chạy lệnh kiểm thử đã duyệt; các thao tác ghi ngoài vùng, hành động cần duyệt và dữ liệu nhạy cảm vẫn được kiểm soát.
+</ExpectedOutput>

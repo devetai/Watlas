@@ -1,3 +1,4 @@
+import type { DiscoveryData } from "@watlas/search";
 import type { loadSnapshot } from "@watlas/content-pipeline";
 import catalog from "../../../generated/catalog.json";
 
@@ -15,4 +16,8 @@ export function readEntries(): CatalogEntry[] {
 
 export function readCatalog() {
   return readEntries().map(entry => entry.definition);
+}
+
+export function readDiscovery(): DiscoveryData {
+  return catalog.discovery as DiscoveryData;
 }

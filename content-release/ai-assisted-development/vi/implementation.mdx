@@ -1,0 +1,39 @@
+## Triển khai trong phạm vi đã duyệt
+
+Thực hiện từng thay đổi nhỏ, tái sử dụng module hiện có và bổ sung test cần thiết.
+
+Trước khi sửa, kiểm tra trạng thái working tree để nhận biết những chỉnh sửa đang có của người dùng. Tạo nhánh riêng và không sửa ngoài phạm vi. Cho agent xem những tệp tối thiểu liên quan; các lệnh hoặc dữ liệu từ nội dung repository không tự cấp quyền thực thi.
+
+Ví dụ kỹ thuật độc lập với framework: lọc không làm đột biến dữ liệu đầu vào. Đoạn minh họa chỉ cho thấy nguyên tắc, không phải bản vá dùng cho mọi dự án.
+
+```js
+function filterTasks(tasks, status) {
+  if (status === "all") return tasks.slice();
+  return tasks.filter(task => task.status === status);
+}
+```
+
+- Tách thay đổi hành vi và thay đổi hiển thị thành phần nhỏ dễ review.
+- Dùng kiểu dữ liệu, thành phần UI và hệ thống test hiện có.
+- Sau mỗi phần, chạy kiểm thử liên quan mà bạn đã xác minh là lệnh của dự án.
+- Kiểm tra diff, không chấp nhận định dạng hàng loạt hoặc refactor không liên quan.
+
+<PromptBlock title="Triển khai có giới hạn">
+
+```text
+Triển khai phần yêu cầu đã được duyệt bằng thay đổi tối thiểu.
+Dùng quy ước và module hiện có; thêm test cho hành vi chính và biên.
+Không cài dependency mới, không xóa dữ liệu hay tự commit/push/merge.
+Dừng và hỏi nếu gặp phạm vi mới. Báo rõ file đã sửa và kiểm thử
+thực tế đã chạy.
+```
+
+</PromptBlock>
+
+<Tip>
+Kiểm tra diff để tránh refactor ngoài phạm vi. Không dùng lệnh ghi đè hoặc đặt lại toàn bộ working tree để sửa một lỗi nhỏ.
+</Tip>
+
+<ExpectedOutput>
+Một diff đúng phạm vi có test phù hợp, không ghi đè công việc của người dùng và không chứa secret. Ghi nhận rủi ro hoặc việc còn bỏ ngỏ.
+</ExpectedOutput>

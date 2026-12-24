@@ -1,0 +1,202 @@
+{
+  "id": "build-in-public-video",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Sản xuất video Build in Public",
+  "summary": "Chuyển một cột mốc dự án thành video ngắn có câu chuyện, hình ảnh minh họa an toàn và phụ đề dễ đọc.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "build in public",
+    "video nhật ký dự án",
+    "devlog",
+    "behind the scenes",
+    "video kỹ thuật",
+    "quay màn hình"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "brief",
+      "type": "action",
+      "label": "Chọn cột mốc và thông điệp",
+      "contentFile": "brief.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Thông điệp mô tả đúng cột mốc và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "script",
+      "type": "action",
+      "label": "Viết kịch bản ngắn",
+      "contentFile": "script.mdx",
+      "checklist": [
+        {
+          "id": "script",
+          "label": "Đã có lời mở, diễn biến, kết quả và lời kết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "shot-list",
+      "type": "action",
+      "label": "Lập danh sách cảnh",
+      "contentFile": "shot-list.mdx",
+      "checklist": [
+        {
+          "id": "shots",
+          "label": "Đã có danh sách cảnh, thời lượng và phương án minh họa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "capture-choice",
+      "type": "decision",
+      "label": "Có thể ghi hình dự án thật không?",
+      "contentFile": "capture-choice.mdx",
+      "options": [
+        {
+          "id": "safe",
+          "label": "Có, dùng môi trường đã làm sạch"
+        },
+        {
+          "id": "synthetic",
+          "label": "Không, dùng ví dụ minh họa tự tạo"
+        }
+      ]
+    },
+    {
+      "id": "safe-record",
+      "type": "action",
+      "label": "Quay bản trình diễn an toàn",
+      "contentFile": "safe-record.mdx",
+      "checklist": [
+        {
+          "id": "screen",
+          "label": "Đã kiểm tra từng cảnh không chứa bí mật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "synthetic-record",
+      "type": "action",
+      "label": "Tạo cảnh minh họa thay thế",
+      "contentFile": "synthetic-record.mdx",
+      "checklist": [
+        {
+          "id": "synthetic",
+          "label": "Đã ghi rõ cảnh mô phỏng và không giả mạo kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "type": "action",
+      "label": "Dựng video và phụ đề",
+      "contentFile": "edit.mdx",
+      "checklist": [
+        {
+          "id": "captions",
+          "label": "Đã kiểm tra phụ đề và âm lượng thoại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "checkpoint",
+      "label": "Kiểm tra bản xuất",
+      "contentFile": "review.mdx",
+      "checklist": [
+        {
+          "id": "accuracy",
+          "label": "Đã xác minh tuyên bố và nhãn minh họa",
+          "required": true
+        },
+        {
+          "id": "rights",
+          "label": "Đã kiểm tra quyền sử dụng và đồng ý",
+          "required": true
+        },
+        {
+          "id": "playback",
+          "label": "Đã xem lại toàn bộ bản xuất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "brief"
+    },
+    {
+      "id": "edge-2",
+      "source": "brief",
+      "target": "script"
+    },
+    {
+      "id": "edge-3",
+      "source": "script",
+      "target": "shot-list"
+    },
+    {
+      "id": "edge-4",
+      "source": "shot-list",
+      "target": "capture-choice"
+    },
+    {
+      "id": "edge-5",
+      "source": "capture-choice",
+      "target": "safe-record",
+      "option": "safe"
+    },
+    {
+      "id": "edge-6",
+      "source": "capture-choice",
+      "target": "synthetic-record",
+      "option": "synthetic"
+    },
+    {
+      "id": "edge-7",
+      "source": "safe-record",
+      "target": "edit"
+    },
+    {
+      "id": "edge-8",
+      "source": "synthetic-record",
+      "target": "edit"
+    },
+    {
+      "id": "edge-9",
+      "source": "edit",
+      "target": "review"
+    },
+    {
+      "id": "edge-10",
+      "source": "review",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+## Xác định chủ đề
+
+Chọn đối tượng đọc và một câu hỏi kỹ thuật cần giải quyết. Trước khi viết, cần có một vấn đề đã trải nghiệm hoặc có thể kiểm tra, một môi trường thử nghiệm an toàn và thời gian tái hiện ví dụ. Không cần có sẵn một bài viết hoàn chỉnh.
+
+- Viết một câu về người đọc: họ biết gì, đang gặp trở ngại gì và có thể làm được gì sau khi đọc.
+- Thu hẹp chủ đề thành một câu hỏi. Ví dụ: thay vì “Kiểm thử phần mềm”, chọn “Làm sao kiểm thử hàm tính tổng khi đầu vào rỗng?”.
+- Ghi lại môi trường và dữ liệu đầu vào đã dùng. Chọn một ví dụ nhỏ, không phụ thuộc dự án nội bộ, có thể chạy lại.
+- Lập dàn ý gồm vấn đề, cách làm, ví dụ, kết quả quan sát và giới hạn. Xác định phần nào là kinh nghiệm cá nhân, phần nào có thể kiểm chứng.
+
+<PromptBlock title="Phản biện dàn ý">
+
+```text
+Bạn là biên tập viên kỹ thuật. Đối tượng là lập trình viên biết JavaScript cơ bản.
+Chủ đề: kiểm thử hàm tính tổng khi đầu vào là mảng rỗng.
+Hãy đề xuất dàn ý ngắn theo thứ tự vấn đề, ví dụ, kết quả mong đợi, cách kiểm tra và những trường hợp không thuộc phạm vi.
+Chỉ ra các khẳng định cần kiểm chứng; không tự tạo số liệu hoặc nguồn.
+```
+
+</PromptBlock>
+
+<Tip>
+Dùng AI để hỏi và phản biện; người viết chịu trách nhiệm kiểm tra thông tin, ví dụ và cách diễn đạt. Không đưa code công ty, khóa truy cập, hoặc dữ liệu khách hàng vào prompt.
+</Tip>
+
+<ExpectedOutput>
+Dàn ý gồm một câu hỏi, đối tượng, 4–6 mục nội dung, ví dụ dự kiến và tiêu chí xác minh; đủ rõ để người viết biết phần nào cần tự kiểm tra trước khi viết.
+</ExpectedOutput>

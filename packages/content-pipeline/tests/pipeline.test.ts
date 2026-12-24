@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdtempSync, realpathSync, rmSync, symlinkSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { fixtureRoot, loadCatalog, loadSnapshot, serializeCatalog } from "../src/index";
+import { fixtureRoot, loadCatalog, loadSnapshot, serializeCatalog, loadRelease, releaseRoot } from "../src/index";
 import { parseRestricted } from "../src/restricted";
 import snapshot from "../snapshot.json" with { type: "json" };
 
@@ -20,10 +20,11 @@ afterEach(() => {
 
 const path = "technical-blog/vi/draft.mdx";
 it("builds a stable reviewed catalog with normalized component data", () => {
-  expect(loadCatalog().map(w => w.id)).toEqual(["ai-assisted-development", "technical-blog"]);
+  expect(loadSnapshot().map(w => w.definition.id)).toEqual(["ai-assisted-development", "technical-blog"]);
+  expect(loadCatalog()).toHaveLength(9);
   const serialized = serializeCatalog();
   expect(serialized).toEqual(serializeCatalog());
-  expect(JSON.parse(serialized).workflows[1].content.draft).toContainEqual(
+  expect(JSON.parse(serialized).workflows.find((entry: { definition: { id: string } }) => entry.definition.id === "technical-blog").content.draft).toContainEqual(
     expect.objectContaining({ type: "component", name: "ExpectedOutput" }),
   );
 });
@@ -70,4 +71,26 @@ it("preserves code literally and supports local and HTTPS links", () => {
       expect.objectContaining({ url: "/vi" }),
       expect.objectContaining({ url: "https://example.org/" }),
     ]));
+});
+
+it("validates all three domains and curated collections from the reviewed revision", () => {
+  const data = loadRelease();
+  expect(data.sourceRevision).toMatch(/^[a-f0-9]{40}$/);
+  expect(data.workflows).toHaveLength(9);
+  for (const domain of ["ai","development","content-creation"]) {
+    expect(data.workflows.filter(entry => entry.definition.domain === domain)).toHaveLength(3);
+  }
+  expect(data.discovery.collections.map(c => c.workflowIds.length)).toEqual([3,3,3]);
+  expect(new Set(data.discovery.collections.flatMap(c => c.workflowIds)).size).toBe(9);
+  expect(data.discovery.workflows.every(w => w.prerequisites.length && w.outputs.length)).toBe(true);
+});
+it("rejects a changed release metadata file before parsing", () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "watlas-release-"));
+  temporary.push(dir);
+  cpSync(releaseRoot,dir,{recursive:true});
+  appendFileSync(join(dir,"discovery.json")," ");
+  expect(() => loadRelease(dir)).toThrow(/digest/);
+});
+it("rejects invalid reviewed revision", () => {
+  expect(() => loadRelease(releaseRoot,{sourceRevision:"main",files:{}})).toThrow(/revision/);
 });

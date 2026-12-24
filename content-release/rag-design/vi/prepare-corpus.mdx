@@ -1,0 +1,30 @@
+## Chuẩn hóa nguồn thành các đoạn có thể truy vết
+
+Chỉ dùng tài liệu giả lập hoặc đã được phép. Loại bản trùng, xác định phiên bản đang có hiệu lực và chia theo tiêu đề/đoạn văn để không cắt mất điều kiện quan trọng.
+
+Ví dụ định dạng bản ghi đoạn:
+
+```json
+{
+  "chunk_id": "policy-draft-01",
+  "source_id": "draft-policy",
+  "revision": "2026-12",
+  "section": "Thời hạn giữ bản nháp",
+  "access_group": "team",
+  "text": "Bản nháp nội bộ được giữ 30 ngày."
+}
+```
+
+Tạo một tài liệu khác giả lập quyền hạn chế và không cho tài khoản thử nghiệm truy xuất. Không đưa tài liệu chưa được phép vào chỉ mục chung. Dùng mã nguồn ổn định để ánh xạ câu trả lời về đúng phiên bản.
+
+<Tip>
+
+Độ dài đoạn phù hợp phụ thuộc loại tài liệu. Bắt đầu từ đoạn theo mục lục, ghi thử nghiệm về kích thước và vùng chồng lấn thay vì áp dụng một số token cố định cho mọi loại dữ liệu.
+
+</Tip>
+
+<ExpectedOutput>
+
+Corpus bản ghi đã gắn source_id, chunk_id, phiên bản và quyền, kèm danh sách tài liệu đã loại và lý do.
+
+</ExpectedOutput>

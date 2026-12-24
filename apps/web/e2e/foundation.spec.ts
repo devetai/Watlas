@@ -4,16 +4,16 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện workflow mẫu");
-  await expect(page.locator(".entry")).toHaveCount(2);
-  await page.getByRole("link", { name: /AI Coding Agent/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện workflow");
+  await expect(page.locator(".entry")).toHaveCount(9);
+  await page.locator(".entry[href='/vi/workflows/ai-assisted-development/']").click();
   await expect(page.locator("noscript p")).toBeVisible();
   await expect(page.locator("noscript p")).toContainText("Bật JavaScript để thực hiện workflow tương tác.");
   await expect(page.getByText("Đơn giản → Triển khai")).toBeVisible();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
-  await page.getByRole("link", { name: /Thư viện workflow mẫu/ }).click();
+  await page.getByRole("link", { name: /Thư viện workflow/ }).click();
   await page.getByRole("link", { name: /Technical Blog/ }).click();
-  await expect(page.getByText("Viết bản nháp")).toBeVisible();
+  await expect(page.getByText("Viết bản nháp", { exact: true })).toBeVisible();
   await page.close();
 });
 

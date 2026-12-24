@@ -1,0 +1,23 @@
+## Biến tác vụ thành các bước xác định được
+
+Vẽ hoặc ghi lần lượt: nhận đầu vào, kiểm tra dữ liệu, lọc trường nhạy cảm, phân nhóm, tạo bản nháp, kiểm tra tổng, bàn giao. Tách bước AI khỏi phần kiểm tra bằng quy tắc; không để mô hình tự quyết định đích nhận hoặc quyền truy cập.
+
+Ví dụ hợp đồng đầu vào giả lập:
+
+```json
+{
+  "run_id": "week-2026-51",
+  "items": [
+    {"id": "r01", "text": "Nút Xuất không phản hồi"},
+    {"id": "r02", "text": "Cần thêm bộ lọc ngày"}
+  ]
+}
+```
+
+Đặt khóa chống trùng theo nguồn và kỳ tổng hợp. Quy định mỗi đầu vào chỉ thuộc một lần xử lý thành công; nếu thử lại, kiểm tra khóa trước khi sinh bản nháp thứ hai. Đặt timeout hữu hạn, tối đa hai lần thử lại cho lỗi tạm thời. Dữ liệu sai kiểu hoặc thiếu trường bắt buộc được giữ riêng để người phụ trách xử lý.
+
+<ExpectedOutput>
+
+Bản đồ trigger, từng bước, dữ liệu đầu ra từng bước, khóa chống trùng, timeout và đường đi khi lỗi.
+
+</ExpectedOutput>

@@ -30,11 +30,12 @@ test("global search lazy-loads index, matches VI without accents and navigates",
 
 test("Explore keyword and domain filters intersect and preserve URL across reload and history", async ({ page }) => {
   await page.goto(explore);
-  await expect(page.locator(".entry")).toHaveCount(2);
+  await expect(page.locator(".entry")).toHaveCount(9);
   const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
   const domain = page.getByRole("combobox", { name: "Lĩnh vực" });
   const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
   await domain.selectOption("development");
+  await page.getByRole("combobox", { name: "Mục đích" }).selectOption("implement");
   await keyword.fill("kiem thu");
   await apply.click();
   await expect(page).toHaveURL(/\/vi\/explore\/development\//);
@@ -51,7 +52,7 @@ test("Explore keyword and domain filters intersect and preserve URL across reloa
   await expect(keyword).toHaveValue("kiem thu");
   await expect(page.locator(".entry")).toHaveCount(1);
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(2);
+  await expect(page.locator(".entry")).toHaveCount(9);
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
 });
 
@@ -70,11 +71,11 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".entry")).toHaveCount(1);
-  await expect(page.locator(".entry")).toHaveAttribute("href", ai);
+  await expect(page.locator(".entry")).toHaveCount(3);
+  await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
   await page.goto("/vi/explore/content-creation/");
-  await expect(page.locator(".entry")).toHaveCount(1);
-  await expect(page.locator(".entry")).toHaveAttribute("href", blog);
+  await expect(page.locator(".entry")).toHaveCount(3);
+  await expect(page.locator(`.entry[href="${blog}"]`)).toBeVisible();
   await page.close();
 });
 

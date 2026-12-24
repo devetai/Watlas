@@ -1,0 +1,27 @@
+## Thiết kế phê duyệt trước khi thực hiện
+
+Tại bước sinh bản nháp, kiểm tra đầu ra và chỉ hiển thị đề xuất hành động. Phiếu xác nhận phải ghi đích đến thực tế, dữ liệu sẽ gửi, phạm vi quyền, thời hạn và người phải duyệt.
+
+Ví dụ trạng thái đề xuất cho bản tổng hợp:
+
+```text
+run_id: week-2026-51
+action: chuẩn bị cập nhật bản tổng hợp tuần
+target: môi trường thử nghiệm riêng
+state: pending-review
+changes: tạo một bản nháp mới
+```
+
+Đặt bước duyệt tách biệt khỏi AI. Người duyệt kiểm tra nội dung và chọn chấp nhận hoặc từ chối; nếu bản nháp hay đích thay đổi, hủy phê duyệt cũ. Dùng tài khoản có quyền tối thiểu, kiểm tra chống trùng trước thao tác và ghi nhật ký không chứa nội dung nhạy cảm.
+
+<Warning>
+
+Không tự động hóa việc gây hậu quả khó đảo ngược chỉ vì có một nút xác nhận. Phải có quyền rõ, phương án dừng và khôi phục; nếu không, giữ ở chế độ bản nháp.
+
+</Warning>
+
+<ExpectedOutput>
+
+Một sơ đồ có cổng phê duyệt độc lập, chống trùng, quyền tối thiểu và kế hoạch dừng/khôi phục. Chưa thực hiện hành động thật.
+
+</ExpectedOutput>

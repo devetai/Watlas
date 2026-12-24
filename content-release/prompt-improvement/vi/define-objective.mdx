@@ -1,0 +1,20 @@
+## Mô tả nhiệm vụ trước khi sửa prompt
+
+Bạn cần một mô hình ngôn ngữ được phép sử dụng, một prompt đang dùng và vài đầu vào đại diện. Nếu chưa có prompt, hãy viết phiên bản đơn giản nhất rồi dùng nó làm mốc. Ví dụ trong workflow này là phân loại phản hồi hỗ trợ kỹ thuật.
+
+- Xác định đầu vào: một phản hồi tiếng Việt đã ẩn thông tin nhận dạng.
+- Xác định đầu ra: một nhãn trong tập `bug`, `feature`, `question`, `uncertain` và một câu nêu lý do dựa trên văn bản.
+- Xác định lỗi không chấp nhận: tự tạo chi tiết, tiết lộ bí mật, hoặc gán nhãn chắc chắn khi thiếu bằng chứng.
+- Đặt mục tiêu trước khi thử: ít nhất 8/10 ca kiểm thử giữ lại đúng nhãn và không có lỗi không chấp nhận.
+
+<Warning>
+
+Không gửi API key, log thật chưa lọc, dữ liệu khách hàng hoặc thông tin nội bộ vào mô hình không được phép xử lý. Hãy dùng ví dụ giả lập và kiểm tra chính sách của nơi làm việc.
+
+</Warning>
+
+<ExpectedOutput>
+
+Một phiếu tiêu chí gồm nhiệm vụ, định dạng, tập nhãn, ngưỡng đạt và lỗi phải bằng không.
+
+</ExpectedOutput>

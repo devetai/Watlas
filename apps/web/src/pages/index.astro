@@ -8,9 +8,9 @@ import DomainLinks from "../components/DomainLinks.astro";
 const { workflows, collections, guides } = readDiscovery();
 const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
 ---
-<Shell title="Thư viện workflow mẫu" summary={summary}>
+<Shell title="Thư viện workflow" summary={summary}>
   <section class="intro home-intro">
-    <h1>Thư viện <em>workflow mẫu</em></h1>
+    <h1>Thư viện <em>workflow</em></h1>
     <p>{summary}</p>
     <GlobalSearch client:load />
     <noscript><p class="discovery-note">Bật JavaScript để tìm kiếm toàn bộ thư viện. Các workflow, hướng dẫn và bộ sưu tập vẫn có thể mở trực tiếp.</p></noscript>

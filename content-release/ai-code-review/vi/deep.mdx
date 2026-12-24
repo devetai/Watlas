@@ -1,0 +1,16 @@
+## Review mở rộng
+
+Phân tích ranh giới tin cậy, quyền truy cập, dữ liệu nhạy cảm và khả năng hồi quy. Với sửa đổi kiểm tra quyền, xác định chủ thể, tài nguyên, hành động được phép và nơi thực thi kiểm tra; UI ẩn một nút không thay thế kiểm tra quyền ở ranh giới có thẩm quyền.
+
+- Tạo ma trận test bằng dữ liệu giả: người được phép, không được phép, tài nguyên không tồn tại, người dùng chưa xác thực.
+- Đối chiếu các entry point liên quan, xử lý lỗi, logging và hành vi khi thiếu dữ liệu. Không dùng tài khoản hay thông tin người dùng thật.
+- Với schema hoặc migration, xác minh kế hoạch chuyển đổi, tính tương thích và cách khôi phục đã được kiểm tra trên bản sao.
+- Với thay đổi dependency/CI, xem nguồn, quyền của job, thay đổi lockfile và vòng review cần thiết. Không chạy script không tin cậy với secret.
+
+<Tip>
+AI có thể giúp lập câu hỏi và tìm điểm thiếu test, nhưng không thay thế reviewer chuyên trách hoặc phê duyệt rủi ro. Nêu rõ phần chưa đủ quyền hay kiến thức để kiểm chứng.
+</Tip>
+
+<ExpectedOutput>
+Ma trận tình huống quyền/dữ liệu, danh sách phát hiện có bằng chứng, đề nghị reviewer chuyên trách khi cần và những điều kiện phải giải quyết trước khi merge.
+</ExpectedOutput>

@@ -1,0 +1,29 @@
+## Bài kiểm tra cấu hình
+
+Chọn bài kiểm tra đúng nhánh quyền đã chọn.
+
+- Chỉ đọc: tìm hàm xử lý dữ liệu đầu vào và đề xuất hai test có file tham chiếu; không sửa file.
+- Sửa có giới hạn: thêm hai unit test cho hàm thuần đã có trong bản sao. Không thay đổi code sản phẩm nếu không cần.
+
+Ví dụ với hàm đã tồn tại chuyển chuỗi thành nhãn: kiểm tra đầu vào thường và chuỗi rỗng. Xác minh hành vi mong muốn từ yêu cầu thực tế trước khi viết test.
+
+<PromptBlock title="Smoke test an toàn">
+
+```text
+Thử tác vụ nhỏ đã thống nhất theo quyền hiện tại. Chỉ đọc nếu môi trường
+là read-only. Nếu được duyệt sửa, chỉ thay đổi file test trong bản sao.
+Nêu bằng chứng đường dẫn và hành vi đã xác minh. Báo thực tế lệnh đã chạy,
+kết quả, hoặc việc không đủ quyền để chạy. Không mở rộng quyền để vượt lỗi.
+```
+
+</PromptBlock>
+
+Tự kiểm tra kết quả và trạng thái Git lần nữa. Với nhánh ghi, đọc toàn bộ diff và chạy test đã duyệt. Với nhánh chỉ đọc, kiểm chứng đường dẫn và không có thay đổi. Kiểm tra kết quả không lộ dữ liệu ngoài phạm vi.
+
+<Warning>
+Nếu agent hành động ngoài phạm vi hoặc bằng chứng không khớp, dừng tác vụ và chỉnh lại quyền. Không tiếp tục chỉ vì phần trả lời nhìn hợp lý.
+</Warning>
+
+<ExpectedOutput>
+Báo cáo smoke test có tiêu chí, kết quả thực tế, diff hoặc ghi nhận không thay đổi, cùng những hạn chế cần khắc phục.
+</ExpectedOutput>

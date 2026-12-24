@@ -22,7 +22,7 @@ const workflows = [
   workflow("setup", "development", "Thiết lập coding agent", 61),
 ];
 function meta(): {
-  workflows: Record<string, Pick<DiscoveryWorkflow, "topic" | "secondaryTopics" | "difficulty" | "intents" | "audiences" | "tags" | "tools" | "relatedIds">>;
+  workflows: Record<string, Pick<DiscoveryWorkflow, "topic" | "secondaryTopics" | "difficulty" | "intents" | "audiences" | "tags" | "tools" | "relatedIds" | "prerequisites" | "outputs">>;
   collections: Collection[];
   guides: Guide[];
 } {
@@ -30,19 +30,19 @@ function meta(): {
     workflows: {
       feature: {
         topic: "feature-development", secondaryTopics: [], difficulty: "intermediate",
-        intents: ["implement"], audiences: ["developer"], tags: ["testing"], tools: ["ai-coding-agent"], relatedIds: ["blog"],
+        intents: ["implement"], audiences: ["developer"], tags: ["testing"], tools: ["ai-coding-agent"], relatedIds: ["blog"], prerequisites: ["Môi trường thử"], outputs: ["Bản kiểm chứng"],
       },
       blog: {
         topic: "technical-writing", secondaryTopics: [], difficulty: "beginner",
-        intents: ["publish"], audiences: ["developer", "tech-creator"], tags: ["writing"], tools: [], relatedIds: [],
+        intents: ["publish"], audiences: ["developer", "tech-creator"], tags: ["writing"], tools: [], relatedIds: [], prerequisites: ["Môi trường thử"], outputs: ["Bản kiểm chứng"],
       },
       review: {
         topic: "code-review", secondaryTopics: ["feature-development"], difficulty: "advanced",
-        intents: ["implement"], audiences: ["developer"], tags: ["testing"], tools: ["ai-coding-agent"], relatedIds: [],
+        intents: ["implement"], audiences: ["developer"], tags: ["testing"], tools: ["ai-coding-agent"], relatedIds: [], prerequisites: ["Môi trường thử"], outputs: ["Bản kiểm chứng"],
       },
       setup: {
         topic: "agent-setup", secondaryTopics: [], difficulty: "beginner",
-        intents: ["implement"], audiences: ["developer"], tags: [], tools: ["ai-coding-agent"], relatedIds: [],
+        intents: ["implement"], audiences: ["developer"], tags: [], tools: ["ai-coding-agent"], relatedIds: [], prerequisites: ["Môi trường thử"], outputs: ["Bản kiểm chứng"],
       },
     },
     collections: [{
@@ -199,7 +199,7 @@ describe("URL facets and relevance", () => {
     expect(wf("q=code")).toEqual([]);
   });
   test("lower-priority overlaps cannot outweigh topic in related ranking", () => {
-    const source = {...data.workflows[0], relatedIds: [], intents: ["implement", "publish"], tags: ["planning", "testing", "writing", "code-review"]};
+    const source = {...data.workflows[0], relatedIds: [], prerequisites: ["Môi trường thử"], outputs: ["Bản kiểm chứng"], intents: ["implement", "publish"], tags: ["planning", "testing", "writing", "code-review"]};
     const topical = {...data.workflows[2], intents: [], tags: [], tools: []};
     const weak = {...data.workflows[3], intents: source.intents, tags: source.tags, tools: source.tools};
     expect(relatedWorkflows([source, weak, topical], source.id).map(w => w.id)).toEqual(["review", "setup"]);

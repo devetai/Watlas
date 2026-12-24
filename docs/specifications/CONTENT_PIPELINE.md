@@ -25,3 +25,12 @@ demo catalog, preserving the canonical v1 graph schema and pinned fixture hashes
 The static routes validate taxonomy, stable IDs, collection/related references and guide
 text, then serialize metadata-only Vietnamese search index. This bridge is not a public
 content contract; Phase 4 must review final metadata, content and release licensing.
+
+Phase 4: the canonical local companion repository has 9 workflows, 3 collections, 1 guide,
+standalone validator and controlled taxonomy. Trusted `pnpm content:import <local-repository> <commit-sha>`
+verifies exact reviewed commit and schema/taxonomy bytes, disables Git replacement refs,
+exports only regular allowlisted content blobs, validates graphs, MDX and metadata, and
+writes a per-file SHA-256 manifest with source revision. The pinned copy is committed in
+the private platform so CI needs no network/companion checkout; no contributor code is executed.
+The separate Phase 0 fixture remains for regression. Public remote/approved license and
+remote source provenance remain pending explicit owner approval.
