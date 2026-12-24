@@ -1,0 +1,17 @@
+## Kiểm thử và đánh giá
+
+Chạy các quality checks liên quan, đối chiếu acceptance criteria và review diff. Chỉ xác nhận khi có bằng chứng thực tế.
+
+- Đối chiếu mỗi tiêu chí với test hoặc thao tác kiểm tra thủ công cụ thể. Với ví dụ lọc trạng thái, xác minh danh sách rỗng, chọn tất cả, chọn từng trạng thái và dữ liệu gốc không thay đổi.
+- Chạy lint, typecheck, unit test và build nếu dự án có các script này; chạy E2E cho hành vi UI quan trọng. Dùng đúng lệnh do dự án khai báo.
+- Đọc lại toàn bộ diff; đặc biệt chú ý data flow, kiểm tra quyền, lỗi bất đồng bộ, dependency và xử lý input lỗi.
+- Nếu có agent reviewer độc lập, cung cấp tiêu chí và diff như dữ liệu; người có quyền duyệt vẫn quyết định.
+- Nếu test fail, sửa nguyên nhân rồi chạy lại. Test chưa chạy phải ghi rõ chưa chạy, không báo pass giả.
+
+<Warning>
+Không bỏ qua test hoặc làm yếu tiêu chí nghiệm thu để vượt quality gate. Chưa có kết quả xác minh thì không đánh dấu checkpoint; không tự merge khi còn blocker hoặc chưa được cấp quyền.
+</Warning>
+
+<ExpectedOutput>
+Báo cáo gồm diff/tệp đã thay đổi, ma trận tiêu chí và bằng chứng, lệnh đã chạy và kết quả, phần chưa kiểm tra, rủi ro còn lại và trạng thái sẵn sàng bàn giao. Commit hoặc merge là thao tác riêng khi đã được duyệt.
+</ExpectedOutput>

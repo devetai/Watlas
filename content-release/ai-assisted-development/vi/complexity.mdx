@@ -1,0 +1,12 @@
+## Chọn phương án
+
+Chọn dựa trên ảnh hưởng thực tế, không dựa vào số dòng code mà agent dự đoán.
+
+- **Đơn giản:** thay đổi có phạm vi nhỏ, nằm trong luồng hiện tại, đầu vào và đầu ra rõ, không đổi schema, phân quyền hay hợp đồng API. Ví dụ bộ lọc trong bộ nhớ cho một danh sách đã tồn tại.
+- **Phức tạp:** ảnh hưởng nhiều module, thay hợp đồng API, cơ sở dữ liệu, phân quyền, hoặc chưa biết nguyên nhân và rủi ro hồi quy. Ví dụ bộ lọc cần thay đổi truy vấn và phân trang ở server.
+
+Ngay cả thay đổi đơn giản cũng cần tiêu chí nghiệm thu, kiểm thử và review diff. Nếu chưa biết một thay đổi ảnh hưởng tới đâu, chọn phức tạp để khảo sát trước. Với thay đổi dữ liệu thật, bảo mật hoặc quyền truy cập, cần thêm phê duyệt chuyên trách; workflow này không thay thế quy trình của tổ chức.
+
+<ExpectedOutput>
+Một lựa chọn có lý do cụ thể dựa trên phạm vi, sự phụ thuộc và rủi ro. Nhánh phức tạp đi qua bước xác nhận kế hoạch; nhánh đơn giản vẫn phải kiểm thử.
+</ExpectedOutput>

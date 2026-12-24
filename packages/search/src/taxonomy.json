@@ -1,0 +1,191 @@
+{
+  "domains": [
+    {
+      "id": "ai",
+      "label": "AI"
+    },
+    {
+      "id": "development",
+      "label": "Development"
+    },
+    {
+      "id": "content-creation",
+      "label": "Content Creation"
+    }
+  ],
+  "topics": [
+    {
+      "id": "prompt-engineering",
+      "label": "Kỹ thuật prompt",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-automation",
+      "label": "Tự động hóa AI",
+      "domain": "ai"
+    },
+    {
+      "id": "rag",
+      "label": "Thiết kế RAG",
+      "domain": "ai"
+    },
+    {
+      "id": "feature-development",
+      "label": "Phát triển tính năng",
+      "domain": "development"
+    },
+    {
+      "id": "agent-setup",
+      "label": "Thiết lập coding agent",
+      "domain": "development"
+    },
+    {
+      "id": "code-review",
+      "label": "Review mã nguồn",
+      "domain": "development"
+    },
+    {
+      "id": "technical-writing",
+      "label": "Viết kỹ thuật",
+      "domain": "content-creation"
+    },
+    {
+      "id": "idea-research",
+      "label": "Nghiên cứu ý tưởng",
+      "domain": "content-creation"
+    },
+    {
+      "id": "build-in-public",
+      "label": "Build in public",
+      "domain": "content-creation"
+    }
+  ],
+  "difficulties": [
+    {
+      "id": "beginner",
+      "label": "Cơ bản"
+    },
+    {
+      "id": "intermediate",
+      "label": "Trung cấp"
+    },
+    {
+      "id": "advanced",
+      "label": "Nâng cao"
+    }
+  ],
+  "intents": [
+    {
+      "id": "implement",
+      "label": "Triển khai"
+    },
+    {
+      "id": "publish",
+      "label": "Xuất bản"
+    },
+    {
+      "id": "improve",
+      "label": "Cải thiện"
+    },
+    {
+      "id": "automate",
+      "label": "Tự động hóa"
+    },
+    {
+      "id": "design",
+      "label": "Thiết kế"
+    },
+    {
+      "id": "setup",
+      "label": "Thiết lập"
+    },
+    {
+      "id": "review",
+      "label": "Đánh giá"
+    },
+    {
+      "id": "research",
+      "label": "Nghiên cứu"
+    },
+    {
+      "id": "create",
+      "label": "Sáng tạo"
+    }
+  ],
+  "audiences": [
+    {
+      "id": "developer",
+      "label": "Developer"
+    },
+    {
+      "id": "tech-creator",
+      "label": "Tech creator"
+    }
+  ],
+  "tags": [
+    {
+      "id": "planning",
+      "label": "Lập kế hoạch"
+    },
+    {
+      "id": "testing",
+      "label": "Kiểm thử"
+    },
+    {
+      "id": "code-review",
+      "label": "Code review"
+    },
+    {
+      "id": "writing",
+      "label": "Viết nội dung"
+    },
+    {
+      "id": "evaluation",
+      "label": "Đánh giá kết quả"
+    },
+    {
+      "id": "privacy",
+      "label": "Quyền riêng tư"
+    }
+  ],
+  "tools": [
+    {
+      "id": "ai-coding-agent",
+      "label": "AI Coding Agent"
+    },
+    {
+      "id": "llm",
+      "label": "Mô hình ngôn ngữ"
+    },
+    {
+      "id": "automation-tool",
+      "label": "Công cụ tự động hóa"
+    },
+    {
+      "id": "vector-search",
+      "label": "Tìm kiếm vector"
+    },
+    {
+      "id": "git",
+      "label": "Git"
+    },
+    {
+      "id": "video-editor",
+      "label": "Trình biên tập video"
+    }
+  ],
+  "durations": [
+    {
+      "id": "up-to-30",
+      "label": "Tối đa 30 phút"
+    },
+    {
+      "id": "30-to-60",
+      "label": "Trên 30 đến 60 phút"
+    },
+    {
+      "id": "over-60",
+      "label": "Trên 60 phút"
+    }
+  ]
+}

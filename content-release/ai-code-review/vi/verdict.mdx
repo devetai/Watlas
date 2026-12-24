@@ -1,0 +1,17 @@
+## Kết luận có trách nhiệm
+
+Tóm tắt phạm vi, head được review, mức rủi ro, test đã chạy và phát hiện còn mở. Chọn verdict dựa trên bằng chứng thực tế:
+
+- **Sẵn sàng duyệt:** đủ tiêu chí nghiệm thu và quality gate, không còn lỗi chặn trong phạm vi và các phê duyệt bắt buộc đã được cung cấp.
+- **Yêu cầu chỉnh sửa:** còn lỗi ảnh hưởng hành vi hoặc an toàn cần khắc phục.
+- **Chưa thể kết luận:** thiếu ngữ cảnh, test hoặc review chuyên trách; ghi cụ thể điều còn thiếu.
+
+Không viết sẵn verdict sẵn sàng duyệt nếu chưa kiểm chứng. Hoàn thành bước review có thể có kết quả yêu cầu sửa hoặc chưa thể kết luận; điều đó không cho phép merge.
+
+<Warning>
+Chỉ người hoặc quy trình được owner ủy quyền mới approve và merge; không bỏ qua branch protection. Khi head thay đổi, quay lại đánh giá commit mới trước khi dùng kết quả cũ.
+</Warning>
+
+<ExpectedOutput>
+Báo cáo review có verdict, commit, mức rủi ro, bằng chứng, phát hiện chưa giải quyết, người chịu trách nhiệm và hành động tiếp theo. Không tự merge hoặc công bố PR.
+</ExpectedOutput>

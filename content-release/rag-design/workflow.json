@@ -1,0 +1,216 @@
+{
+  "id": "rag-design",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết kế RAG cho tra cứu tài liệu",
+  "summary": "Thiết kế truy xuất và sinh câu trả lời có dẫn nguồn trên một bộ tài liệu nhỏ, kiểm chứng độ bao phủ, từ chối khi thiếu bằng chứng và quyền truy cập.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "RAG",
+    "retrieval augmented generation",
+    "hỏi đáp tài liệu",
+    "semantic search",
+    "retrieval evaluation"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-scope",
+      "type": "action",
+      "label": "Khoanh vùng câu hỏi và tài liệu",
+      "contentFile": "define-scope.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã xác định mục tiêu, câu hỏi và phạm vi tài liệu",
+          "required": true
+        },
+        {
+          "id": "access",
+          "label": "Đã xác định quyền truy cập và loại dữ liệu cấm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prepare-corpus",
+      "type": "action",
+      "label": "Chuẩn hóa và chia tài liệu",
+      "contentFile": "prepare-corpus.mdx",
+      "checklist": [
+        {
+          "id": "sources",
+          "label": "Mỗi đoạn có mã nguồn, phiên bản và quyền rõ",
+          "required": true
+        },
+        {
+          "id": "chunks",
+          "label": "Đã tạo các đoạn có ngữ cảnh và loại bỏ bản trùng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "retrieve",
+      "type": "action",
+      "label": "Thiết lập và thử truy xuất",
+      "contentFile": "retrieve.mdx",
+      "checklist": [
+        {
+          "id": "retrieval",
+          "label": "Đã ghi truy vấn, đoạn trả về và top-k",
+          "required": true
+        },
+        {
+          "id": "isolation",
+          "label": "Đã loại tài liệu không được phép trước khi trả dữ liệu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "assess-evidence",
+      "type": "decision",
+      "label": "Bằng chứng có đủ trả lời?",
+      "contentFile": "assess-evidence.mdx",
+      "options": [
+        {
+          "id": "supported",
+          "label": "Đủ bằng chứng"
+        },
+        {
+          "id": "insufficient",
+          "label": "Thiếu hoặc mâu thuẫn"
+        }
+      ]
+    },
+    {
+      "id": "grounded-answer",
+      "type": "action",
+      "label": "Soạn câu trả lời dẫn nguồn",
+      "contentFile": "grounded-answer.mdx",
+      "checklist": [
+        {
+          "id": "citation",
+          "label": "Mỗi khẳng định có nguồn thực sự hỗ trợ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "abstain",
+      "type": "action",
+      "label": "Từ chối hoặc hỏi làm rõ",
+      "contentFile": "abstain.mdx",
+      "checklist": [
+        {
+          "id": "abstain",
+          "label": "Không tự tạo bằng chứng, không tiết lộ nguồn bị hạn chế",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "type": "checkpoint",
+      "label": "Đánh giá cả truy xuất và trả lời",
+      "contentFile": "evaluate.mdx",
+      "checklist": [
+        {
+          "id": "heldout",
+          "label": "Đã kiểm thử bộ câu hỏi giữ lại, có ca không trả lời được",
+          "required": true
+        },
+        {
+          "id": "permissions",
+          "label": "Đã kiểm tra quyền và câu lệnh độc hại trong tài liệu",
+          "required": true
+        },
+        {
+          "id": "metrics",
+          "label": "Đã ghi số liệu, lỗi chặn và quyết định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "release-plan",
+      "type": "action",
+      "label": "Ghi phiên bản và điều kiện sử dụng",
+      "contentFile": "release-plan.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã ghi snapshot, cấu hình, giới hạn và phương án ngừng phục vụ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-scope"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-scope",
+      "target": "prepare-corpus"
+    },
+    {
+      "id": "edge-3",
+      "source": "prepare-corpus",
+      "target": "retrieve"
+    },
+    {
+      "id": "edge-4",
+      "source": "retrieve",
+      "target": "assess-evidence"
+    },
+    {
+      "id": "edge-5",
+      "source": "assess-evidence",
+      "target": "grounded-answer",
+      "option": "supported"
+    },
+    {
+      "id": "edge-6",
+      "source": "assess-evidence",
+      "target": "abstain",
+      "option": "insufficient"
+    },
+    {
+      "id": "edge-7",
+      "source": "grounded-answer",
+      "target": "evaluate"
+    },
+    {
+      "id": "edge-8",
+      "source": "abstain",
+      "target": "evaluate"
+    },
+    {
+      "id": "edge-9",
+      "source": "evaluate",
+      "target": "release-plan"
+    },
+    {
+      "id": "edge-10",
+      "source": "release-plan",
+      "target": "end"
+    }
+  ]
+}

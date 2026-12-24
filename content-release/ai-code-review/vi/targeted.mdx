@@ -1,0 +1,19 @@
+## Review trọng tâm
+
+Xem kỹ các đoạn đổi hành vi và test liên quan. Kiểm tra input rỗng, giá trị ngoài dự kiến, bất biến dữ liệu và lỗi xử lý bất đồng bộ nếu có.
+
+Ví dụ mã cần xem lại vì bỏ qua số không:
+
+```js
+function labelCount(count) {
+  return count ? String(count) : "Chưa có dữ liệu";
+}
+```
+
+Nếu yêu cầu cho phép số không, kết quả mong muốn cho count bằng không là chuỗi 0, không phải trạng thái thiếu dữ liệu. Đề xuất test cho 0, một giá trị dương và giá trị thiếu. Chỉ coi đây là lỗi khi đã xác nhận hợp đồng đầu vào; ví dụ trên không phải bản vá dùng chung.
+
+Viết nhận xét theo cấu trúc: mức độ, file/dòng, điều kiện tái hiện, hành vi sai và test đề xuất. Tách lỗi hành vi khỏi góp ý đặt tên hoặc định dạng không chặn merge.
+
+<ExpectedOutput>
+Các nhận xét có dẫn chứng, hoặc ghi rõ không phát hiện vấn đề trong phạm vi đã review. Nhận xét chưa được kiểm chứng phải đánh dấu giả thuyết, không trình bày như lỗi đã xác nhận.
+</ExpectedOutput>

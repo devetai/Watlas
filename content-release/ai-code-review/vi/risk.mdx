@@ -1,0 +1,11 @@
+## Chọn mức review
+
+**Thông thường:** thay đổi có phạm vi rõ, không chạm quyền, secret, dữ liệu bền vững hoặc hợp đồng công khai; hành vi có test dễ tái hiện. Ví dụ sửa hàm lọc danh sách tại client.
+
+**Nhạy cảm:** xác thực/phân quyền, xử lý dữ liệu người dùng, migration, giao dịch, hệ thống build/deploy, API công khai hoặc thay đổi nhiều module không rõ ảnh hưởng. Ví dụ sửa quy tắc kiểm tra quyền sở hữu tài nguyên.
+
+Nếu chưa biết mức ảnh hưởng, chọn nhánh nhạy cảm để đánh giá kỹ hơn. Dù là nhánh nào, không cho AI tự quyết định approve hoặc tự thực thi mã không tin cậy.
+
+<ExpectedOutput>
+Mức rủi ro và lý do có bằng chứng từ diff. Chọn review mở rộng nếu cần kiểm tra bởi người chịu trách nhiệm bảo mật, dữ liệu hoặc vận hành.
+</ExpectedOutput>

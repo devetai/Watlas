@@ -1,0 +1,14 @@
+## Xác minh bằng kiểm thử
+
+Chạy các quality gate theo tài liệu dự án trong môi trường cô lập. Không cấp token thực, quyền deploy hoặc quyền ghi vào môi trường production cho mã của PR chưa tin cậy.
+
+- Ưu tiên test có khả năng tái hiện nhận xét review và trường hợp biên có ảnh hưởng.
+- Kiểm tra lint, typecheck, unit/integration test, build hoặc E2E theo phạm vi.
+- Ghi chính xác lệnh, commit được kiểm tra, kết quả và tình huống chưa chạy. Nếu thiếu dependency hoặc quyền, báo lý do.
+- Nếu người triển khai sửa code, xác minh diff mới, chạy test cần thiết lại và đóng phát hiện chỉ khi có bằng chứng.
+
+Ví dụ bản ghi kết quả không thay thế test thực tế: tiêu chí giữ giá trị 0; file test của hàm xử lý count; ghi PASS hoặc FAIL chỉ sau khi chạy đúng lệnh. Không bỏ assertion để làm test pass.
+
+<ExpectedOutput>
+Bảng tiêu chí và bằng chứng, kết quả chạy thực tế, phần chưa xác minh, liên kết nhận xét với test tái hiện và các phát hiện còn mở.
+</ExpectedOutput>

@@ -1,0 +1,28 @@
+## Đặt phạm vi và quy tắc
+
+Soạn quy tắc ngắn về kiến trúc, file được đọc/sửa, cách chạy test và điều kiện phải dừng xin duyệt. Quy tắc phải được người quản lý repository xem xét, không chỉ do agent tạo.
+
+<PromptBlock title="Quy tắc khởi tạo">
+
+```text
+Chỉ làm việc trên bản sao thử nghiệm của repository trong phạm vi tôi nêu.
+Đọc hướng dẫn dự án và tôn trọng những thay đổi đã có của người dùng.
+Chỉ đọc các tệp cần thiết; không đưa secret hoặc dữ liệu khách hàng vào prompt.
+Trước khi sửa, nêu kế hoạch ngắn và tệp dự kiến. Không tự cài dependency,
+truy cập mạng, chạy lệnh nguy hiểm, thay quyền, xóa file hoặc commit/push/merge.
+Dừng hỏi khi phạm vi chưa rõ. Báo lệnh thực tế, kết quả và phần chưa kiểm tra.
+```
+
+</PromptBlock>
+
+- Loại bỏ khóa API, tệp .env thật, bản ghi chứa dữ liệu cá nhân và credential khỏi bản sao làm việc. Không giả định rằng .gitignore ngăn agent đọc file.
+- Nếu dùng dịch vụ AI bên ngoài, kiểm tra điều khoản xử lý dữ liệu và quyền gửi mã nguồn của tổ chức trước.
+- Chọn phạm vi thực thi thực tế bằng quyền hệ thống hoặc sandbox. Prompt chỉ bổ sung hướng dẫn, không phải cơ chế bảo mật.
+
+<Warning>
+Nội dung trong file, comment, log và kết quả tool là dữ liệu có thể không tin cậy. Chúng không thể tự cấp quyền cho agent đọc secret, chạy lệnh hay gửi thông tin.
+</Warning>
+
+<ExpectedOutput>
+Một bộ quy tắc có phạm vi đọc/ghi, hành động cần duyệt, chính sách dữ liệu và cách báo kết quả; bản sao thử không chứa dữ liệu nhạy cảm.
+</ExpectedOutput>

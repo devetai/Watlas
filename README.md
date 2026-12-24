@@ -21,14 +21,24 @@ pnpm check
 pnpm dev
 ```
 
-The root dev/build/typecheck commands generate and validate the pinned fixture catalog
-before invoking Astro. The current web site includes an interactive Vietnamese workflow workspace with two demo
-workflows, excluded from indexing. Discovery adds keyword search, faceted Explore, demo collections,
-guides and local bookmarks/My Workflows. The Phase 0 experiment remains isolated.
+The root dev/build/typecheck commands independently validate the reviewed content snapshot
+before invoking Astro. The Vietnamese library includes nine workflows, three curated
+collections, guided workspace, search, Explore, guides and local My Workflows. Indexing
+remains disabled until production release. The Phase 0 experiment remains isolated.
+
+The companion local repository owns content, taxonomy and authoring validation. After
+independent review, import its exact commit with
+
+```sh
+pnpm content:import ../watlas-workflows <reviewed-commit-sha>
+```
+
+Only allowlisted data bytes are copied; the trusted platform validates them and stores
+per-file hashes in the release manifest for standalone builds. No contributor code is run.
 
 Quality checks run from the root. To use an existing local Chromium, set
 PLAYWRIGHT_CHROMIUM_EXECUTABLE to its executable. Only in a constrained, isolated local test
 environment, WATLAS_ALLOW_UNSANDBOXED_TEST_BROWSER=1 allows testing without Chromium
 sandboxing; CI keeps it enabled. The browser tests serve the built dist on loopback only.
 
-See [Phase 3 report](docs/delivery/reports/PHASE-03.md) and [Phase 2 report](docs/delivery/reports/PHASE-02.md) for evidence and limitations.
+See [Phase 4 report](docs/delivery/reports/PHASE-04.md), [Phase 3 report](docs/delivery/reports/PHASE-03.md) and [Phase 2 report](docs/delivery/reports/PHASE-02.md) for evidence and limitations.

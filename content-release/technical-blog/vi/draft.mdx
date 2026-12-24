@@ -1,0 +1,31 @@
+## Viết bản nháp
+
+Diễn giải ý chính, thêm ví dụ có thể tái hiện và nêu giới hạn.
+
+1. Mở bài bằng tình huống cụ thể, giải thích tại sao vấn đề đáng quan tâm.
+2. Mô tả cách làm theo dàn ý, dùng đoạn mã ngắn và giải thích cơ chế thay vì chỉ chép lệnh.
+3. Chạy lại ví dụ trong môi trường cục bộ. Ghi kết quả thực tế; nếu chưa chạy thì ghi rõ là kết quả dự kiến.
+4. Nêu trường hợp không áp dụng, giả định và cách người đọc có thể mở rộng ví dụ.
+
+Ví dụ độc lập bằng JavaScript: chỉ xét mảng số hữu hạn, không cần thư viện bên ngoài.
+
+```javascript
+const sum = values => values.reduce((total, value) => total + value, 0);
+console.log(sum([]));       // mong đợi: 0
+console.log(sum([2, 3]));   // mong đợi: 5
+console.log(sum([-2, 2]));  // mong đợi: 0
+```
+
+Giải thích giá trị đầu tiên của phép reduce và vì sao ví dụ chỉ giới hạn ở mảng số. Không kết luận hiệu năng hay hành vi của dữ liệu ngoài phạm vi khi chưa có phép đo.
+
+## Rà soát bản thảo
+
+- Đọc tiêu đề và phần kết: có trả lời đúng câu hỏi không?
+- Kiểm tra các số liệu, trích dẫn và liên kết nếu có. Ghi điều kiện và ngày kiểm tra với thông tin dễ thay đổi; bỏ nguồn không xác minh được.
+- Đọc kỹ từng ví dụ và kiểm tra các kết quả. Dùng dữ liệu tự tạo, xóa khóa truy cập, thông tin nhận diện và đường dẫn nội bộ khỏi ảnh hoặc log.
+- Kiểm tra quyền sử dụng code, ảnh và trích dẫn; không xuất bản nếu quyền chưa rõ.
+- Chỉnh cấu trúc, câu chữ và chú thích hình để độc giả có thể thực hiện theo. Nhờ một người đọc thử nếu có thể.
+
+<ExpectedOutput>
+Bài viết có cấu trúc rõ ràng và ví dụ thực tế, kèm kết quả kiểm tra, giả định và giới hạn; sẵn sàng để người viết quyết định xuất bản sau khi rà soát quyền sử dụng.
+</ExpectedOutput>

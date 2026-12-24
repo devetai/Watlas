@@ -15,15 +15,26 @@ export function getStaticPaths() {
   }));
 }
 const { workflow, content } = Astro.props;
-const related = relatedWorkflows(readDiscovery().workflows, workflow.id);
+const discovery = readDiscovery();
+const details = discovery.workflows.find(item => item.id === workflow.id);
+if (!details) throw new Error("Missing workflow discovery metadata");
+const related = relatedWorkflows(discovery.workflows, workflow.id);
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
 <Shell title={workflow.title} summary={workflow.summary}>
   <article class="workflow-page">
-    <a class="back" href="/">← Thư viện workflow mẫu</a>
+    <a class="back" href="/">← Thư viện workflow</a>
     <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
     <h1>{workflow.title}</h1>
     <p>{workflow.summary}</p>
+    <div class="overview-facts">
+      <section aria-labelledby="workflow-prerequisites"><h2 id="workflow-prerequisites">Chuẩn bị</h2>
+        <ul>{details.prerequisites.map(text => <li>{text}</li>)}</ul>
+      </section>
+      <section aria-labelledby="workflow-outputs"><h2 id="workflow-outputs">Kết quả đầu ra</h2>
+        <ul>{details.outputs.map(text => <li>{text}</li>)}</ul>
+      </section>
+    </div>
     <div class="bookmark-slot"><Bookmark client:load workflowId={workflow.id} title={workflow.title} /></div>
     <Workspace client:load workflow={workflow} content={content} />
     <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>

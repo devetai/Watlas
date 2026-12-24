@@ -1,0 +1,11 @@
+## Cấp quyền theo mục tiêu
+
+**Chỉ đọc** phù hợp khi bắt đầu làm quen với repository, tìm file, phân tích lỗi và đề xuất kế hoạch. Dùng mặc định nếu không cần tạo bản vá hoặc chưa kiểm chứng khả năng cô lập.
+
+**Sửa có giới hạn** phù hợp khi cần một bản vá nhỏ trên bản sao không chứa secret. Chỉ dùng khi môi trường có cách thực thi giới hạn đường dẫn và quyền tác vụ, kiểm tra diff và yêu cầu phê duyệt trước hành động có tác động.
+
+Nếu công cụ không hỗ trợ phân quyền phù hợp với nhu cầu, chọn chỉ đọc qua bản sao được lọc và điều khiển bên ngoài. Nếu vẫn không kiểm soát được quyền hoặc dữ liệu được gửi đi, dừng thiết lập.
+
+<ExpectedOutput>
+Quyết định rõ ràng kèm lý do, danh sách quyền cần thiết và danh sách quyền không cấp. Không cấp quyền để thử những hành động không thuộc bài kiểm tra.
+</ExpectedOutput>

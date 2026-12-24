@@ -1,0 +1,67 @@
+{
+  "id": "technical-blog",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết bài Technical Blog",
+  "summary": "Lập dàn ý hướng đến một câu hỏi kỹ thuật cụ thể, viết bản nháp có ví dụ tái hiện được và rà soát trước khi xuất bản.",
+  "domain": "content-creation",
+  "estimatedMinutes": 30,
+  "aliases": [
+    "viet bai",
+    "technical writing",
+    "blog",
+    "viết bài kỹ thuật",
+    "technical blog",
+    "blog lập trình"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "outline",
+      "type": "action",
+      "label": "Lập dàn ý",
+      "contentFile": "outline.mdx",
+      "checklist": [
+        {
+          "id": "outline",
+          "label": "Đã lập dàn ý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "action",
+      "label": "Viết bản nháp",
+      "contentFile": "draft.mdx"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "outline"
+    },
+    {
+      "id": "edge-2",
+      "source": "outline",
+      "target": "draft"
+    },
+    {
+      "id": "edge-3",
+      "source": "draft",
+      "target": "end"
+    }
+  ]
+}

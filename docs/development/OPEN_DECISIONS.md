@@ -2,7 +2,8 @@
 
 - Node 24.x and pnpm 11.25.0 pinned for Phase 1; compatibility evidence in Phase 1 report.
 - Workflow v1 contract, versioned session and canonical replay restore implemented in Phase 1/2; public upstream sync and cross-tab concurrency remain pending.
-- Public content repository remote and license: owner approval before public release.
+- Public content repository remote and license: owner approval before public release. Phase 4
+  local companion revision and private vetted snapshot exist; no remote has been created.
 - Hosting/CDN and repository protection: owner decision before production.
 - Git remote connection: direct HTTPS TLS certificate error in this environment; do not disable
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.

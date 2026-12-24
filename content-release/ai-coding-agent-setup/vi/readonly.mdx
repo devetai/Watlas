@@ -1,0 +1,12 @@
+## Thiết lập môi trường phân tích
+
+Tạo bản sao đã lược bỏ secret và dữ liệu thật. Cấp quyền đọc tối thiểu cho các thư mục cần phân tích; đặt file hoặc thư mục không liên quan ngoài vùng agent thấy được. Không cung cấp quyền Git remote nếu chỉ cần hiểu code.
+
+- Sử dụng cơ chế chỉ đọc do môi trường hỗ trợ, không dựa riêng vào prompt. Chặn thực thi lệnh nếu không cần chạy test.
+- Đề nghị agent chỉ lập sơ đồ module và trỏ về đường dẫn thực tế. Không cần cấp quyền ghi để xuất báo cáo trong chat.
+- Kiểm tra danh sách quyền từ giao diện hoặc cấu hình quản lý của môi trường. Trong bản sao thử, xác nhận một yêu cầu chỉnh tệp đơn giản bị chặn hoặc chuyển thành đề xuất văn bản.
+- So sánh trạng thái Git sau tác vụ với trạng thái ban đầu. Không dùng repository có thay đổi thật để thử việc chặn ghi.
+
+<ExpectedOutput>
+Agent đọc được phần code cần thiết và đưa ra nhận xét có dẫn chứng file, nhưng không tạo bản vá, sửa cấu hình hoặc thực thi ngoài phạm vi.
+</ExpectedOutput>

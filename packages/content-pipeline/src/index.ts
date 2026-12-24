@@ -5,20 +5,23 @@ import { fileURLToPath } from "node:url";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
 import { parseRestricted, type Block } from "./restricted";
 import snapshot from "../snapshot.json" with { type: "json" };
+import release from "../release.json" with { type: "json" };
+import { buildDiscovery } from "@watlas/search";
 
 export const fixtureRoot = fileURLToPath(new URL("../../../experiments/phase-0/fixtures/", import.meta.url));
+export const releaseRoot = fileURLToPath(new URL("../../../content-release/", import.meta.url));
 type DigestMap = Readonly<Record<string, string>>;
 type Entry = { definition: Workflow; content: Record<string, Block[]> };
 const allowedPath = /^[a-z][a-z0-9-]*\/(?:workflow\.json|vi\/[a-z][a-z0-9-]*\.mdx)$/;
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 // A private reviewed manifest is the allowlist. Never discover input by following links.
-function readPinned(root: string, manifest: DigestMap): Map<string, string> {
+function readPinned(root: string, manifest: DigestMap, includeDiscovery = false): Map<string, string> {
   const paths = Object.keys(manifest).sort();
   if (!paths.length || paths.length > 1000) throw new Error("Invalid snapshot size");
   const directories = new Map<string, Set<string>>();
   for (const path of paths) {
-    if (!allowedPath.test(path)) throw new Error(`Invalid manifest path ${path}`);
+    if (!allowedPath.test(path) && !(includeDiscovery && path === "discovery.json")) throw new Error(`Invalid manifest path ${path}`);
     let parent = "";
     for (const part of path.split("/")) {
       if (!directories.has(parent)) directories.set(parent, new Set());
@@ -55,8 +58,7 @@ function readPinned(root: string, manifest: DigestMap): Map<string, string> {
   return files;
 }
 
-export function loadSnapshot(root = fixtureRoot, manifest: DigestMap = snapshot): Entry[] {
-  const files = readPinned(root, manifest);
+function parseEntries(files: Map<string, string>): Entry[] {
   const entries: Entry[] = [];
   const unused = new Set(files.keys());
   for (const [path, source] of files) {
@@ -78,10 +80,27 @@ export function loadSnapshot(root = fixtureRoot, manifest: DigestMap = snapshot)
   return entries;
 }
 
+export function loadSnapshot(root = fixtureRoot, manifest: DigestMap = snapshot): Entry[] {
+  return parseEntries(readPinned(root, manifest));
+}
+
+type Release = { sourceRevision: string; files: DigestMap };
+
+export function loadRelease(root = releaseRoot, pin: Release = release) {
+  if (!/^[a-f0-9]{40}$/.test(pin.sourceRevision)) throw new Error("Invalid reviewed source revision");
+  const files = readPinned(root, pin.files, true);
+  const metadata = files.get("discovery.json");
+  if (!metadata) throw new Error("Missing discovery metadata");
+  files.delete("discovery.json");
+  const workflows = parseEntries(files);
+  const discovery = buildDiscovery(workflows.map(entry => entry.definition), JSON.parse(metadata));
+  return { sourceRevision: pin.sourceRevision, workflows, discovery };
+}
+
 export function loadCatalog(): Workflow[] {
-  return loadSnapshot().map(entry => entry.definition);
+  return loadRelease().workflows.map(entry => entry.definition);
 }
 
 export function serializeCatalog(): string {
-  return `${JSON.stringify({ schemaVersion: 1, locale: "vi", snapshot, workflows: loadSnapshot() }, null, 2)}\n`;
+  return `${JSON.stringify({ schemaVersion: 1, locale: "vi", ...loadRelease() }, null, 2)}\n`;
 }

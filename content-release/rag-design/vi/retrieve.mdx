@@ -1,0 +1,22 @@
+## Truy xuất trên phạm vi được phép
+
+Lập chỉ mục từ khóa làm baseline. Nếu cần khớp ý vì nhiều câu hỏi diễn đạt khác từ khóa, thử vector search trên cùng corpus, không thay đổi tập câu hỏi. Chỉ truy xuất trong nhóm quyền hợp lệ, không lấy tài liệu trái phép rồi dựa vào mô hình để che đi.
+
+Với câu "Bản nháp được giữ bao nhiêu ngày?", ghi kết quả thử ở dạng:
+
+```text
+query_id: q01
+access_group: team
+top_k: 3
+retrieved_chunks: policy-draft-01, team-review-01, draft-archive-01
+expected_chunk: policy-draft-01
+relevant_in_top_k: yes
+```
+
+Kiểm tra từng đoạn thực sự trả về, chỉ giữ phần có liên quan. Nếu nguồn mâu thuẫn, ưu tiên tài liệu có hiệu lực được xác nhận; đánh dấu thiếu bằng chứng nếu không rõ phiên bản nào đúng. Không xem điểm tương đồng cao là bảo đảm đúng.
+
+<ExpectedOutput>
+
+Bảng truy vấn phát triển, top-k, đoạn liên quan được gắn nhãn, tài liệu đã loại và cấu hình truy xuất.
+
+</ExpectedOutput>

@@ -6,7 +6,7 @@ import ts from "typescript";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const modules = new Map([
   ["@watlas/contracts", { path: "packages/contracts", deps: [], buildOnly: true }],
-  ["@watlas/content-pipeline", { path: "packages/content-pipeline", deps: ["@watlas/contracts"], buildOnly: true }],
+  ["@watlas/content-pipeline", { path: "packages/content-pipeline", deps: ["@watlas/contracts", "@watlas/search"], buildOnly: true }],
   ["@watlas/design-system", { path: "packages/design-system", deps: [] }],
   ["@watlas/workflow-core", { path: "packages/workflow-core", deps: ["@watlas/contracts"], pure: true }],
   ["@watlas/diagram", { path: "packages/diagram", deps: ["@watlas/contracts", "@watlas/workflow-core"] }],

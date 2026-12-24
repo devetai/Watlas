@@ -1,0 +1,28 @@
+## Lập kế hoạch triển khai
+
+Xác định module, dependency, rủi ro và test plan. Yêu cầu agent khảo sát repository trước khi đề xuất. Đối chiếu từng mục với tài liệu dự án, không dựa vào đường dẫn hoặc lệnh do AI tự đặt.
+
+<PromptBlock title="Prompt lập kế hoạch">
+
+```text
+Analyze the requirements and propose an implementation plan. Do not modify files yet.
+List affected files and existing abstractions, assumptions and risks,
+minimal changes, acceptance tests and rollback strategy. Distinguish
+observed repository evidence from proposals. Ask before expanding scope.
+```
+
+</PromptBlock>
+
+- Tìm component hiển thị danh sách, nơi quản lý dữ liệu và test hiện có.
+- Mô tả luồng dữ liệu trước/sau; giữ hợp đồng không đổi nếu có thể.
+- Liệt kê từng thay đổi có thể review độc lập cùng test tương ứng.
+- Xác định điều cần hỏi owner, ví dụ hành vi lọc khi đang phân trang.
+- Chốt cách hoàn tác phần thay đổi do tác vụ này tạo ra, không xoá các chỉnh sửa khác của người dùng.
+
+<Tip>
+Một kế hoạch tốt nói rõ thứ gì không được sửa. Nếu cần thêm dependency, migration hoặc thay đổi API, xin duyệt riêng trước khi triển khai. Không dùng kế hoạch do chính agent đề xuất làm bằng chứng rằng nó đã được owner chấp thuận.
+</Tip>
+
+<ExpectedOutput>
+Kế hoạch ngắn gồm tệp/module, các bước triển khai, rủi ro, test plan và cách hoàn tác. Chỉ đánh dấu xác nhận sau khi người có quyền duyệt đã kiểm tra.
+</ExpectedOutput>

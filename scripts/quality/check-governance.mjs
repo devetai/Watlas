@@ -18,6 +18,7 @@ const required = [
   'docs/delivery/phases/phase-01.md','docs/delivery/tasks/WTL-P01-001.md','docs/delivery/tasks/WTL-P01-002.md','docs/delivery/tasks/WTL-P01-003.md','docs/delivery/tasks/WTL-P01-004.md','docs/delivery/reports/PHASE-01.md',
   'docs/delivery/phases/phase-02.md','docs/delivery/tasks/WTL-P02-001.md','docs/delivery/tasks/WTL-P02-002.md','docs/delivery/tasks/WTL-P02-003.md','docs/delivery/tasks/WTL-P02-004.md','docs/delivery/reports/PHASE-02.md',
   'docs/delivery/phases/phase-03.md','docs/delivery/tasks/WTL-P03-001.md','docs/delivery/tasks/WTL-P03-002.md','docs/delivery/tasks/WTL-P03-003.md','docs/delivery/tasks/WTL-P03-004.md','docs/delivery/reports/PHASE-03.md',
+  'docs/delivery/phases/phase-04.md','docs/delivery/tasks/WTL-P04-001.md','docs/delivery/tasks/WTL-P04-002.md','docs/delivery/tasks/WTL-P04-003.md','docs/delivery/tasks/WTL-P04-004.md','docs/delivery/reports/PHASE-04.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];
@@ -41,6 +42,19 @@ const sibling = resolve(root,'../watlas-workflows');
 if (existsSync(sibling) || process.argv.includes('--require-peer')) {
   for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','schemas/workflow.v1.schema.json','.git']) {
     if (!existsSync(resolve(sibling,x))) errors.push('missing companion '+x);
+  }
+  const mirrors = [
+    ['schemas/taxonomy.vi.json','packages/search/src/taxonomy.json',[]],
+    ['validator/workflow.ts','packages/contracts/src/index.ts',[['"../schemas/workflow.v1.schema.json"','"./workflow.v1.schema.json"']]],
+    ['validator/restricted.ts','packages/content-pipeline/src/restricted.ts',[]],
+    ['validator/discovery.ts','packages/search/src/metadata.ts',[['"./workflow.ts"','"@watlas/contracts"'],['"../schemas/taxonomy.vi.json"','"./taxonomy.json"']]]
+  ];
+  for (const [peer, local, substitutions] of mirrors) {
+    const a = resolve(sibling,peer), b = resolve(root,local);
+    if (!existsSync(a) || !existsSync(b)) { errors.push(`missing validator mirror ${peer}`); continue; }
+    let source = readFileSync(a,'utf8');
+    for (const [from,to] of substitutions) source = source.replace(from,to);
+    if (source !== readFileSync(b,'utf8')) errors.push(`companion validator differs: ${peer}`);
   }
   const peerSchema = resolve(sibling,'schemas/workflow.v1.schema.json');
   const localSchema = resolve(root,'packages/contracts/src/workflow.v1.schema.json');

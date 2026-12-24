@@ -160,3 +160,17 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
   .main-nav a { font-size: .875rem; }
   .bar { padding-block: var(--space-3); }
 }
+
+.overview-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.overview-facts h2 { font-size: 1.125rem; margin-bottom: var(--space-2); }
+.overview-facts ul { padding-inline-start: var(--space-5); margin: 0; color: var(--muted); }
+.overview-facts li + li { margin-top: var(--space-1); }

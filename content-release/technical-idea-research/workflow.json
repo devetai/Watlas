@@ -1,0 +1,178 @@
+{
+  "id": "technical-idea-research",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Nghiên cứu ý tưởng nội dung kỹ thuật",
+  "summary": "Tìm câu hỏi thực sự hữu ích cho độc giả, kiểm tra bằng chứng và xây dựng brief nội dung có thể triển khai.",
+  "domain": "content-creation",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "technical idea research",
+    "nghiên cứu chủ đề",
+    "content idea",
+    "tìm ý tưởng",
+    "topic research"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "brief",
+      "type": "action",
+      "label": "Xác định độc giả và câu hỏi",
+      "contentFile": "brief.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã xác định nhóm độc giả, vấn đề và phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "action",
+      "label": "Thu thập bằng chứng",
+      "contentFile": "evidence.mdx",
+      "checklist": [
+        {
+          "id": "sources",
+          "label": "Đã ghi nguồn, ngày kiểm tra và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evidence-decision",
+      "type": "decision",
+      "label": "Có đủ bằng chứng không?",
+      "contentFile": "evidence-decision.mdx",
+      "options": [
+        {
+          "id": "enough",
+          "label": "Đủ bằng chứng để đề xuất"
+        },
+        {
+          "id": "insufficient",
+          "label": "Còn thiếu bằng chứng"
+        }
+      ]
+    },
+    {
+      "id": "synthesize",
+      "type": "action",
+      "label": "Xếp hạng ý tưởng",
+      "contentFile": "synthesize.mdx",
+      "checklist": [
+        {
+          "id": "score",
+          "label": "Đã chấm ý tưởng theo tiêu chí nhất quán",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "research-plan",
+      "type": "action",
+      "label": "Thu hẹp và lập kế hoạch kiểm chứng",
+      "contentFile": "research-plan.mdx",
+      "checklist": [
+        {
+          "id": "uncertainty",
+          "label": "Đã ghi rõ điều chưa biết và cách kiểm chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "type": "checkpoint",
+      "label": "Kiểm tra tính khả thi",
+      "contentFile": "validate.mdx",
+      "checklist": [
+        {
+          "id": "claim",
+          "label": "Đã phân biệt thông tin xác thực và giả thuyết",
+          "required": true
+        },
+        {
+          "id": "privacy",
+          "label": "Đã rà soát quyền sử dụng và dữ liệu riêng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "type": "action",
+      "label": "Hoàn thiện brief nội dung",
+      "contentFile": "handoff.mdx",
+      "checklist": [
+        {
+          "id": "deliverable",
+          "label": "Đã ghi góc tiếp cận, đầu ra và bước tiếp theo",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "brief"
+    },
+    {
+      "id": "edge-2",
+      "source": "brief",
+      "target": "evidence"
+    },
+    {
+      "id": "edge-3",
+      "source": "evidence",
+      "target": "evidence-decision"
+    },
+    {
+      "id": "edge-4",
+      "source": "evidence-decision",
+      "target": "synthesize",
+      "option": "enough"
+    },
+    {
+      "id": "edge-5",
+      "source": "evidence-decision",
+      "target": "research-plan",
+      "option": "insufficient"
+    },
+    {
+      "id": "edge-6",
+      "source": "synthesize",
+      "target": "validate"
+    },
+    {
+      "id": "edge-7",
+      "source": "research-plan",
+      "target": "validate"
+    },
+    {
+      "id": "edge-8",
+      "source": "validate",
+      "target": "handoff"
+    },
+    {
+      "id": "edge-9",
+      "source": "handoff",
+      "target": "end"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadCatalog, serializeCatalog } from "./index";
+import { loadRelease, serializeCatalog } from "./index";
 
 const mode = process.argv[2] ?? "validate";
 if (mode === "build") {
@@ -14,7 +14,8 @@ if (mode === "build") {
   renameSync(temp, join(dir, "catalog.json"));
   console.log("Built generated/catalog.json");
 } else if (mode === "validate") {
-  console.log("Validated", loadCatalog().length, "pinned Vietnamese workflow fixtures");
+  const data = loadRelease();
+  console.log("Validated", data.workflows.length, "Vietnamese workflows,", data.discovery.collections.length, "collections,", data.discovery.guides.length, "guides from", data.sourceRevision);
 } else {
   throw new Error("Expected validate or build");
 }

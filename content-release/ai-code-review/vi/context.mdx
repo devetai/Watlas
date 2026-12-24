@@ -1,0 +1,19 @@
+## Khóa phạm vi review
+
+Chuẩn bị base và head đã xác định, yêu cầu thay đổi, tiêu chí nghiệm thu, quy ước dự án và quyền đọc repository. Chỉ xét diff của PR hoặc bản vá đã được yêu cầu, không mặc nhiên review tất cả tệp đang sửa.
+
+Với Git, dùng commit gốc và commit đích bạn đã kiểm tra. Ví dụ đọc diff từ hai commit:
+
+```sh
+git diff --stat BASE_SHA...HEAD_SHA
+git diff --name-status BASE_SHA...HEAD_SHA
+git diff BASE_SHA...HEAD_SHA
+```
+
+Thay hai tên minh họa bằng SHA thật tương ứng base và head. Phép so sánh ba dấu chấm đối chiếu head với merge base của hai commit, phù hợp để xem tập thay đổi trên nhánh. Xác nhận cách chọn base của dự án trước khi diễn giải kết quả.
+
+Chỉ gửi phần mã đã được phép chia sẻ, không gửi token, cấu hình thật, dữ liệu khách hàng hoặc log chứa thông tin cá nhân. Không tự tải branch hoặc chạy script chưa được tin cậy.
+
+<ExpectedOutput>
+Bản ghi phạm vi gồm base/head, mục tiêu thay đổi, đường dẫn được review và các tiêu chí nghiệm thu. Nếu head thay đổi, review lại phần chênh lệch trước khi kết luận.
+</ExpectedOutput>
