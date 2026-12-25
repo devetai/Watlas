@@ -46,3 +46,10 @@ See [Phase 4 report](docs/delivery/reports/PHASE-04.md), [Phase 3 report](docs/d
 ## Release preparation
 
 See [release and rollback runbook](docs/development/RELEASE_RUNBOOK.md) and [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. Keep the manifest private; publish only dist after owner approval.
+
+## Dependency security
+
+Run `pnpm security:audit` for both independent lockfiles (platform and Phase 0). The audit
+requires registry access and fails on advisory findings or errors; it runs on PR and main CI.
+See [the security bridge decision](docs/decisions/ADR-012-svg-security-bridge.md) and
+[Phase 6 report](docs/delivery/reports/PHASE-06.md) for its scope and removal conditions.

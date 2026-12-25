@@ -15,3 +15,10 @@ Phase 5: aggregate checks include static budget, artifact inventory write/verify
 negative tests. Separately audit dependencies using `pnpm audit --audit-level high`; unresolved high
 findings block public launch even when code integration is independently accepted. Verify actual
 provider security headers, real origin and rollback before go-live.
+
+Phase 6: run `pnpm security:audit` for the complete platform and independent
+Phase 0 lockfile; no severity suppression or registry-error bypass. Both are
+required in PR/main CI, in addition to the normal build/regression gates.
+Audit the separate companion independently before content release. Require
+the reviewed SVG optimizer ESM regression and bundle exclusion. A failed or
+unavailable audit blocks release, regardless of green functional tests.

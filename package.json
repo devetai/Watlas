@@ -15,12 +15,14 @@
     "content:validate": "node --import tsx packages/content-pipeline/src/cli.ts validate",
     "build": "pnpm content:build && pnpm --filter @watlas/web build",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build && pnpm test:e2e && pnpm release:budget && node --test scripts/release/artifact.test.mjs && pnpm release:manifest && pnpm release:verify",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build && pnpm security:svg && pnpm test:e2e && pnpm release:budget && node --test scripts/release/artifact.test.mjs && pnpm release:manifest && pnpm release:verify",
     "content:build": "node --import tsx packages/content-pipeline/src/cli.ts build",
     "content:import": "node --import tsx scripts/content/import-reviewed.ts",
     "release:manifest": "node scripts/release/artifact.mjs write",
     "release:verify": "node scripts/release/artifact.mjs verify",
-    "release:budget": "node scripts/quality/check-release-artifacts.mjs"
+    "release:budget": "node scripts/quality/check-release-artifacts.mjs",
+    "security:audit": "pnpm audit --audit-level low && pnpm --dir experiments/phase-0 audit --audit-level low",
+    "security:svg": "node --test scripts/quality/test-svg-optimizer.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.8",
