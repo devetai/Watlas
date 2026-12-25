@@ -4,7 +4,7 @@
 - Workflow v1 contract, versioned session and canonical replay restore implemented in Phase 1/2; public upstream sync and cross-tab concurrency remain pending.
 - Public content repository remote and license: owner approval before public release. Phase 4
   local companion revision and private vetted snapshot exist; no remote has been created.
-- Hosting/CDN and repository protection: owner decision before production.
+- Hosting/CDN: Vercel selected by owner in Phase 8. Project/account, All Deployments authentication, live TLS/headers, repository protection and origin/domain remain pending before deployment/production.
 - Git remote connection: direct HTTPS TLS certificate error in this environment; do not disable
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.
 - Production logo/font verification and performance budgets: prototype/release review.

@@ -1,0 +1,80 @@
+name: Private release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full 40-character SHA of the accepted current main revision
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: private-candidate-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      WATLAS_PUBLIC_INDEXING: "0"
+      WATLAS_SITE_URL: ""
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+    steps:
+      - name: Reject non-main, public or mismatched dispatch before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" = workflow_dispatch && "$GITHUB_REF" = refs/heads/main ]]
+          [[ "$REPOSITORY_PRIVATE" = true && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" = "$GITHUB_SHA" ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0"
+      - name: Require current private main and green exact-SHA push CI
+        id: accepted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/release/candidate-gate.mjs
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm security:audit
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check
+      - run: pnpm --dir experiments/phase-0 install --frozen-lockfile
+      - run: pnpm --dir experiments/phase-0 typecheck
+      - run: pnpm --dir experiments/phase-0 test
+      - run: pnpm --dir experiments/phase-0 build
+      - run: pnpm --dir experiments/phase-0 test:e2e
+      - run: WATLAS_SVG_TEST_PHASE0=1 pnpm security:svg
+      - name: Reconfirm private main and accepted run before packaging
+        id: confirmed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/candidate-gate.mjs
+      - name: Assemble and verify private artifact and provenance
+        shell: bash
+        env:
+          QUALITY_RUN_ID: ${{ steps.confirmed.outputs.quality_run_id }}
+          QUALITY_RUN_ATTEMPT: ${{ steps.confirmed.outputs.quality_run_attempt }}
+          ORIGINAL_RUN_ID: ${{ steps.accepted.outputs.quality_run_id }}
+          ORIGINAL_RUN_ATTEMPT: ${{ steps.accepted.outputs.quality_run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$QUALITY_RUN_ID" = "$ORIGINAL_RUN_ID" && "$QUALITY_RUN_ATTEMPT" = "$ORIGINAL_RUN_ATTEMPT" ]]
+          PNPM_VERSION="$(pnpm --version)" node scripts/release/package-candidate.mjs
+      - name: Store private candidate for authorized review
+        uses: actions/upload-artifact@v4
+        with:
+          name: watlas-private-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/watlas-candidate/
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: false

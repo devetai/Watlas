@@ -9,4 +9,5 @@ Phase 4 content: 9 reviewed VI workflows, 3 collections, no placeholders, licens
 Phase 5 release: security/accessibility/SEO/performance/regression, deploy and rollback preparation.
 Phase 6 security remediation: resolve dependency advisories, regression-test and gate audit.
 Phase 7 product and UX review: actual user journeys, responsive usability fixes and release regression gates.
-Each phase has review/acceptance gate. Owner authorized G0 through Phase 7 and delegated independent review/merge of each authorized phase.
+Phase 8 infrastructure/staging readiness: private candidate CI, authenticated loopback HTTPS, Vercel output and rollback rehearsal; live hosting validation gated.
+Each phase has review/acceptance gate. Owner authorized G0 through Phase 8 and delegated independent review/merge of each authorized phase.

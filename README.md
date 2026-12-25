@@ -12,7 +12,7 @@ production architecture starts only after review.
 
 ## Local development
 
-Use Node 24 and pnpm 11.25.0. From the platform root:
+Use Node 24, pnpm 11.25.0 and OpenSSL CLI on PATH (private TLS rehearsal). From the platform root:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -57,3 +57,7 @@ See [the security bridge decision](docs/decisions/ADR-012-svg-security-bridge.md
 ## Product and UX review
 
 See [Phase 7 report](docs/delivery/reports/PHASE-07.md) for built-browser journey evidence, responsive improvements and remaining launch prerequisites.
+
+## Staging readiness
+
+Phase 8 prepares private candidate CI, authenticated local HTTPS rehearsal and Vercel static-only output. See [Vercel staging handoff](docs/development/VERCEL_STAGING.md) and [Phase 8 report](docs/delivery/reports/PHASE-08.md). No automatic deploy or public launch.
