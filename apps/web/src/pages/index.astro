@@ -12,8 +12,10 @@ const summary = "Khám phá cách developer và tech creator lên kế hoạch, 
   <section class="intro home-intro">
     <h1>Thư viện <em>workflow</em></h1>
     <p>{summary}</p>
-    <GlobalSearch client:load />
-    <noscript><p class="discovery-note">Bật JavaScript để tìm kiếm toàn bộ thư viện. Các workflow, hướng dẫn và bộ sưu tập vẫn có thể mở trực tiếp.</p></noscript>
+    <div id="tim-kiem" tabindex="-1" class="home-search">
+      <GlobalSearch client:load />
+      <noscript><p class="discovery-note">Bật JavaScript để tìm kiếm toàn bộ thư viện hoặc <a href="/vi/explore/">duyệt workflow theo lĩnh vực</a>.</p></noscript>
+    </div>
   </section>
   <section aria-labelledby="home-workflows">
     <div class="section-heading">
@@ -31,9 +33,9 @@ const summary = "Khám phá cách developer và tech creator lên kế hoạch, 
     <ul class="editorial-grid">
       {collections.map(collection => (
         <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
-          <strong>{collection.title}</strong>
+          <h3>{collection.title}</h3>
           <p>{collection.summary}</p>
-          <span class="document-meta">{collection.workflowIds.length} workflow</span>
+          <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
         </a></li>
       ))}
     </ul>

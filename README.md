@@ -53,3 +53,7 @@ Run `pnpm security:audit` for both independent lockfiles (platform and Phase 0).
 requires registry access and fails on advisory findings or errors; it runs on PR and main CI.
 See [the security bridge decision](docs/decisions/ADR-012-svg-security-bridge.md) and
 [Phase 6 report](docs/delivery/reports/PHASE-06.md) for its scope and removal conditions.
+
+## Product and UX review
+
+See [Phase 7 report](docs/delivery/reports/PHASE-07.md) for built-browser journey evidence, responsive improvements and remaining launch prerequisites.

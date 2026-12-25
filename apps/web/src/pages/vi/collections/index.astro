@@ -14,7 +14,7 @@ const summary = "Các workflow được chọn theo nhóm mục tiêu để bạ
       <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
         <h2>{collection.title}</h2>
         <p>{collection.summary}</p>
-        <span class="document-meta">{collection.workflowIds.length} workflow</span>
+        <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
       </a></li>
     ))}
   </ul>

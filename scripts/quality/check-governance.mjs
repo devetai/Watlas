@@ -21,6 +21,7 @@ const required = [
   'docs/delivery/phases/phase-04.md','docs/delivery/tasks/WTL-P04-001.md','docs/delivery/tasks/WTL-P04-002.md','docs/delivery/tasks/WTL-P04-003.md','docs/delivery/tasks/WTL-P04-004.md','docs/delivery/reports/PHASE-04.md',
   'docs/development/RELEASE_RUNBOOK.md','docs/delivery/phases/phase-05.md','docs/delivery/tasks/WTL-P05-001.md','docs/delivery/tasks/WTL-P05-002.md','docs/delivery/tasks/WTL-P05-003.md','docs/delivery/tasks/WTL-P05-004.md','docs/delivery/reports/PHASE-05.md',
   'docs/delivery/phases/phase-06.md','docs/delivery/tasks/WTL-P06-001.md','docs/delivery/tasks/WTL-P06-002.md','docs/delivery/tasks/WTL-P06-003.md','docs/delivery/reports/PHASE-06.md',
+  'docs/delivery/phases/phase-07.md','docs/delivery/tasks/WTL-P07-001.md','docs/delivery/tasks/WTL-P07-002.md','docs/delivery/tasks/WTL-P07-003.md','docs/delivery/tasks/WTL-P07-004.md','docs/delivery/reports/PHASE-07.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];

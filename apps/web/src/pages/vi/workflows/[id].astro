@@ -27,6 +27,10 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
     <h1>{workflow.title}</h1>
     <p>{workflow.summary}</p>
+    <div class="overview-actions">
+      <a class="discovery-primary" href="#workflow-workspace">Đến hướng dẫn workflow</a>
+      <Bookmark client:load workflowId={workflow.id} title={workflow.title} />
+    </div>
     <div class="overview-facts">
       <section aria-labelledby="workflow-prerequisites"><h2 id="workflow-prerequisites">Chuẩn bị</h2>
         <ul>{details.prerequisites.map(text => <li>{text}</li>)}</ul>
@@ -35,7 +39,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
         <ul>{details.outputs.map(text => <li>{text}</li>)}</ul>
       </section>
     </div>
-    <div class="bookmark-slot"><Bookmark client:load workflowId={workflow.id} title={workflow.title} /></div>
+    <div id="workflow-workspace" tabindex="-1">
     <Workspace client:load workflow={workflow} content={content} />
     <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>
     <details open class="static-steps">
@@ -54,6 +58,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
       ))}
     </ul>
     </details>
+    </div>
     {related.length > 0 && (
       <section class="discovery-section" aria-labelledby="related-workflows">
         <div class="section-heading">
@@ -65,3 +70,23 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     )}
   </article>
 </Shell>
+
+<style>
+  .overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .overview-actions > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  #workflow-workspace { scroll-margin-block-start: var(--space-4); }
+  @media (max-width: 24rem) {
+    .overview-actions > a { flex-grow: 1; }
+  }
+</style>

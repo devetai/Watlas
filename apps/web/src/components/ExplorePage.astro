@@ -10,12 +10,12 @@ const { domain = "" } = Astro.props;
 const label = TAXONOMY.domains.find(item => item.id === domain)?.label;
 const title = label ? `Khám phá ${label}` : "Khám phá workflow";
 const summary = label
-  ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.`
-  : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời gian phù hợp với công việc của bạn.";
+  ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời lượng phù hợp.`
+  : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời lượng phù hợp.";
 const { workflows } = readDiscovery();
 ---
 <Shell title={title} summary={summary}>
-  <section class="page-intro">
+  <section class="page-intro explore-intro">
     <h1>{title}</h1>
     <p>{summary}</p>
   </section>

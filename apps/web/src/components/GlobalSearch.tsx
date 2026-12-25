@@ -16,7 +16,7 @@ export default function GlobalSearch() {
   }
 
   return (
-    <div className="global-search" id="tim-kiem">
+    <div className="global-search">
       {ready && <search aria-label="Tìm kiếm thư viện"><form action="/vi/explore/" method="get" onSubmit={submit}>
         <label htmlFor="global-query">Tìm kiếm toàn bộ Watlas</label>
         <div className="search-row">
@@ -53,7 +53,7 @@ export default function GlobalSearch() {
                   ))}
                 </ul>
               ) : <p className="discovery-empty">Không tìm thấy nội dung phù hợp. Thử từ khóa khác hoặc duyệt theo lĩnh vực.</p>}
-              <a href={`/vi/explore/?${new URLSearchParams({q: query})}`}>Mở Explore với từ khóa này</a>
+              <a href={`/vi/explore/?${new URLSearchParams({q: query})}`}>Lọc workflow theo từ khóa này</a>
             </>
           )}
         </section>

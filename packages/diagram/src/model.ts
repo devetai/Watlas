@@ -62,7 +62,7 @@ export function diagramModel(workflow: Workflow, session: Session | null, view: 
       state,
       ariaLabel: `${node.label} · ${labels[state]}`,
       terminal: node.type === "start" || node.type === "end",
-      preview: view === node.id && view !== session?.activeNodeId,
+      preview: view === node.id && view !== (session?.activeNodeId ?? workflow.entryNode),
     };
   });
   const edges = workflow.edges.map(edge => {

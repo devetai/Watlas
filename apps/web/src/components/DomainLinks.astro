@@ -4,7 +4,7 @@ interface Props { current?: string }
 const { current } = Astro.props;
 ---
 <nav class="domain-links" aria-label="Duyệt theo lĩnh vực">
-  <a href="/vi/explore/" aria-current={current === "" ? "page" : undefined}>Tất cả</a>
+  {current !== undefined && <a href="/vi/explore/" aria-current={current === "" ? "page" : undefined}>Tất cả</a>}
   {TAXONOMY.domains.map(domain => (
     <a href={`/vi/explore/${domain.id}/`} aria-current={current === domain.id ? "page" : undefined}>{domain.label}</a>
   ))}
