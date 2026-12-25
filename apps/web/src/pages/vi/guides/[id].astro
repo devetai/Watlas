@@ -17,6 +17,13 @@ const { guide } = Astro.props;
         {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
       </section>
     ))}
-    <a class="back" href="/vi/explore/">Khám phá workflow</a>
+    <nav class="guide-links" aria-label="Tiếp tục trên Watlas">
+      <a href="/vi/explore/">Khám phá workflow</a>
+      <a href="/vi/my-workflows/">Workflow của tôi</a>
+    </nav>
   </article>
 </Shell>
+<style>
+  .guide-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  .guide-links a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

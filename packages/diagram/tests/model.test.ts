@@ -64,3 +64,13 @@ it("routes the direct decision edge outside the skipped planning node", () => {
   expect(points.length).toBeGreaterThan(1);
   expect(points.every(p => p.x < plan.x || p.x > plan.x + dimensions.width)).toBe(true);
 });
+
+
+it("does not show preview highlight for the initial guide or active step", () => {
+  const initial = diagramModel(workflow, null, workflow.entryNode);
+  expect(initial.nodes.some(node => node.preview)).toBe(false);
+  const session = start(workflow);
+  const active = diagramModel(workflow, session, session.activeNodeId);
+  expect(active.nodes.some(node => node.preview)).toBe(false);
+  expect(active.nodes.find(node => node.id === session.activeNodeId)?.state).toBe("active");
+});

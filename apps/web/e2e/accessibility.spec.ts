@@ -118,7 +118,10 @@ for (const theme of ["light", "dark"] as const) {
         await page.locator(".global-search form").getByRole("button", { name: "Tìm kiếm" }).click();
         await expect(page.locator(".search-results output")).toContainText("kết quả");
       }
-      if (route.includes("/explore/")) await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
+      if (route.includes("/explore/")) {
+        await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
+        await page.locator(".advanced-filters summary").click();
+      }
       if (route === "/vi/my-workflows/") await expect(page.getByRole("heading", { name: /Đang thực hiện/ })).toBeVisible();
       if (route.includes("/workflows/")) {
         await page.getByRole("button", { name: "Bắt đầu workflow" }).click();

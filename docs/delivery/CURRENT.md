@@ -13,7 +13,8 @@
 - [Phase 4 specification](phases/phase-04.md) and [completion report](reports/PHASE-04.md).
 - Phase 5 technical release preparation accepted and merged (PR #6); PR CI, main CI and branch cleanup succeeded. Public release remained blocked by dependency advisories and outstanding owner decisions.
 - [Phase 5 specification](phases/phase-05.md) and [completion report](reports/PHASE-05.md).
-- Phase 6 dependency remediation: independent review and local aggregate verification accepted; PR integration pending. Audit blocker resolved at tested revision; remaining launch prerequisites still open.
+- Phase 6 dependency remediation accepted and merged (PR #7); PR CI, main CI and branch cleanup succeeded. Audit blocker resolved at tested revision; remaining launch prerequisites still open.
 - [Phase 6 specification](phases/phase-06.md) and [report](reports/PHASE-06.md).
 - [Release and rollback runbook](../development/RELEASE_RUNBOOK.md).
 - [Open decisions](../development/OPEN_DECISIONS.md).
+- Phase 7 product and UX review independently reviewed and locally accepted; PR integration pending. [Specification](phases/phase-07.md) and [evidence](reports/PHASE-07.md).

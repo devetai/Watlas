@@ -31,6 +31,7 @@ test("global search lazy-loads index, matches VI without accents and navigates",
 test("Explore keyword and domain filters intersect and preserve URL across reload and history", async ({ page }) => {
   await page.goto(explore);
   await expect(page.locator(".entry")).toHaveCount(9);
+  await page.locator(".advanced-filters summary").click();
   const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
   const domain = page.getByRole("combobox", { name: "Lĩnh vực" });
   const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
@@ -43,6 +44,8 @@ test("Explore keyword and domain filters intersect and preserve URL across reloa
   await expect(page.locator(".entry").first()).toHaveAttribute("href", ai);
   await page.reload();
   await expect(keyword).toHaveValue("kiem thu");
+  await expect(page.locator(".applied-filters")).toContainText("Lĩnh vực: Development");
+  await page.locator(".advanced-filters summary").click();
   await expect(domain).toHaveValue("development");
   await expect(page.locator(".entry")).toHaveCount(1);
   await keyword.fill("technical blog");
@@ -112,6 +115,7 @@ test("global search returns collection and guide, recovers from index failure", 
 test("Explore combines all supported facets and path domain overrides conflicting query", async ({ page }) => {
   await page.goto("/vi/explore/development/?domain=ai&topic=technical-writing");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Khám phá Development");
+  await page.locator(".advanced-filters summary").click();
   await expect(page.getByRole("combobox", { name: "Lĩnh vực" })).toHaveValue("development");
   await expect(page.getByRole("combobox", { name: "Chủ đề" })).toHaveValue("");
   const fields = [
@@ -128,9 +132,39 @@ test("Explore combines all supported facets and path domain overrides conflictin
   await expect(page.locator(".entry")).toHaveAttribute("href", ai);
   await expect.poll(() => new URL(page.url()).searchParams.get("tool")).toBe("ai-coding-agent");
   await page.reload();
+  await page.locator(".advanced-filters summary").click();
   for (const [name, value] of fields) await expect(page.getByRole("combobox", { name })).toHaveValue(value);
   await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
   await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
   await expect(page.locator(".entry")).toHaveCount(0);
   await expect(page.getByText(/Không có workflow phù hợp/)).toBeVisible();
+});
+
+test("mobile Explore shows results before optional facets and keeps applied constraints visible", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(explore);
+  const advanced = page.locator(".advanced-filters");
+  const summary = advanced.locator("summary");
+  await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
+  await expect(advanced).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("heading", { name: "Workflow phù hợp" })).toBeInViewport();
+  await expect(page.locator(".entry h3").first()).toBeInViewport();
+  expect((await summary.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(advanced).toHaveAttribute("open", "");
+  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("intermediate");
+  const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
+  await apply.focus();
+  await page.keyboard.press("Enter");
+  await expect(advanced).not.toHaveAttribute("open", "");
+  await expect(apply).toBeFocused();
+  await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
+  await page.reload();
+  await expect(summary).toContainText("1 đã chọn");
+  await expect(advanced).not.toHaveAttribute("open", "");
+  await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
+  await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
+  await expect(page.locator(".applied-filters")).toHaveCount(0);
+  await expect(page.locator(".entry")).toHaveCount(9);
 });

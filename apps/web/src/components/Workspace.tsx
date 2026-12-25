@@ -24,6 +24,7 @@ export default function Workspace({ workflow, content }: Props) {
   const memoryOnly = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const workspace = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const media = matchMedia("(max-width: 767px)");
@@ -54,9 +55,21 @@ export default function Workspace({ workflow, content }: Props) {
   const preview = node.id !== (active ?? workflow.entryNode);
   const progress = session && progressSummary(workflow, session);
   const finished = session?.status === "completed";
+  const canChangeDecision = !!session && preview && node.type === "decision" &&
+    session.completedNodeIds.includes(node.id);
+  const ready = session && canComplete(workflow, session, node.id);
+  const hasRequiredItems = node.checklist?.some(item => item.required);
+  const gateHelp = node.type === "checkpoint"
+    ? (hasRequiredItems
+      ? "Đánh dấu các mục bắt buộc và xác nhận đã kiểm tra kết quả để hoàn thành bước."
+      : "Xác nhận đã kiểm tra kết quả để hoàn thành bước.")
+    : "Đánh dấu các mục bắt buộc trong checklist để hoàn thành bước.";
 
   function focusGuide() {
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => {
+      workspace.current?.scrollIntoView({ block: "start" });
+      heading.current?.focus({ preventScroll: true });
+    });
   }
 
   function inspect(id: string) {
@@ -112,7 +125,7 @@ export default function Workspace({ workflow, content }: Props) {
   ) : null;
 
   return (
-    <section className="workspace" aria-label="Không gian workflow">
+    <section ref={workspace} className="workspace" aria-label="Không gian workflow">
       <div className="workspace-bar">
         <span className="workspace-progress" aria-live="polite">
           {progress ? (progress.total === null
@@ -153,8 +166,17 @@ export default function Workspace({ workflow, content }: Props) {
           <h2 ref={heading} tabIndex={-1}>
             {node.type === "end" ? (finished && !preview ? "Hoàn thành workflow" : "Kết thúc quy trình") : node.label}
           </h2>
-          {node.type === "start" && <p>Chọn một bước trên sơ đồ để đọc trước hướng dẫn.</p>}
-          {node.type === "end" && finished && !preview && <a href="/">Khám phá workflow khác</a>}
+          {preview && <p className="workspace-hint">{canChangeDecision
+            ? "Bạn có thể đổi lựa chọn trước đây; tiến độ sau lựa chọn có thể bị xóa."
+            : "Chỉ xem hướng dẫn; tiến độ không thay đổi."}</p>}
+          {node.type === "start" && <p>Chọn một bước trên sơ đồ để đọc trước hướng dẫn, hoặc bắt đầu để làm từng bước.</p>}
+          {node.type === "end" && finished && !preview && <a href="/vi/explore/">Khám phá workflow khác</a>}
+          {!session && <>
+            {preview && <p className="workspace-hint">Khi bắt đầu, workflow sẽ mở bước đầu tiên.</p>}
+            <button type="button" className="primary-action" onClick={restart}>
+              {requiresReset ? "Đặt lại tiến độ" : "Bắt đầu workflow"}
+            </button>
+          </>}
           <Content key={node.id} blocks={content[node.id] ?? []} />
           {node.options?.map(option => (
             <button key={option.id} className="choice" type="button"
@@ -184,15 +206,12 @@ export default function Workspace({ workflow, content }: Props) {
               Đã kiểm tra kết quả theo hướng dẫn
             </label>
           )}
-          {!session && (
-            <button type="button" className="primary-action" onClick={restart}>
-              {requiresReset ? "Đặt lại tiến độ" : "Bắt đầu workflow"}
-            </button>
-          )}
-          {session && !preview && (node.type === "action" || node.type === "checkpoint") && (
-            <button type="button" className="primary-action" disabled={!canComplete(workflow, session, node.id)}
+          {session && !preview && (node.type === "action" || node.type === "checkpoint") && <>
+            {!ready && <p className="workspace-hint" id="workflow-gate-help">{gateHelp}</p>}
+            <button type="button" className="primary-action" disabled={!ready}
+              aria-describedby={ready ? undefined : "workflow-gate-help"}
               onClick={() => dispatch({ type: "complete", nodeId: node.id })}>Hoàn thành bước này</button>
-          )}
+          </>}
         </div>
       </div>
     </section>

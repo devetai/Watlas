@@ -14,8 +14,11 @@ async function enterDecision(page: Page) {
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await expect(step(page, "Xác định yêu cầu")).toBeVisible();
   await expect(complete(page)).toBeDisabled();
+  await expect(complete(page)).toHaveAccessibleDescription(/Đánh dấu các mục bắt buộc/);
   await guide(page).getByRole("checkbox", { name: /Đã xác định mục tiêu/ }).check();
   await guide(page).getByRole("checkbox", { name: /Đã thống nhất tiêu chí nghiệm thu/ }).check();
+  await expect(complete(page)).toBeEnabled();
+  await expect(guide(page).locator("#workflow-gate-help")).toHaveCount(0);
   await complete(page).click();
   await expect(step(page, "Độ phức tạp?")).toBeVisible();
   await expect(page.locator(".workspace-progress")).toHaveText("1 bước đã xong");
@@ -39,6 +42,7 @@ test("branch switching, preview, required gates, persistence and final completio
   await expect(step(page, "Triển khai")).toBeVisible();
   await showNode(page, "complexity");
   await expect(guide(page).getByText(/Đang xem trước/)).toBeVisible();
+  await expect(guide(page).getByText(/đổi lựa chọn trước đây; tiến độ sau lựa chọn có thể bị xóa/)).toBeVisible();
   expect(await persisted(page)).toBe(before);
 
   page.once("dialog", dialog => dialog.dismiss());
@@ -57,6 +61,7 @@ test("branch switching, preview, required gates, persistence and final completio
   await complete(page).click();
   await expect(step(page, "Kiểm thử & review")).toBeVisible();
   await expect(complete(page)).toBeDisabled();
+  await expect(complete(page)).toHaveAccessibleDescription(/Xác nhận đã kiểm tra kết quả/);
   await guide(page).getByRole("checkbox", { name: /Đã kiểm tra kết quả theo hướng dẫn/ }).check();
   await complete(page).click();
   await expect(step(page, "Hoàn thành workflow")).toBeVisible();
@@ -119,6 +124,8 @@ test("keyboard and pointer diagram previews do not advance progress", async ({ p
   await node.press("Enter");
   await expect(step(page, "Lập kế hoạch")).toBeVisible();
   await expect(guide(page).getByText(/Đang xem trước/)).toBeVisible();
+  await expect(guide(page).getByText("Chỉ xem hướng dẫn; tiến độ không thay đổi.")).toBeVisible();
+  await expect(guide(page).getByRole("checkbox", { name: /Kế hoạch đã được xác nhận/ })).toBeDisabled();
   expect(await persisted(page)).toBe(before);
   await guide(page).getByRole("button", { name: "Về bước đang làm" }).click();
   await expect(step(page, "Xác định yêu cầu")).toBeVisible();
@@ -212,4 +219,34 @@ test("copy button passes the exact visible prompt to clipboard and reports succe
   await guide(page).getByRole("button", { name: "Sao chép", exact: true }).click();
   await expect(guide(page).getByText("Đã sao chép", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => Reflect.get(window, "__copiedPrompt"))).toBe(prompt);
+});
+
+
+test("mobile overview offers a direct path to start or resume the current guide", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ai);
+  const jump = page.getByRole("link", { name: "Đến hướng dẫn workflow" });
+  await expect(jump).toBeInViewport();
+  await jump.click();
+  const start = page.getByRole("button", { name: "Bắt đầu workflow", exact: true });
+  await expect(start).toBeInViewport();
+  await start.click();
+  const current = step(page, "Xác định yêu cầu");
+  await expect(current).toBeFocused();
+  await expect(current).toBeInViewport();
+  await expect(page.locator(".workspace-progress")).toBeInViewport();
+  const before = await persisted(page);
+  await page.goto(ai);
+  await jump.click();
+  await expect(current).toBeInViewport();
+  expect(await persisted(page)).toBe(before);
+});
+
+test("the overview jump reaches the static fallback without JavaScript", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
+  await page.goto(ai);
+  await page.getByRole("link", { name: "Đến hướng dẫn workflow" }).click();
+  await expect(page.getByText("Các bước trong quy trình", { exact: true })).toBeInViewport();
+  await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
+  await page.close();
 });

@@ -1,14 +1,15 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Workflow } from "@watlas/workflow-core";
-import { bookmarksChanged, type MyWorkflowsData, readMyWorkflows, resetInvalidBookmarks } from "../lib/bookmarks";
+import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, readMyWorkflows, resetInvalidBookmarks } from "../lib/bookmarks";
 import Bookmark from "./Bookmark";
 import "./my-workflows.css";
 
 const domains = { ai: "AI", development: "Development", "content-creation": "Content Creation" };
 const url = (workflow: Workflow) => `/vi/workflows/${workflow.id}/`;
+const workspaceUrl = (workflow: Workflow) => `${url(workflow)}#workflow-workspace`;
 
 function WorkflowCard({ workflow, progress, children }: {
-  workflow: Workflow; progress?: string; children?: ReactNode;
+  workflow: Workflow; progress?: WorkflowProgress; children?: ReactNode;
 }) {
   return (
     <li className="saved-row">
@@ -16,7 +17,15 @@ function WorkflowCard({ workflow, progress, children }: {
         <p className="metadata"><strong data-domain={workflow.domain}>{domains[workflow.domain]}</strong>
           <span>{workflow.estimatedMinutes} phút</span></p>
         <h3><a href={url(workflow)}>{workflow.title}</a></h3>
-        <p>{progress ?? workflow.summary}</p>
+        <p>{progress
+          ? progress.status === "completed"
+            ? "Đã hoàn thành workflow"
+            : progress.total === null
+              ? `${progress.completed} bước đã xong`
+              : `${progress.completed}/${progress.total} bước`
+          : workflow.summary}</p>
+        {progress?.status === "in-progress" && progress.total !== null &&
+          <progress className="saved-progress" aria-label={`Tiến độ: ${workflow.title}`} value={progress.completed} max={progress.total} />}
       </div>
       {children}
     </li>
@@ -58,17 +67,26 @@ export default function MyWorkflows({ workflows }: { workflows: Workflow[] }) {
     }
   }
 
-  if (!data) return null;
+  if (!data) return <output className="saved-loading">Đang đọc dữ liệu trên trình duyệt…</output>;
   return (
     <div className="my-workflows">
       {data.progressUnavailable && <output className="saved-warning">Không thể đọc một hoặc nhiều tiến độ từ trình duyệt. Danh sách tiến độ có thể chưa đầy đủ.</output>}
+      {data.needsAttention.length > 0 && <section aria-labelledby="my-attention">
+        <h2 id="my-attention">Tiến độ cần kiểm tra</h2>
+        <output className="saved-warning">Tiến độ đã lưu của các workflow bên dưới bị lỗi hoặc không tương thích. Dữ liệu được giữ nguyên; chỉ đặt lại khi bạn xác nhận trong workflow.</output>
+        <ul className="saved-list">{data.needsAttention.map(workflow => (
+          <WorkflowCard key={workflow.id} workflow={workflow}>
+            <a className="saved-action" href={workspaceUrl(workflow)} aria-label={`Kiểm tra workflow: ${workflow.title}`}>Kiểm tra</a>
+          </WorkflowCard>
+        ))}</ul>
+      </section>}
       <section aria-labelledby="my-in-progress">
-        <h2 id="my-in-progress">Đang thực hiện <span>({data.inProgress.length})</span></h2>
+        <h2 id="my-in-progress">Đang thực hiện{!data.progressUnavailable && <span> ({data.inProgress.length})</span>}</h2>
         {data.inProgress.length ? (
           <ul className="saved-list">{data.inProgress.map(item => (
             <WorkflowCard key={item.workflow.id} workflow={item.workflow}
-              progress={item.total === null ? `${item.completed} bước đã xong` : `${item.completed}/${item.total} bước`}>
-              <a className="saved-action" href={url(item.workflow)} aria-label={`Tiếp tục workflow: ${item.workflow.title}`}>Tiếp tục</a>
+              progress={item}>
+              <a className="saved-action" href={workspaceUrl(item.workflow)} aria-label={`Tiếp tục workflow: ${item.workflow.title}`}>Tiếp tục</a>
             </WorkflowCard>
           ))}</ul>
         ) : <p className="saved-empty">{data.progressUnavailable ? "Chưa đọc được tiến độ đang thực hiện." : "Bạn chưa có workflow đang thực hiện."}</p>}
@@ -87,27 +105,18 @@ export default function MyWorkflows({ workflows }: { workflows: Workflow[] }) {
               <Bookmark workflowId={workflow.id} title={workflow.title} onRemoved={() => requestAnimationFrame(() => savedHeading.current?.focus())} />
             </WorkflowCard>
           ))}</ul>
-        ) : data.bookmarks.status === "ready" && <p className="saved-empty">Lưu những workflow bạn muốn thực hiện sau. <a href="/vi/explore/">Khám phá workflow</a>.</p>}
+        ) : data.bookmarks.status === "ready" && <p className="saved-empty">Chọn “Lưu workflow” trên một workflow để tìm lại ở đây.</p>}
       </section>
       <section aria-labelledby="my-completed">
-        <h2 id="my-completed">Đã hoàn thành <span>({data.completed.length})</span></h2>
+        <h2 id="my-completed">Đã hoàn thành{!data.progressUnavailable && <span> ({data.completed.length})</span>}</h2>
         {data.completed.length ? (
           <ul className="saved-list">{data.completed.map(item => (
-            <WorkflowCard key={item.workflow.id} workflow={item.workflow} progress="Đã hoàn thành workflow">
-              <a className="saved-action" href={url(item.workflow)} aria-label={`Xem lại workflow: ${item.workflow.title}`}>Xem lại</a>
+            <WorkflowCard key={item.workflow.id} workflow={item.workflow} progress={item}>
+              <a className="saved-action" href={workspaceUrl(item.workflow)} aria-label={`Xem lại workflow: ${item.workflow.title}`}>Xem lại</a>
             </WorkflowCard>
           ))}</ul>
         ) : <p className="saved-empty">{data.progressUnavailable ? "Chưa đọc được tiến độ đã hoàn thành." : "Bạn chưa hoàn thành workflow nào."}</p>}
       </section>
-      {data.needsAttention.length > 0 && <section aria-labelledby="my-attention">
-        <h2 id="my-attention">Tiến độ cần kiểm tra</h2>
-        <output className="saved-warning">Tiến độ đã lưu của các workflow bên dưới bị lỗi hoặc không tương thích. Dữ liệu được giữ nguyên; chỉ đặt lại khi bạn xác nhận trong workflow.</output>
-        <ul className="saved-list">{data.needsAttention.map(workflow => (
-          <WorkflowCard key={workflow.id} workflow={workflow}>
-            <a className="saved-action" href={url(workflow)} aria-label={`Kiểm tra workflow: ${workflow.title}`}>Kiểm tra</a>
-          </WorkflowCard>
-        ))}</ul>
-      </section>}
     </div>
   );
 }

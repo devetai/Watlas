@@ -21,7 +21,7 @@
 .bookmark button:disabled { cursor: not-allowed; opacity: .65; }
 .saved-warning { display: block; color: var(--warning); font-size: .95rem; }
 .bookmark .saved-warning { margin-top: var(--space-2); }
-.my-workflows { display: grid; gap: var(--space-7); }
+.my-workflows { display: grid; gap: var(--space-6); }
 .my-workflows section { min-width: 0; }
 .my-workflows section h2 { margin-block-end: var(--space-4); }
 .my-workflows h2 span { color: var(--muted); font-size: .8em; }
@@ -46,4 +46,15 @@
   .saved-row { flex-direction: column; align-items: stretch; }
   .saved-row > div:first-child { flex: 1 1 auto; }
   .saved-row .bookmark button { width: 100%; }
+}
+
+.saved-discover { margin-top: var(--space-4); }
+.saved-loading { display: block; padding-block: var(--space-5); color: var(--muted); }
+@media (scripting: none) { .saved-loading { display: none; } }
+.saved-progress {
+  display: block;
+  width: min(100%, 16rem);
+  height: 12px;
+  margin-top: var(--space-2);
+  accent-color: var(--accent);
 }

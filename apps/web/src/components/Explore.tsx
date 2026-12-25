@@ -86,10 +86,36 @@ export default function Explore({ workflows, initialDomain = "" }: {
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    closeAdvanced(event.currentTarget);
     apply(draft);
   }
 
+  function closeAdvanced(form: HTMLFormElement | null) {
+    const details = form?.querySelector("details[open]");
+    if (!details) return;
+    // Closing a native disclosure must not strand focus in a hidden control.
+    if (details.contains(document.activeElement)) details.querySelector("summary")?.focus();
+    details.removeAttribute("open");
+    document.activeElement?.scrollIntoView({ block: "nearest" });
+  }
+
   const topics = TAXONOMY.topics.filter(topic => !draft.domain || topic.domain === draft.domain);
+  const advancedFacets = [
+    { name: "domain", label: "Lĩnh vực", options: TAXONOMY.domains },
+    { name: "topic", label: "Chủ đề", options: topics },
+    { name: "difficulty", label: "Độ khó", options: TAXONOMY.difficulties },
+    { name: "intent", label: "Mục đích", options: TAXONOMY.intents },
+    { name: "duration", label: "Thời lượng", options: TAXONOMY.durations },
+    { name: "tool", label: "Công cụ", options: TAXONOMY.tools },
+  ] as const;
+  const draftCount = advancedFacets.filter(facet => draft[facet.name]).length;
+  // Keep applied constraints visible even when the advanced controls are closed.
+  // Use unfiltered topics here because the draft domain may differ from applied.
+  const appliedLabels = advancedFacets.flatMap(facet => {
+    const options: readonly Option[] = facet.name === "topic" ? TAXONOMY.topics : facet.options;
+    const option = options.find(item => item.id === applied[facet.name]);
+    return option ? [`${facet.label}: ${option.label}`] : [];
+  });
   const waiting = search.status === "loading";
   const failed = search.status === "error";
   const matched = applied.q ? search.results.filter(document => document.kind === "workflow").map(document => document.slug) : undefined;
@@ -100,21 +126,26 @@ export default function Explore({ workflows, initialDomain = "" }: {
       <form className="discovery-filters" data-pending={!ready ? "" : undefined} aria-label="Bộ lọc workflow" onSubmit={submit}>
         <label htmlFor="explore-query">Từ khóa</label>
         <input id="explore-query" name="q" type="search" disabled={!ready} value={draft.q} maxLength={200} onChange={event => change("q", event.target.value)} placeholder="Tìm workflow…" />
-        <div className="facet-grid">
-          <Facet label="Lĩnh vực" name="domain" value={draft.domain} options={TAXONOMY.domains} onChange={change} disabled={!ready} />
-          <Facet label="Chủ đề" name="topic" value={draft.topic} options={topics} onChange={change} disabled={!ready} />
-          <Facet label="Độ khó" name="difficulty" value={draft.difficulty} options={TAXONOMY.difficulties} onChange={change} disabled={!ready} />
-          <Facet label="Mục đích" name="intent" value={draft.intent} options={TAXONOMY.intents} onChange={change} disabled={!ready} />
-          <Facet label="Thời lượng" name="duration" value={draft.duration} options={TAXONOMY.durations} onChange={change} disabled={!ready} />
-          <Facet label="Công cụ" name="tool" value={draft.tool} options={TAXONOMY.tools} onChange={change} disabled={!ready} />
-        </div>
+        <details className="advanced-filters">
+          <summary>Bộ lọc nâng cao{draftCount > 0 && ` (${draftCount} đã chọn)`}</summary>
+          <div className="facet-grid">
+            {advancedFacets.map(facet => <Facet key={facet.name} label={facet.label} name={facet.name} value={draft[facet.name]} options={facet.options} onChange={change} disabled={!ready} />)}
+          </div>
+        </details>
         <div className="filter-actions">
           <button className="discovery-primary" type="submit" disabled={!ready}>Áp dụng bộ lọc</button>
-          <button className="discovery-secondary" type="button" disabled={!ready} onClick={() => apply(parseFilters(new URLSearchParams()))}>Xóa bộ lọc</button>
+          <button className="discovery-secondary" type="button" disabled={!ready} onClick={event => {
+            closeAdvanced(event.currentTarget.form);
+            apply(parseFilters(new URLSearchParams()));
+          }}>Xóa bộ lọc</button>
         </div>
       </form>
       <section className="explore-results" aria-labelledby="explore-results-title" aria-busy={waiting}>
         <h2 id="explore-results-title">Workflow phù hợp</h2>
+        {(applied.q || appliedLabels.length > 0) && <p className="applied-filters">
+          {applied.q && <>Từ khóa: “{applied.q}”{appliedLabels.length > 0 && " · "}</>}
+          {appliedLabels.join(" · ")}
+        </p>}
         {waiting ? <output>Đang tải chỉ mục tìm kiếm…</output> : failed ? (
           <div>
             <p role="alert">Không tải được chỉ mục. Hãy thử lại hoặc xóa từ khóa để tiếp tục duyệt.</p>
