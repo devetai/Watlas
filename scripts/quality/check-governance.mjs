@@ -9,7 +9,7 @@ const required = [
   'docs/specifications/PROGRESS_STORAGE.md','docs/specifications/SEARCH.md',
   'docs/design/DESIGN_SYSTEM.md','docs/design/WORKFLOW_UX.md','docs/design/ACCESSIBILITY.md',
   'docs/development/AGENT_WORKFLOW.md','docs/development/CONVENTIONS.md','docs/development/TESTING_STRATEGY.md',
-  'docs/development/OPEN_DECISIONS.md','docs/development/QUALITY_GATES.md','docs/decisions/README.md',
+  'docs/development/OPEN_DECISIONS.md','docs/development/QUALITY_GATES.md','docs/decisions/README.md','docs/decisions/ADR-012-svg-security-bridge.md',
   'docs/delivery/CURRENT.md','docs/delivery/ROADMAP.md','docs/delivery/phases/g0.md',
   'docs/delivery/phases/phase-00.md','docs/delivery/tasks/WTL-G0-001.md',
   'docs/delivery/tasks/WTL-P00-001.md','docs/delivery/tasks/WTL-P00-002.md',
@@ -20,6 +20,7 @@ const required = [
   'docs/delivery/phases/phase-03.md','docs/delivery/tasks/WTL-P03-001.md','docs/delivery/tasks/WTL-P03-002.md','docs/delivery/tasks/WTL-P03-003.md','docs/delivery/tasks/WTL-P03-004.md','docs/delivery/reports/PHASE-03.md',
   'docs/delivery/phases/phase-04.md','docs/delivery/tasks/WTL-P04-001.md','docs/delivery/tasks/WTL-P04-002.md','docs/delivery/tasks/WTL-P04-003.md','docs/delivery/tasks/WTL-P04-004.md','docs/delivery/reports/PHASE-04.md',
   'docs/development/RELEASE_RUNBOOK.md','docs/delivery/phases/phase-05.md','docs/delivery/tasks/WTL-P05-001.md','docs/delivery/tasks/WTL-P05-002.md','docs/delivery/tasks/WTL-P05-003.md','docs/delivery/tasks/WTL-P05-004.md','docs/delivery/reports/PHASE-05.md',
+  'docs/delivery/phases/phase-06.md','docs/delivery/tasks/WTL-P06-001.md','docs/delivery/tasks/WTL-P06-002.md','docs/delivery/tasks/WTL-P06-003.md','docs/delivery/reports/PHASE-06.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];

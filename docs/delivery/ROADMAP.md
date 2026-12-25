@@ -6,5 +6,6 @@ Phase 0 technical feasibility: isolated Astro/React + workflow DAG + safe conten
 safe content ingestion. Phase 2 core experience: real workflow UI, branching/checkpoints/persistence/migration.
 Phase 3 discovery + My Workflows: pages, search/facets/collections/bookmarks/guides.
 Phase 4 content: 9 reviewed VI workflows, 3 collections, no placeholders, licensing/contribution.
-Phase 5 release: security/accessibility/SEO/performance/regression, deploy and rollback.
-Each phase has review/acceptance gate. Owner authorized G0 through Phase 5 and delegated independent review/merge of each authorized phase.
+Phase 5 release: security/accessibility/SEO/performance/regression, deploy and rollback preparation.
+Phase 6 security remediation: resolve dependency advisories, regression-test and gate audit.
+Each phase has review/acceptance gate. Owner authorized G0 through Phase 6 and delegated independent review/merge of each authorized phase.

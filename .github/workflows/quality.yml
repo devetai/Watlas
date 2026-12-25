@@ -19,5 +19,12 @@ jobs:
           node-version: "24.24.0"
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
+      - run: pnpm security:audit
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
+      - run: pnpm --dir experiments/phase-0 install --frozen-lockfile
+      - run: pnpm --dir experiments/phase-0 typecheck
+      - run: pnpm --dir experiments/phase-0 test
+      - run: pnpm --dir experiments/phase-0 build
+      - run: pnpm --dir experiments/phase-0 test:e2e
+      - run: WATLAS_SVG_TEST_PHASE0=1 pnpm security:svg

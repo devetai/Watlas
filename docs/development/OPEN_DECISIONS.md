@@ -9,5 +9,7 @@
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.
 - Production logo/font verification and performance budgets: prototype/release review.
 
-- Phase 5 dependency audit: two high/seven moderate transitive advisories; no compatible upstream
-  patch identified. Public launch blocked pending safe fix or explicit scoped owner risk decision.
+- Phase 6 security bridge resolves the previously audited domutils/css-what graph;
+  upstream SVGO compatible semver support is pending. Re-check for new advisories
+  before each release and remove bridge after supported update passes regression.
+  No bundled SVG browser usage or untrusted input authorized.

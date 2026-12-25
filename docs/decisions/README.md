@@ -11,3 +11,5 @@
 - [ADR-009: pnpm workspace](ADR-009-workspace.md)
 - [ADR-010: Pinned content ingestion](ADR-010-ingestion.md)
 - [ADR-011: No backend in MVP](ADR-011-no-backend.md)
+
+- [ADR-012: Scoped SVG dependency security bridge](ADR-012-svg-security-bridge.md)

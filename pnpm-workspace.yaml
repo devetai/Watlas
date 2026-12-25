@@ -3,3 +3,10 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+# Scoped security bridge for SVGO 4.1.0's ESM optimization path.
+# Remove after a supported upstream release passes the SVG regression and audit.
+overrides:
+  'svgo@4.1.0>css-select': '7.0.0'
+  'svgo@4.1.0>css-what': '8.1.0'
+  'css-select@7.0.0>domutils': '4.1.2'
+  'css-select@7.0.0>css-what': '8.1.0'

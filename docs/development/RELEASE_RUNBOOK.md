@@ -5,10 +5,11 @@ configuration, content license or publication is authorized by this phase.
 
 ## Release blockers
 
-- The current lockfile audit has two high and seven moderate advisories in
-  Astro's SVG/XML build-time transitive dependencies. No compatible patched
-  upstream release has been established. Do not release publicly until a compatible
-  fix passes all checks, or the owner explicitly accepts a documented scoped risk.
+- Phase 6 remediates the nine Phase 5 lockfile advisories with a tested scoped
+  dependency bridge (see [ADR-012](../decisions/ADR-012-svg-security-bridge.md)).
+  Re-run complete fail-closed audits at the exact release revision; do not
+  use bundled SVGO browser code or accept untrusted SVG. A failed/unavailable
+  audit, dependency regression, or changed SVG trust boundary blocks release.
 - Hosting, production origin, content license and launch approval are still open.
 - Local preview headers are not evidence of provider-side HTTPS/header configuration.
 
@@ -17,7 +18,8 @@ configuration, content license or publication is authorized by this phase.
 1. Confirm accepted content commit, review manifest, locked Node/pnpm versions and
    green main CI at the exact release revision. Capture commit and CI URLs.
 2. In a clean private checkout, run `pnpm install --frozen-lockfile`, `pnpm check` and
-   `pnpm audit --audit-level high`. Treat an unsuccessful/unavailable security audit
+   `pnpm security:audit` (platform and Phase 0) plus an independent audit of the
+   companion content repository. Treat an unsuccessful/unavailable security audit
    as a release blocker, not a green check.
 3. Build the candidate with the approved production settings only after the owner
    confirms the real origin, public content license and launch timing. Default
