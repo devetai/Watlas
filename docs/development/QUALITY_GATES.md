@@ -22,3 +22,9 @@ required in PR/main CI, in addition to the normal build/regression gates.
 Audit the separate companion independently before content release. Require
 the reviewed SVG optimizer ESM regression and bundle exclusion. A failed or
 unavailable audit blocks release, regardless of green functional tests.
+
+Phase 8: aggregate gate also verifies private candidate dispatch/provenance and
+artifact copying, Vercel exact route/CSP/static packaging and synthetic rollback,
+real authenticated loopback HTTPS and negative access/transport/header cases.
+Require actual protected Vercel deployment smoke before any launch; local tests
+are not provider verification. Never auto-deploy PR code or publish source.

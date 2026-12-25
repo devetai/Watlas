@@ -17,4 +17,5 @@
 - [Phase 6 specification](phases/phase-06.md) and [report](reports/PHASE-06.md).
 - [Release and rollback runbook](../development/RELEASE_RUNBOOK.md).
 - [Open decisions](../development/OPEN_DECISIONS.md).
-- Phase 7 product and UX review independently reviewed and locally accepted; PR integration pending. [Specification](phases/phase-07.md) and [evidence](reports/PHASE-07.md).
+- Phase 7 product and UX review accepted and merged (PR #8); PR CI, main CI and branch cleanup succeeded. [Specification](phases/phase-07.md) and [evidence](reports/PHASE-07.md).
+- Phase 8 infrastructure/staging preparation independently reviewed and locally accepted; Vercel selected, live deployment pending access and confirmed protection. [Specification](phases/phase-08.md), [report](reports/PHASE-08.md), [Vercel staging handoff](../development/VERCEL_STAGING.md). Integration pending.

@@ -1,6 +1,6 @@
 # Static release and rollback runbook
 
-Status: provider-neutral rehearsal only. No production site, real domain, CDN
+Status: local rehearsal and private candidate preparation; Vercel selected. See [Vercel staging handoff](VERCEL_STAGING.md) for provider setup and outstanding live gates. No production site, real domain, CDN
 configuration, content license or publication is authorized by this phase.
 
 ## Release blockers
@@ -10,7 +10,7 @@ configuration, content license or publication is authorized by this phase.
   Re-run complete fail-closed audits at the exact release revision; do not
   use bundled SVGO browser code or accept untrusted SVG. A failed/unavailable
   audit, dependency regression, or changed SVG trust boundary blocks release.
-- Hosting, production origin, content license and launch approval are still open.
+- Vercel selected; protected project, production origin, content license and launch approval are still open.
 - Local preview headers are not evidence of provider-side HTTPS/header configuration.
 
 ## Release candidate
