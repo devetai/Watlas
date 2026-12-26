@@ -1,4 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
+import { dataClient } from "../lib/data-client";
 import { useDiscoverySearch } from "./useDiscoverySearch";
 
 const kindLabels = { workflow: "Workflow", collection: "Bộ sưu tập", guide: "Hướng dẫn" };
@@ -20,7 +21,7 @@ export default function GlobalSearch() {
       {ready && <search aria-label="Tìm kiếm thư viện"><form action="/vi/explore/" method="get" onSubmit={submit}>
         <label htmlFor="global-query">Tìm kiếm toàn bộ Watlas</label>
         <div className="search-row">
-          <input id="global-query" name="q" type="search" value={draft} maxLength={200} placeholder="Ví dụ: AI coding, viết blog…" onChange={event => {
+          <input id="global-query" name="q" type="search" value={draft} maxLength={200} placeholder="Ví dụ: AI coding, viết blog…" onFocus={dataClient.prefetchSearch} onChange={event => {
             setDraft(event.target.value);
             if (event.target.value === "") setQuery("");
           }} />

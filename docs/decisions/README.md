@@ -13,3 +13,7 @@
 - [ADR-011: No backend in MVP](ADR-011-no-backend.md)
 
 - [ADR-012: Scoped SVG dependency security bridge](ADR-012-svg-security-bridge.md)
+- [ADR-013: Term-partitioned search data](ADR-013-partitioned-search.md)
+- [ADR-014: Separate dashboard metadata and execution data](ADR-014-dashboard-execution-data.md)
+- [ADR-015: Static Explore pages with on-demand filtering](ADR-015-static-explore-pages.md)
+- [ADR-016: Per-visit and per-build scalability budgets](ADR-016-scalability-budgets.md)

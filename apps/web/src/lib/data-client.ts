@@ -1,0 +1,85 @@
+import { catalogDocuments, parseCatalog, type CatalogData, type SearchDocumentResult } from "@watlas/search";
+import type { PartitionedSearch } from "@watlas/search/partition";
+import { parseExecution, type ExecutionWorkflow } from "@watlas/workflow-core";
+
+// Browser access to the static data files. One instance per page: concurrent
+// callers share a request, successful data stays in memory, failures are never
+// cached (so a retry really re-fetches) and nothing is written to storage.
+const base = "/vi/data";
+const timeoutMs = 15_000;
+
+export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
+  const cache = new Map<string, Promise<unknown>>();
+
+  function load<T>(name: string, parse: (raw: unknown) => T): Promise<T> {
+    const existing = cache.get(name);
+    if (existing) return existing as Promise<T>;
+    const pending = (async () => {
+      const response = await fetchImpl(`${base}/${name}.json`, { signal: AbortSignal.timeout(timeoutMs) });
+      if (!response.ok) throw new Error(`Static data unavailable: ${name}`);
+      return parse(await response.json());
+    })();
+    cache.set(name, pending);
+    pending.catch(() => {
+      // A stale failure must not evict a newer request for the same file.
+      if (cache.get(name) === pending) cache.delete(name);
+    });
+    return pending;
+  }
+
+  const catalog = (): Promise<CatalogData> => load("catalog", parseCatalog);
+  let searcher: Promise<PartitionedSearch> | undefined;
+
+  function openSearch(): Promise<PartitionedSearch> {
+    if (searcher) return searcher;
+    const pending = (async () => {
+      const [{ PartitionedSearch }, data, core] = await Promise.all([
+        import("@watlas/search/partition"), catalog(), load("search/core", raw => raw),
+      ]);
+      return new PartitionedSearch(core, catalogDocuments(data), data.revision);
+    })();
+    searcher = pending;
+    pending.catch(() => { if (searcher === pending) resetSearch(); });
+    return pending;
+  }
+
+  function resetSearch() {
+    searcher = undefined;
+    for (const name of cache.keys()) if (name === "catalog" || name.startsWith("search/")) cache.delete(name);
+  }
+
+  async function attempt(query: string): Promise<SearchDocumentResult[]> {
+    const opened = openSearch();
+    const search = await opened;
+    try {
+      // All shards or no result: Promise.all rejects before search() is reached.
+      await Promise.all(search.missingShards(query).map(async shard =>
+        search.addShard(shard, await load(`search/terms-${shard}`, raw => raw))));
+      return search.search(query);
+    } catch (error) {
+      // Also covers a shard that vanished with a newer deployment: a retry must
+      // start from a fresh core, not ask for the same missing file again.
+      if (searcher === opened) resetSearch();
+      throw error;
+    }
+  }
+
+  return {
+    catalog,
+    execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, raw => parseExecution(raw, id)),
+    async search(query: string): Promise<SearchDocumentResult[]> {
+      try {
+        return await attempt(query);
+      } catch (error) {
+        // A deployment happened while this page was open. Everything was
+        // dropped above; one fresh attempt gets a consistent set.
+        if ((error as Error).name !== "SearchRevisionError") throw error;
+        return attempt(query);
+      }
+    },
+    /** Warm the first search on intent (focus). Errors surface on real use. */
+    prefetchSearch() { void openSearch().catch(() => {}); },
+  };
+}
+
+export const dataClient = createDataClient();

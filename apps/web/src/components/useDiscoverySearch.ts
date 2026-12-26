@@ -1,25 +1,6 @@
 import type { SearchDocumentResult } from "@watlas/search";
 import { useEffect, useState } from "react";
-
-type Searcher = (query: string) => SearchDocumentResult[];
-let loadingIndex: Promise<Searcher> | undefined;
-
-function fetchSearcher() {
-  if (!loadingIndex) {
-    loadingIndex = Promise.all([
-      import("@watlas/search"),
-      fetch("/vi/search-index.json")
-    ]).then(async ([search, response]) => {
-      if (!response.ok) throw new Error("Search index unavailable");
-      const index = search.loadSearchIndex(await response.text());
-      return (query: string) => search.searchDocuments(index, query);
-    }).catch((error: unknown) => {
-      loadingIndex = undefined;
-      throw error;
-    });
-  }
-  return loadingIndex;
-}
+import { dataClient } from "../lib/data-client";
 
 type SearchState = {
   query: string;
@@ -39,17 +20,10 @@ export function useDiscoverySearch(query: string) {
     if (!normalized) return;
     let active = true;
     setState({ query: normalized, attempt, status: "loading", results: [] });
-    const pending = fetchSearcher();
-    pending.then(search => {
-      if (active) setState({ query: normalized, attempt, status: "ready", results: search(normalized) });
+    dataClient.search(normalized).then(results => {
+      if (active) setState({ query: normalized, attempt, status: "ready", results });
     }).catch(() => {
-      if (active) {
-        // A loaded index can still contain a malformed stored hit. Retry must
-        // re-fetch it, not reuse the same cached searcher. A stale consumer
-        // cannot invalidate a newer request started by another consumer.
-        if (loadingIndex === pending) loadingIndex = undefined;
-        setState({ query: normalized, attempt, status: "error", results: [] });
-      }
+      if (active) setState({ query: normalized, attempt, status: "error", results: [] });
     });
     return () => { active = false; };
   }, [normalized, attempt]);

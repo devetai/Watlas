@@ -1,71 +1,32 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { gzipSync } from "node:zlib";
 import type { Workflow } from "@watlas/contracts";
-import MiniSearch, { type Options } from "minisearch";
 import { describe, expect, test } from "vitest";
-import {
-  buildDiscovery, buildSearchIndex, filterWorkflows, loadSearchIndex, normalize,
-  parseFilters, relatedWorkflows, searchDocuments,
-  type DiscoveryDocument, type DiscoveryWorkflow, type ExploreWorkflow,
-} from "../src/index";
+import { buildDiscovery, normalize, relatedWorkflows, type DiscoveryWorkflow } from "../src/index";
+import { PartitionedSearch, SearchRevisionError } from "../src/partition";
+import { growDiscovery } from "./support/corpus";
+import { openBaseline, openPartitioned, toResult } from "./support/partitioned";
 
-// Read the actual reviewed metadata, not generated artifacts (standalone tests
+// Read the actual reviewed content, not generated artifacts (standalone tests
 // can run before content:build). Match the pipeline's sorted workflow ordering.
 const root = new URL("../../../content-release/", import.meta.url);
 const metadata = JSON.parse(readFileSync(new URL("discovery.json", root), "utf8"));
 const catalog: Workflow[] = Object.keys(metadata.workflows).sort().map(id =>
   JSON.parse(readFileSync(new URL(`${id}/workflow.json`, root), "utf8")));
 const real = buildDiscovery(catalog, metadata);
-
-// Phase 10 configuration kept as a reference for exact ranking/size parity.
-const legacyOptions: Options<DiscoveryDocument> = {
-  fields: ["title", "summary", "aliases", "domain", "topic", "intent", "tags", "tools"],
-  storeFields: ["kind", "slug", "title", "summary", "href", "aliases", "domain", "topic", "intent", "tags", "tools"],
-  processTerm: normalize,
-  stringifyField: value => Array.isArray(value) ? value.join(" ") : String(value),
-  searchOptions: { boost: { title: 5, aliases: 3, topic: 2, intent: 2 }, prefix: true, fuzzy: 0.15, combineWith: "AND" },
-};
-
-function legacyIndex(documents: readonly DiscoveryDocument[]) {
-  const index = new MiniSearch(legacyOptions);
-  index.addAll([...documents]);
-  return JSON.stringify(index);
-}
-
-const hitFields = ["href", "id", "kind", "slug", "summary", "title"];
+const text = catalog.flatMap(({ id }) => readdirSync(new URL(`${id}/vi/`, root)).map(name =>
+  readFileSync(new URL(`${id}/vi/${name}`, root), "utf8")));
+const scale = (count: number) => count === real.workflows.length ? real : growDiscovery(real, text, count);
 const gzip = (value: string) => gzipSync(value, { level: 9 }).length;
-
-// Clone real workflow shapes with unique synthetic titles, summaries and
-// aliases. These exercise 100/300 IDs and realistic term/field distributions,
-// but are not independently authored workflows or production payload estimates.
-function scale(count: number) {
-  if (count === real.workflows.length) return real;
-  const templates = real.documents.filter(document => document.kind === "workflow");
-  const workflows: DiscoveryWorkflow[] = [];
-  const documents: DiscoveryDocument[] = [];
-  for (let i = 0; i < count; i++) {
-    const template = real.workflows[i % templates.length];
-    const doc = templates[i % templates.length];
-    const id = `fixture-workflow-${i}`;
-    const suffix = `Tình huống ${i} mô-đun ${i % 17}`;
-    const title = `${template.title} — ${suffix}`;
-    const summary = `${template.summary} Bài thử quy mô ${i}.`;
-    const aliases = [...doc.aliases, `fixturecase${i}`];
-    workflows.push({
-      ...template, id, title, summary, aliases,
-      relatedIds: i % 2 ? [`fixture-workflow-${(i + 1) % count}`] : [],
-    });
-    documents.push({ ...doc, id: `workflow:${id}`, slug: id, title, summary, aliases, href: `/vi/workflows/${id}/` });
-  }
-  return { workflows, documents: [...documents, ...real.documents.filter(d => d.kind !== "workflow")] };
-}
 
 const queries = [
   "kiểm thử", "kiem thu", "đánh giá", "danh gia", "kiểm", "prompt", "trien khai",
   "code review", "api", "automation", "newsletter", "viết bài", "viet bai",
-  "developer", "AI Coding Agent", "cơ sở dữ liệu", "lập kế hoạch",
-  "notexistzzqx", "prompt notexistzzqx", "  ", "synthetic unknown",
+  "developer", "AI Coding Agent", "cơ sở dữ liệu", "lập kế hoạch", "đặc tả", "ĐẶC TẢ",
+  // typos, single letters, punctuation and repeated terms
+  "automaton", "promt", "develper", "a", "đ", "c", "th", "ai, ai!", "review/code", "kiem kiem thu",
+  "notexistzzqx", "prompt notexistzzqx", "  ", "---", "synthetic unknown", "x".repeat(240),
 ];
 
 function referenceRelated(workflows: readonly DiscoveryWorkflow[], id: string, limit: number) {
@@ -100,74 +61,123 @@ function quantile(samples: number[], q: number) {
   return samples.sort((a, b) => a - b)[Math.ceil(samples.length * q) - 1];
 }
 
-describe("compact search scale and rank parity", () => {
-  test("removes duplicate display storage, keeps legacy index readable and rejects incomplete hits", () => {
-    const doc = real.documents[0];
-    const serialized = buildSearchIndex([doc]);
-    const raw = JSON.parse(serialized);
-    expect(Object.keys(Object.values<Record<string, unknown>>(raw.storedFields)[0]).sort()).toEqual(hitFields.filter(key => key !== "id"));
-    const old = loadSearchIndex(legacyIndex([doc]));
-    const current = loadSearchIndex(serialized);
-    expect(searchDocuments(old, doc.title)).toEqual(searchDocuments(current, doc.title));
-    expect(Object.keys(searchDocuments(current, doc.title)[0]).sort()).toEqual(hitFields);
-    const malformed = Object.values<Record<string, unknown>>(raw.storedFields)[0];
-    delete malformed.href;
-    expect(() => searchDocuments(loadSearchIndex(JSON.stringify(raw)), doc.title)).toThrow(/Malformed search result/);
-  });
+// Force every layout: production defaults, sharded at the production size and
+// pathologically small shards (one or a few terms each).
+const layouts = { production: undefined, sharded: { inline: 0, shard: 8_192 }, tiny: { inline: 0, shard: 256 } };
 
-  test.each([real.workflows.length, 100, 300])("preserves ranking and filters at %i workflows", count => {
-    const { workflows, documents } = scale(count);
-    const oldJson = legacyIndex(documents);
-    const compactJson = buildSearchIndex(documents);
-    expect(buildSearchIndex(documents)).toBe(compactJson);
-    expect(Buffer.byteLength(compactJson)).toBeLessThan(Buffer.byteLength(oldJson));
-    expect(gzip(compactJson)).toBeLessThan(gzip(oldJson));
-
-    const old = MiniSearch.loadJSON(oldJson, legacyOptions);
-    const loadAt = performance.now();
-    const current = loadSearchIndex(compactJson);
-    const loadMs = performance.now() - loadAt;
-    expect(current.documentCount).toBe(documents.length);
-    const terms = queries.concat(
-      documents.slice(0, 12).map(d => d.title),
-      documents.slice(0, 12).flatMap(d => d.aliases.slice(0, 1)),
-      count > real.workflows.length ? [`fixturecase${count - 1}`, "fixturecase0"] : [],
-    );
-    const byId = new Map(documents.map(d => [d.id, d]));
-    for (const query of terms) {
-      const reference = old.search(query).map(({ id, score }) => ({ id, score }));
-      expect(current.search(query).map(({ id, score }) => ({ id, score }))).toEqual(reference);
-      expect(searchDocuments(current, query)).toEqual(reference.map(({ id }) => {
-        const document = byId.get(id);
-        if (!document) throw new Error("Unknown reference document");
-        const { kind, slug, title, summary, href } = document;
-        return { id, kind, slug, title, summary, href };
-      }));
-    }
-
-    // Exercise the exact payload used by Explore, including relevance order.
-    const projection: ExploreWorkflow[] = workflows.map(w => {
-      const { id, domain, title, summary, topic, secondaryTopics, difficulty, intents, tools, estimatedMinutes } = w;
-      return { id, domain, title, summary, topic, secondaryTopics, difficulty, intents, tools, estimatedMinutes };
-    });
-    const filters = parseFilters(new URLSearchParams("q=kiem+thu&domain=development"));
-    const matches = searchDocuments(current, filters.q).filter(d => d.kind === "workflow").map(d => d.slug);
-    expect(filterWorkflows(projection, filters, matches).map(w => w.id)).toEqual(filterWorkflows(workflows, filters, matches).map(w => w.id));
-
-    // Timings are observational, not flaky CI assertions. Warm query search
-    // excludes fetch and JSON load; 150 ms mobile end-to-end is not proven.
-    const samples: number[] = [];
-    for (let repeat = 0; repeat < 4; repeat++) {
-      for (const query of queries) {
-        const start = performance.now();
-        searchDocuments(current, query);
-        samples.push(performance.now() - start);
+describe("partitioned search keeps Phase 11 results", () => {
+  test.each([30, 100, 300].flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
+    "%i workflows, %s layout: same results in the same order", (count, layout) => {
+      const { documents } = scale(count);
+      const baseline = openBaseline(documents);
+      const partitioned = openPartitioned(documents, layouts[layout]);
+      if (layout !== "production") expect(partitioned.assets.shards.length).toBeGreaterThan(1);
+      const terms = queries.concat(
+        documents.flatMap((document, i) => i % Math.ceil(count / 60) === 0
+          ? [document.title, document.aliases[0] ?? "", document.title.slice(0, 5), normalize(document.summary).split(" ").slice(2, 5).join(" ")] : []),
+      );
+      let nonEmpty = 0;
+      for (const query of terms) {
+        const expected = baseline.search(query);
+        nonEmpty += Number(expected.length > 0);
+        expect(partitioned.search(query), query).toEqual(expected);
       }
-    }
-    console.log(`Search scale ${count} workflows/${documents.length} docs: legacy ${Buffer.byteLength(oldJson)} B raw/${gzip(oldJson)} B gzip9, compact ${Buffer.byteLength(compactJson)} B raw/${gzip(compactJson)} B gzip9; load ${loadMs.toFixed(2)} ms, warm p50/p95 ${quantile(samples, 0.5).toFixed(2)}/${quantile(samples, 0.95).toFixed(2)} ms (local Node)`);
+      expect(nonEmpty).toBeGreaterThan(100);
+    });
+
+  test("each query is correct from a cold client, not only after other shards happen to be loaded", () => {
+    const { documents } = scale(300);
+    const baseline = openBaseline(documents);
+    for (const query of queries) expect(openPartitioned(documents, layouts.sharded).search(query), query).toEqual(baseline.search(query));
   });
 
-  test.each([real.workflows.length, 100, 300])("related ordering matches Phase 10 at %i workflows", count => {
+  test("builds are deterministic and small corpora need no second request", () => {
+    const { documents } = scale(real.workflows.length);
+    const { assets } = openPartitioned(documents);
+    expect(openPartitioned(documents).assets).toEqual(assets);
+    expect(assets.shards).toEqual([]);
+    expect(gzip(assets.core)).toBeLessThan(gzip(openBaseline(documents).serialized));
+    expect(openPartitioned(scale(300).documents).assets.shards.length).toBeGreaterThan(1);
+  });
+
+  test("reports payload and latency evidence for each corpus", () => {
+    for (const count of [30, 100, 300]) {
+      const { documents } = scale(count);
+      const baseline = gzip(openBaseline(documents).serialized);
+      const { assets } = openPartitioned(documents);
+      const transfers: number[] = [];
+      const latencies: number[] = [];
+      for (const query of queries) {
+        const client = openPartitioned(documents);
+        const started = performance.now();
+        client.search(query);
+        latencies.push(performance.now() - started);
+        transfers.push([...client.loaded].reduce((sum, shard) => sum + gzip(assets.shards[shard]), 0));
+      }
+      console.log(`Search ${count}: Phase 11 index ${baseline} B; core ${gzip(assets.core)} B, ${assets.shards.length} shards, ` +
+        `shard transfer p50/p95 ${quantile(transfers, 0.5)}/${quantile(transfers, 0.95)} B; first query p50/p95 ` +
+        `${quantile(latencies, 0.5).toFixed(1)}/${quantile(latencies, 0.95).toFixed(1)} ms (gzip 9, local Node)`);
+      for (const transfer of transfers) expect(gzip(assets.core) + transfer).toBeLessThan(baseline);
+    }
+  });
+});
+
+describe("partitioned search never returns partial or damaged results", () => {
+  const { documents } = scale(300);
+  const { assets } = openPartitioned(documents, layouts.sharded);
+  const results = documents.map(toResult);
+  const open = (core: unknown = JSON.parse(assets.core)) => new PartitionedSearch(core, results, "test-revision");
+
+  test("refuses to search while any required shard is missing", () => {
+    const engine = open();
+    const needed = engine.missingShards("kiem thu");
+    expect(needed.length).toBeGreaterThan(1);
+    for (const shard of needed) {
+      expect(() => engine.search("kiem thu")).toThrow(/not loaded/);
+      engine.addShard(shard, JSON.parse(assets.shards[shard]));
+    }
+    expect(engine.search("kiem thu")).toEqual(openBaseline(documents).search("kiem thu"));
+    expect(engine.missingShards("  ")).toEqual([]);
+    expect(engine.missingShards("notexistzzqx")).toEqual([]);
+    expect(engine.search("notexistzzqx")).toEqual([]);
+  });
+
+  test("rejects data of another deployment before anything else", () => {
+    const engine = open();
+    const [shard] = engine.missingShards("prompt");
+    expect(() => engine.addShard(shard, { ...JSON.parse(assets.shards[shard]), revision: "other" })).toThrow(SearchRevisionError);
+    expect(engine.missingShards("prompt")).toContain(shard);
+    expect(() => new PartitionedSearch({ ...JSON.parse(assets.core), documentCount: 1 }, results, "newer")).toThrow(SearchRevisionError);
+  });
+
+  test("rejects malformed cores and shards without applying them", () => {
+    const core = JSON.parse(assets.core);
+    for (const change of [
+      { format: 2 }, { revision: "" }, { documentCount: 1 }, { terms: [] }, { terms: [...core.terms, core.terms[0]] },
+      { terms: core.terms.slice(1), bounds: ["zzz"] }, { bounds: [] }, { bounds: [...core.bounds].reverse() },
+      { fieldLength: core.fieldLength.slice(1) }, { averageFieldLength: [null] }, { postings: [] },
+    ]) expect(() => open({ ...core, ...change }), JSON.stringify(Object.keys(change))).toThrow(/Malformed search data/);
+    for (const value of [null, [], "text", 3]) expect(() => open(value)).toThrow(/Malformed search data/);
+
+    const engine = open();
+    const [shard] = engine.missingShards("prompt");
+    const valid = JSON.parse(assets.shards[shard]);
+    const posting = (value: unknown) => ({ ...valid, postings: [value, ...valid.postings.slice(1)] });
+    for (const broken of [
+      null, {}, { ...valid, shard: shard + 1 }, { ...valid, postings: valid.postings.slice(1) }, { ...valid, postings: null },
+      posting(null), posting([]), posting([0]), posting([99, [0, 1]]), posting([0, [0]]), posting([0, [0, 0]]),
+      posting([0, [documents.length, 1]]), posting([0, [1, 1, 0, 1]]), posting([0, [-1, 1]]), posting([0, [0, 1], 0, [1, 1]]),
+    ]) {
+      expect(() => engine.addShard(shard, broken)).toThrow(/Malformed search data/);
+      expect(engine.missingShards("prompt")).toContain(shard);
+    }
+    engine.addShard(shard, valid);
+    expect(engine.missingShards("prompt")).not.toContain(shard);
+  });
+});
+
+describe("related workflows at scale", () => {
+  test.each([30, 100, 300])("related ordering matches Phase 10 at %i workflows", count => {
     const { workflows } = scale(count);
     const sample = count === real.workflows.length ? workflows : workflows.filter((_w, i) => i % 13 === 0);
     for (const source of sample) {
