@@ -13,3 +13,10 @@
   upstream SVGO compatible semver support is pending. Re-check for new advisories
   before each release and remove bridge after supported update passes regression.
   No bundled SVG browser usage or untrusted input authorized.
+
+- 26 December 2026: owner explicitly chose to retain the already-public website
+  and Public platform GitHub repository, allowing PRs/pushes. This is a change
+  to the earlier closed-source visibility direction, not an open-source license.
+  Do not enable search indexing or publish the separate content repository without
+  separate approval. The private-candidate workflow remains disabled by its
+  live repository-visibility gate; never weaken that gate.

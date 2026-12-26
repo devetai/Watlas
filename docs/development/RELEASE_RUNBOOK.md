@@ -59,3 +59,43 @@ configuration, content license or publication is authorized by this phase.
 - Record incident, release SHA, actual rollback commands, checks and follow-up.
   Provider-specific release switch, DNS/TLS and rollback execution require owner
   hosting selection and credentials; no real rollback is claimed here.
+
+## Local public metadata rehearsal (no release)
+
+`pnpm release:rehearse-public` uses a fixed synthetic HTTPS origin in an
+isolated, ignored output directory and validates public-mode metadata and
+budgets using the existing artifact check. It cleans up the temporary output
+and does not replace the private dist or manifest. Run after content changes;
+it is not a deploy, real-origin validation, or authorization to enable indexing.
+
+## Public-access hardening (no indexing)
+
+Owner authorized keeping the existing website and platform repository public on
+26 December 2026. The private candidate gate remains private-only. For the
+current public-access build, `pnpm release:vercel:public-access` packages the
+existing verified noindex dist with per-page CSP, required response headers,
+no-store, exact static routes and 404/405. No content, index setting or
+production deployment is changed by packaging alone. A provider deployment
+must be verified against the exact bytes before acceptance.
+
+### Current Git deployment configuration
+
+Repository source visibility was approved by the owner. Vercel's project root
+is `apps/web`; app-local `vercel.json` calls the monorepo build from root.
+Node 24.x is pinned at project and app level. `pnpm build:vercel` verifies the
+noindex metadata/budget, writes the manifest, and emits Build Output API v3
+under `apps/web/.vercel/output`. Vercel's static builder checks the v3 output
+before its legacy static path. The configured fallback directory intentionally
+does not exist so a provider that fails to recognize v3 fails rather than
+serving raw dist or config. Clean output directory is required; never overwrite
+an existing linked project's output. Build Output API docs:
+https://vercel.com/docs/build-output-api/configuration.
+
+PR preview and exact merged revision build logs must be checked for the
+generated routing output. For an approved public HTTPS origin, run
+`pnpm public:smoke https://approved-origin` with a local exact verified
+candidate. This is an anonymous, bounded GET/HEAD test of all route/asset
+bytes, CSP, headers, redirects, 404, noindex, MIME and cache. It fails closed
+on mismatch and does not authenticate, follow redirects or deploy. Do not
+claim provider acceptance from READY alone. Use provider rollback to a verified
+previous deployment if the release fails; do not reset visitor data.

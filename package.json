@@ -15,7 +15,7 @@
     "content:validate": "node --import tsx packages/content-pipeline/src/cli.ts validate",
     "build": "pnpm content:build && pnpm --filter @watlas/web build",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build && pnpm security:svg && pnpm test:e2e && pnpm release:budget && node --test scripts/release/artifact.test.mjs && pnpm release:manifest && pnpm release:verify && pnpm release:staging-checks",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build && pnpm security:svg && pnpm test:e2e && pnpm release:budget && node --test scripts/release/artifact.test.mjs && pnpm release:manifest && pnpm release:verify && pnpm release:staging-checks && pnpm release:rehearse-public && pnpm release:verify",
     "content:build": "node --import tsx packages/content-pipeline/src/cli.ts build",
     "content:import": "node --import tsx scripts/content/import-reviewed.ts",
     "release:manifest": "node scripts/release/artifact.mjs write",
@@ -23,9 +23,13 @@
     "release:budget": "node scripts/quality/check-release-artifacts.mjs",
     "security:audit": "pnpm audit --audit-level low && pnpm --dir experiments/phase-0 audit --audit-level low",
     "security:svg": "node --test scripts/quality/test-svg-optimizer.mjs",
-    "release:staging-checks": "node --test scripts/release/candidate-gate.test.mjs scripts/release/candidate-package.test.mjs scripts/release/vercel-output.test.mjs scripts/quality/staging-smoke.test.mjs && pnpm staging:smoke",
+    "release:staging-checks": "node --test scripts/release/candidate-gate.test.mjs scripts/release/candidate-package.test.mjs scripts/release/vercel-output.test.mjs scripts/quality/staging-smoke.test.mjs scripts/quality/public-smoke.test.mjs && pnpm staging:smoke",
     "staging:smoke": "node scripts/quality/staging-smoke.mjs",
-    "release:vercel": "node scripts/release/vercel-output.mjs"
+    "release:vercel": "node scripts/release/vercel-output.mjs",
+    "release:rehearse-public": "node scripts/release/rehearse-public.mjs",
+    "build:vercel": "pnpm build && pnpm release:budget && pnpm release:manifest && node scripts/release/vercel-git-output.mjs",
+    "release:vercel:public-access": "node scripts/release/vercel-output.mjs --mode=public-access",
+    "public:smoke": "node scripts/quality/public-smoke.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.8",
