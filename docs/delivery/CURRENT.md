@@ -27,3 +27,7 @@
 - 26 December 2026: owner confirmed website and platform repository may remain
   public, with PRs/pushes authorized. Phase 9 public-access hardening in progress;
   indexing and companion license/publication remain separate decisions.
+- Phase 9 PR #10 merged; exact PR/main CI passed. Vercel public deployment
+  READY and anonymous exact-artifact 94-request smoke PASS on watlas.devet.dev.
+  Indexing remains disabled, no new license/publication. Branch cleanup
+  recovery pending due to startup_failure before cleanup job.

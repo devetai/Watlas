@@ -94,3 +94,47 @@ Pending: final aggregate verification, PR/main CI and provider preview/live
 tests, merged branch cleanup, production origin verification, separate
 content licensing and search indexing decisions. Existing live site untouched
 by local packaging; no claim of successful hardened deployment before evidence.
+
+## Verified integration and live production
+
+- PR #10 squash merged into main as
+  `07dc546d1d2623c8d3fb5324f0df121c30293368`.
+- PR Quality gates run 51884998336 and exact main push run 51885218558:
+  completed success, including build:vercel, full regression and both audits.
+- Local aggregate check PASS (154 unit, 42 E2E, 16 infrastructure), Phase 0
+  40 unit/5 E2E and dual SVG checks PASS. Chromium CDN returned 403 locally;
+  isolated npm-packaged Chromium 158.0.8127.0 used with the existing local
+  test exception. No app dependency changed.
+- Vercel preview READY at reviewed PR SHA 60dbdeb; preview SSO redirects
+  anonymous traffic. No temporary share link created; authenticated preview
+  browser verification not run. Production READY at exact merged SHA;
+  verified via provider logs and alias mapping.
+- Production `https://watlas.devet.dev` anonymous exact-artifact smoke PASS:
+  43 files, 23 HTML pages, 94 GET/HEAD requests, SHA-256 bytes, MIME,
+  headers, noindex/no-store, canonical redirects and true 404. No provider
+  config/static source fallback exposed. Independent 8 HTTP probes PASS.
+- Actual browser: home lists the nine workflows; Technical Blog rendered,
+  hydrated the diagram and previewed the outline step without mutating progress.
+  No application console error observed. This is not a full live E2E suite.
+- Existing Vercel preview protection unchanged. Node 24.x verified in project.
+  No SEO indexing, new content, new license, or domain setting change.
+- Cleanup workflow run 51885218410 returned startup_failure with no jobs.
+  PR #9 and #10 branches still pointed at exact reviewed heads; recovery
+  automation separate from product release is needed.
+
+Production hardening verified; full launch/indexing and companion content
+publication decisions remain separate. Real production rollback was not invoked
+because the new deployment passed. No claim of an exercised provider rollback.
+
+## Cleanup recovery follow-up
+
+The closed-event cleanup failed before jobs began for PR #9 and #10. Recovery
+uses trusted main pushes and manually dispatched default-branch runs; no
+checkout or execution of PR code. The recovery scan is bounded to 50 recently
+updated closed PRs merged within seven days. It rechecks PR metadata, default
+base, repository and branch naming, exact reviewed ref, protection and open
+dependent PRs, applies atomic Git lease, and verifies removal. The scan is
+not atomic with creation of an open dependent PR; a branch that is older than
+the bounded scan may require an operator check. Local synthetic workflow
+tests 2/2 PASS and independent disposable real Git remote/lease tests PASS.
+The recovery integration and actual remote deletion need live confirmation.
