@@ -1,0 +1,140 @@
+// Exact contents of a built artifact: routes, page metadata, data files and
+// the absence of lab fixtures. Shared by the release gate and the scale lab.
+import { deepStrictEqual } from "node:assert/strict";
+import { tsImport } from "tsx/esm/api";
+import { pageMetadata, createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
+
+export const SYNTHETIC_ID = "lab-workflow-";
+const EXPLORE_PAGE_SIZE = 30;
+
+// Computed here rather than imported from the app: the gate must not agree with
+// a page generator merely because both share one mistake.
+export function explorePaths(workflows, domains) {
+  const list = (base, count) => Array.from({ length: Math.max(1, Math.ceil(count / EXPLORE_PAGE_SIZE)) },
+    (_, i) => i ? `${base}page/${i + 1}/` : base);
+  return [...list("/vi/explore/", workflows.length),
+    ...domains.flatMap(({ id }) => list(`/vi/explore/${id}/`, workflows.filter(workflow => workflow.domain === id).length))];
+}
+
+/** No laboratory workflow may reach a release, in any file or in its source. */
+export function rejectSynthetic(files, catalog) {
+  if (JSON.stringify(catalog).includes(SYNTHETIC_ID)) throw new Error("Synthetic lab workflow in the release catalog");
+  const file = files.find(entry => entry.path.includes(SYNTHETIC_ID) || entry.content.includes(SYNTHETIC_ID));
+  if (file) throw new Error(`Synthetic lab workflow in release artifact: ${file.path}`);
+}
+
+export function verifyPages(files, catalog, taxonomy, settings) {
+  const text = path => {
+    const file = files.find(entry => entry.path === path);
+    if (!file) throw new Error(`Missing release artifact: ${path}`);
+    return file.content.toString("utf8");
+  };
+  const expected = new Set([
+    "/", "/404/", "/vi/my-workflows/", "/vi/collections/", "/vi/guides/", "/vi/about/",
+    ...explorePaths(catalog.discovery.workflows, taxonomy.domains),
+    ...catalog.discovery.documents.map(document => document.href)
+  ]);
+  const titles = new Set();
+  const summaries = new Set();
+  const paths = [];
+  for (const entry of files.filter(file => file.path.endsWith(".html"))) {
+    const path = entry.path === "404.html" ? "/404/" : `/${entry.path.replace(/index\.html$/, "")}`;
+    if (!expected.delete(path)) throw new Error(`Unexpected or duplicate route: ${path}`);
+    paths.push(path);
+    const html = entry.content.toString("utf8");
+    const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
+    if (!head) throw new Error(`Missing head in ${path}`);
+    const requireUnique = (value, seen, label) => {
+      if (!value || seen.has(value)) throw new Error(`Missing or duplicate ${label} in ${path}`);
+      seen.add(value);
+    };
+    if (html.match(/<html\s+lang="([^"]+)"/)?.[1] !== "vi") throw new Error(`Missing Vietnamese language in ${path}`);
+    requireUnique(head.match(/<title>([^<]+)<\/title>/)?.[1], titles, "title");
+    requireUnique(head.match(/<meta name="description" content="([^"]+)"/)?.[1], summaries, "description");
+    const meta = pageMetadata(settings, path);
+    const robots = head.match(/<meta name="robots" content="([^"]+)"/g) ?? [];
+    if (robots.length !== 1 || robots[0] !== `<meta name="robots" content="${meta.robots}"`) {
+      // Astro's HTML output uses unclosed void tags; compare prefix match, not serializer line breaks.
+      throw new Error(`Incorrect robots metadata in ${path}`);
+    }
+    const canonical = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(match => match[1]);
+    if (canonical.length !== (meta.canonical ? 1 : 0) || (meta.canonical && canonical[0] !== meta.canonical)) {
+      throw new Error(`Incorrect canonical in ${path}`);
+    }
+    if (!/<meta property="og:title" content="[^"]+"/.test(head) ||
+        !/<meta property="og:description" content="[^"]+"/.test(head)) {
+      throw new Error(`Missing social preview metadata in ${path}`);
+    }
+  }
+  if (expected.size) throw new Error(`Missing routes: ${[...expected].join(", ")}`);
+  if (text("robots.txt") !== createRobots(settings)) throw new Error("Incorrect robots.txt for build policy");
+  if (text("sitemap.xml") !== createSitemap(settings, paths)) throw new Error("Sitemap is missing, contains unexpected URLs, or includes a noindex page");
+  return paths.length;
+}
+
+/** The set of data files is exactly the one the catalog calls for, all from one
+ * build: an orphan, a gap or a stale revision would break search or progress. */
+export function verifyData(files, catalog) {
+  const data = new Map(files.filter(file => file.path.startsWith("vi/data/") || file.path.endsWith(".json")).map(file => [file.path, file]));
+  const take = path => {
+    const file = data.get(path);
+    if (!file) throw new Error(`Missing data file: ${path}`);
+    data.delete(path);
+    try { return JSON.parse(file.content.toString("utf8")); }
+    catch { throw new Error(`Malformed data file: ${path}`); }
+  };
+  const { workflows, collections, guides, documents } = catalog.discovery;
+  const ids = entries => entries.map(entry => entry.id).join();
+  const published = take("vi/data/catalog.json");
+  for (const [name, source] of Object.entries({ workflows, collections, guides })) {
+    if (!Array.isArray(published?.[name]) || ids(published[name]) !== ids(source)) throw new Error(`Static catalog differs from release catalog: ${name}`);
+  }
+  if (!/^[a-f0-9]{16}$/.test(published.revision)) throw new Error("Invalid data revision");
+  const core = take("vi/data/search/core.json");
+  if (core.documentCount !== documents.length || !Array.isArray(core.bounds) || (core.bounds.length === 0) !== Array.isArray(core.postings)) {
+    throw new Error("Invalid search core");
+  }
+  const shards = core.bounds.map((_bound, i) => take(`vi/data/search/terms-${i}.json`));
+  if (shards.some((shard, i) => shard.shard !== i)) throw new Error("Misnumbered search shard");
+  if ([core, ...shards].some(part => part.revision !== published.revision)) throw new Error("Data files have different revisions");
+  for (const { id } of workflows) {
+    if (take(`vi/data/execution/${id}.json`).id !== id) throw new Error(`Wrong execution data: ${id}`);
+  }
+  if (data.size) throw new Error(`Unexpected data file: ${[...data.keys()].join(", ")}`);
+  return { shards: shards.length, executions: workflows.length };
+}
+
+/** Opens the data files with the code browsers use. Structure alone does not
+ * show that a file can be read, or that a graph is the one in the catalog. */
+export async function verifyDataContents(files, catalog) {
+  const json = path => JSON.parse(files.find(file => file.path === path).content.toString("utf8"));
+  const load = path => tsImport(new URL(path, import.meta.url).href, import.meta.url);
+  const { catalogDocuments, parseCatalog } = await load("../../packages/search/src/index.ts");
+  const { PartitionedSearch } = await load("../../packages/search/src/partition.ts");
+  const { buildSearchAssets } = await load("../../packages/search/src/build.ts");
+  const { parseExecution, projectExecution } = await load("../../packages/workflow-core/src/index.ts");
+  const published = parseCatalog(json("vi/data/catalog.json"));
+  const documents = catalogDocuments(published);
+  // Every published field, facets included, has the value of its source entry.
+  for (const list of ["workflows", "collections", "guides"]) {
+    deepStrictEqual(published[list], published[list].map((entry, i) =>
+      Object.fromEntries(Object.keys(entry).map(key => [key, catalog.discovery[list][i]?.[key]]))), `Static catalog differs from release catalog: ${list}`);
+  }
+  deepStrictEqual(documents, catalog.discovery.documents.map(({ id, kind, slug, title, summary, href }) => ({ id, kind, slug, title, summary, href })));
+  const core = json("vi/data/search/core.json");
+  // The build is deterministic: anything else than the same bytes is damage.
+  const rebuilt = buildSearchAssets(catalog.discovery.documents, published.revision);
+  [rebuilt.core, ...rebuilt.shards].forEach((body, i) => {
+    const path = `vi/data/search/${i ? `terms-${i - 1}` : "core"}.json`;
+    if (files.find(file => file.path === path)?.content.toString("utf8") !== body) throw new Error(`Search data differs from release catalog: ${path}`);
+  });
+  const search = new PartitionedSearch(core, documents, published.revision);
+  for (const shard of core.bounds.keys()) search.addShard(shard, json(`vi/data/search/terms-${shard}.json`));
+  for (const { id, title } of documents) {
+    if (!search.search(title).some(result => result.id === id)) throw new Error(`Search data cannot find ${id} by its title`);
+  }
+  for (const { definition: workflow } of catalog.workflows) {
+    deepStrictEqual(parseExecution(json(`vi/data/execution/${workflow.id}.json`), workflow.id),
+      JSON.parse(JSON.stringify(projectExecution(workflow))), `Execution data differs from release catalog: ${workflow.id}`);
+  }
+}

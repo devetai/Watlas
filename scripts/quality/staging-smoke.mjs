@@ -159,7 +159,8 @@ export async function runStagingSmoke(root = process.cwd()) {
         if (file.path === "robots.txt") assert.equal(response.body.toString(), "User-agent: *\nDisallow: /\n");
         if (file.path === "sitemap.xml") assert.equal(response.body.toString(),
           '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n');
-        if (file.path === "vi/search-index.json") assert.ok(JSON.parse(response.body).documentCount > 0);
+        if (file.path === "vi/data/catalog.json") assert.ok(JSON.parse(response.body).workflows.length > 0);
+        if (file.path === "vi/data/search/core.json") assert.ok(JSON.parse(response.body).documentCount > 0);
       }
     }
     // No private source, credentials, release manifest or unrelated path served.

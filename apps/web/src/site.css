@@ -152,7 +152,9 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .search-results output, .explore-results output { display: block; }
 .result-count { margin-bottom: var(--space-3); }
 .explore-pagination { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: center; margin-top: var(--space-5); }
-.explore-pagination output { font-size: .875rem; color: var(--muted); }
+.explore-pagination a { display: inline-flex; align-items: center; text-decoration: none; }
+.explore-pagination a:hover { text-decoration: underline; }
+.explore-pagination output, .explore-pagination [aria-current] { font-size: .875rem; color: var(--muted); }
 .explore-pagination button:disabled { border-color: var(--control-line); color: var(--muted); cursor: not-allowed; }
 .applied-filters { color: var(--muted); font-size: .875rem; margin-bottom: var(--space-2); }
 .guide-article { max-width: 70ch; }

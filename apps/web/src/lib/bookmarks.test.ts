@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
-import { start, transition, type Workflow } from "@watlas/workflow-core";
+import { projectExecution, start, transition, type Workflow } from "@watlas/workflow-core";
 import { expect, it, vi } from "vitest";
-import { bookmarksKey, readBookmarks, readMyWorkflows, resetInvalidBookmarks, setBookmark } from "./bookmarks";
+import { bookmarksKey, projectDashboardWorkflow, readBookmarks, readMyWorkflows, resetInvalidBookmarks, setBookmark } from "./bookmarks";
 import { saveProgress } from "./progress";
 
 const blog: Workflow = JSON.parse(readFileSync(new URL(
   "../../../../experiments/phase-0/fixtures/technical-blog/workflow.json", import.meta.url), "utf8"));
 const development: Workflow = JSON.parse(readFileSync(new URL(
   "../../../../experiments/phase-0/fixtures/ai-assisted-development/workflow.json", import.meta.url), "utf8"));
+const graphs = new Map([blog, development].map(workflow => [workflow.id, projectExecution(workflow)] as const));
+const [blogCard, developmentCard] = [blog, development].map(projectDashboardWorkflow);
+const cards = [blogCard, developmentCard];
 const valid = (ids: string[]) => JSON.stringify({ storageVersion: 1, workflowIds: ids });
 
 function memory(initial: Record<string, string> = {}) {
@@ -40,8 +43,8 @@ it("re-reads before mutation, preserving unseen and retired workflow IDs", () =>
   expect(snapshot.ids).toEqual(["retired-workflow"]);
   setBookmark(storage, blog.id, true);
   expect(readBookmarks(storage).ids).toEqual(["retired-workflow", development.id, blog.id]);
-  expect(readMyWorkflows([blog, development], storage)).toMatchObject({
-    saved: [blog, development], unavailableBookmarkCount: 1,
+  expect(readMyWorkflows(cards, storage, graphs)).toMatchObject({
+    saved: cards, unavailableBookmarkCount: 1,
   });
 });
 
@@ -116,10 +119,10 @@ it("dashboard combines saved, in-progress and completed using canonical restored
   session = transition(blog, session, { type: "complete", nodeId: outline });
   session = transition(blog, session, { type: "complete", nodeId: session.activeNodeId });
   expect(saveProgress(blog, session, storage)).toBeNull();
-  const data = readMyWorkflows([blog, development], storage);
-  expect(data.saved).toEqual([blog, development]);
-  expect(data.inProgress).toEqual([{ workflow: development, status: "in-progress", completed: 0, total: null }]);
-  expect(data.completed).toEqual([{ workflow: blog, status: "completed", completed: 2, total: 2 }]);
+  const data = readMyWorkflows(cards, storage, graphs);
+  expect(data.saved).toEqual(cards);
+  expect(data.inProgress).toEqual([{ workflow: developmentCard, status: "in-progress", completed: 0, total: null }]);
+  expect(data.completed).toEqual([{ workflow: blogCard, status: "completed", completed: 2, total: 2 }]);
   expect(data.needsAttention).toEqual([]);
   expect(data.progressUnavailable).toBe(false);
 });
@@ -127,8 +130,8 @@ it("dashboard combines saved, in-progress and completed using canonical restored
 it("dashboard rejects fabricated completion, preserving invalid session bytes", () => {
   const raw = JSON.stringify({ ...start(blog), status: "completed" });
   const storage = memory({ "watlas:session:v1:technical-blog": raw });
-  expect(readMyWorkflows([blog, development], storage)).toMatchObject({
-    inProgress: [], completed: [], needsAttention: [blog], progressUnavailable: false,
+  expect(readMyWorkflows(cards, storage, graphs)).toMatchObject({
+    inProgress: [], completed: [], needsAttention: [blogCard], progressUnavailable: false,
   });
   expect(storage.getItem("watlas:session:v1:technical-blog")).toBe(raw);
   expect(storage.setItem).not.toHaveBeenCalled();
@@ -142,8 +145,23 @@ it("dashboard distinguishes partial read failure from corrupt progress and known
     return getItem?.(key) ?? null;
   });
   expect(saveProgress(development, start(development), storage)).toBeNull();
-  expect(readMyWorkflows([blog, development], storage)).toMatchObject({
-    saved: [development], inProgress: [{ workflow: development, completed: 0 }],
+  expect(readMyWorkflows(cards, storage, graphs)).toMatchObject({
+    saved: [developmentCard], inProgress: [{ workflow: developmentCard, completed: 0 }],
     completed: [], needsAttention: [], progressUnavailable: true,
   });
+});
+
+it("asks for a graph only where a session exists and says nothing about it until then", () => {
+  const raw = JSON.stringify({ ...start(blog), status: "completed" });
+  const storage = memory({ "watlas:session:v1:technical-blog": raw });
+  const nothing = { inProgress: [], completed: [], needsAttention: [], progressUnavailable: false };
+  expect(readMyWorkflows(cards, storage, new Map())).toMatchObject({ ...nothing, pending: [blogCard], dataUnavailable: [] });
+  // Even a genuinely damaged session is not called damaged without a valid graph.
+  expect(readMyWorkflows(cards, storage, new Map([[blog.id, "failed" as const]])))
+    .toMatchObject({ ...nothing, pending: [], dataUnavailable: [blogCard] });
+  expect(readMyWorkflows(cards, storage, graphs)).toMatchObject({ needsAttention: [blogCard], pending: [], dataUnavailable: [] });
+  expect(readMyWorkflows(cards, memory(), new Map([[blog.id, "failed" as const]])))
+    .toMatchObject({ ...nothing, pending: [], dataUnavailable: [] });
+  expect(storage.getItem("watlas:session:v1:technical-blog")).toBe(raw);
+  expect(storage.setItem).not.toHaveBeenCalled();
 });

@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { Workflow } from "@watlas/contracts";
 import {
-  buildDiscovery, buildSearchIndex, loadSearchIndex, searchDocuments, normalize,
+  buildDiscovery, normalize,
   parseFilters, serializeFilters, filterWorkflows, relatedWorkflows,
   type DiscoveryDocument, type DiscoveryWorkflow, type Collection, type Guide,
 } from "../src/index";
+import { openPartitioned } from "./support/partitioned";
 
 function workflow(id: string, domain: Workflow["domain"], title: string, estimatedMinutes = 30, aliases: string[] = []): Workflow {
   return {
@@ -126,48 +127,47 @@ describe("private demo discovery metadata", () => {
     m.guides[0].id = "feature";
     const docs = buildDiscovery(workflows, m).documents;
     expect(new Set(docs.map(d => d.id)).size).toBe(docs.length);
-    expect(() => buildSearchIndex(docs)).not.toThrow();
+    expect(() => openPartitioned(docs)).not.toThrow();
   });
 });
 
 describe("Vietnamese keyword search", () => {
-  const serialized = buildSearchIndex(data.documents);
-  const index = loadSearchIndex(serialized);
+  const { assets, search } = openPartitioned(data.documents);
   test("normalizes decomposed marks, case, and đ", () => {
     expect(normalize("ĐẶC TẢ")).toBe("dac ta");
     expect(normalize("Vie\u0323\u0302t")).toBe("viet");
     expect(normalize("đường")).toBe("duong");
-    expect(searchDocuments(index, "dac ta")[0].slug).toBe("feature");
-    expect(searchDocuments(index, "ĐẶC TẢ")[0].slug).toBe("feature");
+    expect(search("dac ta")[0].slug).toBe("feature");
+    expect(search("ĐẶC TẢ")[0].slug).toBe("feature");
   });
   test("finds technical aliases across collections and guides and workflow", () => {
-    expect(searchDocuments(index, "getting started").some(d => d.kind === "guide")).toBe(true);
-    expect(searchDocuments(index, "developer toolkit")[0].kind).toBe("collection");
-    expect(searchDocuments(index, "technical writing")[0].slug).toBe("blog");
-    expect(searchDocuments(index, "kiem thu").some(d => d.slug === "feature")).toBe(true);
-    expect(searchDocuments(index, "triển khai").some(d => d.slug === "review")).toBe(true);
-    expect(searchDocuments(index, "AI Coding Agent").some(d => d.slug === "feature")).toBe(true);
+    expect(search("getting started").some(d => d.kind === "guide")).toBe(true);
+    expect(search("developer toolkit")[0].kind).toBe("collection");
+    expect(search("technical writing")[0].slug).toBe("blog");
+    expect(search("kiem thu").some(d => d.slug === "feature")).toBe(true);
+    expect(search("triển khai").some(d => d.slug === "review")).toBe(true);
+    expect(search("AI Coding Agent").some(d => d.slug === "feature")).toBe(true);
   });
   test("title ranking outweights equivalent terms in summary", () => {
     const doc = (slug: string, title: string, summary: string): DiscoveryDocument => ({
       id: `guide:${slug}`, slug, kind: "guide", title, summary, href: `/vi/guides/${slug}/`, aliases: [],
     });
-    const index = loadSearchIndex(buildSearchIndex([doc("summary", "Hướng dẫn", "Kiểm thử"), doc("title", "Kiểm thử", "Hướng dẫn")]));
-    expect(searchDocuments(index, "kiem thu")[0].slug).toBe("title");
+    const { search } = openPartitioned([doc("summary", "Hướng dẫn", "Kiểm thử"), doc("title", "Kiểm thử", "Hướng dẫn")]);
+    expect(search("kiem thu")[0].slug).toBe("title");
   });
   test("search is AND, empty/no-match returns no results", () => {
-    expect(searchDocuments(index, "  ")).toEqual([]);
-    expect(searchDocuments(index, "notexistzxyq")).toEqual([]);
-    expect(searchDocuments(index, "blog notexistzxyq")).toEqual([]);
-    expect(searchDocuments(index, "viet bai").some(d => d.slug === "blog")).toBe(true);
+    expect(search("  ")).toEqual([]);
+    expect(search("notexistzxyq")).toEqual([]);
+    expect(search("blog notexistzxyq")).toEqual([]);
+    expect(search("viet bai").some(d => d.slug === "blog")).toBe(true);
   });
   test("serialized index excludes graph, session, normalized workflow content", () => {
+    const serialized = assets.core + assets.shards.join("");
     expect(serialized).not.toContain("entryNode");
     expect(serialized).not.toContain("progressVersion");
     expect(serialized).not.toContain("workflowIds");
     expect(serialized).not.toContain("sections");
-    expect(searchDocuments(index, "blog")[0]).toMatchObject({kind: "workflow", slug: "blog", href: "/vi/workflows/blog/"});
-    expect(() => loadSearchIndex("not json")).toThrow();
+    expect(search("blog")[0]).toMatchObject({kind: "workflow", slug: "blog", href: "/vi/workflows/blog/"});
   });
 });
 

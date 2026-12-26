@@ -16,7 +16,9 @@ const mime = {
   "404.html": "text/html",
   "vi/explore/index.html": "text/html; charset=utf-8",
   "vi/my-workflows/index.html": "text/html",
-  "vi/search-index.json": "application/json",
+  "vi/data/catalog.json": "application/json",
+  "vi/data/search/core.json": "application/json",
+  "vi/data/execution/demo.json": "application/json; charset=utf-8",
   "robots.txt": "text/plain",
   "sitemap.xml": "application/xml",
   "_astro/demo.abc123xy.js": "application/javascript; charset=utf-8",
@@ -29,7 +31,9 @@ async function fixture() {
     ["index.html", html], ["404.html", html.replace("Fixture", "Missing")],
     ["vi/explore/index.html", html.replace("Fixture", "Explore")],
     ["vi/my-workflows/index.html", html.replace("Fixture", "Workflows")],
-    ["vi/search-index.json", '{"documentCount":1}'],
+    ["vi/data/catalog.json", '{"workflows":[{"id":"demo"}]}'],
+    ["vi/data/search/core.json", '{"documentCount":1}'],
+    ["vi/data/execution/demo.json", '{"id":"demo"}'],
     ["robots.txt", "User-agent: *\nDisallow: /\n"],
     ["sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'],
     ["_astro/demo.abc123xy.js", "export const demo = true;"],
@@ -82,8 +86,8 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 9, pages: 4, requests: 22 });
-    assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/search-index.json", "HEAD"]]);
+    assert.deepEqual(result, { files: 11, pages: 4, requests: 27 });
+    assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
     assert.ok(calls.some(([path]) => path === "/vi/explore"));
@@ -120,7 +124,9 @@ test("public smoke fails closed on wrong bytes, unsafe response policy, redirect
       ["/", headers => { headers.set("x-robots-tag", "index"); }, /X-Robots-Tag/],
       ["/", headers => { headers.set("content-type", "text/plain"); }, /Content-Type/],
       ["/vi/explore", headers => { headers.set("location", "https://wrong.example/vi/explore/"); }, /unexpected Location/],
-      ["/missing-route/", () => ({ status: 200 }), /GET \/missing-route/]
+      ["/missing-route/", () => ({ status: 200 }), /GET \/missing-route/],
+      ["/vi/data/execution/demo.json", () => ({ body: '{"id":"dome"}' }), /differs from manifest/],
+      ["/vi/search-index.json", () => ({ status: 200 }), /GET \/vi\/search-index/]
     ]) {
       const badFetch = async (url, init) => {
         const response = await fetch(url, init);
@@ -149,7 +155,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 9, pages: 4, requests: 22 });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 27 });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }

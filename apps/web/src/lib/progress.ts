@@ -10,6 +10,9 @@ function checkSize(raw: string) {
 
 type ReadResult = { session: Session | null; warning: string | null; requiresReset: boolean };
 
+/** Whether anything is stored, without judging it. Throws when storage is unreadable. */
+export const hasStoredProgress = (id: string, store: Pick<Storage, "getItem">) => store.getItem(key(id)) !== null;
+
 export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem">): ReadResult {
   let raw: string | null;
   try {

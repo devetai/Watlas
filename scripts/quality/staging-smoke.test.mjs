@@ -22,7 +22,9 @@ async function fixture() {
   }).status, 0);
   try {
     for (const name of ["index.html", "404.html", "vi/explore/index.html", "vi/my-workflows/index.html"]) await put(name, privateHtml);
-    await put("vi/search-index.json", '{"documentCount":1}');
+    await put("vi/data/catalog.json", '{"workflows":[{"id":"demo"}]}');
+    await put("vi/data/search/core.json", '{"documentCount":1}');
+    await put("vi/data/execution/demo.json", '{"id":"demo"}');
     await put("robots.txt", "User-agent: *\nDisallow: /\n");
     await put("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n');
     await put("_astro/demo.abc123xy.js", "export const demo = true;");
@@ -38,7 +40,7 @@ test("private staging probes actual TLS, auth, headers and exact artifact bytes"
   const { root, manifest } = await fixture();
   try {
     manifest();
-    assert.deepEqual(await runStagingSmoke(root), { files: 9, pages: 4 });
+    assert.deepEqual(await runStagingSmoke(root), { files: 11, pages: 4 });
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -53,6 +55,17 @@ test("staging rejects unverified, changed and extra artifacts", async () => {
     await put("secret.txt", "must not serve");
     await assert.rejects(runStagingSmoke(root), /exact, verified release manifest/);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("staging rejects a verified release whose catalog or search data is empty", async () => {
+  for (const [path, body] of [["vi/data/catalog.json", '{"workflows":[]}'], ["vi/data/search/core.json", '{"documentCount":0}']]) {
+    const { root, put, manifest } = await fixture();
+    try {
+      await put(path, body);
+      manifest();
+      await assert.rejects(runStagingSmoke(root), { name: "AssertionError" });
+    } finally { await rm(root, { recursive: true, force: true }); }
+  }
 });
 
 test("staging rejects even an intact manifest of an indexing-enabled release", async () => {

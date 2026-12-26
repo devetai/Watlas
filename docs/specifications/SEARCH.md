@@ -11,8 +11,8 @@ Phase 3: `@watlas/search` exposes deterministic metadata validation, MiniSearch 
 serialization/load and weighted keyword results, URL filter parsing and intersection,
 and related ranking (editorial IDs first, then lexicographic topic, intent, tags, tools,
 domain; unrelated items excluded). Vietnamese accent/case/đ normalization is applied to
-indexed terms and queries. A static `/vi/search-index.json` contains search metadata only;
-the browser fetches it on the first non-empty query and caches the parsed index in the page.
+indexed terms and queries. A static index contains search metadata only; the browser
+fetches it on demand and caches it in the page (Phase 12 replaced the single file).
 The homepage searches workflows, collections and guides. Explore searches workflows and
 combines six controlled facets; domain is represented in the static route, remaining state
 in URL query parameters, with reload/history navigation. Unknown filters are discarded.
@@ -34,3 +34,12 @@ fallback retains every static link. Editorial related IDs stay authoritative;
 fallback ranking is the same deterministic lexicographic order with bounded
 top-K work. The scale lab explicitly measures clone-based synthetic data,
 not field-device latency or approval to expand the public corpus.
+
+Phase 12 ([ADR-013](../decisions/ADR-013-partitioned-search.md)) replaces the single index
+with `/vi/data/catalog.json` (result cards and Explore facets), `/vi/data/search/core.json`
+(corpus statistics and all terms) and, for larger libraries, `/vi/data/search/terms-N.json`.
+Results and their order must equal the frozen Phase 11 index; that is a test, not a goal.
+Focus on the search field may prefetch the core and catalog. A query runs only when all the
+shards it needs are present. Missing, malformed or mixed-deployment data is an error with a
+retry. The scale lab now uses non-repeating synthetic text. A page left open since before
+this release requests the removed file and shows the retry error until it is reloaded.

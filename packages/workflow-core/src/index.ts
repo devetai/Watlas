@@ -221,3 +221,44 @@ export function restore(w: ExecutionWorkflow, raw: unknown): Session {
     Object.keys(checkpoints).length === Object.keys(s.checkpoints).length, "Unexpected saved state");
   return s;
 }
+
+const identifier = (value: unknown): value is string => typeof value === "string" && value !== "";
+
+/** Validates an execution projection that crossed a network boundary. A damaged
+ * graph must be reported as *unavailable data*; passing it to restore() would
+ * wrongly blame, and offer to reset, the reader's own valid progress. */
+export function parseExecution(raw: unknown, workflowId: string): ExecutionWorkflow {
+  assert(record(raw) && raw.id === workflowId && raw.schemaVersion === 1 && identifier(raw.version) &&
+    Number.isSafeInteger(raw.progressVersion) && (raw.progressVersion as number) >= 1 && identifier(raw.entryNode) &&
+    Array.isArray(raw.nodes) && raw.nodes.length > 0 && Array.isArray(raw.edges), "Malformed execution data");
+  const nodes = new Map<string, ExecutionNode>();
+  for (const node of raw.nodes as unknown[]) {
+    assert(record(node) && identifier(node.id) && !nodes.has(node.id), "Malformed execution node");
+    const items = node.type === "decision" ? node.options : node.checklist === undefined ? [] : node.checklist;
+    assert(["start", "end", "action", "checkpoint", "decision"].includes(node.type as string) && Array.isArray(items) &&
+      items.every(item => record(item) && identifier(item.id) && (node.type === "decision" || typeof item.required === "boolean")) &&
+      new Set(items.map(item => item.id)).size === items.length, "Malformed execution node");
+    nodes.set(node.id, node as unknown as ExecutionNode);
+  }
+  const edges = raw.edges as unknown[];
+  assert(edges.every(edge => record(edge) && nodes.has(edge.source as string) && nodes.has(edge.target as string) &&
+    (edge.option === undefined || identifier(edge.option))), "Malformed execution edge");
+  const workflow = raw as unknown as ExecutionWorkflow;
+  assert(nodes.get(workflow.entryNode)?.type === "start", "Malformed execution entry");
+  // Same routing rules the content pipeline enforces: every step has exactly
+  // the successors replay will ask for, and no path can loop.
+  for (const node of nodes.values()) {
+    const options = outgoing(workflow, node.id).map(edge => edge.option);
+    const expected: (string | undefined)[] = node.type === "end" ? [] : node.options?.map(option => option.id) ?? [undefined];
+    assert(options.length === expected.length && expected.every(option => options.includes(option)), "Malformed execution routing");
+  }
+  const done = new Set<string>();
+  const visit = (id: string, path: Set<string>) => {
+    assert(!path.has(id), "Cycle in execution data");
+    if (done.has(id)) return;
+    for (const edge of outgoing(workflow, id)) visit(edge.target, new Set(path).add(id));
+    done.add(id);
+  };
+  visit(workflow.entryNode, new Set());
+  return workflow;
+}

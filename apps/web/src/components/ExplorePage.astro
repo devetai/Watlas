@@ -1,28 +1,43 @@
 ---
 import Shell from "../layouts/Shell.astro";
 import DomainLinks from "./DomainLinks.astro";
+import DiscoveryList from "./DiscoveryList";
 import Explore from "./Explore";
 import { readDiscovery } from "../catalog-discovery";
-import { projectExploreWorkflow } from "../lib/explore";
+import { explorePagePath, paginateExplore } from "../lib/explore";
 import { TAXONOMY } from "@watlas/search";
 
-interface Props { domain?: string }
-const { domain = "" } = Astro.props;
+interface Props { domain?: string; page?: number }
+const { domain = "", page = 1 } = Astro.props;
 const label = TAXONOMY.domains.find(item => item.id === domain)?.label;
 const title = label ? `Khám phá ${label}` : "Khám phá workflow";
 const summary = label
   ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời lượng phù hợp.`
   : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời lượng phù hợp.";
 const { workflows } = readDiscovery();
-const domainWorkflows = (domain ? workflows.filter(workflow => workflow.domain === domain) : workflows)
-  .map(projectExploreWorkflow);
+const all = domain ? workflows.filter(workflow => workflow.domain === domain) : workflows;
+const { totalPages, workflows: entries } = paginateExplore(all, page);
+const pageTitle = page > 1 ? `${title} – Trang ${page}` : title;
+const pageSummary = page > 1 ? `${summary} Trang ${page}/${totalPages}.` : summary;
+const href = (target: number) => explorePagePath(domain, target);
 ---
-<Shell title={title} summary={summary}>
+<Shell title={pageTitle} summary={pageSummary}>
   <section class="page-intro explore-intro">
     <h1>{title}</h1>
     <p>{summary}</p>
   </section>
-  <DomainLinks current={domain} />
+  <DomainLinks current={domain} page={page} />
   <noscript><p class="discovery-note">Bạn có thể duyệt theo lĩnh vực và mở workflow mà không cần JavaScript. Bật JavaScript để tìm kiếm và kết hợp bộ lọc.</p></noscript>
-  <Explore client:load workflows={domainWorkflows} initialDomain={domain} />
+  <Explore client:load initialDomain={domain} page={page} total={all.length}>
+    <DiscoveryList workflows={entries} />
+    {totalPages > 1 && (
+      <nav aria-label="Trang kết quả" class="explore-pagination">
+        {page > 2 && <a class="discovery-secondary" href={href(1)}>Trang đầu</a>}
+        {page > 1 && <a class="discovery-secondary" rel="prev" href={href(page - 1)}>Trang trước</a>}
+        <span aria-current="page">Trang {page}/{totalPages}</span>
+        {page < totalPages && <a class="discovery-secondary" rel="next" href={href(page + 1)}>Trang sau</a>}
+        {page < totalPages - 1 && <a class="discovery-secondary" href={href(totalPages)}>Trang cuối</a>}
+      </nav>
+    )}
+  </Explore>
 </Shell>

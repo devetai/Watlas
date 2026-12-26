@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  type Session, type Workflow, canComplete, nodeOf, progressSummary, restore,
+  type Session, type Workflow, canComplete, nodeOf, parseExecution, progressSummary, restore,
   selectedPath, start, transition, wouldInvalidate,
 } from "../src/index.ts";
 
@@ -127,5 +127,36 @@ describe("replay", () => {
     expect(() => restore(w, { ...first, decisions: done.decisions })).toThrow();
     expect(() => restore(w, { ...first, checklist: { "planning.plan": true } })).toThrow();
     expect(() => restore(w, { ...first, checkpoints: { review: true } })).toThrow();
+  });
+});
+
+describe("parseExecution", () => {
+  const graph = () => ({
+    id: "demo", schemaVersion: 1, version: "1.0.0", progressVersion: 1, entryNode: "start",
+    nodes: [
+      { id: "start", type: "start" }, { id: "pick", type: "decision", options: [{ id: "a" }, { id: "b" }] },
+      { id: "work", type: "action", checklist: [{ id: "item", required: true }] }, { id: "check", type: "checkpoint" }, { id: "end", type: "end" },
+    ],
+    edges: [
+      { source: "start", target: "pick" }, { source: "pick", target: "work", option: "a" }, { source: "pick", target: "check", option: "b" },
+      { source: "work", target: "check" }, { source: "check", target: "end" },
+    ],
+  });
+  type Graph = ReturnType<typeof graph>;
+  it("accepts a valid projection unchanged", () => {
+    expect(parseExecution(JSON.parse(JSON.stringify(graph())), "demo")).toEqual(graph());
+  });
+  it.each<[string, (g: Graph) => unknown]>([
+    ["non-object", () => null], ["other workflow", g => ({ ...g, id: "other" })], ["schema version", g => ({ ...g, schemaVersion: 2 })],
+    ["progress version", g => ({ ...g, progressVersion: "1" })], ["progress version zero", g => ({ ...g, progressVersion: 0 })],
+    ["null checklist", g => ({ ...g, nodes: g.nodes.map(n => n.id === "work" ? { ...n, checklist: null } : n) })], ["no nodes", g => ({ ...g, nodes: [] })], ["no edges", g => ({ ...g, edges: undefined })],
+    ["truncated nodes", g => ({ ...g, nodes: g.nodes.slice(0, 3) })], ["truncated edges", g => ({ ...g, edges: g.edges.slice(1) })],
+    ["duplicate node", g => ({ ...g, nodes: [...g.nodes, g.nodes[0]] })], ["unknown type", g => ({ ...g, nodes: [{ id: "x", type: "loop" }, ...g.nodes] })],
+    ["decision without options", g => ({ ...g, nodes: g.nodes.map(n => n.type === "decision" ? { id: n.id, type: n.type } : n) })],
+    ["untyped checklist", g => ({ ...g, nodes: g.nodes.map(n => n.id === "work" ? { ...n, checklist: [{ id: "item" }] } : n) })],
+    ["wrong entry", g => ({ ...g, entryNode: "work" })], ["unknown option", g => ({ ...g, edges: g.edges.map(e => e.option === "a" ? { ...e, option: "z" } : e) })],
+    ["cycle", g => ({ ...g, edges: g.edges.map(e => e.source === "check" ? { ...e, target: "work" } : e) })],
+  ])("rejects %s", (_name, change) => {
+    expect(() => parseExecution(change(graph()), "demo")).toThrow(/execution/i);
   });
 });

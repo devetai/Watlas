@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
-  "dependencies": {"minisearch": "7.2.0", "@watlas/contracts": "workspace:*"}
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./partition": "./src/partition.ts",
+    "./build": "./src/build.ts"
+  },
+  "dependencies": {
+    "minisearch": "7.2.0",
+    "@watlas/contracts": "workspace:*"
+  }
 }

@@ -1,11 +1,9 @@
-import MiniSearch, { type Options } from "minisearch";
-import { TAXONOMY, type DiscoveryWorkflow, type DiscoveryDocument } from "./metadata";
+import { tidyQuery } from "./engine";
+import { TAXONOMY, type DiscoveryWorkflow } from "./metadata";
 export { TAXONOMY, buildDiscovery, type DiscoveryWorkflow, type DiscoveryDocument, type Collection, type Guide, type DiscoveryData } from "./metadata";
+export { normalize, type SearchDocumentResult } from "./engine";
+export { catalogDocuments, CATALOG_FORMAT, parseCatalog, type CatalogData } from "./catalog";
 type Item = { id: string; label: string };
-
-export function normalize(term: string): string {
-  return term.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
-}
 
 export type Filters = {
   q: string;
@@ -18,7 +16,6 @@ export type Filters = {
 };
 
 const choice = (values: readonly Item[], value: string | null) => values.some(item => item.id === value) ? value as string : "";
-const tidyQuery = (query: string | null) => (query ?? "").trim().slice(0, 200);
 
 // Treat every URL value as untrusted input. Unknown filters and mismatched domain-topic
 // combinations are discarded; this produces reproducible valid links rather than hidden errors.
@@ -121,38 +118,3 @@ export function relatedWorkflows(workflows: readonly DiscoveryWorkflow[], id: st
   if (!smallLimit) ranked.sort(compareRank);
   return [...explicit, ...ranked.slice(0, remaining).map(item => item.w)];
 }
-
-// Searchable aliases and taxonomy fields still contribute to the exact same
-// postings, relevance weights and filters; the client never needs them as stored
-// fields. Do not expose the full build-time document type as a search hit.
-export type SearchDocumentResult = Pick<DiscoveryDocument, "id" | "kind" | "slug" | "title" | "summary" | "href">;
-const indexOptions: Options<DiscoveryDocument> = {
-  fields: ["title", "summary", "aliases", "domain", "topic", "intent", "tags", "tools"],
-  storeFields: ["kind", "slug", "title", "summary", "href"],
-  processTerm: normalize,
-  stringifyField: value => Array.isArray(value) ? value.join(" ") : String(value),
-  searchOptions: { boost: { title: 5, aliases: 3, topic: 2, intent: 2 }, prefix: true, fuzzy: 0.15, combineWith: "AND" },
-};
-export function buildSearchIndex(documents: readonly DiscoveryDocument[]): string {
-  const index = new MiniSearch<DiscoveryDocument>(indexOptions);
-  index.addAll([...documents]);
-  return JSON.stringify(index);
-}
-export function loadSearchIndex(serialized: string): MiniSearch<DiscoveryDocument> {
-  return MiniSearch.loadJSON<DiscoveryDocument>(serialized, indexOptions);
-}
-export function searchDocuments(index: MiniSearch<DiscoveryDocument>, query: string): SearchDocumentResult[] {
-  const q = tidyQuery(query);
-  if (!q) return [];
-  return index.search(q).map(result => {
-    const id: unknown = result.id;
-    const fields = index.getStoredFields(id);
-    if (!fields || typeof id !== "string") throw new Error("Malformed search result");
-    const { kind, slug, title, summary, href } = fields;
-    if ((kind !== "workflow" && kind !== "collection" && kind !== "guide") ||
-      typeof slug !== "string" || typeof title !== "string" ||
-      typeof summary !== "string" || typeof href !== "string") throw new Error("Malformed search result");
-    return { id, kind, slug, title, summary, href };
-  });
-}
-

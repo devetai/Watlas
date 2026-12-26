@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {"jsx":"react-jsx","jsxImportSource":"react"},
-  "include":[".astro/types.d.ts","src/**/*","e2e/**/*"],
+  "include":[".astro/types.d.ts","src/**/*","e2e/**/*","e2e-scale/**/*"],
   "exclude":["dist"]
 }
