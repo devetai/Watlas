@@ -1,5 +1,42 @@
-import type { Workflow, WorkflowNode } from "@watlas/contracts";
+import type { Workflow } from "@watlas/contracts";
 export type { Workflow, WorkflowNode } from "@watlas/contracts";
+
+// The engine reads only execution semantics. Keep the full content contract
+// for authoring/build validation and rendering, while allowing trusted
+// projections (e.g. the offline dashboard) to omit presentation metadata.
+export type ExecutionNode = { id: string } & (
+  | { type: "start" | "end"; checklist?: never; options?: never }
+  | { type: "action" | "checkpoint"; checklist?: { id: string; required: boolean }[]; options?: never }
+  | { type: "decision"; options: { id: string }[]; checklist?: never }
+);
+export type ExecutionEdge = { source: string; target: string; option?: string };
+export type ExecutionWorkflow = Pick<Workflow, "id" | "schemaVersion" | "version" | "progressVersion" | "entryNode"> & {
+  nodes: readonly ExecutionNode[];
+  edges: readonly ExecutionEdge[];
+};
+
+// Only call on a definition already validated by the content pipeline.
+// Copy every property read by replay and graphSignature, including optional
+// checklist items and every decision option. Do not reconstruct fake labels.
+export function projectExecution(workflow: Workflow): ExecutionWorkflow {
+  return {
+    id: workflow.id,
+    schemaVersion: workflow.schemaVersion,
+    version: workflow.version,
+    progressVersion: workflow.progressVersion,
+    entryNode: workflow.entryNode,
+    nodes: workflow.nodes.map((node): ExecutionNode => {
+      const { id, type } = node;
+      if (type === "decision") return { id, type, options: node.options.map(option => ({ id: option.id })) };
+      if (type === "action" || type === "checkpoint") {
+        return { id, type, ...(node.checklist && { checklist: node.checklist.map(({ id, required }) => ({ id, required })) }) };
+      }
+      return { id, type };
+    }),
+    edges: workflow.edges.map(({ source, target, option }) =>
+      ({ source, target, ...(option !== undefined && { option }) })),
+  };
+}
 
 export type Session = {
   storageVersion: 1;
@@ -25,22 +62,23 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-export function nodeOf(w: Workflow, id: string): WorkflowNode {
+export function nodeOf<N extends ExecutionNode>(w: { nodes: readonly N[] }, id: string): N {
   const node = w.nodes.find(n => n.id === id);
   assert(node, `Unknown node: ${id}`);
   return node;
 }
 
 export const itemKey = (nodeId: string, itemId: string) => `${nodeId}.${itemId}`;
-export const outgoing = (w: Workflow, id: string) => w.edges.filter(e => e.source === id);
+export const outgoing = <E extends ExecutionEdge>(w: { edges: readonly E[] }, id: string): E[] =>
+  w.edges.filter(e => e.source === id);
 
-function successor(w: Workflow, id: string, option?: string): string {
+function successor(w: ExecutionWorkflow, id: string, option?: string): string {
   const edges = outgoing(w, id).filter(e => e.option === option);
   assert(edges.length === 1 && edges[0], "Missing or ambiguous successor");
   return edges[0].target;
 }
 
-export function selectedPath(w: Workflow, decisions: Record<string, string>): string[] {
+export function selectedPath(w: ExecutionWorkflow, decisions: Record<string, string>): string[] {
   const path: string[] = [];
   let id = w.entryNode;
   while (true) {
@@ -54,7 +92,7 @@ export function selectedPath(w: Workflow, decisions: Record<string, string>): st
 }
 
 // Compare execution semantics exactly, ignoring localized text, ordering and presentation IDs.
-function graphSignature(w: Workflow): string {
+function graphSignature(w: ExecutionWorkflow): string {
   const nodes = w.nodes.map(n => JSON.stringify([
     n.id, n.type, n.checklist?.map(i => [i.id, i.required]).sort() ?? [],
   ])).sort();
@@ -62,12 +100,12 @@ function graphSignature(w: Workflow): string {
   return JSON.stringify([w.schemaVersion, w.entryNode, nodes, edges]);
 }
 
-function position(w: Workflow, activeNodeId: string): Pick<Session, "activeNodeId" | "status"> {
+function position(w: ExecutionWorkflow, activeNodeId: string): Pick<Session, "activeNodeId" | "status"> {
   const node = nodeOf(w, activeNodeId);
   return { activeNodeId, status: node.type === "end" ? "completed" : "in-progress" };
 }
 
-export function start(w: Workflow): Session {
+export function start(w: ExecutionWorkflow): Session {
   return {
     storageVersion: 1, workflowId: w.id, workflowVersion: w.version,
     progressVersion: w.progressVersion, graphSignature: graphSignature(w),
@@ -76,13 +114,13 @@ export function start(w: Workflow): Session {
   };
 }
 
-export function progressSummary(w: Workflow, s: Session): { completed: number; total: number | null } {
+export function progressSummary(w: ExecutionWorkflow, s: Session): { completed: number; total: number | null } {
   const path = selectedPath(w, s.decisions);
   const known = nodeOf(w, path[path.length - 1]).type === "end";
   return { completed: s.completedNodeIds.length, total: known ? path.length - 2 : null };
 }
 
-export function canComplete(w: Workflow, s: Session, id: string): boolean {
+export function canComplete(w: ExecutionWorkflow, s: Session, id: string): boolean {
   const n = nodeOf(w, id);
   return s.status === "in-progress" && id === s.activeNodeId &&
     (n.type === "action" || n.type === "checkpoint") &&
@@ -90,7 +128,7 @@ export function canComplete(w: Workflow, s: Session, id: string): boolean {
     (n.type !== "checkpoint" || s.checkpoints[id] === true);
 }
 
-export function wouldInvalidate(w: Workflow, s: Session, nodeId: string, optionId: string): boolean {
+export function wouldInvalidate(w: ExecutionWorkflow, s: Session, nodeId: string, optionId: string): boolean {
   if (!s.decisions[nodeId] || s.decisions[nodeId] === optionId) return false;
   const path = selectedPath(w, s.decisions);
   const index = path.indexOf(nodeId);
@@ -103,7 +141,7 @@ export function wouldInvalidate(w: Workflow, s: Session, nodeId: string, optionI
     Object.keys(s.checklist).some(key => downstream.has(key.split(".")[0]));
 }
 
-export function transition(w: Workflow, s: Session, a: Action): Session {
+export function transition(w: ExecutionWorkflow, s: Session, a: Action): Session {
   const n = nodeOf(w, a.nodeId);
   if (a.type === "choose") {
     assert(n.type === "decision", "Not a decision node");
@@ -141,7 +179,7 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 
 // Replay only reachable actions. No stored completion, decision or map is trusted directly.
-export function restore(w: Workflow, raw: unknown): Session {
+export function restore(w: ExecutionWorkflow, raw: unknown): Session {
   assert(record(raw), "Invalid session");
   let s = start(w);
   assert(raw.storageVersion === 1 && raw.workflowId === w.id && raw.progressVersion === w.progressVersion &&

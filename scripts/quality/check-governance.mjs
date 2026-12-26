@@ -51,6 +51,7 @@ if (existsSync(sibling) || process.argv.includes('--require-peer')) {
     ['schemas/taxonomy.vi.json','packages/search/src/taxonomy.json',[]],
     ['validator/workflow.ts','packages/contracts/src/index.ts',[['"../schemas/workflow.v1.schema.json"','"./workflow.v1.schema.json"']]],
     ['validator/restricted.ts','packages/content-pipeline/src/restricted.ts',[]],
+    ['validator/limits.ts','packages/content-pipeline/src/limits.ts',[]],
     ['validator/discovery.ts','packages/search/src/metadata.ts',[['"./workflow.ts"','"@watlas/contracts"'],['"../schemas/taxonomy.vi.json"','"./taxonomy.json"']]]
   ];
   for (const [peer, local, substitutions] of mirrors) {

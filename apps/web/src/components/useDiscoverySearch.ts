@@ -1,7 +1,7 @@
-import type { DiscoveryDocument } from "@watlas/search";
+import type { SearchDocumentResult } from "@watlas/search";
 import { useEffect, useState } from "react";
 
-type Searcher = (query: string) => DiscoveryDocument[];
+type Searcher = (query: string) => SearchDocumentResult[];
 let loadingIndex: Promise<Searcher> | undefined;
 
 function fetchSearcher() {
@@ -25,7 +25,7 @@ type SearchState = {
   query: string;
   attempt: number;
   status: "loading" | "ready" | "error";
-  results: DiscoveryDocument[];
+  results: SearchDocumentResult[];
 };
 
 export function useDiscoverySearch(query: string) {
@@ -39,10 +39,17 @@ export function useDiscoverySearch(query: string) {
     if (!normalized) return;
     let active = true;
     setState({ query: normalized, attempt, status: "loading", results: [] });
-    fetchSearcher().then(search => {
+    const pending = fetchSearcher();
+    pending.then(search => {
       if (active) setState({ query: normalized, attempt, status: "ready", results: search(normalized) });
     }).catch(() => {
-      if (active) setState({ query: normalized, attempt, status: "error", results: [] });
+      if (active) {
+        // A loaded index can still contain a malformed stored hit. Retry must
+        // re-fetch it, not reuse the same cached searcher. A stale consumer
+        // cannot invalidate a newer request started by another consumer.
+        if (loadingIndex === pending) loadingIndex = undefined;
+        setState({ query: normalized, attempt, status: "error", results: [] });
+      }
     });
     return () => { active = false; };
   }, [normalized, attempt]);

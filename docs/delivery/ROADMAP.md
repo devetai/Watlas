@@ -20,3 +20,8 @@ Phase 10 content expansion and discovery: 30 reviewed VI workflows, 9 curated
 collections, focused taxonomy, scaling tests and bounded release budgets.
 Growth readiness documentation only; no indexing, analytics, feedback
 collection, separate content publication or license grant.
+
+Phase 11 scalability and performance: compact browser data, bounded interactive
+discovery, deterministic search/replay regression and isolated 100/300-workflow
+stress rehearsal. No synthetic content deployed; document remaining large-corpus
+release constraints before approving further expansion.

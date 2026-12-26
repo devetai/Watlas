@@ -1,15 +1,14 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { Workflow } from "@watlas/workflow-core";
-import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, readMyWorkflows, resetInvalidBookmarks } from "../lib/bookmarks";
+import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, type DashboardWorkflow, readMyWorkflows, resetInvalidBookmarks } from "../lib/bookmarks";
 import Bookmark from "./Bookmark";
 import "./my-workflows.css";
 
 const domains = { ai: "AI", development: "Development", "content-creation": "Content Creation" };
-const url = (workflow: Workflow) => `/vi/workflows/${workflow.id}/`;
-const workspaceUrl = (workflow: Workflow) => `${url(workflow)}#workflow-workspace`;
+const url = (workflow: DashboardWorkflow) => `/vi/workflows/${workflow.id}/`;
+const workspaceUrl = (workflow: DashboardWorkflow) => `${url(workflow)}#workflow-workspace`;
 
 function WorkflowCard({ workflow, progress, children }: {
-  workflow: Workflow; progress?: WorkflowProgress; children?: ReactNode;
+  workflow: DashboardWorkflow; progress?: WorkflowProgress; children?: ReactNode;
 }) {
   return (
     <li className="saved-row">
@@ -32,7 +31,7 @@ function WorkflowCard({ workflow, progress, children }: {
   );
 }
 
-export default function MyWorkflows({ workflows }: { workflows: Workflow[] }) {
+export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflow[] }) {
   const [data, setData] = useState<MyWorkflowsData | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
   const savedHeading = useRef<HTMLHeadingElement>(null);

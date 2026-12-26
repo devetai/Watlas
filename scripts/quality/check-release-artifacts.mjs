@@ -11,14 +11,13 @@ const limits = {
   // Initial corpus Phase 4 measured: all JS 188 KiB gz, CSS 6.5 KiB gz,
   // largest HTML 9.9 KiB gz, search index 4.7 KiB gz; measured using gzip.
   // Retain the original JS, CSS, ordinary-page and search limits.
-  // Phase 10 has 30 workflow pages and 9 collections; My Workflows needs the
-  // complete graph definitions to validate and restore local progress offline.
-  // Measured aggregate page 23,179 B gzip; total static output 2,214,145 B.
-  // Narrow exception for that page only and bounded total artifact growth.
+  // Phase 11 typed graph projection reduced My Workflows from 23,179 B to
+  // 12,677 B gzip while retaining offline replay. Restore the 18 KiB page cap.
+  // Keep the Phase 10 total artifact budget until the next reviewed expansion.
   jsGzipTotal: 230 * kib,
   cssGzipTotal: 12 * kib,
   htmlGzipMax: 18 * kib,
-  myWorkflowsGzip: 24 * kib,
+  myWorkflowsGzip: 18 * kib,
   searchGzip: 12 * kib,
   rawTotal: 2560 * kib
 };

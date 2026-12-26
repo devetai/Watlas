@@ -7,6 +7,7 @@ import { parseRestricted, type Block } from "./restricted";
 import snapshot from "../snapshot.json" with { type: "json" };
 import release from "../release.json" with { type: "json" };
 import { buildDiscovery } from "@watlas/search";
+import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
 
 export const fixtureRoot = fileURLToPath(new URL("../../../experiments/phase-0/fixtures/", import.meta.url));
 export const releaseRoot = fileURLToPath(new URL("../../../content-release/", import.meta.url));
@@ -18,7 +19,9 @@ const utf8 = new TextDecoder("utf-8", { fatal: true });
 // A private reviewed manifest is the allowlist. Never discover input by following links.
 function readPinned(root: string, manifest: DigestMap, includeDiscovery = false): Map<string, string> {
   const paths = Object.keys(manifest).sort();
-  if (!paths.length || paths.length > 1000) throw new Error("Invalid snapshot size");
+  if (!paths.length || paths.length > MAX_CONTENT_FILES || paths.filter(path => path.endsWith("/workflow.json")).length > MAX_WORKFLOWS) {
+    throw new Error("Invalid snapshot size");
+  }
   const directories = new Map<string, Set<string>>();
   for (const path of paths) {
     if (!allowedPath.test(path) && !(includeDiscovery && path === "discovery.json")) throw new Error(`Invalid manifest path ${path}`);
@@ -44,9 +47,9 @@ function readPinned(root: string, manifest: DigestMap, includeDiscovery = false)
   for (const path of paths) {
     const name = join(root, path);
     const stat = lstatSync(name);
-    const limit = path.endsWith(".json") ? 256_000 : 50_000;
+    const limit = contentFileLimit(path);
     bytes += stat.size;
-    if (!stat.isFile() || stat.nlink !== 1 || stat.size > limit || bytes > 8_000_000) {
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size > limit || bytes > MAX_CONTENT_BYTES) {
       throw new Error(`Invalid or oversized file ${path}`);
     }
     const data = readFileSync(name);

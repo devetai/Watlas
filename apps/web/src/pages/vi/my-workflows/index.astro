@@ -2,7 +2,8 @@
 import { readCatalog } from "../../../catalog";
 import Shell from "../../../layouts/Shell.astro";
 import MyWorkflows from "../../../components/MyWorkflows";
-const workflows = readCatalog();
+import { projectDashboardWorkflow } from "../../../lib/bookmarks";
+const workflows = readCatalog().map(projectDashboardWorkflow);
 const summary = "Xem các workflow bạn đã lưu, đang thực hiện và đã hoàn thành.";
 ---
 <Shell title="Workflow của tôi" summary={summary}>

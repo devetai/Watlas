@@ -137,3 +137,13 @@ it("rehashes Git objects and rejects corrupted bytes at a reviewed loose-object 
   unchanged(root, manifest);
   expect(existsSync(join(root, ".reviewed-content-lock"))).toBe(false);
 });
+
+it("rejects more than 300 workflow definitions before changing the pinned release", () => {
+  const { root, source, manifest } = fixture();
+  for (let i=0;i<271;i++) write(join(source,"content",`excess-${i}`,"workflow.json"),"{}");
+  git(source,"add",".");
+  git(source,"commit","-qm","oversized corpus");
+  expect(() => importReviewedContent(root,source,git(source,"rev-parse","HEAD"))).toThrow(/Invalid source content size/);
+  unchanged(root,manifest);
+  expect(existsSync(join(root,".reviewed-content-lock"))).toBe(false);
+});
