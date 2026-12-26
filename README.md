@@ -22,7 +22,7 @@ pnpm dev
 ```
 
 The root dev/build/typecheck commands independently validate the reviewed content snapshot
-before invoking Astro. The Vietnamese library includes nine workflows, three curated
+before invoking Astro. The Vietnamese library includes 30 workflows, nine curated
 collections, guided workspace, search, Explore, guides and local My Workflows. Indexing
 remains disabled until production release. The Phase 0 experiment remains isolated.
 
@@ -61,3 +61,7 @@ See [Phase 7 report](docs/delivery/reports/PHASE-07.md) for built-browser journe
 ## Staging readiness
 
 Phase 8 prepares private candidate CI, authenticated local HTTPS rehearsal and Vercel static-only output. See [Vercel staging handoff](docs/development/VERCEL_STAGING.md) and [Phase 8 report](docs/delivery/reports/PHASE-08.md). No automatic deploy or public launch.
+
+Phase 12 prepares the static library for 100–300 workflows without a backend. See
+[scaling and budgets](docs/development/SCALE_READINESS.md) and the
+[Phase 12 report](docs/delivery/reports/PHASE-12.md).

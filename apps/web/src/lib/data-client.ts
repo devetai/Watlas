@@ -1,6 +1,8 @@
-import { catalogDocuments, parseCatalog, type CatalogData, type SearchDocumentResult } from "@watlas/search";
+import type { SearchDocumentResult } from "@watlas/search";
+// Not the package root: that would add the taxonomy to every page with a search field.
+import { catalogDocuments, parseCatalog, type CatalogData } from "@watlas/search/catalog";
 import type { PartitionedSearch } from "@watlas/search/partition";
-import { parseExecution, type ExecutionWorkflow } from "@watlas/workflow-core";
+import type { ExecutionWorkflow } from "@watlas/workflow-core";
 
 // Browser access to the static data files. One instance per page: concurrent
 // callers share a request, successful data stays in memory, failures are never
@@ -11,7 +13,7 @@ const timeoutMs = 15_000;
 export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
   const cache = new Map<string, Promise<unknown>>();
 
-  function load<T>(name: string, parse: (raw: unknown) => T): Promise<T> {
+  function load<T>(name: string, parse: (raw: unknown) => T | Promise<T>): Promise<T> {
     const existing = cache.get(name);
     if (existing) return existing as Promise<T>;
     const pending = (async () => {
@@ -66,7 +68,9 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
 
   return {
     catalog,
-    execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, raw => parseExecution(raw, id)),
+    // Imported on use: only My Workflows, which already loads this module, needs it.
+    execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw =>
+      (await import("@watlas/workflow-core")).parseExecution(raw, id)),
     async search(query: string): Promise<SearchDocumentResult[]> {
       try {
         return await attempt(query);

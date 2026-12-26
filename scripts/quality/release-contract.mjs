@@ -111,11 +111,23 @@ export async function verifyDataContents(files, catalog) {
   const load = path => tsImport(new URL(path, import.meta.url).href, import.meta.url);
   const { catalogDocuments, parseCatalog } = await load("../../packages/search/src/index.ts");
   const { PartitionedSearch } = await load("../../packages/search/src/partition.ts");
+  const { buildSearchAssets } = await load("../../packages/search/src/build.ts");
   const { parseExecution, projectExecution } = await load("../../packages/workflow-core/src/index.ts");
   const published = parseCatalog(json("vi/data/catalog.json"));
   const documents = catalogDocuments(published);
+  // Every published field, facets included, has the value of its source entry.
+  for (const list of ["workflows", "collections", "guides"]) {
+    deepStrictEqual(published[list], published[list].map((entry, i) =>
+      Object.fromEntries(Object.keys(entry).map(key => [key, catalog.discovery[list][i]?.[key]]))), `Static catalog differs from release catalog: ${list}`);
+  }
   deepStrictEqual(documents, catalog.discovery.documents.map(({ id, kind, slug, title, summary, href }) => ({ id, kind, slug, title, summary, href })));
   const core = json("vi/data/search/core.json");
+  // The build is deterministic: anything else than the same bytes is damage.
+  const rebuilt = buildSearchAssets(catalog.discovery.documents, published.revision);
+  [rebuilt.core, ...rebuilt.shards].forEach((body, i) => {
+    const path = `vi/data/search/${i ? `terms-${i - 1}` : "core"}.json`;
+    if (files.find(file => file.path === path)?.content.toString("utf8") !== body) throw new Error(`Search data differs from release catalog: ${path}`);
+  });
   const search = new PartitionedSearch(core, documents, published.revision);
   for (const shard of core.bounds.keys()) search.addShard(shard, json(`vi/data/search/terms-${shard}.json`));
   for (const { id, title } of documents) {

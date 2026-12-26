@@ -25,3 +25,7 @@ Phase 11 scalability and performance: compact browser data, bounded interactive
 discovery, deterministic search/replay regression and isolated 100/300-workflow
 stress rehearsal. No synthetic content deployed; document remaining large-corpus
 release constraints before approving further expansion.
+
+Phase 12 scalable data architecture: search data partitioned by term, dashboard execution
+data loaded per started workflow, static Explore pages, and separate per-visit and per-build
+budgets tested at 30, 100 and 300 workflows. The published corpus stays at 30.

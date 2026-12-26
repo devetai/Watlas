@@ -103,19 +103,21 @@ test("data files a browser could not use are rejected", async () => {
   const entry = { id: "demo", title: "Kiểm thử", summary: "Tóm tắt" };
   const workflow = { ...entry, domain: "ai", estimatedMinutes: 5, topic: "t", difficulty: "beginner", secondaryTopics: [], intents: [], tools: [] };
   const document = { ...entry, id: "workflow:demo", slug: "demo", kind: "workflow", href: "/vi/workflows/demo/", aliases: ["mẫu"] };
-  const source = { workflows: [{ definition }], discovery: { documents: [document] } };
-  const { core, shards } = buildSearchAssets([document], revision, { inline: 0, shard: 1e6 });
+  const source = { workflows: [{ definition }], discovery: { workflows: [workflow], collections: [], guides: [], documents: [document] } };
+  const { core, shards } = buildSearchAssets([document], revision);
+  assert.equal(shards.length, 0);
   const execution = { ...definition, edges: [{ source: "start", target: "end" }] };
   const files = (changes = {}) => Object.entries({
     "vi/data/catalog.json": { format: 1, revision, workflows: [workflow], collections: [], guides: [] },
-    "vi/data/search/core.json": JSON.parse(core), "vi/data/search/terms-0.json": JSON.parse(shards[0]),
+    "vi/data/search/core.json": JSON.parse(core),
     "vi/data/execution/demo.json": execution, ...changes,
   }).map(([path, value]) => file(path, value));
   await verifyDataContents(files(), source);
   for (const [path, value, error] of [
-    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, title: "Khác" }], collections: [], guides: [] }, /strictly deep-equal/],
-    ["vi/data/search/core.json", { ...JSON.parse(core), format: 9 }, /Malformed search data/],
-    ["vi/data/search/terms-0.json", { ...JSON.parse(shards[0]), postings: [] }, /Malformed search data/],
+    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, title: "Khác" }], collections: [], guides: [] }, /Static catalog differs/],
+    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, difficulty: "advanced" }], collections: [], guides: [] }, /Static catalog differs/],
+    ["vi/data/search/core.json", { ...JSON.parse(core), format: 9 }, /Search data differs/],
+    ["vi/data/search/core.json", { ...JSON.parse(core), postings: JSON.parse(core).postings.toReversed() }, /Search data differs/],
     ["vi/data/execution/demo.json", { id: "demo" }, /Malformed execution/],
     ["vi/data/execution/demo.json", { ...execution, progressVersion: 2 }, /differs from release catalog/],
   ]) await assert.rejects(verifyDataContents(files({ [path]: value }), source), error, path);

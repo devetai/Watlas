@@ -1,6 +1,5 @@
 import type { ExploreWorkflow } from "./index";
 import type { SearchDocumentResult } from "./engine";
-import { TAXONOMY } from "./metadata";
 
 // Display and facet data shared by search results and Explore filters. The
 // position of an entry (workflows, collections, guides) is its search document
@@ -15,6 +14,9 @@ export type CatalogData = {
   guides: CatalogEntrySummary[];
 };
 
+// Listed here to keep the taxonomy (4 KB) out of pages that only search. The type rejects a missing or unknown domain.
+const domains: Record<ExploreWorkflow["domain"], true> = { ai: true, development: true, "content-creation": true };
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
@@ -23,7 +25,7 @@ const isSlugs = (value: unknown) => Array.isArray(value) && value.every(isSlug);
 const isEntry = (value: unknown): value is Record<string, unknown> =>
   isRecord(value) && isSlug(value.id) && isText(value.title) && isText(value.summary);
 const isWorkflow = (value: unknown) => isEntry(value) &&
-  TAXONOMY.domains.some(domain => domain.id === value.domain) &&
+  isText(value.domain) && Object.hasOwn(domains, value.domain) &&
   Number.isSafeInteger(value.estimatedMinutes) && (value.estimatedMinutes as number) > 0 &&
   isSlug(value.topic) && isSlug(value.difficulty) &&
   isSlugs(value.secondaryTopics) && isSlugs(value.intents) && isSlugs(value.tools);

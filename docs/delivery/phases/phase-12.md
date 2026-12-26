@@ -18,36 +18,36 @@ backend or new runtime dependency. The published corpus stays at the 30 reviewed
 
 ### WTL-P12-001 Search data
 
-- [ ] Same results in the same order as the frozen Phase 11 index at 30, 100 and 300
+- [x] Same results in the same order as the frozen Phase 11 index at 30, 100 and 300
       workflows, for exact, prefix, fuzzy, accented/unaccented, AND and no-match queries.
-- [ ] Nothing is downloaded before search intent; a query loads only the shards it needs.
-- [ ] No result is shown until every required shard is present; any missing, malformed or
+- [x] Nothing is downloaded before search intent; a query loads only the shards it needs.
+- [x] No result is shown until every required shard is present; any missing, malformed or
       mixed-deployment file is an error with a retry, never a shorter list.
-- [ ] Concurrent use shares requests; failures are not cached.
+- [x] Concurrent use shares requests; failures are not cached.
 
 ### WTL-P12-002 Dashboard data
 
-- [ ] The page embeds display metadata only. Execution data is requested only for
+- [x] The page embeds display metadata only. Execution data is requested only for
       workflows that have a stored session; a visitor without progress requests none.
-- [ ] Existing sessions, keys, graph signatures and bookmarks keep working byte for byte.
-- [ ] Missing, malformed or offline execution data is reported as unavailable, separately
+- [x] Existing sessions, keys, graph signatures and bookmarks keep working byte for byte.
+- [x] Missing, malformed or offline execution data is reported as unavailable, separately
       from corrupt progress, never offers a reset and never writes storage. Retry works.
-- [ ] Counts are not claimed while progress is incomplete.
+- [x] Counts are not claimed while progress is incomplete.
 
 ### WTL-P12-003 Explore pages
 
-- [ ] Static pages of 30 at `/vi/explore/page/N/` and `/vi/explore/<domain>/page/N/`,
+- [x] Static pages of 30 at `/vi/explore/page/N/` and `/vi/explore/<domain>/page/N/`,
       navigable without JavaScript, together listing every workflow exactly once.
-- [ ] Entries are not repeated in hydration props; the full catalog loads only for filters.
-- [ ] Filter URLs, reload, back/forward, deep links and the Phase 11 `?page=N` links work.
+- [x] Entries are not repeated in hydration props; the full catalog loads only for filters.
+- [x] Filter URLs, reload, back/forward, deep links and the Phase 11 `?page=N` links work.
 
 ### WTL-P12-004 Scalability gates
 
-- [ ] The isolated lab builds and measures 30, 100 and 300 workflows with non-repeating
+- [x] The isolated lab builds and measures 30, 100 and 300 workflows with non-repeating
       text, checks budgets, and verifies the real 300-workflow build in a browser.
-- [ ] Budgets separate what one visit downloads from what one build contains. No existing
+- [x] Budgets separate what one visit downloads from what one build contains. No existing
       limit for the published corpus is raised.
-- [ ] No synthetic workflow can enter the release catalog, manifest or deployment.
+- [x] No synthetic workflow can enter the release catalog, manifest or deployment.
 
 ### WTL-P12-005 Integration
 
