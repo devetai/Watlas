@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
-import { canComplete, nodeOf, progressSummary, restore, start, transition, type Action, type Session, type Workflow } from "@watlas/workflow-core";
+import { canComplete, nodeOf, parseExecution, progressSummary, projectExecution, restore, start, transition, type Action, type Session, type Workflow } from "@watlas/workflow-core";
 import { readCatalog } from "../catalog";
 import { bookmarksKey, projectDashboardWorkflow, readMyWorkflows } from "./bookmarks";
+import { createGraphLoader } from "./graph-loader";
 
 const catalog = readCatalog();
 
-function assertPathParity(workflow: Workflow, state = start(workflow), projection = projectDashboardWorkflow(workflow)): number {
+function assertPathParity(workflow: Workflow, state = start(workflow), projection = projectExecution(workflow)): number {
   // Replay every intermediate and terminal state, not merely compare versions.
   expect(restore(projection, JSON.parse(JSON.stringify(state)))).toEqual(state);
   expect(start(projection).graphSignature).toBe(start(workflow).graphSignature);
@@ -40,10 +41,12 @@ function assertPathParity(workflow: Workflow, state = start(workflow), projectio
 }
 
 it.each(catalog.map(workflow => [workflow.id, workflow] as const))("%s: compact graph is lossless for replay, gates and every branch", (_id, workflow) => {
-  const projection = projectDashboardWorkflow(workflow);
+  const projection = projectExecution(workflow);
   const unchanged = structuredClone(workflow);
   expect(start(projection)).toEqual(start(workflow));
   expect(assertPathParity(workflow)).toBeGreaterThan(0);
+  // What the browser replays is the validated network copy of the projection.
+  expect(parseExecution(JSON.parse(JSON.stringify(projection)), workflow.id)).toEqual(projection);
   expect(projection).not.toHaveProperty("aliases");
   for (const node of projection.nodes) {
     expect(node).not.toHaveProperty("label");
@@ -67,8 +70,8 @@ it.each([
   if (!current) throw new Error("Missing workflow");
   const legacy = start(previous);
   expect(createHash("sha256").update(legacy.graphSignature).digest("hex")).toBe(signatureDigest);
-  expect(createHash("sha256").update(start(projectDashboardWorkflow(current)).graphSignature).digest("hex")).toBe(signatureDigest);
-  expect(restore(projectDashboardWorkflow(current), legacy)).toEqual(restore(current, legacy));
+  expect(createHash("sha256").update(start(projectExecution(current)).graphSignature).digest("hex")).toBe(signatureDigest);
+  expect(restore(projectExecution(current), legacy)).toEqual(restore(current, legacy));
 });
 
 // Measured against exactly the same input corpus, not a fake published fixture.
@@ -81,20 +84,24 @@ function corpusAt(size: number): Workflow[] {
   });
 }
 
-it.each([30, 100, 300])("reduces %i-workflow offline projection payload by at least 40%% zipped", size => {
+it.each([30, 100, 300])("keeps %i-workflow execution data 40%% and page metadata 80%% below the full definitions, zipped", size => {
   const source = corpusAt(size);
-  const projection = source.map(projectDashboardWorkflow);
-  const before = gzipSync(JSON.stringify(source), { level: 9 }).length;
-  const after = gzipSync(JSON.stringify(projection), { level: 9 }).length;
-  expect(after).toBeLessThan(before * 0.6);
-  expect(JSON.parse(JSON.stringify(projection))).toEqual(projection);
+  const zipped = (value: unknown) => gzipSync(JSON.stringify(value), { level: 9 }).length;
+  const execution = source.map(projectExecution);
+  const metadata = source.map(projectDashboardWorkflow);
+  expect(zipped(execution)).toBeLessThan(zipped(source) * 0.6);
+  expect(zipped(metadata)).toBeLessThan(zipped(source) * 0.2);
+  expect(JSON.parse(JSON.stringify(execution))).toEqual(execution);
+  for (const entry of metadata) expect(Object.keys(entry).sort()).toEqual(["domain", "estimatedMinutes", "id", "title"]);
 });
 
-it("replays existing 300-workflow storage without fetching, rewriting or inferring unavailable progress", () => {
+const key = (id: string) => `watlas:session:v1:${id}`;
+
+it("replays existing 300-workflow storage without rewriting or inferring unavailable progress", () => {
   const source = corpusAt(300);
-  const projection = source.map(projectDashboardWorkflow);
+  const cards = source.map(projectDashboardWorkflow);
+  const graphs = new Map(source.map(workflow => [workflow.id, projectExecution(workflow)] as const));
   const raw = new Map<string, string>();
-  const key = (id: string) => `watlas:session:v1:${id}`;
   const getItem = vi.fn((name: string) => {
     if (name === key(source[1].id)) throw new Error("Read denied");
     return raw.get(name) ?? null;
@@ -105,14 +112,38 @@ it("replays existing 300-workflow storage without fetching, rewriting or inferri
   raw.set(bookmarksKey, JSON.stringify({ storageVersion: 1, workflowIds: [...source.map(workflow => workflow.id), "retired-workflow"] }));
   const original = new Map(raw);
   const store = { getItem, setItem };
-  const result = readMyWorkflows(projection, store);
+  const first = readMyWorkflows(cards, store, new Map());
+  expect(first.pending).toHaveLength(299);
+  expect([...first.inProgress, ...first.completed, ...first.needsAttention, ...first.dataUnavailable]).toEqual([]);
+  expect(first.progressUnavailable).toBe(true);
+  expect(getItem).toHaveBeenCalledTimes(301);
+  const result = readMyWorkflows(cards, store, graphs);
   expect(result.inProgress).toHaveLength(298);
   expect(result.saved).toHaveLength(300);
   expect(result.completed).toEqual([]);
+  expect(result.pending).toEqual([]);
+  expect(result.dataUnavailable).toEqual([]);
   expect(result.needsAttention.map(workflow => workflow.id)).toEqual([source[0].id]);
   expect(result.progressUnavailable).toBe(true);
   expect(result.unavailableBookmarkCount).toBe(1);
-  expect(getItem).toHaveBeenCalledTimes(301);
   expect(raw).toEqual(original);
   expect(setItem).not.toHaveBeenCalled();
+});
+
+it("requests graphs only for the sessions of a 300-workflow library", async () => {
+  const source = corpusAt(300);
+  const cards = source.map(projectDashboardWorkflow);
+  const active = source.filter((_, index) => index % 30 === 7);
+  const raw = new Map(active.map(workflow => [key(workflow.id), JSON.stringify(start(workflow))]));
+  const store = { getItem: (name: string) => raw.get(name) ?? null };
+  const load = vi.fn(async (id: string) => projectExecution(source.find(workflow => workflow.id === id) as Workflow));
+  const loader = createGraphLoader(load, () => {});
+  loader.want(readMyWorkflows(cards, { getItem: () => null }, loader.graphs).pending.map(({ id }) => id));
+  expect(load).not.toHaveBeenCalled();
+  loader.want(readMyWorkflows(cards, store, loader.graphs).pending.map(({ id }) => id));
+  await vi.waitFor(() => expect(loader.graphs.size).toBe(10));
+  expect(load.mock.calls.map(([id]) => id)).toEqual(active.map(({ id }) => id));
+  expect(readMyWorkflows(cards, store, loader.graphs)).toMatchObject({
+    inProgress: active.map(({ id }) => ({ workflow: { id } })), pending: [], dataUnavailable: [], needsAttention: [],
+  });
 });

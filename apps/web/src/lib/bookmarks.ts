@@ -1,5 +1,6 @@
-import { progressSummary, projectExecution, type ExecutionWorkflow, type Workflow } from "@watlas/workflow-core";
-import { readProgress } from "./progress";
+import { progressSummary, type Workflow } from "@watlas/workflow-core";
+import type { ExecutionGraphs } from "./graph-loader";
+import { hasStoredProgress, readProgress } from "./progress";
 
 export const bookmarksKey = "watlas:bookmarks:v1";
 export const bookmarksChanged = "watlas:bookmarks-changed";
@@ -82,15 +83,10 @@ export function resetInvalidBookmarks(store: Writer): BookmarkWrite {
   return writeBookmarks(store, previous, []);
 }
 
-// Card metadata plus the validated execution projection, never all graph
-// labels, file paths or search aliases. This remains entirely offline.
-export type DashboardWorkflow = ExecutionWorkflow & Pick<Workflow, "title" | "summary" | "domain" | "estimatedMinutes">;
-export function projectDashboardWorkflow(workflow: Workflow): DashboardWorkflow {
-  return {
-    ...projectExecution(workflow),
-    title: workflow.title, summary: workflow.summary,
-    domain: workflow.domain, estimatedMinutes: workflow.estimatedMinutes,
-  };
+// Card metadata only. Execution graphs and summaries are fetched when needed.
+export type DashboardWorkflow = Pick<Workflow, "id" | "title" | "domain" | "estimatedMinutes">;
+export function projectDashboardWorkflow({ id, title, domain, estimatedMinutes }: Workflow): DashboardWorkflow {
+  return { id, title, domain, estimatedMinutes };
 }
 
 export type WorkflowProgress<T extends DashboardWorkflow = DashboardWorkflow> = {
@@ -100,20 +96,36 @@ export type WorkflowProgress<T extends DashboardWorkflow = DashboardWorkflow> = 
   total: number | null;
 };
 
-export function readMyWorkflows<T extends DashboardWorkflow>(workflows: readonly T[], store: Reader) {
+// Pure and read-only: `pending` lists the workflows whose stored session cannot be
+// read until their graph is in `graphs`. Without a valid graph nothing is ever
+// said about the session itself.
+export function readMyWorkflows<T extends DashboardWorkflow>(workflows: readonly T[], store: Reader, graphs: ExecutionGraphs) {
   const bookmarks = readBookmarks(store);
   const knownIds = new Set(workflows.map(workflow => workflow.id));
   const savedIds = new Set(bookmarks.ids);
   const inProgress: WorkflowProgress<T>[] = [];
   const completed: WorkflowProgress<T>[] = [];
   const needsAttention: T[] = [];
+  const pending: T[] = [];
+  const dataUnavailable: T[] = [];
   let progressUnavailable = false;
   for (const workflow of workflows) {
-    const data = readProgress(workflow, store);
+    try {
+      if (!hasStoredProgress(workflow.id, store)) continue;
+    } catch {
+      progressUnavailable = true;
+      continue;
+    }
+    const graph = graphs.get(workflow.id);
+    if (graph === undefined || graph === "failed") {
+      (graph ? dataUnavailable : pending).push(workflow);
+      continue;
+    }
+    const data = readProgress(graph, store);
     if (data.requiresReset) needsAttention.push(workflow);
     else if (data.warning) progressUnavailable = true;
     if (!data.session) continue;
-    const item = { workflow, status: data.session.status, ...progressSummary(workflow, data.session) };
+    const item = { workflow, status: data.session.status, ...progressSummary(graph, data.session) };
     if (item.status === "completed") completed.push(item);
     else inProgress.push(item);
   }
@@ -124,6 +136,8 @@ export function readMyWorkflows<T extends DashboardWorkflow>(workflows: readonly
     inProgress,
     completed,
     needsAttention,
+    pending,
+    dataUnavailable,
     progressUnavailable,
   };
 }
