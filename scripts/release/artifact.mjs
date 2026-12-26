@@ -5,12 +5,17 @@ import { join, relative, resolve, sep } from "node:path";
 
 const dist = resolve("apps/web/dist");
 const manifestPath = resolve("release-output/manifest.json");
-const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "vi/search-index.json",
+const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "vi/data/catalog.json", "vi/data/search/core.json",
   "vi/about/index.html", "vi/explore/index.html", "vi/collections/index.html",
   "vi/guides/index.html", "vi/my-workflows/index.html"]);
-const allowed = (name) => staticFiles.has(name) ||
+// Synthetic scale-lab workflows never enter a manifest. Which data files must
+// exist is checked against the catalog in check-release-artifacts.mjs.
+const allowed = (name) => !name.includes("lab-workflow-") && (staticFiles.has(name) ||
   /^vi\/(?:workflows|collections|guides|explore)\/[a-z0-9-]+\/index\.html$/.test(name) ||
-  /^_astro\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(name);
+  /^vi\/explore\/(?:[a-z0-9-]+\/)?page\/(?:[2-9]|[1-9][0-9]{1,2})\/index\.html$/.test(name) ||
+  /^vi\/data\/search\/terms-(?:0|[1-9][0-9]{0,2})\.json$/.test(name) ||
+  /^vi\/data\/execution\/[a-z][a-z0-9-]{0,63}\.json$/.test(name) ||
+  /^_astro\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(name));
 const files = [];
 async function walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -28,7 +33,7 @@ async function walk(dir) {
 if (!(await lstat(dist)).isDirectory()) throw new Error("Artifact root must be a real directory");
 await walk(dist);
 files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-for (const required of ["index.html", "vi/search-index.json", "vi/explore/index.html", "vi/my-workflows/index.html"]) {
+for (const required of ["index.html", "vi/data/catalog.json", "vi/data/search/core.json", "vi/explore/index.html", "vi/my-workflows/index.html"]) {
   if (!files.some((file) => file.path === required)) throw new Error(`Missing release artifact: ${required}`);
 }
 const inventory = `${JSON.stringify({ format: 1, files }, null, 2)}\n`;

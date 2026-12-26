@@ -35,3 +35,11 @@ counts exact static output routes. Run in PR/main CI; no fixture can enter the
 production manifest, output, repository or deployment. This is a capacity lab,
 not an approval to publish a larger corpus. Preserve real release budgets,
 including the restored 18 KiB dashboard cap. Report larger-corpus bottlenecks.
+
+Phase 12: `pnpm release:budget` separates what one visit downloads from what one build
+contains, using the tier (30, 100 or 300) of the published catalog; more than 300 fails.
+It also requires exactly the expected routes and data files, one revision across catalog,
+search core and shards, and no lab workflow. `pnpm scale:rehearse --browser` applies the
+same limits to isolated builds of 30, 100 and 300 workflows and tests the 300 build in
+Chromium. Run in PR/main CI. This replaces the Phase 11 rehearsal. Limits and measurements:
+[SCALE_READINESS](SCALE_READINESS.md). Never raise a limit without new measurements.

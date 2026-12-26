@@ -129,11 +129,12 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
     if (failure) throw failure.reason;
   }
   const notFound = files.get("404.html");
-  for (const path of ["/missing-route/", "/release-output/manifest.json", "/.git/config", "/package.json", "/config.json", "/static/index.html"]) {
+  for (const path of ["/missing-route/", "/release-output/manifest.json", "/.git/config", "/package.json", "/config.json", "/static/index.html",
+    "/vi/search-index.json", "/vi/data/", "/vi/data/search/terms-999.json"]) {
     await verify(path, notFound, "GET", 404);
   }
   await verify("/", files.get("index.html"), "HEAD");
-  await verify("/vi/search-index.json", files.get("vi/search-index.json"), "HEAD");
+  await verify("/vi/data/catalog.json", files.get("vi/data/catalog.json"), "HEAD");
 
   return { files: files.size, pages, requests };
 }

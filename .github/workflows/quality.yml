@@ -23,7 +23,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       - run: pnpm build:vercel
-      - run: pnpm scale:rehearse
+      - run: pnpm scale:rehearse --browser
       - run: node --test scripts/quality/cleanup-branch.test.mjs
       - run: pnpm --dir experiments/phase-0 install --frozen-lockfile
       - run: pnpm --dir experiments/phase-0 typecheck
