@@ -1,12 +1,15 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { filterWorkflows, parseFilters } from "@watlas/search";
+import { filterWorkflows, parseFilters, TAXONOMY } from "@watlas/search";
 import { readDiscovery } from "../catalog-discovery";
-import { exploreDestination, EXPLORE_PAGE_SIZE, paginateExplore, parseExplorePage, projectExploreWorkflow } from "./explore";
+import {
+  exploreDestination, EXPLORE_PAGE_SIZE, explorePages, explorePaths, exploreRedirect, hasActiveFilters, paginateExplore,
+  parseExplorePage, projectExploreWorkflow
+} from "./explore";
 
 const workflows = readDiscovery().workflows;
 
-describe("small Explore hydration payload", () => {
+describe("small Explore catalog projection", () => {
   it("includes every field needed by rendering and facets, not unrelated metadata", () => {
     const projected = workflows.map(projectExploreWorkflow);
     expect(Object.keys(projected[0]).sort()).toEqual([
@@ -25,6 +28,63 @@ describe("small Explore hydration payload", () => {
       expect(filterWorkflows(projected, filters, reversedIds).map(w => w.id))
         .toEqual(filterWorkflows(workflows, filters, reversedIds).map(w => w.id));
     }
+  });
+});
+
+const filtersOf = (query: string) => parseFilters(new URLSearchParams(query));
+
+describe("static Explore routes", () => {
+  it("adds no route to the published library", () => {
+    expect(explorePaths(workflows, TAXONOMY.domains)).toEqual([
+      "/vi/explore/", "/vi/explore/ai/", "/vi/explore/development/", "/vi/explore/content-creation/"
+    ]);
+  });
+  it.each([[30, 1, 1], [100, 4, 2], [300, 10, 4]])("lists each of %i workflows once per scope", (count, generic, perDomain) => {
+    const rows = Array.from({ length: count }, (_, index) => ({ id: `w-${index}`, domain: TAXONOMY.domains[index % 3].id }));
+    const paths = explorePaths(rows, TAXONOMY.domains);
+    expect(paths).toHaveLength(generic + 3 * perDomain);
+    expect(new Set(paths).size).toBe(paths.length);
+    const pages = explorePages(rows, TAXONOMY.domains);
+    for (const domain of ["", ...TAXONOMY.domains.map(item => item.id)]) {
+      const scope = rows.filter(row => !domain || row.domain === domain);
+      const slices = pages.filter(route => route.domain === domain).map(route => paginateExplore(scope, route.page));
+      expect(slices.every(({ workflows: { length } }) => length > 0 && length <= EXPLORE_PAGE_SIZE)).toBe(true);
+      expect(slices.flatMap(slice => slice.workflows)).toEqual(scope);
+    }
+  });
+  it("orders pages within each scope and keeps page one of an empty domain", () => {
+    expect(explorePaths(Array.from({ length: 31 }, () => ({ domain: "ai" })), [{ id: "ai" }, { id: "development" }])).toEqual([
+      "/vi/explore/", "/vi/explore/page/2/", "/vi/explore/ai/", "/vi/explore/ai/page/2/", "/vi/explore/development/"
+    ]);
+  });
+});
+
+describe("static and filtered URL states", () => {
+  it("uses static pages only without filters", () => {
+    expect(exploreDestination(filtersOf(""))).toBe("/vi/explore/");
+    expect(exploreDestination(filtersOf(""), 3)).toBe("/vi/explore/page/3/");
+    expect(exploreDestination(filtersOf("domain=ai"), 3)).toBe("/vi/explore/ai/page/3/");
+    expect(exploreDestination(filtersOf("domain=ai"), 3, true)).toBe("/vi/explore/?domain=ai&page=3");
+  });
+  it("treats a domain as a filter only outside its own route", () => {
+    expect(hasActiveFilters(filtersOf("domain=ai"))).toBe(true);
+    expect(hasActiveFilters(filtersOf("domain=ai"), "ai")).toBe(false);
+    expect(hasActiveFilters(filtersOf("domain=ai&q=x"), "ai")).toBe(true);
+    expect(hasActiveFilters(filtersOf("topic=unknown"))).toBe(false);
+  });
+  it("sends Phase 11 page links and filtered page-N URLs to the right route", () => {
+    const generic = { domain: "", page: 1, total: 100 };
+    const ai = { domain: "ai", page: 1, total: 40 };
+    expect(exploreRedirect(filtersOf(""), 2, generic)).toBe("/vi/explore/page/2/");
+    expect(exploreRedirect(filtersOf(""), 999, generic)).toBe("/vi/explore/page/4/");
+    expect(exploreRedirect(filtersOf("domain=ai"), 9, ai)).toBe("/vi/explore/ai/page/2/");
+    expect(exploreRedirect(filtersOf(""), 1, generic)).toBeUndefined();
+    expect(exploreRedirect(filtersOf(""), 5, { ...generic, total: 30 })).toBeUndefined();
+    expect(exploreRedirect(filtersOf("q=ai"), 5, generic)).toBeUndefined();
+    expect(exploreRedirect(filtersOf("domain=ai"), 5, generic)).toBeUndefined();
+    expect(exploreRedirect(filtersOf(""), 1, { ...generic, page: 3 })).toBeUndefined();
+    expect(exploreRedirect(filtersOf("domain=ai&tool=llm"), 2, { ...generic, page: 3 })).toBe("/vi/explore/?domain=ai&tool=llm&page=2");
+    expect(exploreRedirect(filtersOf("domain=ai&tool=llm"), 1, { ...ai, page: 2 })).toBe("/vi/explore/ai/?tool=llm");
   });
 });
 

@@ -1,0 +1,14 @@
+---
+import ExplorePage from "../../../../../components/ExplorePage.astro";
+import { readDiscovery } from "../../../../../catalog-discovery";
+import { explorePages } from "../../../../../lib/explore";
+import { TAXONOMY } from "@watlas/search";
+
+export function getStaticPaths() {
+  return explorePages(readDiscovery().workflows, TAXONOMY.domains)
+    .filter(({ domain, page }) => domain && page > 1)
+    .map(({ domain, page }) => ({ params: { domain, page: String(page) }, props: { domain, page } }));
+}
+const { domain, page } = Astro.props;
+---
+<ExplorePage domain={domain} page={page} />

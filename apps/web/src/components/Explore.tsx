@@ -1,18 +1,35 @@
-import { type SubmitEvent, useEffect, useRef, useState } from "react";
+import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from "react";
 import {
-  type ExploreWorkflow, type Filters, TAXONOMY,
+  type CatalogData, type Filters, TAXONOMY,
   parseFilters, serializeFilters, filterWorkflows
 } from "@watlas/search";
 import DiscoveryList from "./DiscoveryList";
-import { exploreDestination, paginateExplore, parseExplorePage } from "../lib/explore";
+import { dataClient } from "../lib/data-client";
+import { exploreDestination, exploreRedirect, hasActiveFilters, paginateExplore, parseExplorePage } from "../lib/explore";
 import { useDiscoverySearch } from "./useDiscoverySearch";
 
-function readLocation() {
-  const params = new URLSearchParams(window.location.search);
-  const pathDomain = /^\/vi\/explore\/([^/]+)\/?$/.exec(window.location.pathname)?.[1];
-  if (pathDomain) params.set("domain", pathDomain);
-  return parseFilters(params);
+type CatalogState = { source: unknown; attempt: number; catalog?: CatalogData };
+
+/** Loads the shared catalog when enabled. A new source asks again: after a
+ * keyword search that is the catalog the search itself used, which may be newer
+ * than one loaded earlier; after a failure it is a fresh request. */
+function useCatalog(enabled: boolean, source: unknown) {
+  const [state, setState] = useState<CatalogState>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    dataClient.catalog().then(
+      catalog => { if (active) setState({ source, attempt, catalog }); },
+      () => { if (active) setState({ source, attempt }); },
+    );
+    return () => { active = false; };
+  }, [enabled, source, attempt]);
+  const settled = enabled && state?.attempt === attempt && state.source === source ? state : undefined;
+  return { catalog: settled?.catalog, failed: !!settled && !settled.catalog, retry: () => setAttempt(value => value + 1) };
 }
+
+const prefetchCatalog = () => { void dataClient.catalog().catch(() => {}); };
 
 type Option = { id: string; label: string };
 
@@ -31,9 +48,13 @@ function Facet({ label, name, value, options, onChange, disabled }: {
   );
 }
 
-export default function Explore({ workflows, initialDomain = "" }: {
-  workflows: readonly ExploreWorkflow[];
+/** Browsing without filters is static HTML (children); the island only takes
+ * over the results once a filter needs data. */
+export default function Explore({ initialDomain = "", page: routePage, total, children }: {
   initialDomain?: string;
+  page: number;
+  total: number;
+  children?: ReactNode;
 }) {
   const initial = parseFilters(new URLSearchParams(initialDomain ? { domain: initialDomain } : {}));
   const [applied, setApplied] = useState(initial);
@@ -41,20 +62,38 @@ export default function Explore({ workflows, initialDomain = "" }: {
   const [ready, setReady] = useState(false);
   const [requestedPage, setRequestedPage] = useState(1);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const filtering = hasActiveFilters(applied, initialDomain);
   const search = useDiscoverySearch(applied.q);
+  const { catalog, failed: catalogFailed, retry: retryCatalog } = useCatalog(
+    filtering && search.status === "ready", applied.q ? search.results : applied
+  );
 
   useEffect(() => {
     function fromUrl() {
-      const filters = readLocation();
+      const params = new URLSearchParams(window.location.search);
+      const requested = parseExplorePage(params.get("page"));
+      if (initialDomain) params.set("domain", initialDomain);
+      const filters = parseFilters(params);
+      const redirect = exploreRedirect(filters, requested, { domain: initialDomain, page: routePage, total });
+      if (redirect) {
+        window.location.replace(redirect);
+        return;
+      }
       setApplied(filters);
       setDraft(filters);
-      setRequestedPage(parseExplorePage(new URLSearchParams(window.location.search).get("page")));
+      setRequestedPage(requested);
+      setReady(true);
     }
+    // A page restored from the back/forward cache keeps the draft that led away.
+    function restored(event: PageTransitionEvent) { if (event.persisted) fromUrl(); }
     fromUrl();
-    setReady(true);
     window.addEventListener("popstate", fromUrl);
-    return () => window.removeEventListener("popstate", fromUrl);
-  }, []);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      window.removeEventListener("popstate", fromUrl);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, [initialDomain, routePage, total]);
 
   function change(name: string, value: string) {
     setDraft(previous => {
@@ -113,20 +152,23 @@ export default function Explore({ workflows, initialDomain = "" }: {
     const option = options.find(item => item.id === applied[facet.name]);
     return option ? [`${facet.label}: ${option.label}`] : [];
   });
-  const waiting = search.status === "loading";
-  const failed = search.status === "error";
+  const failed = filtering && (search.status === "error" || catalogFailed);
+  const waiting = filtering && !failed && !catalog;
   const matched = applied.q ? search.results.filter(document => document.kind === "workflow").map(document => document.slug) : undefined;
-  const results = filterWorkflows(workflows, applied, matched);
+  const results = catalog ? filterWorkflows(catalog.workflows, applied, matched) : [];
   const pagination = paginateExplore(results, requestedPage);
-  // SSR (and no-script browsing) still includes every workflow link. Once
-  // hydrated, only one page of ranked/filtered results is rendered.
-  const visible = ready ? pagination.workflows : results;
+
+  function retry() {
+    if (search.status === "error") search.retry(); else retryCatalog();
+    // The retry button disappears while loading; keep focus in the results.
+    resultsHeading.current?.focus();
+  }
 
   function changePage(page: number) {
     // A directly visited generic route may already have domain=... in its
     // query. Paging never switches the server-rendered route via pushState.
     // Keep that domain in the generic query, preserving heading and metadata.
-    const path = exploreDestination(applied, page, window.location.pathname === "/vi/explore/");
+    const path = exploreDestination(applied, page, !initialDomain);
     if (path !== window.location.pathname + window.location.search) window.history.pushState(null, "", path);
     setRequestedPage(page);
     // Previous/next can become disabled at a boundary. Move focus to the
@@ -136,7 +178,7 @@ export default function Explore({ workflows, initialDomain = "" }: {
 
   return (
     <div className="explore">
-      <form className="discovery-filters" data-pending={!ready ? "" : undefined} aria-label="Bộ lọc workflow" onSubmit={submit}>
+      <form className="discovery-filters" data-pending={!ready ? "" : undefined} aria-label="Bộ lọc workflow" onSubmit={submit} onFocus={prefetchCatalog} onPointerDown={prefetchCatalog}>
         <label htmlFor="explore-query">Từ khóa</label>
         <input id="explore-query" name="q" type="search" disabled={!ready} value={draft.q} maxLength={200} onChange={event => change("q", event.target.value)} placeholder="Tìm workflow…" />
         <details className="advanced-filters">
@@ -159,16 +201,19 @@ export default function Explore({ workflows, initialDomain = "" }: {
           {applied.q && <>Từ khóa: “{applied.q}”{appliedLabels.length > 0 && " · "}</>}
           {appliedLabels.join(" · ")}
         </p>}
-        {waiting ? <output>Đang tải chỉ mục tìm kiếm…</output> : failed ? (
+        {failed ? (
           <div>
-            <p role="alert">Không tải được chỉ mục. Hãy thử lại hoặc xóa từ khóa để tiếp tục duyệt.</p>
-            <button className="discovery-secondary" type="button" onClick={search.retry}>Thử lại</button>
+            <p role="alert">Không tải được dữ liệu để lọc. Hãy thử lại hoặc xóa bộ lọc để tiếp tục duyệt.</p>
+            <button className="discovery-secondary" type="button" onClick={retry}>Thử lại</button>
           </div>
         ) : (
+          <output className="result-count">{waiting ? "Đang tải kết quả…" : `${filtering ? results.length : total} workflow`}</output>
+        )}
+        {!filtering && children}
+        {catalog && (
           <>
-            <output className="result-count">{results.length} workflow</output>
-            <DiscoveryList workflows={visible} empty="Không có workflow phù hợp với bộ lọc. Hãy điều chỉnh lựa chọn hoặc xóa bộ lọc."/>
-            {ready && pagination.totalPages > 1 && (
+            <DiscoveryList workflows={pagination.workflows} empty="Không có workflow phù hợp với bộ lọc. Hãy điều chỉnh lựa chọn hoặc xóa bộ lọc."/>
+            {pagination.totalPages > 1 && (
               <nav aria-label="Trang kết quả" className="explore-pagination">
                 <button type="button" className="discovery-secondary" disabled={pagination.page === 1}
                   onClick={() => changePage(pagination.page - 1)}>Trang trước</button>
