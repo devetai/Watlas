@@ -64,6 +64,9 @@ search engine) and have no limit of their own; the JavaScript total covers them.
 | Deployment routes | 154 / 180 | 374 / 440 | 1,015 / 1,200 |
 | Astro build time, lab only | 1.1 s / 60 s | 1.4 s / 90 s | 2.1 s / 120 s |
 
+The 30 columns come from the lab build; the published build can differ by a few bytes. My
+Workflows also downloads the catalog when it shows a bookmark or a workflow with a problem.
+
 ## Why these limits
 
 - **Kept, never raised:** 18 KiB HTML, 230 KiB JavaScript and 12 KiB CSS in total, 2,560 KiB raw

@@ -29,11 +29,13 @@ change, content change, license, indexing, analytics or cache-policy change.
 | JavaScript: Explore | 83,373 | 77,228 |
 | JavaScript: My Workflows | 75,951 | 79,698 |
 | JavaScript: workflow | 178,228 | 178,893 |
-| Raw build | 2,077,764 | 1,992,415 |
+| Raw build | 2,077,764 | 1,992,419 |
 | Files | 70 | 104 |
 
 My Workflows loads 3.7 KB more JavaScript and 7.5 KB less HTML. A reader with progress also
-fetches about 0.4 KB per started workflow. Local Chromium runs (three per route and viewport,
+fetches about 0.4 KB per started workflow. A reader with bookmarks also downloads the catalog for
+card summaries (4.1 KB at 30 workflows, 28.5 KB at 300), so at 30 workflows their total is about
+the same as before: 88.9 KB against 88.6 KB. Local Chromium runs (three per route and viewport,
 unthrottled loopback) show no visible change: worst LCP 80 ms before and 72 ms after, worst CLS
 0.080 for both. Those figures are laboratory values, not field data.
 
@@ -77,6 +79,9 @@ Two reviewers then checked the fixes: **PASS**, no open blocker or major. They r
 and confirmed that a test fails. They raised two minor points. The release gate now also compares
 data values with the release catalog. Accepted as is: a filtered Explore page that failed to load
 and is later restored with Back keeps showing the error until "Thử lại" is pressed.
+
+A final independent review of the later changes and of this report: **PASS**, no blocker or major.
+Its two documentation corrections are included.
 
 ## Commands and outcomes
 
