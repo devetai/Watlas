@@ -26,7 +26,7 @@ const href = (target: number) => explorePagePath(domain, target);
     <h1>{title}</h1>
     <p>{summary}</p>
   </section>
-  <DomainLinks current={domain} />
+  <DomainLinks current={domain} page={page} />
   <noscript><p class="discovery-note">Bạn có thể duyệt theo lĩnh vực và mở workflow mà không cần JavaScript. Bật JavaScript để tìm kiếm và kết hợp bộ lọc.</p></noscript>
   <Explore client:load initialDomain={domain} page={page} total={all.length}>
     <DiscoveryList workflows={entries} />

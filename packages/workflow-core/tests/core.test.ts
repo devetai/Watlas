@@ -148,7 +148,8 @@ describe("parseExecution", () => {
   });
   it.each<[string, (g: Graph) => unknown]>([
     ["non-object", () => null], ["other workflow", g => ({ ...g, id: "other" })], ["schema version", g => ({ ...g, schemaVersion: 2 })],
-    ["progress version", g => ({ ...g, progressVersion: "1" })], ["no nodes", g => ({ ...g, nodes: [] })], ["no edges", g => ({ ...g, edges: undefined })],
+    ["progress version", g => ({ ...g, progressVersion: "1" })], ["progress version zero", g => ({ ...g, progressVersion: 0 })],
+    ["null checklist", g => ({ ...g, nodes: g.nodes.map(n => n.id === "work" ? { ...n, checklist: null } : n) })], ["no nodes", g => ({ ...g, nodes: [] })], ["no edges", g => ({ ...g, edges: undefined })],
     ["truncated nodes", g => ({ ...g, nodes: g.nodes.slice(0, 3) })], ["truncated edges", g => ({ ...g, edges: g.edges.slice(1) })],
     ["duplicate node", g => ({ ...g, nodes: [...g.nodes, g.nodes[0]] })], ["unknown type", g => ({ ...g, nodes: [{ id: "x", type: "loop" }, ...g.nodes] })],
     ["decision without options", g => ({ ...g, nodes: g.nodes.map(n => n.type === "decision" ? { id: n.id, type: n.type } : n) })],

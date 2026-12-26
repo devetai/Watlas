@@ -27,3 +27,9 @@ The dashboard independently replays each known session via the Phase 2 adapter a
 shows saved, in progress, completed and sessions needing attention. Bookmark removal
 does not delete progress. Browser events refresh the view where possible but do not
 provide atomic cross-tab writes or any cross-device storage guarantees.
+
+Phase 12 ([ADR-014](../decisions/ADR-014-dashboard-execution-data.md)): keys, format, replay
+and graph signature are unchanged. The dashboard fetches the execution graph only for
+workflows with a stored session. A graph that cannot be loaded or fails validation is
+"data unavailable": the stored session is neither written nor offered for reset, and
+progress counts are withheld. Only replay against a valid graph can report corrupt progress.

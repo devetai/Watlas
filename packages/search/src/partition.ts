@@ -8,6 +8,8 @@ import type { DiscoveryDocument } from "./metadata";
 // Postings are split by *term* instead. The core lists every term, which tells
 // the client exactly which posting shards a query needs before it can run.
 
+// Increase when the encoding, fields or term normalization change: an open page
+// keeps its old code and must reject data it would misread.
 export const SEARCH_DATA_FORMAT = 1;
 
 // [fieldId, [documentDelta, frequency, ...], fieldId, [...]]

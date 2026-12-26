@@ -62,3 +62,29 @@ it("ignores results and starts nothing after dispose", async () => {
   expect(loader.graphs.size).toBe(0);
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("repeats a request that fails after a retry was asked for while it was running, once", async () => {
+  const { requests, loader, load, onChange } = setup();
+  expect(loader.retry()).toBe(false);
+  loader.want(["a"]);
+  expect(loader.retry()).toBe(true);
+  requests[0].reject();
+  await settle();
+  expect(load).toHaveBeenCalledTimes(2);
+  expect(loader.graphs.has("a")).toBe(false);
+  expect(onChange).not.toHaveBeenCalled();
+  requests[1].reject();
+  await settle();
+  expect(load).toHaveBeenCalledTimes(2);
+  expect(loader.graphs.get("a")).toBe("failed");
+});
+
+it("forgets the failure of a workflow that stops being wanted", async () => {
+  const { requests, loader, load } = setup();
+  loader.want(["a"]);
+  requests[0].reject();
+  await settle();
+  loader.want([]);
+  loader.want(["a"]);
+  expect(load).toHaveBeenCalledTimes(2);
+});

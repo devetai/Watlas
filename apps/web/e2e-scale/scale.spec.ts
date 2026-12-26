@@ -53,6 +53,23 @@ test.describe("without JavaScript", () => {
   }
 });
 
+test("Phase 11 ?page=N links and filters on a static page reach the right route", async ({ page }) => {
+  const ai = workflows.filter(workflow => workflow.domain === "ai");
+  const last = Math.ceil(workflows.length / pageSize);
+  for (const [from, to, expected] of [
+    [`${explore}?page=2`, `${explore}page/2/`, workflows.slice(pageSize, 2 * pageSize)],
+    [`${explore}?page=999`, `${explore}page/${last}/`, workflows.slice((last - 1) * pageSize)],
+    [`${explore}ai/?page=2`, `${explore}ai/page/2/`, ai.slice(pageSize, 2 * pageSize)],
+    [`${explore}page/3/?domain=ai`, `${explore}?domain=ai`, ai.slice(0, pageSize)],
+    [`${explore}ai/page/2/?difficulty=beginner`, `${explore}ai/?difficulty=beginner`,
+      ai.filter(workflow => workflow.difficulty === "beginner").slice(0, pageSize)],
+  ] as const) {
+    await page.goto(from);
+    await expect(page, from).toHaveURL(to);
+    await expect.poll(() => entries(page), from).toEqual(expected.map(href));
+  }
+});
+
 test("browsing Explore transfers no catalog or search data", async ({ page }) => {
   const data = recordData(page);
   await page.goto(explore);

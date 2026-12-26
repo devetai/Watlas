@@ -35,31 +35,31 @@ Measured on 26 December 2026 with the Phase 12 search, dashboard and Explore cha
 
 | Budget | 30: measured / limit | 100: measured / limit | 300: measured / limit |
 | --- | ---: | ---: | ---: |
-| Largest HTML, except dashboard | 9,888 / 18,432 | 9,938 / 18,432 | 9,958 / 18,432 |
-| My Workflows HTML | 5,173 / 18,432 | 7,401 / 18,432 | 13,356 / 18,432 |
-| Largest Explore HTML | 7,377 / 9,728 | 8,035 / 9,728 | 8,094 / 9,728 |
-| JavaScript: home | 77,351 / 94,208 | same | same |
-| JavaScript: Explore | 79,218 / 94,208 | same | same |
-| JavaScript: workflow | 178,741 / 204,800 | same | same |
-| JavaScript: My Workflows | 80,989 / 94,208 | same | same |
+| Largest HTML, except dashboard | 9,887 / 18,432 | 9,936 / 18,432 | 9,956 / 18,432 |
+| My Workflows HTML | 5,172 / 18,432 | 7,400 / 18,432 | 13,355 / 18,432 |
+| Largest Explore HTML | 7,374 / 9,728 | 8,031 / 9,728 | 8,089 / 9,728 |
+| JavaScript: home | 77,365 / 94,208 | same | same |
+| JavaScript: Explore | 79,263 / 94,208 | same | same |
+| JavaScript: workflow | 178,753 / 204,800 | same | same |
+| JavaScript: My Workflows | 81,148 / 94,208 | same | same |
 | CSS, largest page | 7,075 / 8,192 | same | same |
-| First search: catalog + core | 9,032 / 12,288 | 21,920 / 26,624 | 33,393 / 40,960 |
-| Largest search shard | none / 0 | none / 2,560 | 2,100 / 2,560 |
-| First search + every shard | 9,032 / 12,288 | 21,920 / 26,624 | 57,524 / 69,632 |
-| Catalog | 4,064 / 4,864 | 10,706 / 12,800 | 28,464 / 34,816 |
+| First search: catalog + core | 9,032 / 12,288 | 21,921 / 26,624 | 33,395 / 40,960 |
+| Largest search shard | none / 0 | none / 2,560 | 2,096 / 2,560 |
+| First search + every shard | 9,032 / 12,288 | 21,921 / 26,624 | 57,494 / 69,632 |
+| Catalog | 4,064 / 4,864 | 10,706 / 12,800 | 28,466 / 34,816 |
 | Largest execution file | 421 / 512 | 425 / 512 | 427 / 512 |
 
 JavaScript counts what the built HTML loads: islands, their renderer and module scripts, with
-all static imports. Chunks behind `import()` are reported separately (6,911 B search engine on
+all static imports. Chunks behind `import()` are reported separately (6,912 B search engine on
 home, Explore and My Workflows) and have no limit of their own; the JavaScript total covers them.
 
 ## Per build
 
 | Budget | 30: measured / limit | 100: measured / limit | 300: measured / limit |
 | --- | ---: | ---: | ---: |
-| All JavaScript, gzip bytes | 196,646 / 235,520 | same | same |
+| All JavaScript, gzip bytes | 196,835 / 235,520 | same | same |
 | All CSS, gzip bytes | 7,075 / 12,288 | same | same |
-| Raw bytes | 1,991,340 / 2,621,440 | 4,768,393 / 5,767,168 | 12,659,399 / 15,360,000 |
+| Raw bytes | 1,991,775 / 2,621,440 | 4,768,848 / 5,767,168 | 12,659,906 / 15,360,000 |
 | Files | 103 / 120 | 248 / 290 | 676 / 800 |
 | Deployment routes | 153 / 180 | 373 / 440 | 1,014 / 1,200 |
 | Astro build time, lab only | 1.1 s / 60 s | 1.4 s / 90 s | 2.1 s / 120 s |
@@ -80,6 +80,7 @@ home, Explore and My Workflows) and have no limit of their own; the JavaScript t
 
 - Without JavaScript, following "Trang sau" visits every workflow exactly once, in the whole
   library and in each domain.
+- Phase 11 `?page=N` links and filters added to a static page reach the right route.
 - Opening Explore requests no search or catalog data.
 - 18 queries (accents, typos, single letters, no match) return the same links in the same order
   as a frozen Phase 11 index, and request only the catalog, the core and the shards they need.
@@ -87,7 +88,7 @@ home, Explore and My Workflows) and have no limit of their own; the JavaScript t
 - Filters, pagination, reload, back and forward agree with the catalog.
 - My Workflows requests no execution file without progress and exactly three for three sessions.
 
-Search time from submit to rendered results was 28 ms p50 and 41 ms p95 on a cold page, and
+Search time from submit to rendered results was 31 ms p50 and 40 ms p95 on a cold page, and
 6 ms and 15 ms once data was in memory. This is one local run over loopback; the catalog and
 core start loading when the field gets focus. Only a 1,500 ms ceiling is enforced.
 

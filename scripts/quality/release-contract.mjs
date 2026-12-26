@@ -1,5 +1,7 @@
 // Exact contents of a built artifact: routes, page metadata, data files and
 // the absence of lab fixtures. Shared by the release gate and the scale lab.
+import { deepStrictEqual } from "node:assert/strict";
+import { tsImport } from "tsx/esm/api";
 import { pageMetadata, createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
 
 export const SYNTHETIC_ID = "lab-workflow-";
@@ -100,4 +102,27 @@ export function verifyData(files, catalog) {
   }
   if (data.size) throw new Error(`Unexpected data file: ${[...data.keys()].join(", ")}`);
   return { shards: shards.length, executions: workflows.length };
+}
+
+/** Opens the data files with the code browsers use. Structure alone does not
+ * show that a file can be read, or that a graph is the one in the catalog. */
+export async function verifyDataContents(files, catalog) {
+  const json = path => JSON.parse(files.find(file => file.path === path).content.toString("utf8"));
+  const load = path => tsImport(new URL(path, import.meta.url).href, import.meta.url);
+  const { catalogDocuments, parseCatalog } = await load("../../packages/search/src/index.ts");
+  const { PartitionedSearch } = await load("../../packages/search/src/partition.ts");
+  const { parseExecution, projectExecution } = await load("../../packages/workflow-core/src/index.ts");
+  const published = parseCatalog(json("vi/data/catalog.json"));
+  const documents = catalogDocuments(published);
+  deepStrictEqual(documents, catalog.discovery.documents.map(({ id, kind, slug, title, summary, href }) => ({ id, kind, slug, title, summary, href })));
+  const core = json("vi/data/search/core.json");
+  const search = new PartitionedSearch(core, documents, published.revision);
+  for (const shard of core.bounds.keys()) search.addShard(shard, json(`vi/data/search/terms-${shard}.json`));
+  for (const { id, title } of documents) {
+    if (!search.search(title).some(result => result.id === id)) throw new Error(`Search data cannot find ${id} by its title`);
+  }
+  for (const { definition: workflow } of catalog.workflows) {
+    deepStrictEqual(parseExecution(json(`vi/data/execution/${workflow.id}.json`), workflow.id),
+      JSON.parse(JSON.stringify(projectExecution(workflow))), `Execution data differs from release catalog: ${workflow.id}`);
+  }
 }

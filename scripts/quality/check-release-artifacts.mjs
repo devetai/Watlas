@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readReleaseSettings } from "../../apps/web/src/release-site.ts";
 import { buildVercelConfig } from "../release/vercel-output.mjs";
-import { rejectSynthetic, verifyData, verifyPages } from "./release-contract.mjs";
+import { rejectSynthetic, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, readArtifact, tierFor } from "./scale-budgets.mjs";
 
 const dist = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../../apps/web/dist/", import.meta.url));
@@ -17,6 +17,7 @@ rejectSynthetic(files, catalog);
 const pages = verifyPages(files, catalog, taxonomy, settings);
 console.log(`Release artifact metadata: PASS (${pages} pages, ${settings.publicIndexing ? "public" : "private preview"} policy)`);
 const data = verifyData(files, catalog);
+await verifyDataContents(files, catalog);
 console.log(`Release data files: PASS (catalog, core, ${data.shards} shards, ${data.executions} execution files)`);
 
 const tier = tierFor(catalog.discovery.workflows.length);

@@ -374,3 +374,19 @@ test("Explore island receives no workflow entries", async ({ page }) => {
     expect(props).toEqual({ initialDomain: [0, domain], page: [0, 1], total: [0, total] });
   }
 });
+
+test("a filtered page restored from the back/forward cache keeps focus on the visited entry", async ({ page }) => {
+  await page.goto("/vi/explore/?difficulty=intermediate");
+  // The static list is replaced once the filter applies.
+  await expect(page.locator(".applied-filters")).toHaveText("Độ khó: Trung cấp");
+  await expect(page.locator(".result-count")).toHaveText(/^\d+ workflow$/);
+  const entry = page.locator(".entry").nth(2);
+  await entry.focus();
+  await expect(entry).toBeFocused();
+  // Chromium disables the cache while automated; send the event it would send.
+  await page.evaluate(async () => {
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(entry).toBeFocused();
+});

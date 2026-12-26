@@ -31,6 +31,8 @@ function useCatalog(enabled: boolean, source: unknown) {
 
 const prefetchCatalog = () => { void dataClient.catalog().catch(() => {}); };
 
+const sameFilters = (a: Filters, b: Filters) => serializeFilters(a).toString() === serializeFilters(b).toString();
+
 type Option = { id: string; label: string };
 
 function Facet({ label, name, value, options, onChange, disabled }: {
@@ -79,7 +81,9 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
         window.location.replace(redirect);
         return;
       }
-      setApplied(filters);
+      // Keep the same object when nothing changed: a page restored by the browser
+      // must not rebuild its results and drop focus from the entry just visited.
+      setApplied(previous => sameFilters(previous, filters) ? previous : filters);
       setDraft(filters);
       setRequestedPage(requested);
       setReady(true);

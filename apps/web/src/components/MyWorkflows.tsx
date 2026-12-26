@@ -35,12 +35,13 @@ function WorkflowCard({ workflow, summary, progress, children }: {
 
 // Reads storage at once, then again as each needed graph arrives.
 function useMyWorkflows(workflows: DashboardWorkflow[], beforeUpdate: () => void) {
-  const [data, setData] = useState<(MyWorkflowsData & { retrying: boolean }) | null>(null);
+  const [data, setData] = useState<(MyWorkflowsData & { retrying: boolean; retried: boolean }) | null>(null);
   const [attempt, setAttempt] = useState(0);
   const actions = useRef({ sync() {}, retry() {} });
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let retried = false;
     // Replaying every session once per response would be quadratic: collect
     // responses that arrive within the same frame.
     const loader = createGraphLoader(dataClient.execution, () => { timer ??= setTimeout(sync, 16); });
@@ -53,11 +54,12 @@ function useMyWorkflows(workflows: DashboardWorkflow[], beforeUpdate: () => void
       timer = undefined;
       const next = read();
       loader.want([...next.pending, ...next.dataUnavailable].map(workflow => workflow.id));
+      if (!next.dataUnavailable.length) retried = false;
       beforeUpdate();
-      setData({ ...next, retrying: loader.retrying });
+      setData({ ...next, retrying: loader.retrying, retried });
     }
     const retry = () => {
-      loader.retry();
+      retried = loader.retry() || retried;
       setAttempt(value => value + 1);
       sync();
     };
@@ -99,6 +101,8 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const [resetError, setResetError] = useState<string | null>(null);
   const savedHeading = useRef<HTMLHeadingElement>(null);
   const progressHeading = useRef<HTMLHeadingElement>(null);
+  const attentionHeading = useRef<HTMLHeadingElement>(null);
+  const attentionShown = useRef(0);
   const unavailableSection = useRef<HTMLElement>(null);
   const hadFocus = useRef(false);
   const beforeUpdate = useCallback(() => {
@@ -107,10 +111,14 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const { data, attempt, actions } = useMyWorkflows(workflows, beforeUpdate);
   const summaries = useSummaries(Boolean(data && data.saved.length + data.needsAttention.length + data.dataUnavailable.length), attempt);
 
-  // A successful retry removes the focused button (or card): continue at the progress it revealed.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: must run after every data update
+  // A successful retry removes the focused button (or card): continue at the
+  // progress it revealed, or at the problem it uncovered.
   useEffect(() => {
-    if (hadFocus.current && document.activeElement === document.body) progressHeading.current?.focus();
+    const attention = data?.needsAttention.length ?? 0;
+    if (hadFocus.current && document.activeElement === document.body) {
+      (attention > attentionShown.current ? attentionHeading : progressHeading).current?.focus();
+    }
+    attentionShown.current = attention;
     hadFocus.current = false;
   }, [data]);
 
@@ -132,14 +140,14 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const incomplete = pending || data.dataUnavailable.length > 0 || data.progressUnavailable;
   const status = pending ? "Đang tải dữ liệu để đọc tiến độ đã lưu…"
     : data.retrying ? "Đang tải lại dữ liệu workflow…"
-      : attempt > 0 && data.dataUnavailable.length > 0 ? "Vẫn chưa tải được dữ liệu workflow. Hãy kiểm tra kết nối rồi thử lại."
+      : data.retried ? "Vẫn chưa tải được dữ liệu workflow. Hãy kiểm tra kết nối rồi thử lại."
         : "";
   return (
     <div className="my-workflows">
       <output className="saved-status">{status}</output>
       {data.progressUnavailable && <output className="saved-warning">Không thể đọc một hoặc nhiều tiến độ từ trình duyệt. Danh sách tiến độ có thể chưa đầy đủ.</output>}
       {data.needsAttention.length > 0 && <section aria-labelledby="my-attention">
-        <h2 id="my-attention">Tiến độ cần kiểm tra</h2>
+        <h2 tabIndex={-1} ref={attentionHeading} id="my-attention">Tiến độ cần kiểm tra</h2>
         <output className="saved-warning">Tiến độ đã lưu của các workflow bên dưới bị lỗi hoặc không tương thích. Dữ liệu được giữ nguyên; chỉ đặt lại khi bạn xác nhận trong workflow.</output>
         <ul className="saved-list">{data.needsAttention.map(workflow => (
           <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)}>
@@ -150,7 +158,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
       {data.dataUnavailable.length > 0 && <section ref={unavailableSection} aria-labelledby="my-unavailable">
         <h2 id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
         <output className="saved-warning">Chưa thể hiển thị tiến độ của các workflow bên dưới. Tiến độ của bạn vẫn được giữ nguyên trên trình duyệt này.</output>
-        <button className="saved-action" type="button" aria-disabled={data.retrying} onClick={() => actions.current.retry()}>Thử lại</button>
+        <button className="saved-action" type="button" aria-disabled={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>Thử lại</button>
         <ul className="saved-list">{data.dataUnavailable.map(workflow => (
           <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)}>
             <a className="saved-action" href={workspaceUrl(workflow)} aria-label={`Mở workflow: ${workflow.title}`}>Mở workflow</a>

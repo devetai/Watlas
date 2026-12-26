@@ -10,6 +10,9 @@ export function createGraphLoader(load: (id: string) => Promise<ExecutionWorkflo
   const graphs = new Map<string, ExecutionWorkflow | "failed">();
   const running = new Set<string>();
   const queue = new Set<string>();
+  // Asked to retry while a request was still running: it may have been sent
+  // before the connection returned, so a failure is worth one more request.
+  const again = new Set<string>();
   let wanted: ReadonlySet<string> = new Set();
   let disposed = false;
 
@@ -19,6 +22,11 @@ export function createGraphLoader(load: (id: string) => Promise<ExecutionWorkflo
     catch { result = "failed"; }
     running.delete(id);
     if (disposed) return;
+    if (again.delete(id) && result === "failed" && wanted.has(id)) {
+      queue.add(id);
+      pump();
+      return;
+    }
     graphs.set(id, result);
     pump();
     onChange();
@@ -35,16 +43,26 @@ export function createGraphLoader(load: (id: string) => Promise<ExecutionWorkflo
 
   return {
     graphs: graphs as ExecutionGraphs,
-    /** Replaces the wanted set: IDs no longer wanted leave the queue. */
+    /** Replaces the wanted set: IDs no longer wanted leave the queue, and an old
+     * failure is forgotten so that a session created again loads normally. */
     want(ids: Iterable<string>) {
       wanted = new Set(ids);
       for (const id of queue) if (!wanted.has(id)) queue.delete(id);
+      for (const [id, graph] of graphs) if (graph === "failed" && !wanted.has(id)) graphs.delete(id);
       for (const id of wanted) if (!graphs.has(id) && !running.has(id)) queue.add(id);
       pump();
     },
-    retry() {
-      for (const id of wanted) if (graphs.get(id) === "failed" && !running.has(id)) queue.add(id);
+    /** Returns whether there was anything to retry. */
+    retry(): boolean {
+      let retried = false;
+      for (const id of wanted) {
+        if (running.has(id)) again.add(id);
+        else if (graphs.get(id) === "failed") queue.add(id);
+        else continue;
+        retried = true;
+      }
       pump();
+      return retried;
     },
     get retrying() {
       return [...wanted].some(id => graphs.get(id) === "failed" && (running.has(id) || queue.has(id)));
@@ -52,6 +70,7 @@ export function createGraphLoader(load: (id: string) => Promise<ExecutionWorkflo
     dispose() {
       disposed = true;
       queue.clear();
+      again.clear();
     },
   };
 }

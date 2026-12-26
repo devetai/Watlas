@@ -166,3 +166,40 @@ test("saved summaries come from the catalog and are simply absent when it fails"
   await expect(card.locator("h3 + p")).toHaveCount(0);
   await expect(page.locator(".my-workflows .saved-warning")).toHaveCount(0);
 });
+
+test("a connection that returns during a failing request triggers one more request", async ({ page }) => {
+  await startWorkflow(page, ai);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let requests = 0;
+  await page.route(executionFile(ai), async route => {
+    if (++requests > 1) return route.continue();
+    await held;
+    await route.abort();
+  });
+  await page.goto(my);
+  await expect.poll(() => requests).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  release();
+  await expect(region(page, "Đang thực hiện (1)")).toBeVisible();
+  expect(requests).toBe(2);
+});
+
+test("a first failure is not announced as a repeated one; focus follows a problem that a retry uncovers", async ({ page }) => {
+  let broken = true;
+  await page.route(executionFile(ai), route => broken ? route.abort() : route.continue());
+  await page.goto(my);
+  await expect(region(page, "Đang thực hiện (0)")).toBeVisible();
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event("online"));
+    localStorage.setItem(key, "{x");
+    window.dispatchEvent(new StorageEvent("storage"));
+  }, sessionKey(ai));
+  const unavailable = region(page, "Chưa tải được dữ liệu workflow");
+  await expect(unavailable).toBeVisible();
+  await expect(page.locator(".saved-status")).toBeEmpty();
+  broken = false;
+  await unavailable.getByRole("button", { name: "Thử lại" }).click();
+  await expect(page.getByRole("heading", { name: "Tiến độ cần kiểm tra" })).toBeFocused();
+  expect(await page.evaluate(key => localStorage.getItem(key), sessionKey(ai))).toBe("{x");
+});

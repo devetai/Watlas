@@ -15,7 +15,7 @@ import { loadRelease } from "../../packages/content-pipeline/src/index.ts";
 import { importReviewedContent } from "../../packages/content-pipeline/src/import-reviewed.ts";
 import { createWordSource, syntheticText } from "../../packages/search/tests/support/corpus.ts";
 import { buildVercelConfig } from "../release/vercel-output.mjs";
-import { rejectSynthetic, SYNTHETIC_ID, verifyData, verifyPages } from "./release-contract.mjs";
+import { rejectSynthetic, SYNTHETIC_ID, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, readArtifact, tierFor, tiers } from "./scale-budgets.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -140,6 +140,7 @@ async function rehearse(size, scratch) {
   };
   await check("page contract", () => verifyPages(files, catalog, taxonomy, settings));
   await check("data contract", () => verifyData(files, catalog));
+  await check("data contents", () => verifyDataContents(files, catalog));
   await check("synthetic guard", () => size > baseline.workflows.length
     ? assert.throws(() => rejectSynthetic(files, catalog), /Synthetic lab workflow/) : rejectSynthetic(files, catalog));
   if (browser && size === browserSize) await check("browser", () => execFileSync(process.execPath,

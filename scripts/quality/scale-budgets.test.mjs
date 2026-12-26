@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
-import { explorePaths, rejectSynthetic, verifyData, verifyPages } from "./release-contract.mjs";
+import { tsImport } from "tsx/esm/api";
+import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
 
 const revision = "0123456789abcdef";
@@ -93,6 +94,31 @@ test("data files must be exactly the set of one build", () => {
     [{ "vi/data/catalog.json": "{" }, /Malformed data file/],
     [{ "vi/search-index.json": {} }, /Unexpected data file/],
   ]) assert.throws(() => verifyData(dataFiles(changes), catalog), error);
+});
+
+test("data files a browser could not use are rejected", async () => {
+  const { buildSearchAssets } = await tsImport("../../packages/search/src/build.ts", import.meta.url);
+  const definition = { id: "demo", schemaVersion: 1, version: "1.0.0", progressVersion: 1, entryNode: "start",
+    nodes: [{ id: "start", type: "start" }, { id: "end", type: "end" }], edges: [{ id: "edge", source: "start", target: "end" }] };
+  const entry = { id: "demo", title: "Kiểm thử", summary: "Tóm tắt" };
+  const workflow = { ...entry, domain: "ai", estimatedMinutes: 5, topic: "t", difficulty: "beginner", secondaryTopics: [], intents: [], tools: [] };
+  const document = { ...entry, id: "workflow:demo", slug: "demo", kind: "workflow", href: "/vi/workflows/demo/", aliases: ["mẫu"] };
+  const source = { workflows: [{ definition }], discovery: { documents: [document] } };
+  const { core, shards } = buildSearchAssets([document], revision, { inline: 0, shard: 1e6 });
+  const execution = { ...definition, edges: [{ source: "start", target: "end" }] };
+  const files = (changes = {}) => Object.entries({
+    "vi/data/catalog.json": { format: 1, revision, workflows: [workflow], collections: [], guides: [] },
+    "vi/data/search/core.json": JSON.parse(core), "vi/data/search/terms-0.json": JSON.parse(shards[0]),
+    "vi/data/execution/demo.json": execution, ...changes,
+  }).map(([path, value]) => file(path, value));
+  await verifyDataContents(files(), source);
+  for (const [path, value, error] of [
+    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, title: "Khác" }], collections: [], guides: [] }, /strictly deep-equal/],
+    ["vi/data/search/core.json", { ...JSON.parse(core), format: 9 }, /Malformed search data/],
+    ["vi/data/search/terms-0.json", { ...JSON.parse(shards[0]), postings: [] }, /Malformed search data/],
+    ["vi/data/execution/demo.json", { id: "demo" }, /Malformed execution/],
+    ["vi/data/execution/demo.json", { ...execution, progressVersion: 2 }, /differs from release catalog/],
+  ]) await assert.rejects(verifyDataContents(files({ [path]: value }), source), error, path);
 });
 
 test("a synthetic workflow is rejected in the catalog, a path or any file content", () => {

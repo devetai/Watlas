@@ -4,7 +4,7 @@ import { projectExecution } from "@watlas/workflow-core";
 import { readCatalog } from "../catalog";
 import { readDiscovery } from "../catalog-discovery";
 import { createDataClient } from "./data-client";
-import { staticData } from "./static-data";
+import { buildStaticData, staticData } from "./static-data";
 
 const discovery = readDiscovery();
 const workflow = readCatalog()[0];
@@ -120,6 +120,26 @@ describe("search data", () => {
     files.set("search/core", deployment("r2").get("search/core") as string);
     const { state, client } = serve(files);
     await expect(client.search("prompt")).rejects.toThrow(/revisions differ/);
+    expect(state.requests.filter(name => name === "search/core")).toHaveLength(2);
+  });
+});
+
+describe("data revision", () => {
+  const revision = (limits?: { inline: number; shard: number }) => buildStaticData(limits).revision;
+  it("is stable for one build and changes with the partition, even for the same content", () => {
+    expect(revision()).toBe(staticData().revision);
+    const layouts = [undefined, { inline: 0, shard: 4_096 }, { inline: 0, shard: 4_160 }, { inline: 0, shard: 8_192 }];
+    expect(new Set(layouts.map(revision)).size).toBe(layouts.length);
+  });
+  it("replaces an older partition of the same content instead of mixing the two", async () => {
+    const files = (limits: { inline: number; shard: number }) => {
+      const { catalog, search } = buildStaticData(limits);
+      return new Map([["catalog", catalog], ["search/core", search.core], ...search.shards.map((body, i) => [`search/terms-${i}`, body] as const)]);
+    };
+    const { state, client } = serve(files({ inline: 0, shard: 4_096 }));
+    await client.search("newsletter");
+    state.files = files({ inline: 0, shard: 4_160 });
+    expect(await client.search("kiem thu")).toEqual(reference);
     expect(state.requests.filter(name => name === "search/core")).toHaveLength(2);
   });
 });

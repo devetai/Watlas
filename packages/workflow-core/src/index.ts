@@ -229,12 +229,12 @@ const identifier = (value: unknown): value is string => typeof value === "string
  * wrongly blame, and offer to reset, the reader's own valid progress. */
 export function parseExecution(raw: unknown, workflowId: string): ExecutionWorkflow {
   assert(record(raw) && raw.id === workflowId && raw.schemaVersion === 1 && identifier(raw.version) &&
-    Number.isSafeInteger(raw.progressVersion) && identifier(raw.entryNode) &&
+    Number.isSafeInteger(raw.progressVersion) && (raw.progressVersion as number) >= 1 && identifier(raw.entryNode) &&
     Array.isArray(raw.nodes) && raw.nodes.length > 0 && Array.isArray(raw.edges), "Malformed execution data");
   const nodes = new Map<string, ExecutionNode>();
   for (const node of raw.nodes as unknown[]) {
     assert(record(node) && identifier(node.id) && !nodes.has(node.id), "Malformed execution node");
-    const items = node.type === "decision" ? node.options : node.checklist ?? [];
+    const items = node.type === "decision" ? node.options : node.checklist === undefined ? [] : node.checklist;
     assert(["start", "end", "action", "checkpoint", "decision"].includes(node.type as string) && Array.isArray(items) &&
       items.every(item => record(item) && identifier(item.id) && (node.type === "decision" || typeof item.required === "boolean")) &&
       new Set(items.map(item => item.id)).size === items.length, "Malformed execution node");

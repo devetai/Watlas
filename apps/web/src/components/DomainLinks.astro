@@ -1,13 +1,15 @@
 ---
 import { readDiscovery } from "../catalog-discovery";
 import { TAXONOMY } from "@watlas/search";
-interface Props { current?: string }
-const { current } = Astro.props;
+interface Props { current?: string; page?: number }
+const { current, page = 1 } = Astro.props;
+// Links open page 1, so on later pages they mark the section, not this page.
+const marker = page > 1 ? "location" : "page";
 const { workflows } = readDiscovery();
 ---
 <nav class="domain-links" aria-label="Duyệt theo lĩnh vực">
-  {current !== undefined && <a href="/vi/explore/" aria-current={current === "" ? "page" : undefined}>Tất cả</a>}
+  {current !== undefined && <a href="/vi/explore/" aria-current={current === "" ? marker : undefined}>Tất cả</a>}
   {TAXONOMY.domains.map(domain => (
-    <a href={`/vi/explore/${domain.id}/`} aria-current={current === domain.id ? "page" : undefined}>{domain.label} <span class="document-meta">({workflows.filter(workflow => workflow.domain === domain.id).length})</span></a>
+    <a href={`/vi/explore/${domain.id}/`} aria-current={current === domain.id ? marker : undefined}>{domain.label} <span class="document-meta">({workflows.filter(workflow => workflow.domain === domain.id).length})</span></a>
   ))}
 </nav>
