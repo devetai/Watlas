@@ -1,11 +1,13 @@
 ---
+import { readDiscovery } from "../catalog-discovery";
 import { TAXONOMY } from "@watlas/search";
 interface Props { current?: string }
 const { current } = Astro.props;
+const { workflows } = readDiscovery();
 ---
 <nav class="domain-links" aria-label="Duyệt theo lĩnh vực">
   {current !== undefined && <a href="/vi/explore/" aria-current={current === "" ? "page" : undefined}>Tất cả</a>}
   {TAXONOMY.domains.map(domain => (
-    <a href={`/vi/explore/${domain.id}/`} aria-current={current === domain.id ? "page" : undefined}>{domain.label}</a>
+    <a href={`/vi/explore/${domain.id}/`} aria-current={current === domain.id ? "page" : undefined}>{domain.label} <span class="document-meta">({workflows.filter(workflow => workflow.domain === domain.id).length})</span></a>
   ))}
 </nav>

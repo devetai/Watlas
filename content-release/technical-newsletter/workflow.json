@@ -1,0 +1,160 @@
+{
+  "id": "technical-newsletter",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Biên soạn bản tin kỹ thuật",
+  "summary": "Chọn một chủ đề có ích, sắp xếp bằng chứng và viết bản tin ngắn để người đọc biết điều gì đáng thử, đáng theo dõi hoặc cần kiểm tra thêm.",
+  "domain": "content-creation",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "newsletter kỹ thuật",
+    "bản tin developer",
+    "tech newsletter",
+    "email newsletter",
+    "bản tin định kỳ"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "angle",
+      "type": "action",
+      "label": "Chốt lời hứa với độc giả",
+      "contentFile": "angle.mdx",
+      "checklist": [
+        {
+          "id": "angle",
+          "label": "Có chủ đề, nhóm độc giả và giới hạn chính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evidence-type",
+      "type": "decision",
+      "label": "Nội dung chủ yếu dựa trên nguồn nào?",
+      "contentFile": "evidence-type.mdx",
+      "options": [
+        {
+          "id": "tested",
+          "label": "Trải nghiệm và ví dụ đã tự kiểm tra"
+        },
+        {
+          "id": "curated",
+          "label": "Tổng hợp tài liệu, chưa tái hiện tất cả"
+        }
+      ]
+    },
+    {
+      "id": "tested-notes",
+      "type": "action",
+      "label": "Tóm tắt trải nghiệm có giới hạn",
+      "contentFile": "tested-notes.mdx",
+      "checklist": [
+        {
+          "id": "test",
+          "label": "Quan sát có bối cảnh, phiên bản và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "curated-notes",
+      "type": "action",
+      "label": "Tổng hợp nguồn và đánh dấu chưa kiểm chứng",
+      "contentFile": "curated-notes.mdx",
+      "checklist": [
+        {
+          "id": "sources",
+          "label": "Các ý chính có nguồn và trạng thái kiểm chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compose",
+      "type": "action",
+      "label": "Biên tập thành bản tin dễ đọc",
+      "contentFile": "compose.mdx",
+      "checklist": [
+        {
+          "id": "draft",
+          "label": "Có tiêu đề, mở bài, các mục và lời kết rõ ràng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "checkpoint",
+      "label": "Kiểm tra bản tin trước khi gửi",
+      "contentFile": "review.mdx",
+      "checklist": [
+        {
+          "id": "accuracy",
+          "label": "Đã rà nguồn, nhãn chưa thử và lời hứa tiêu đề",
+          "required": true
+        },
+        {
+          "id": "send",
+          "label": "Đã kiểm tra bản xem trước và điều kiện gửi nếu có",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "angle"
+    },
+    {
+      "id": "edge-2",
+      "source": "angle",
+      "target": "evidence-type"
+    },
+    {
+      "id": "edge-3",
+      "source": "evidence-type",
+      "target": "tested-notes",
+      "option": "tested"
+    },
+    {
+      "id": "edge-4",
+      "source": "evidence-type",
+      "target": "curated-notes",
+      "option": "curated"
+    },
+    {
+      "id": "edge-5",
+      "source": "tested-notes",
+      "target": "compose"
+    },
+    {
+      "id": "edge-6",
+      "source": "curated-notes",
+      "target": "compose"
+    },
+    {
+      "id": "edge-7",
+      "source": "compose",
+      "target": "review"
+    },
+    {
+      "id": "edge-8",
+      "source": "review",
+      "target": "end"
+    }
+  ]
+}

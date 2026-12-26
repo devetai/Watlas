@@ -1,0 +1,17 @@
+## Review độc lập theo bất biến
+
+So sánh cùng fixture, runtime và lệnh test trên hai phiên bản. Kiểm tra lời gọi cũ, xử lý lỗi, dữ liệu lưu và side effect theo phạm vi. Nếu mục tiêu liên quan hiệu năng, đo thêm đại lượng đã định trong cùng điều kiện; một lần chạy nhanh hơn chưa đủ kết luận.
+
+<PromptBlock title="Review refactor">
+
+```text
+Từ contract cũ, diff và báo cáo test, liệt kê hành vi có khả năng thay đổi dù không chủ đích.
+Tách thay đổi cấu trúc và thay đổi nghiệp vụ. Nêu bằng chứng cần bổ sung.
+Không đề nghị mở rộng diff hoặc sửa test để bỏ qua sai khác.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+Danh sách bất biến có kết quả đối chiếu và thay đổi ngoài phạm vi nếu phát hiện.
+</ExpectedOutput>

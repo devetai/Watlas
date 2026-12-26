@@ -1,0 +1,10 @@
+## Không dùng secret trong pipeline mã chưa review
+
+- Giữ lint/test/build không đặc quyền trong luồng kiểm tra PR; dùng mock hoặc fixture thay cho tài nguyên riêng nếu được.
+- Đặt kiểm tra bắt buộc cần hệ thống riêng vào luồng chỉ chạy mã đã review từ nhánh tin cậy; xác minh commit và điều kiện kích hoạt trước cấp quyền.
+- Đặt môi trường/phê duyệt riêng, cấp quyền ngắn hạn nếu nền tảng hỗ trợ, giới hạn nơi nhận artifact và không in secret.
+- Không chuyển artifact hoặc cache chưa xác minh từ job không tin cậy vào bước ký/publish.
+
+<ExpectedOutput>
+Sơ đồ luồng PR và luồng tin cậy, danh sách quyền, điều kiện phê duyệt và phần không thể thử nếu chưa được chủ hệ thống cấp quyền.
+</ExpectedOutput>

@@ -1,0 +1,160 @@
+{
+  "id": "technical-tutorial",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Soạn tutorial kỹ thuật có thể làm theo",
+  "summary": "Từ một tác vụ kỹ thuật đến hướng dẫn thực hành với môi trường tái hiện, kết quả từng bước và cách xử lý lỗi thường gặp.",
+  "domain": "content-creation",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "viết tutorial",
+    "hướng dẫn thực hành",
+    "technical tutorial",
+    "step by step",
+    "hands-on"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "goal",
+      "type": "action",
+      "label": "Chốt nhiệm vụ thực hành",
+      "contentFile": "goal.mdx",
+      "checklist": [
+        {
+          "id": "goal",
+          "label": "Có kết quả cuối, kiến thức đầu vào và phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "type": "decision",
+      "label": "Người học có thể tái tạo môi trường?",
+      "contentFile": "environment.mdx",
+      "options": [
+        {
+          "id": "local",
+          "label": "Có, dự án mẫu cục bộ đủ dùng"
+        },
+        {
+          "id": "simulation",
+          "label": "Không, dùng bộ ví dụ tự chứa"
+        }
+      ]
+    },
+    {
+      "id": "local-starter",
+      "type": "action",
+      "label": "Chuẩn bị bộ khởi đầu cục bộ",
+      "contentFile": "local-starter.mdx",
+      "checklist": [
+        {
+          "id": "starter",
+          "label": "Đã thử bộ khởi đầu từ trạng thái sạch",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "self-contained",
+      "type": "action",
+      "label": "Chuẩn bị bài tập tự chứa",
+      "contentFile": "self-contained.mdx",
+      "checklist": [
+        {
+          "id": "example",
+          "label": "Ví dụ có dữ liệu mẫu và nhãn mô phỏng rõ ràng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "draft-steps",
+      "type": "action",
+      "label": "Viết các bước và điểm tự kiểm",
+      "contentFile": "draft-steps.mdx",
+      "checklist": [
+        {
+          "id": "steps",
+          "label": "Mỗi bước có thao tác, dấu hiệu thành công và cách kiểm tra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-tutorial",
+      "type": "checkpoint",
+      "label": "Chạy thử tutorial từ đầu",
+      "contentFile": "test-tutorial.mdx",
+      "checklist": [
+        {
+          "id": "reproduce",
+          "label": "Đã chạy lại hoặc đánh dấu chính xác phần mô phỏng",
+          "required": true
+        },
+        {
+          "id": "safety",
+          "label": "Đã kiểm tra quyền, dữ liệu, thao tác và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "goal"
+    },
+    {
+      "id": "edge-2",
+      "source": "goal",
+      "target": "environment"
+    },
+    {
+      "id": "edge-3",
+      "source": "environment",
+      "target": "local-starter",
+      "option": "local"
+    },
+    {
+      "id": "edge-4",
+      "source": "environment",
+      "target": "self-contained",
+      "option": "simulation"
+    },
+    {
+      "id": "edge-5",
+      "source": "local-starter",
+      "target": "draft-steps"
+    },
+    {
+      "id": "edge-6",
+      "source": "self-contained",
+      "target": "draft-steps"
+    },
+    {
+      "id": "edge-7",
+      "source": "draft-steps",
+      "target": "test-tutorial"
+    },
+    {
+      "id": "edge-8",
+      "source": "test-tutorial",
+      "target": "end"
+    }
+  ]
+}

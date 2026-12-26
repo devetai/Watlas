@@ -1,0 +1,11 @@
+## Chuyển thay đổi thành hành vi cần bảo vệ
+
+- Đọc yêu cầu và diff; xác định hành vi cũ phải giữ, hành vi mới và ranh giới có thể bị ảnh hưởng.
+- Xếp ưu tiên theo tác động và khả năng xảy ra. Chú ý dữ liệu, phân quyền, trạng thái, thao tác không thể hoàn tác và lỗi tạm thời.
+- Dùng dữ liệu giả lập và chuẩn bị ca đối chứng. Không chạy test trên dữ liệu thật nếu chưa có môi trường riêng được phép.
+
+Ví dụ: thêm mã giảm giá cho giỏ hàng có tổng giá 100, cần giữ giỏ hàng không mã, mã hết hạn, giá trị biên, tổng tiền không âm và áp dụng một mã hai lần.
+
+<ExpectedOutput>
+Danh sách hành vi và rủi ro có đầu vào/đầu ra mong đợi để chuyển thành ca test.
+</ExpectedOutput>

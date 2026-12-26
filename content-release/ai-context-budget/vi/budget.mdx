@@ -1,0 +1,14 @@
+## Đừng dùng toàn bộ cửa sổ cho dữ liệu nguồn
+
+Ghi giới hạn đầu vào/đầu ra thực tế của mô hình và giao diện được phép dùng từ tài liệu đang áp dụng; kiểm tra cách giao diện tính token bằng công cụ tương thích. Không ước lượng số token chỉ từ số ký tự tiếng Việt.
+
+Ví dụ giả lập một cửa sổ tổng 16.000 token: giữ 2.000 cho đầu ra, 1.000 cho chỉ dẫn và khung giao thức, 1.000 dự phòng. Còn tối đa 12.000 token cho dữ liệu động trong giả định đó. Nếu dịch vụ có giới hạn đầu vào riêng, lấy giới hạn chặt hơn.
+
+- Phân loại dữ liệu bắt buộc: chỉ dẫn hệ thống, schema, câu hỏi và nguồn cần thiết.
+- Phân loại dữ liệu có thể rút gọn: lịch sử cũ, tài liệu lặp, log không liên quan.
+
+<ExpectedOutput>
+
+Bảng ngân sách và phép đếm đo được, có dự phòng và giới hạn riêng nếu có.
+
+</ExpectedOutput>

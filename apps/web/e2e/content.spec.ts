@@ -1,30 +1,47 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import type { Workflow } from "@watlas/contracts";
+import type { Collection } from "@watlas/search";
 
-const ids = ["prompt-improvement","automation-design","rag-design","ai-coding-agent-setup","ai-assisted-development","ai-code-review","technical-idea-research","technical-blog","build-in-public-video"];
+const release = new URL("../../../content-release/", import.meta.url);
+const metadata = JSON.parse(readFileSync(new URL("discovery.json", release), "utf8")) as {
+  workflows: Record<string, unknown>; collections: Collection[];
+};
+const entries = Object.keys(metadata.workflows).map(id =>
+  JSON.parse(readFileSync(new URL(`${id}/workflow.json`, release), "utf8")) as Workflow
+);
 
-test("all nine reviewed workflows display prerequisites, outputs and a startable workspace at 320px",async ({page}) => {
-  await page.setViewportSize({width:320,height:680});
-  const errors: string[] = [];
-  page.on("pageerror",e => errors.push(e.message));
-  for (const id of ids) {
-    await page.goto(`/vi/workflows/${id}/`);
-    await expect(page.getByRole("region",{name:"Chuẩn bị"}).locator("li").first()).toBeVisible();
-    await expect(page.getByRole("region",{name:"Kết quả đầu ra"}).locator("li").first()).toBeVisible();
-    await page.getByRole("button",{name:"Bắt đầu workflow",exact:true}).click();
-    await expect(page.locator(".workspace-guide h2")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth),id).toBeLessThanOrEqual(320);
-  }
-  expect(errors).toEqual([]);
-});
+for (const domain of ["ai", "development", "content-creation"]) {
+  test(`all 10 ${domain} workflows display prerequisites, outputs and start at 320px`, async ({page}) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({width:320,height:680});
+    const errors: string[] = [];
+    page.on("pageerror",e => errors.push(e.message));
+    const workflows = entries.filter(entry => entry.domain === domain);
+    expect(workflows).toHaveLength(10);
+    for (const {id} of workflows) {
+      await page.goto(`/vi/workflows/${id}/`);
+      await expect(page.getByRole("region",{name:"Chuẩn bị"}).locator("li").first()).toBeVisible();
+      await expect(page.getByRole("region",{name:"Kết quả đầu ra"}).locator("li").first()).toBeVisible();
+      await page.getByRole("button",{name:"Bắt đầu workflow",exact:true}).click();
+      await expect(page.locator(".workspace-guide h2")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth),id).toBeLessThanOrEqual(320);
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
-test("all three collections contain exactly three valid workflow links",async ({page}) => {
-  for (const id of ["ai-powered-developer","ai-builder-essentials","tech-creator-toolkit"]) {
-    await page.goto(`/vi/collections/${id}/`);
-    await expect(page.locator(".entry")).toHaveCount(3);
+test("all nine collections contain their reviewed, unique and reachable workflow links",async ({page}) => {
+  test.setTimeout(90_000);
+  expect(metadata.collections).toHaveLength(9);
+  for (const collection of metadata.collections) {
+    await page.goto(`/vi/collections/${collection.id}/`);
+    await expect(page.locator(".entry")).toHaveCount(collection.workflowIds.length);
     const hrefs = await page.locator(".entry").evaluateAll(links => links.map(link => link.getAttribute("href")));
-    expect(new Set(hrefs).size).toBe(3);
+    expect(hrefs).toEqual(collection.workflowIds.map(id => `/vi/workflows/${id}/`));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
     for (const href of hrefs) {
-      expect(ids.some(workflow => href === `/vi/workflows/${workflow}/`)).toBe(true);
+      expect(entries.some(workflow => href === `/vi/workflows/${workflow.id}/`)).toBe(true);
       expect((await page.request.get(href ?? "")).ok()).toBe(true);
     }
   }

@@ -1,0 +1,166 @@
+{
+  "id": "database-migration-plan",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Lập kế hoạch migration cơ sở dữ liệu an toàn",
+  "summary": "Phân tích thay đổi schema và dữ liệu, kiểm tra tương thích hai phiên bản và diễn tập trên cơ sở dữ liệu thử trước khi xin duyệt.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "database migration",
+    "schema migration",
+    "expand contract",
+    "data migration",
+    "backfill",
+    "migration db"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inventory",
+      "type": "action",
+      "label": "Kiểm kê schema và bên sử dụng",
+      "contentFile": "inventory.mdx",
+      "checklist": [
+        {
+          "id": "dependencies",
+          "label": "Đã ghi schema, truy vấn phụ thuộc và phiên bản ứng dụng",
+          "required": true
+        },
+        {
+          "id": "fixture",
+          "label": "Đã có dữ liệu giả cùng ca bất thường",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "type": "decision",
+      "label": "Thay đổi tương thích?",
+      "contentFile": "risk.mdx",
+      "options": [
+        {
+          "id": "additive",
+          "label": "Bổ sung tương thích"
+        },
+        {
+          "id": "breaking",
+          "label": "Đổi hợp đồng hoặc dữ liệu"
+        }
+      ]
+    },
+    {
+      "id": "additive-plan",
+      "type": "action",
+      "label": "Lập kế hoạch bổ sung",
+      "contentFile": "additive-plan.mdx",
+      "checklist": [
+        {
+          "id": "plan",
+          "label": "Đã ghi thứ tự bổ sung, kiểm tra khóa và tương thích",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "expand-contract",
+      "type": "action",
+      "label": "Lập kế hoạch chuyển đổi nhiều đợt",
+      "contentFile": "expand-contract.mdx",
+      "checklist": [
+        {
+          "id": "stages",
+          "label": "Đã ghi từng đợt, checkpoint dữ liệu và điều kiện gỡ cấu trúc cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rehearsal",
+      "type": "action",
+      "label": "Diễn tập với dữ liệu giả",
+      "contentFile": "rehearsal.mdx",
+      "checklist": [
+        {
+          "id": "integrity",
+          "label": "Đã ghi đối chiếu dữ liệu và test phiên bản",
+          "required": true
+        },
+        {
+          "id": "recovery",
+          "label": "Đã thử hoặc ghi blocker khôi phục",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "checkpoint",
+      "label": "Chốt điều kiện migration",
+      "contentFile": "approval.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi phê duyệt cần có và tình trạng sẵn sàng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inventory"
+    },
+    {
+      "id": "edge-2",
+      "source": "inventory",
+      "target": "risk"
+    },
+    {
+      "id": "edge-3",
+      "source": "risk",
+      "target": "additive-plan",
+      "option": "additive"
+    },
+    {
+      "id": "edge-4",
+      "source": "risk",
+      "target": "expand-contract",
+      "option": "breaking"
+    },
+    {
+      "id": "edge-5",
+      "source": "additive-plan",
+      "target": "rehearsal"
+    },
+    {
+      "id": "edge-6",
+      "source": "expand-contract",
+      "target": "rehearsal"
+    },
+    {
+      "id": "edge-7",
+      "source": "rehearsal",
+      "target": "approval"
+    },
+    {
+      "id": "edge-8",
+      "source": "approval",
+      "target": "end"
+    }
+  ]
+}

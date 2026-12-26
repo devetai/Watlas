@@ -1,5 +1,7 @@
 ---
+import { readDiscovery } from "../../../catalog-discovery";
 import Shell from "../../../layouts/Shell.astro";
+const { workflows, collections } = readDiscovery();
 const summary = "Watlas là thư viện workflow tương tác dành cho developer và tech creator.";
 ---
 <Shell title="Giới thiệu Watlas" summary={summary}>
@@ -12,7 +14,7 @@ const summary = "Watlas là thư viện workflow tương tác dành cho develope
     </section>
     <section>
       <h2>Nội dung và ngôn ngữ</h2>
-      <p>Thư viện tập trung vào AI, Development và Content Creation, với nội dung tiếng Việt trước. Phiên bản nội dung tiếng Việt gồm chín workflow thuộc ba lĩnh vực, được tổ chức thành ba bộ sưu tập. Nội dung được kiểm định và cập nhật theo từng giai đoạn.</p>
+      <p>Thư viện tập trung vào AI, Development và Content Creation, với nội dung tiếng Việt trước. Phiên bản nội dung tiếng Việt gồm {workflows.length} workflow thuộc ba lĩnh vực, được tổ chức thành {collections.length} bộ sưu tập. Nội dung được kiểm định và cập nhật theo từng giai đoạn.</p>
     </section>
     <section>
       <h2>Tiến độ và quyền riêng tư</h2>

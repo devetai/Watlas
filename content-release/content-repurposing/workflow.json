@@ -1,0 +1,160 @@
+{
+  "id": "content-repurposing",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tái sử dụng nội dung kỹ thuật đa định dạng",
+  "summary": "Chuyển một bài kỹ thuật gốc thành nội dung ngắn hơn hoặc định dạng khác mà vẫn giữ bằng chứng, giới hạn và quyền sử dụng.",
+  "domain": "content-creation",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "repurpose content",
+    "tái sử dụng bài viết",
+    "chuyển đổi nội dung",
+    "micro content",
+    "content atomization"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "source-map",
+      "type": "action",
+      "label": "Lập bản đồ nội dung gốc",
+      "contentFile": "source-map.mdx",
+      "checklist": [
+        {
+          "id": "source",
+          "label": "Có nguồn chính, quyền sử dụng và các ý có bằng chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "format",
+      "type": "decision",
+      "label": "Thông điệp cần thao tác trực quan để hiểu?",
+      "contentFile": "format.mdx",
+      "options": [
+        {
+          "id": "visual",
+          "label": "Có, phải thấy thao tác và kết quả"
+        },
+        {
+          "id": "text",
+          "label": "Không, văn bản và ví dụ ngắn đã đủ"
+        }
+      ]
+    },
+    {
+      "id": "visual-script",
+      "type": "action",
+      "label": "Chuyển thành kịch bản minh họa",
+      "contentFile": "visual-script.mdx",
+      "checklist": [
+        {
+          "id": "script",
+          "label": "Có kịch bản và cảnh tự tạo cho từng thông điệp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "text-variants",
+      "type": "action",
+      "label": "Chuyển thành bài đăng hoặc trích đoạn có ngữ cảnh",
+      "contentFile": "text-variants.mdx",
+      "checklist": [
+        {
+          "id": "text",
+          "label": "Bản ngắn giữ được điều kiện và dẫn nguồn chính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "adapt",
+      "type": "action",
+      "label": "Điều chỉnh cho bối cảnh tiếp nhận",
+      "contentFile": "adapt.mdx",
+      "checklist": [
+        {
+          "id": "fit",
+          "label": "Có phiên bản đích, giới hạn độ dài và bước tiếp theo",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fidelity",
+      "type": "checkpoint",
+      "label": "Kiểm tra độ trung thực của bản mới",
+      "contentFile": "fidelity.mdx",
+      "checklist": [
+        {
+          "id": "fidelity",
+          "label": "Đã so sánh với bản gốc và rà điều kiện bị cắt",
+          "required": true
+        },
+        {
+          "id": "permission",
+          "label": "Đã kiểm quyền chuyển đổi, tài sản, dữ liệu và liên kết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "source-map"
+    },
+    {
+      "id": "edge-2",
+      "source": "source-map",
+      "target": "format"
+    },
+    {
+      "id": "edge-3",
+      "source": "format",
+      "target": "visual-script",
+      "option": "visual"
+    },
+    {
+      "id": "edge-4",
+      "source": "format",
+      "target": "text-variants",
+      "option": "text"
+    },
+    {
+      "id": "edge-5",
+      "source": "visual-script",
+      "target": "adapt"
+    },
+    {
+      "id": "edge-6",
+      "source": "text-variants",
+      "target": "adapt"
+    },
+    {
+      "id": "edge-7",
+      "source": "adapt",
+      "target": "fidelity"
+    },
+    {
+      "id": "edge-8",
+      "source": "fidelity",
+      "target": "end"
+    }
+  ]
+}

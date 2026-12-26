@@ -1,0 +1,9 @@
+## Đo tác động và khả năng phục hồi
+
+Trên cơ sở dữ liệu thử độc lập, chạy migration theo đúng công cụ dự kiến. Đối chiếu số lượng bản ghi, giá trị biên, khóa/ràng buộc và invariant nghiệp vụ. Chạy ứng dụng cũ và mới trên schema phù hợp; thử việc gián đoạn bằng fixture riêng nếu công cụ hỗ trợ.
+
+Đo thời gian, tài nguyên và khóa ở quy mô test; nêu rõ không đại diện production nếu khác quy mô. Thử restore bản sao thử bằng quy trình đã được phép, xác minh đọc/ghi sau restore. Ghi phần chưa thể thử.
+
+<ExpectedOutput>
+Nhật ký diễn tập, kết quả đối chiếu dữ liệu và ma trận tương thích, bằng chứng khôi phục cùng giới hạn.
+</ExpectedOutput>

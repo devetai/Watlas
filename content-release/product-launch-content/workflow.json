@@ -1,0 +1,160 @@
+{
+  "id": "product-launch-content",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chuẩn bị bộ nội dung ra mắt tính năng",
+  "summary": "Biến một tính năng hoặc sản phẩm nhỏ thành bộ thông điệp ra mắt có bằng chứng, demo an toàn, nội dung theo kênh và quyết định phát hành rõ ràng.",
+  "domain": "content-creation",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "ra mắt sản phẩm",
+    "product launch",
+    "release announcement",
+    "launch content",
+    "thông báo tính năng"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "claim-map",
+      "type": "action",
+      "label": "Lập bảng tuyên bố và bằng chứng",
+      "contentFile": "claim-map.mdx",
+      "checklist": [
+        {
+          "id": "claims",
+          "label": "Có đối tượng, lợi ích, phạm vi và bằng chứng từng tuyên bố",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "type": "decision",
+      "label": "Tính năng đã sẵn sàng cho đối tượng ra mắt?",
+      "contentFile": "availability.mdx",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Có, nhóm đích truy cập được và kiểm thử đã đạt"
+        },
+        {
+          "id": "preview",
+          "label": "Chưa, chỉ có bản thử hoặc kế hoạch"
+        }
+      ]
+    },
+    {
+      "id": "release-kit",
+      "type": "action",
+      "label": "Soạn nội dung cho bản đã phát hành",
+      "contentFile": "release-kit.mdx",
+      "checklist": [
+        {
+          "id": "release",
+          "label": "Thông báo chứa phạm vi truy cập, hướng dẫn bắt đầu và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "preview-kit",
+      "type": "action",
+      "label": "Soạn nội dung giới thiệu trước",
+      "contentFile": "preview-kit.mdx",
+      "checklist": [
+        {
+          "id": "preview",
+          "label": "Bản giới thiệu phân biệt bản thử, kế hoạch và trạng thái chưa mở",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "type": "action",
+      "label": "Chuyển thông điệp sang từng kênh",
+      "contentFile": "channels.mdx",
+      "checklist": [
+        {
+          "id": "channels",
+          "label": "Bản dài và bản ngắn cùng nguồn thông tin và cùng phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "launch-review",
+      "type": "checkpoint",
+      "label": "Rà nội dung và xác nhận trạng thái",
+      "contentFile": "launch-review.mdx",
+      "checklist": [
+        {
+          "id": "verify",
+          "label": "Đã kiểm tra từng lời hứa, quyền truy cập và đường dẫn",
+          "required": true
+        },
+        {
+          "id": "approval",
+          "label": "Đã kiểm tra quyền tài sản và ghi điều kiện phát hành",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "claim-map"
+    },
+    {
+      "id": "edge-2",
+      "source": "claim-map",
+      "target": "availability"
+    },
+    {
+      "id": "edge-3",
+      "source": "availability",
+      "target": "release-kit",
+      "option": "ready"
+    },
+    {
+      "id": "edge-4",
+      "source": "availability",
+      "target": "preview-kit",
+      "option": "preview"
+    },
+    {
+      "id": "edge-5",
+      "source": "release-kit",
+      "target": "channels"
+    },
+    {
+      "id": "edge-6",
+      "source": "preview-kit",
+      "target": "channels"
+    },
+    {
+      "id": "edge-7",
+      "source": "channels",
+      "target": "launch-review"
+    },
+    {
+      "id": "edge-8",
+      "source": "launch-review",
+      "target": "end"
+    }
+  ]
+}

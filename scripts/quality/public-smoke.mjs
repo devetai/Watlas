@@ -103,9 +103,8 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
     else assert.equal(response.body, null, `${path}: unexpected HEAD body`);
   });
 
-  let pages = 0;
-  for (const file of files.values()) {
-    if (file.path.endsWith(".html")) pages++;
+  const pages = [...files.values()].filter(file => file.path.endsWith(".html")).length;
+  const verifyFile = async file => {
     // Cover canonical routes and direct aliases: access and headers must agree
     // rather than depending on one URL spelling.
     for (const path of new Set([routeFor(file.path), `/${file.path}`])) await verify(path, file);
@@ -119,6 +118,15 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
         assertPolicy(response, path);
       });
     }
+  };
+  // At most three concurrent requests. Keep the existing wall-clock timeout
+  // and per-request timeout while scaling to the 30-workflow corpus. Settle
+  // each batch before reporting failure; do not start additional batches.
+  const inventory = [...files.values()];
+  for (let index = 0; index < inventory.length; index += 3) {
+    const batch = await Promise.allSettled(inventory.slice(index, index + 3).map(verifyFile));
+    const failure = batch.find(result => result.status === "rejected");
+    if (failure) throw failure.reason;
   }
   const notFound = files.get("404.html");
   for (const path of ["/missing-route/", "/release-output/manifest.json", "/.git/config", "/package.json", "/config.json", "/static/index.html"]) {

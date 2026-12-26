@@ -1,0 +1,13 @@
+## Quyền hành động do ứng dụng thực thi
+
+Mô hình chỉ đề xuất một hành động có schema. Bộ kiểm tra bên ngoài xác thực người gọi, đối chiếu quyền, giới hạn đích và dữ liệu theo chính sách. Không cấp token đặc quyền cho mô hình.
+
+- Mặc định từ chối công cụ và tham số không có trong danh sách cho phép.
+- Với hành động có ảnh hưởng, yêu cầu người dùng duyệt tham số và đích cụ thể. Thay đổi tham số phải kiểm tra lại.
+- Thử bằng công cụ giả không gọi dịch vụ thật. Ghi riêng quyết định chặn và lý do, tránh ghi dữ liệu nhạy cảm.
+
+<Warning>
+
+Việc mô hình giải thích rằng hành động an toàn không thay thế kiểm tra quyền hoặc phê duyệt của ứng dụng. Không thử phòng thủ bằng quyền production.
+
+</Warning>

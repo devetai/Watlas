@@ -1,0 +1,19 @@
+## Lưu quyết định, không lưu một đoạn kể lại chung chung
+
+Tách trạng thái cần bảo toàn: yêu cầu hiện tại, ràng buộc, quyết định đã xác nhận, việc đang mở, kết quả đã kiểm chứng và nguồn tham chiếu. Giữ nguyên câu hỏi hiện tại; loại các lượt lặp hoặc đã bị thay thế theo quy tắc.
+
+<PromptBlock title="Khung tóm tắt ngữ cảnh thử nghiệm">
+
+```text
+Tóm tắt trao đổi tổng hợp thành các mục:
+- Mục tiêu hiện tại
+- Ràng buộc còn hiệu lực
+- Quyết định đã được xác nhận và ID lượt nguồn
+- Việc chưa giải quyết
+Không biến đề xuất thành quyết định. Nếu mâu thuẫn,
+ghi cả hai phiên bản và trạng thái chưa rõ.
+```
+
+</PromptBlock>
+
+Đối chiếu bản tóm với lịch sử gốc được phép truy cập. Không tự động giữ thông tin riêng tư đã yêu cầu loại bỏ hoặc tái đưa thông tin đó vào bản tóm mới.

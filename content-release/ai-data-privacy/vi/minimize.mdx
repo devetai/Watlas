@@ -1,0 +1,9 @@
+## Chỉ chuyển những trường cần cho tác vụ
+
+Ví dụ phân loại lỗi giao diện cần loại thiết bị và hành vi quan sát, không cần tên người dùng, địa chỉ IP hay nguyên văn cookie. Tạo danh sách trường được phép, không lấy nguyên cả payload rồi cố tìm tất cả bí mật để xóa.
+
+- Loại trường thừa, làm thô thông tin không cần chính xác (ví dụ khoảng thời gian thay vì timestamp).
+- Nếu cần gắn ID để ghép kết quả, tạo ID mới; giữ bảng liên kết riêng nếu thực sự cần và được phép.
+- Kiểm tra file, tên file, header và đoạn văn tự do; mặc định giữ lại nội bộ khi bộ lọc không chắc chắn.
+
+Đổi mã nhận dạng không tự động biến dữ liệu thành vô danh. Ghi điều kiện truy cập, lưu giữ và người review dữ liệu đã biến đổi.

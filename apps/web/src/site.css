@@ -82,6 +82,7 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .section-heading a { font-size: .9375rem; }
 .domain-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
 .domain-links a {
+  gap: var(--space-1);
   min-height: 44px;
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,6 @@
+## Phân loại quyền theo từng job
+
+- **Kiểm tra không cần secret:** lint, typecheck, unit test hoặc build có thể chạy với dữ liệu giả trong runner cô lập.
+- **Có bước cần quyền đặc biệt:** gọi hệ thống riêng, ký artifact, publish hoặc deploy. Các bước đó cần cơ chế tin cậy và phê duyệt riêng, không chạy cùng mã chưa được review trong job có secret.
+
+Nếu chưa xác định được quyền hoặc có thể chạy từ fork, xử lý như mã chưa tin cậy; không đưa secret để làm xanh pipeline.

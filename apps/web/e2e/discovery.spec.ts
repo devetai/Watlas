@@ -30,13 +30,14 @@ test("global search lazy-loads index, matches VI without accents and navigates",
 
 test("Explore keyword and domain filters intersect and preserve URL across reload and history", async ({ page }) => {
   await page.goto(explore);
-  await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator(".entry")).toHaveCount(30);
   await page.locator(".advanced-filters summary").click();
   const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
   const domain = page.getByRole("combobox", { name: "Lĩnh vực" });
   const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
   await domain.selectOption("development");
   await page.getByRole("combobox", { name: "Mục đích" }).selectOption("implement");
+  await page.getByRole("combobox", { name: "Công cụ" }).selectOption("ai-coding-agent");
   await keyword.fill("kiem thu");
   await apply.click();
   await expect(page).toHaveURL(/\/vi\/explore\/development\//);
@@ -55,7 +56,7 @@ test("Explore keyword and domain filters intersect and preserve URL across reloa
   await expect(keyword).toHaveValue("kiem thu");
   await expect(page.locator(".entry")).toHaveCount(1);
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator(".entry")).toHaveCount(30);
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
 });
 
@@ -74,10 +75,10 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".entry")).toHaveCount(3);
+  await expect(page.locator(".entry")).toHaveCount(10);
   await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
   await page.goto("/vi/explore/content-creation/");
-  await expect(page.locator(".entry")).toHaveCount(3);
+  await expect(page.locator(".entry")).toHaveCount(10);
   await expect(page.locator(`.entry[href="${blog}"]`)).toBeVisible();
   await page.close();
 });
@@ -166,5 +167,22 @@ test("mobile Explore shows results before optional facets and keeps applied cons
   await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
   await expect(page.locator(".applied-filters")).toHaveCount(0);
-  await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator(".entry")).toHaveCount(30);
+});
+
+test("expanded taxonomy routes and URL filters help find new topics", async ({ page }) => {
+  await page.goto("/");
+  const domain = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" });
+  await expect(domain.getByRole("link", { name: "AI (10)", exact: true })).toHaveAttribute("href", "/vi/explore/ai/");
+  await domain.getByRole("link", { name: "Development (10)", exact: true }).click();
+  await expect(page.locator(".entry")).toHaveCount(10);
+  await page.locator(".advanced-filters summary").click();
+  await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("debugging");
+  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await expect(page).toHaveURL(/topic=debugging/);
+  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(page.locator(".entry")).toHaveAttribute("href", "/vi/workflows/debug-reproduction/");
+  await page.reload();
+  await expect(page.locator(".applied-filters")).toContainText("Chủ đề: Debug và tái hiện lỗi");
+  await expect(page.locator(".entry")).toHaveCount(1);
 });

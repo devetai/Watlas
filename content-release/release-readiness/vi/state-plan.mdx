@@ -1,0 +1,13 @@
+## Chọn chiến lược phù hợp với trạng thái
+
+Ghi schema trước/sau, phiên bản cũ/mới có thể đọc và ghi gì, tác động lên job nền và sự kiện bên ngoài. Ưu tiên thay đổi tương thích theo nhiều đợt khi khả thi.
+
+Xác nhận với owner dữ liệu kế hoạch sao lưu, phục hồi thử, giới hạn mất dữ liệu và thời gian phục hồi chấp nhận được. Kiểm tra hai phiên bản trên bộ dữ liệu giả trong môi trường riêng; nếu rollback mã làm hỏng dữ liệu mới, chọn phương án tiến tới bản sửa hoặc quy trình phục hồi đã được duyệt.
+
+<Warning>
+Không chạy migration, restore hoặc thao tác xóa trên production trong bước chuẩn bị. Không mô tả việc có backup là bảo đảm có thể phục hồi nếu chưa thử.
+</Warning>
+
+<ExpectedOutput>
+Ma trận tương thích, phương án cô lập tác động và điều kiện dừng được owner dữ liệu review.
+</ExpectedOutput>

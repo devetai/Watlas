@@ -13,6 +13,7 @@ const summary = label
   ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời lượng phù hợp.`
   : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời lượng phù hợp.";
 const { workflows } = readDiscovery();
+const domainWorkflows = domain ? workflows.filter(workflow => workflow.domain === domain) : workflows;
 ---
 <Shell title={title} summary={summary}>
   <section class="page-intro explore-intro">
@@ -21,5 +22,5 @@ const { workflows } = readDiscovery();
   </section>
   <DomainLinks current={domain} />
   <noscript><p class="discovery-note">Bạn có thể duyệt theo lĩnh vực và mở workflow mà không cần JavaScript. Bật JavaScript để tìm kiếm và kết hợp bộ lọc.</p></noscript>
-  <Explore client:load workflows={workflows} initialDomain={domain} />
+  <Explore client:load workflows={domainWorkflows} initialDomain={domain} />
 </Shell>

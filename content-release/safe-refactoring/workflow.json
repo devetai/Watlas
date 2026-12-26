@@ -1,0 +1,160 @@
+{
+  "id": "safe-refactoring",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Refactor mã nguồn không đổi hành vi",
+  "summary": "Giảm độ phức tạp của một module bằng đường cơ sở có test, thay đổi có giới hạn và so sánh hợp đồng trước/sau.",
+  "domain": "development",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "refactoring",
+    "code cleanup",
+    "technical debt",
+    "characterization test",
+    "refactor code"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "scope",
+      "type": "action",
+      "label": "Xác định mục tiêu và bất biến",
+      "contentFile": "scope.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã giới hạn module, điểm đau và hành vi cần giữ",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Đã ghi kiểm thử baseline hoặc khoảng trống",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "type": "decision",
+      "label": "Đã đủ test bảo vệ?",
+      "contentFile": "coverage.mdx",
+      "options": [
+        {
+          "id": "covered",
+          "label": "Có ca bảo vệ hành vi"
+        },
+        {
+          "id": "missing",
+          "label": "Hành vi chưa có test"
+        }
+      ]
+    },
+    {
+      "id": "small-change",
+      "type": "action",
+      "label": "Chọn bản vá refactor nhỏ",
+      "contentFile": "small-change.mdx",
+      "checklist": [
+        {
+          "id": "patch",
+          "label": "Đã chọn một kỹ thuật và giới hạn diff",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "characterize",
+      "type": "action",
+      "label": "Tạo test đặc tả hành vi",
+      "contentFile": "characterize.mdx",
+      "checklist": [
+        {
+          "id": "characterization",
+          "label": "Đã ghi hành vi quan sát được và test bảo vệ trước khi sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "type": "action",
+      "label": "So sánh hợp đồng trước/sau",
+      "contentFile": "compare.mdx",
+      "checklist": [
+        {
+          "id": "comparison",
+          "label": "Đã đối chiếu diff, baseline và kết quả sau thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "checkpoint",
+      "label": "Chốt trạng thái refactor",
+      "contentFile": "review.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Đã ghi giữ bản vá hoặc cần bổ sung bằng chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "scope"
+    },
+    {
+      "id": "edge-2",
+      "source": "scope",
+      "target": "coverage"
+    },
+    {
+      "id": "edge-3",
+      "source": "coverage",
+      "target": "small-change",
+      "option": "covered"
+    },
+    {
+      "id": "edge-4",
+      "source": "coverage",
+      "target": "characterize",
+      "option": "missing"
+    },
+    {
+      "id": "edge-5",
+      "source": "small-change",
+      "target": "compare"
+    },
+    {
+      "id": "edge-6",
+      "source": "characterize",
+      "target": "compare"
+    },
+    {
+      "id": "edge-7",
+      "source": "compare",
+      "target": "review"
+    },
+    {
+      "id": "edge-8",
+      "source": "review",
+      "target": "end"
+    }
+  ]
+}

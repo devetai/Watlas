@@ -315,6 +315,757 @@
         "Sổ bằng chứng có nguồn, giới hạn và trạng thái xác minh",
         "Brief ý tưởng nội dung có phạm vi, ví dụ và bước tiếp theo"
       ]
+    },
+    "ai-context-budget": {
+      "topic": "context-management",
+      "secondaryTopics": [
+        "rag",
+        "prompt-engineering"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "rag-design",
+        "ai-model-selection",
+        "ai-model-evaluation",
+        "prompt-improvement"
+      ],
+      "prerequisites": [
+        "Mô hình và giao diện có thông tin về giới hạn ngữ cảnh, cách tính token",
+        "Đầu vào tổng hợp đại diện cho câu hỏi, tài liệu hoặc lịch sử"
+      ],
+      "outputs": [
+        "Bảng phân bổ token và phần dữ liệu bắt buộc giữ",
+        "Bộ quy tắc chọn đoạn hoặc tóm tắt và kết quả đo ca hồi quy",
+        "Quyết định dùng hoặc chỉnh tiếp cấu hình"
+      ]
+    },
+    "ai-data-privacy": {
+      "topic": "ai-safety",
+      "secondaryTopics": [
+        "ai-automation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "review",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "privacy",
+        "testing",
+        "planning"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-prompt-injection-review",
+        "ai-output-monitoring",
+        "automation-design"
+      ],
+      "prerequisites": [
+        "Tác vụ AI cụ thể và thông tin luồng dữ liệu, mục đích xử lý",
+        "Môi trường thử cô lập, fixture tự tạo và quy trình xác minh quyền"
+      ],
+      "outputs": [
+        "Danh mục dữ liệu, quyền và quy tắc giảm dữ liệu hoặc fixture tổng hợp",
+        "Biên bản kiểm tra ranh giới truyền và lưu giữ",
+        "Quyết định phạm vi cho phép hoặc chỉ thử bằng dữ liệu tổng hợp"
+      ]
+    },
+    "ai-model-evaluation": {
+      "topic": "ai-evaluation",
+      "secondaryTopics": [
+        "model-selection",
+        "prompt-engineering"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-model-selection",
+        "prompt-improvement",
+        "ai-output-monitoring"
+      ],
+      "prerequisites": [
+        "Tác vụ AI có baseline, ứng viên và môi trường thử được phép",
+        "Bộ mẫu tổng hợp; người review nếu cần chấm theo ngữ nghĩa"
+      ],
+      "outputs": [
+        "Rubric và ngưỡng, tập giữ lại phân nhóm và cấu hình baseline",
+        "Bảng điểm và hồi quy với bằng chứng theo ID ca",
+        "Verdict đề xuất thử nghiệm giới hạn, không đạt hoặc chưa đủ bằng chứng"
+      ]
+    },
+    "ai-model-selection": {
+      "topic": "model-selection",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "research",
+        "review",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "evaluation",
+        "testing",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-model-evaluation",
+        "ai-context-budget",
+        "ai-data-privacy"
+      ],
+      "prerequisites": [
+        "Mục tiêu tác vụ và giới hạn dữ liệu, chi phí, độ trễ",
+        "Ứng viên có thể xem xét, tài liệu về quyền sử dụng và dữ liệu tổng hợp"
+      ],
+      "outputs": [
+        "Bảng yêu cầu cứng và tiêu chí ưu tiên",
+        "Ma trận benchmark hoặc kế hoạch đo có ghi cột chưa đo",
+        "Biên bản lựa chọn có điều kiện hoặc chưa lựa chọn"
+      ]
+    },
+    "ai-output-monitoring": {
+      "topic": "ai-evaluation",
+      "secondaryTopics": [
+        "ai-safety",
+        "ai-automation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "setup",
+        "design",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "evaluation",
+        "testing",
+        "planning",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-model-evaluation",
+        "ai-data-privacy",
+        "ai-prompt-injection-review",
+        "release-readiness"
+      ],
+      "prerequisites": [
+        "Tác vụ và cấu hình AI có phạm vi rõ ràng",
+        "Fixture tổng hợp hoặc mẫu được phép; môi trường diễn tập cảnh báo"
+      ],
+      "outputs": [
+        "Bảng tín hiệu, baseline và ngưỡng cảnh báo",
+        "Kế hoạch fixture định kỳ hoặc review mẫu, kết quả diễn tập",
+        "Runbook có điều kiện chặn và trách nhiệm xử lý"
+      ]
+    },
+    "ai-prompt-injection-review": {
+      "topic": "ai-safety",
+      "secondaryTopics": [
+        "ai-automation",
+        "prompt-engineering"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "review",
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "privacy",
+        "code-review"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-data-privacy",
+        "ai-output-monitoring",
+        "rag-design",
+        "automation-design"
+      ],
+      "prerequisites": [
+        "Ứng dụng AI có luồng truy xuất nguồn hoặc công cụ rõ ràng",
+        "Môi trường sandbox, quyền test được phép và fixture/công cụ giả"
+      ],
+      "outputs": [
+        "Sơ đồ ranh giới tin cậy và chính sách quyền",
+        "Báo cáo ca hợp lệ và ca phải từ chối trong sandbox",
+        "Verdict review và cổng chặn, rủi ro còn lại"
+      ]
+    },
+    "structured-data-extraction": {
+      "topic": "structured-output",
+      "secondaryTopics": [
+        "prompt-engineering",
+        "ai-automation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "llm"
+      ],
+      "relatedIds": [
+        "prompt-improvement",
+        "automation-design",
+        "ai-prompt-injection-review",
+        "ai-model-evaluation"
+      ],
+      "prerequisites": [
+        "Văn bản tổng hợp có trường cần trích xuất và bằng chứng",
+        "Giao diện mô hình được phép, parser và môi trường test"
+      ],
+      "outputs": [
+        "Schema, contract nghiệp vụ và bộ fixture",
+        "Quy tắc nhận output schema hoặc JSON văn bản cùng kết quả kiểm thử",
+        "Ma trận bàn giao, lỗi cần chặn và điều kiện dùng production"
+      ]
+    },
+    "debug-reproduction": {
+      "topic": "debugging",
+      "secondaryTopics": [
+        "testing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "git"
+      ],
+      "relatedIds": [
+        "regression-test-plan",
+        "safe-refactoring",
+        "ai-code-review"
+      ],
+      "prerequisites": [
+        "Báo cáo lỗi có hành vi mong đợi và phiên bản liên quan",
+        "Môi trường thử nghiệm được phép với dữ liệu giả và log đã lọc"
+      ],
+      "outputs": [
+        "Phiếu lỗi và ca tái hiện tối thiểu hoặc bảng giả thuyết lỗi gián đoạn",
+        "Bằng chứng trước/sau, ca đối chứng và trạng thái xử lý"
+      ]
+    },
+    "api-contract-design": {
+      "topic": "api-design",
+      "secondaryTopics": [
+        "feature-development"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "regression-test-plan",
+        "ai-assisted-development",
+        "database-migration-plan"
+      ],
+      "prerequisites": [
+        "Yêu cầu nghiệp vụ, quyền truy cập và bên sử dụng API",
+        "Bản đặc tả hiện hành nếu có và môi trường kiểm tra fixture"
+      ],
+      "outputs": [
+        "Hợp đồng API có phiên bản, schema, lỗi và quyền truy cập",
+        "Ma trận contract test, kế hoạch tương thích nếu cần và quyết định review"
+      ]
+    },
+    "ci-pipeline-design": {
+      "topic": "ci-cd",
+      "secondaryTopics": [
+        "testing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "setup",
+        "automate"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "planning",
+        "privacy"
+      ],
+      "tools": [
+        "git",
+        "automation-tool"
+      ],
+      "relatedIds": [
+        "regression-test-plan",
+        "release-readiness",
+        "ai-code-review"
+      ],
+      "prerequisites": [
+        "Repository có lockfile và bộ lệnh kiểm tra",
+        "Runner thử được phép với nguồn mã, quyền và dữ liệu thử đã phân loại"
+      ],
+      "outputs": [
+        "Pipeline kiểm tra thay đổi mã và sơ đồ quyền theo job",
+        "Kết quả chạy thử gate thành công/thất bại, hạn chế và yêu cầu phê duyệt"
+      ]
+    },
+    "regression-test-plan": {
+      "topic": "testing",
+      "secondaryTopics": [
+        "code-review"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "planning"
+      ],
+      "tools": [
+        "git"
+      ],
+      "relatedIds": [
+        "debug-reproduction",
+        "safe-refactoring",
+        "ci-pipeline-design"
+      ],
+      "prerequisites": [
+        "Yêu cầu, diff thay đổi và hành vi cần bảo vệ",
+        "Môi trường kiểm thử cô lập có dữ liệu giả và fixture"
+      ],
+      "outputs": [
+        "Ma trận rủi ro, ca kiểm thử cục bộ hoặc xuyên ranh giới",
+        "Kết quả kiểm thử gắn với commit, khoảng trống và quyết định review"
+      ]
+    },
+    "safe-refactoring": {
+      "topic": "refactoring",
+      "secondaryTopics": [
+        "code-review",
+        "testing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "code-review",
+        "evaluation"
+      ],
+      "tools": [
+        "git"
+      ],
+      "relatedIds": [
+        "regression-test-plan",
+        "debug-reproduction",
+        "ai-code-review"
+      ],
+      "prerequisites": [
+        "Module và mục tiêu refactor nhỏ có phạm vi rõ",
+        "Nhánh thử riêng và hợp đồng hành vi, bộ test hiện có hoặc kế hoạch bổ sung"
+      ],
+      "outputs": [
+        "Baseline, test bảo vệ hợp đồng và diff refactor nếu đủ bằng chứng",
+        "Báo cáo so sánh bất biến trước/sau và trạng thái review"
+      ]
+    },
+    "release-readiness": {
+      "topic": "release-management",
+      "secondaryTopics": [
+        "ci-cd"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "design",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "evaluation"
+      ],
+      "tools": [
+        "git"
+      ],
+      "relatedIds": [
+        "ci-pipeline-design",
+        "database-migration-plan",
+        "regression-test-plan"
+      ],
+      "prerequisites": [
+        "Release candidate, kết quả CI và môi trường đích được phép",
+        "Thông tin phiên bản đang chạy và owner phụ trách vận hành, dữ liệu"
+      ],
+      "outputs": [
+        "Kế hoạch phục hồi artifact hoặc trạng thái với bằng chứng diễn tập hoặc blocker",
+        "Checklist smoke, ngưỡng dừng và biên bản go/no-go"
+      ]
+    },
+    "database-migration-plan": {
+      "topic": "database-migration",
+      "secondaryTopics": [
+        "release-management"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "release-readiness",
+        "api-contract-design",
+        "regression-test-plan"
+      ],
+      "prerequisites": [
+        "Schema hiện tại, danh sách phiên bản ứng dụng đọc/ghi và mục tiêu migration",
+        "Cơ sở dữ liệu thử độc lập, dữ liệu giả và truy vấn đối chiếu"
+      ],
+      "outputs": [
+        "Kế hoạch bổ sung tương thích hoặc chuyển đổi nhiều đợt",
+        "Bằng chứng diễn tập, ma trận tương thích, điều kiện dừng/khôi phục và quyết định review"
+      ]
+    },
+    "technical-tutorial": {
+      "topic": "technical-writing",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "implement"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "testing",
+        "planning",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-blog",
+        "technical-case-study",
+        "technical-idea-research"
+      ],
+      "prerequisites": [
+        "Một tác vụ kỹ thuật nhỏ với mục tiêu rõ ràng",
+        "Ví dụ có thể tái hiện hoặc dữ liệu mẫu tự tạo, được phép chia sẻ"
+      ],
+      "outputs": [
+        "Tutorial từng bước kèm điểm tự kiểm và bài tập mở rộng",
+        "Bộ khởi đầu hoặc ví dụ tự chứa với biên bản chạy thử và giới hạn"
+      ]
+    },
+    "technical-newsletter": {
+      "topic": "technical-writing",
+      "secondaryTopics": [
+        "content-distribution"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-blog",
+        "content-calendar",
+        "content-repurposing"
+      ],
+      "prerequisites": [
+        "Một chủ đề kỹ thuật có ích cho nhóm độc giả cụ thể",
+        "Nguồn tài liệu hoặc ghi chép thử nghiệm được phép sử dụng"
+      ],
+      "outputs": [
+        "Bản tin nháp có tiêu đề và các mục dẫn nguồn",
+        "Sổ nguồn, mức độ kiểm chứng và trạng thái sẵn sàng hoặc cần sửa"
+      ]
+    },
+    "short-video-edit": {
+      "topic": "video-production",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "video-editor"
+      ],
+      "relatedIds": [
+        "build-in-public-video",
+        "content-repurposing",
+        "product-launch-content"
+      ],
+      "prerequisites": [
+        "Clip hoặc tư liệu đã được phép sử dụng",
+        "Thông điệp kỹ thuật cụ thể và công cụ biên tập video"
+      ],
+      "outputs": [
+        "Video ngắn đã xem lại và phụ đề đã soát",
+        "Tệp dự án, danh sách tài sản và biên bản kiểm tra bản xuất"
+      ]
+    },
+    "product-launch-content": {
+      "topic": "content-strategy",
+      "secondaryTopics": [
+        "build-in-public",
+        "content-distribution"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "writing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "build-in-public-video",
+        "content-calendar",
+        "technical-case-study"
+      ],
+      "prerequisites": [
+        "Một tính năng hoặc cột mốc có thể mô tả và phạm vi người dùng",
+        "Bằng chứng trạng thái sản phẩm và tài sản được phép công bố"
+      ],
+      "outputs": [
+        "Bảng tuyên bố và bằng chứng",
+        "Gói nội dung theo kênh, demo và điều kiện phát hành hoặc blocker"
+      ]
+    },
+    "content-repurposing": {
+      "topic": "content-distribution",
+      "secondaryTopics": [
+        "technical-writing",
+        "video-production"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve",
+        "create"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "planning",
+        "privacy",
+        "evaluation"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-blog",
+        "short-video-edit",
+        "technical-newsletter"
+      ],
+      "prerequisites": [
+        "Một bài viết, video hoặc ghi chú có quyền chỉnh sửa và tái xuất bản",
+        "Nội dung gốc có nguồn, phiên bản và các điều kiện cần giữ"
+      ],
+      "outputs": [
+        "Biến thể văn bản hoặc kịch bản minh họa theo kênh đích",
+        "Bảng đối chiếu với nguồn và trạng thái kiểm duyệt"
+      ]
+    },
+    "content-calendar": {
+      "topic": "content-strategy",
+      "secondaryTopics": [
+        "idea-research"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "design",
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-idea-research",
+        "technical-newsletter",
+        "content-repurposing"
+      ],
+      "prerequisites": [
+        "Danh sách câu hỏi hoặc chủ đề dành cho độc giả",
+        "Quỹ thời gian có thể dành cho nội dung trong hai tuần"
+      ],
+      "outputs": [
+        "Backlog có tiêu chí kiểm chứng và lịch hai tuần không vượt quỹ giờ",
+        "Quy tắc hoãn bài và bảng rà soát chu kỳ"
+      ]
+    },
+    "technical-case-study": {
+      "topic": "technical-writing",
+      "secondaryTopics": [
+        "build-in-public"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [],
+      "relatedIds": [
+        "technical-blog",
+        "technical-tutorial",
+        "product-launch-content"
+      ],
+      "prerequisites": [
+        "Một quyết định hoặc thay đổi kỹ thuật có bài học cụ thể",
+        "Ghi chép trước/sau hoặc quan sát được phép chia sẻ"
+      ],
+      "outputs": [
+        "Bản thảo case study có phương án, kết quả và giới hạn",
+        "Sổ bằng chứng định lượng hoặc định tính và trạng thái sẵn sàng công bố"
+      ]
     }
   },
   "collections": [
@@ -363,6 +1114,99 @@
         "technical-idea-research",
         "technical-blog",
         "build-in-public-video"
+      ]
+    },
+    {
+      "id": "ai-quality-toolkit",
+      "title": "AI Quality Toolkit",
+      "summary": "Lựa chọn mô hình, trích xuất có cấu trúc, xây bộ đánh giá hồi quy và theo dõi đầu ra sau phát hành.",
+      "aliases": [
+        "ai quality",
+        "LLM eval",
+        "đánh giá mô hình"
+      ],
+      "workflowIds": [
+        "ai-model-selection",
+        "structured-data-extraction",
+        "ai-model-evaluation",
+        "ai-output-monitoring"
+      ]
+    },
+    {
+      "id": "ai-safety-toolkit",
+      "title": "AI Safety Toolkit",
+      "summary": "Rà soát dữ liệu được phép dùng, ngân sách ngữ cảnh và ranh giới chỉ dẫn trước khi tích hợp AI.",
+      "aliases": [
+        "ai safety",
+        "privacy",
+        "prompt injection"
+      ],
+      "workflowIds": [
+        "ai-data-privacy",
+        "ai-context-budget",
+        "ai-prompt-injection-review"
+      ]
+    },
+    {
+      "id": "developer-quality-toolkit",
+      "title": "Developer Quality Toolkit",
+      "summary": "Tái hiện lỗi, thiết kế hợp đồng API, lên kế hoạch kiểm thử và refactor có kiểm chứng.",
+      "aliases": [
+        "debugging",
+        "api testing",
+        "refactor"
+      ],
+      "workflowIds": [
+        "debug-reproduction",
+        "api-contract-design",
+        "regression-test-plan",
+        "safe-refactoring"
+      ]
+    },
+    {
+      "id": "release-engineering-toolkit",
+      "title": "Release Engineering Toolkit",
+      "summary": "Thiết lập CI, chuẩn bị migration và lập kế hoạch phát hành có điều kiện khôi phục.",
+      "aliases": [
+        "ci cd",
+        "release engineering",
+        "migration"
+      ],
+      "workflowIds": [
+        "ci-pipeline-design",
+        "database-migration-plan",
+        "release-readiness"
+      ]
+    },
+    {
+      "id": "technical-content-toolkit",
+      "title": "Technical Content Toolkit",
+      "summary": "Soạn tutorial, viết case study có bằng chứng, biên soạn bản tin và dựng video kỹ thuật ngắn.",
+      "aliases": [
+        "tutorial",
+        "newsletter",
+        "video editing"
+      ],
+      "workflowIds": [
+        "technical-tutorial",
+        "technical-case-study",
+        "technical-newsletter",
+        "short-video-edit"
+      ]
+    },
+    {
+      "id": "creator-distribution-toolkit",
+      "title": "Creator Distribution Toolkit",
+      "summary": "Lập lịch, chuẩn bị bộ nội dung ra mắt và tái sử dụng nội dung kỹ thuật cho nhiều kênh.",
+      "aliases": [
+        "content strategy",
+        "content calendar",
+        "repurpose"
+      ],
+      "workflowIds": [
+        "content-calendar",
+        "product-launch-content",
+        "content-repurposing"
       ]
     }
   ],

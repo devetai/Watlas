@@ -30,6 +30,31 @@
       "domain": "ai"
     },
     {
+      "id": "ai-evaluation",
+      "label": "Đánh giá AI",
+      "domain": "ai"
+    },
+    {
+      "id": "structured-output",
+      "label": "Trích xuất có cấu trúc",
+      "domain": "ai"
+    },
+    {
+      "id": "model-selection",
+      "label": "Lựa chọn mô hình",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-safety",
+      "label": "An toàn AI và dữ liệu",
+      "domain": "ai"
+    },
+    {
+      "id": "context-management",
+      "label": "Quản lý ngữ cảnh",
+      "domain": "ai"
+    },
+    {
       "id": "feature-development",
       "label": "Phát triển tính năng",
       "domain": "development"
@@ -45,6 +70,41 @@
       "domain": "development"
     },
     {
+      "id": "debugging",
+      "label": "Debug và tái hiện lỗi",
+      "domain": "development"
+    },
+    {
+      "id": "api-design",
+      "label": "Thiết kế API",
+      "domain": "development"
+    },
+    {
+      "id": "ci-cd",
+      "label": "CI/CD",
+      "domain": "development"
+    },
+    {
+      "id": "testing",
+      "label": "Kiểm thử phần mềm",
+      "domain": "development"
+    },
+    {
+      "id": "refactoring",
+      "label": "Refactor an toàn",
+      "domain": "development"
+    },
+    {
+      "id": "release-management",
+      "label": "Quản lý phát hành",
+      "domain": "development"
+    },
+    {
+      "id": "database-migration",
+      "label": "Migration cơ sở dữ liệu",
+      "domain": "development"
+    },
+    {
       "id": "technical-writing",
       "label": "Viết kỹ thuật",
       "domain": "content-creation"
@@ -57,6 +117,21 @@
     {
       "id": "build-in-public",
       "label": "Build in public",
+      "domain": "content-creation"
+    },
+    {
+      "id": "video-production",
+      "label": "Sản xuất video",
+      "domain": "content-creation"
+    },
+    {
+      "id": "content-strategy",
+      "label": "Chiến lược nội dung",
+      "domain": "content-creation"
+    },
+    {
+      "id": "content-distribution",
+      "label": "Phân phối nội dung",
       "domain": "content-creation"
     }
   ],

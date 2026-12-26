@@ -1,0 +1,9 @@
+## Mô tả thay đổi trước khi viết migration
+
+Ghi bảng, cột, ràng buộc, chỉ mục và truy vấn bị ảnh hưởng; liệt kê phiên bản ứng dụng và job đang đọc/ghi. Xác định mục tiêu nghiệp vụ và dữ liệu không được mất hoặc biến đổi sai.
+
+Tạo cơ sở dữ liệu thử với dữ liệu giả có trường rỗng, khóa trùng nếu schema hiện tại cho phép và giá trị biên. Ghi số dòng, tính chất dữ liệu và truy vấn đối chiếu để có baseline.
+
+<ExpectedOutput>
+Bảng schema trước/sau, danh sách bên sử dụng, fixture và truy vấn đối chiếu chỉ đọc.
+</ExpectedOutput>

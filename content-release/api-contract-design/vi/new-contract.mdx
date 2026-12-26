@@ -1,0 +1,18 @@
+## Tạo hợp đồng từ trường hợp sử dụng
+
+Viết phương thức, đường dẫn, xác thực, tham số và schema phản hồi trong định dạng dự án cho phép. Với danh sách ghi chú, thống nhất giới hạn page size, cursor hoặc offset và quy tắc thứ tự ổn định.
+
+```json
+{
+  "items": [
+    { "id": "note-001", "title": "Ghi chú thử" }
+  ],
+  "nextCursor": null
+}
+```
+
+Tách thông báo lỗi hướng người dùng khỏi mã lỗi ổn định cho client. Không trả stack trace hay dữ liệu nhạy cảm. Mô tả retry đối với lỗi tạm thời; với thao tác ghi không tự động retry nếu chưa có quy tắc chống trùng.
+
+<ExpectedOutput>
+Bản đặc tả ban đầu có mẫu request/response, nguyên tắc phân quyền và hành vi retry.
+</ExpectedOutput>

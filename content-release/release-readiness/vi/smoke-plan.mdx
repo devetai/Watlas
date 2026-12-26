@@ -1,0 +1,9 @@
+## Xác định cách nhận ra phát hành không đạt
+
+Soạn danh sách smoke cho ứng dụng: phiên bản/health đúng, tải tài nguyên chính, luồng đọc và thao tác thử an toàn, lỗi quyền khi phù hợp. Chỉ gửi dữ liệu giả ở môi trường cho phép.
+
+Đo baseline và thống nhất trước ngưỡng theo hệ thống: tỷ lệ lỗi, thời gian đáp ứng, luồng thiết yếu thất bại; ghi cửa sổ quan sát, người giám sát và hành động nếu vượt. Không sao chép ngưỡng từ hệ thống khác. Nếu có staging, thử đúng artifact và lưu kết quả.
+
+<ExpectedOutput>
+Checklist smoke có kỳ vọng, tiêu chí dừng, thời gian quan sát, kết quả staging và tín hiệu cần đo sau phát hành.
+</ExpectedOutput>

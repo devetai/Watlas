@@ -1,0 +1,169 @@
+{
+  "id": "ai-data-privacy",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Kiểm tra dữ liệu trước khi đưa vào AI",
+  "summary": "Phân loại dữ liệu, giảm thông tin nhận dạng và quyết định dùng dữ liệu tối thiểu hay chỉ dùng dữ liệu giả lập trong công cụ AI.",
+  "domain": "ai",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "AI privacy",
+    "data minimization",
+    "ẩn thông tin",
+    "AI data handling"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inventory",
+      "type": "action",
+      "label": "Lập danh mục dữ liệu của tác vụ",
+      "contentFile": "inventory.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Đã liệt kê cả đầu vào, đầu ra và dữ liệu trung gian",
+          "required": true
+        },
+        {
+          "id": "classification",
+          "label": "Đã đánh dấu loại dữ liệu chưa rõ hoặc có khả năng nhạy cảm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-permissions",
+      "type": "decision",
+      "label": "Xác định dữ liệu nào được phép dùng",
+      "contentFile": "check-permissions.mdx",
+      "options": [
+        {
+          "id": "minimal",
+          "label": "Dùng dữ liệu tối thiểu đã được phép"
+        },
+        {
+          "id": "synthetic",
+          "label": "Chỉ dùng dữ liệu tổng hợp"
+        }
+      ]
+    },
+    {
+      "id": "minimize",
+      "type": "action",
+      "label": "Giảm dữ liệu trong môi trường được phép",
+      "contentFile": "minimize.mdx",
+      "checklist": [
+        {
+          "id": "allowlist",
+          "label": "Đã chuẩn bị danh sách trường được phép và quy tắc loại trường khác",
+          "required": true
+        },
+        {
+          "id": "review",
+          "label": "Đã kiểm tra phần tự do và nguy cơ liên kết trở lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "type": "action",
+      "label": "Tạo bộ dữ liệu không đến từ bản ghi thật",
+      "contentFile": "synthetic.mdx",
+      "checklist": [
+        {
+          "id": "synthetic",
+          "label": "Đã tạo fixture độc lập với dữ liệu gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "inspect-boundaries",
+      "type": "checkpoint",
+      "label": "Kiểm tra các ranh giới truyền và lưu dữ liệu",
+      "contentFile": "inspect-boundaries.mdx",
+      "checklist": [
+        {
+          "id": "boundaries",
+          "label": "Đã kiểm tra hoặc ghi rõ chưa xác minh từng ranh giới",
+          "required": true
+        },
+        {
+          "id": "failure",
+          "label": "Đã thử đường lỗi với dấu hiệu giả, không dùng bí mật thật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "action",
+      "label": "Ghi quyết định và phạm vi cho phép",
+      "contentFile": "policy.mdx",
+      "checklist": [
+        {
+          "id": "policy",
+          "label": "Đã ghi quyết định, người chịu trách nhiệm và điều kiện xem xét lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inventory"
+    },
+    {
+      "id": "edge-2",
+      "source": "inventory",
+      "target": "check-permissions"
+    },
+    {
+      "id": "edge-3",
+      "source": "check-permissions",
+      "target": "minimize",
+      "option": "minimal"
+    },
+    {
+      "id": "edge-4",
+      "source": "check-permissions",
+      "target": "synthetic",
+      "option": "synthetic"
+    },
+    {
+      "id": "edge-5",
+      "source": "minimize",
+      "target": "inspect-boundaries"
+    },
+    {
+      "id": "edge-6",
+      "source": "synthetic",
+      "target": "inspect-boundaries"
+    },
+    {
+      "id": "edge-7",
+      "source": "inspect-boundaries",
+      "target": "policy"
+    },
+    {
+      "id": "edge-8",
+      "source": "policy",
+      "target": "end"
+    }
+  ]
+}

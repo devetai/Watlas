@@ -1,0 +1,19 @@
+## Theo dõi dữ liệu từ đầu vào đến đầu ra
+
+Chọn một tác vụ cụ thể như phân loại lỗi giao diện bằng AI. Liệt kê nguồn dữ liệu có thể đi qua mô hình: đoạn log, mô tả lỗi, ảnh, tài liệu, lịch sử hội thoại, file đính kèm, kết quả và log trung gian.
+
+- Ghi loại dữ liệu, nơi chứa, mục đích và đơn vị chịu trách nhiệm; không sao chép giá trị thật vào danh mục.
+- Phân biệt dữ liệu công khai được phép dùng, dữ liệu nội bộ, dữ liệu có thể nhận dạng cá nhân, bí mật và loại chưa rõ.
+- Xem cả dữ liệu suy ra từ tổ hợp nhiều trường: mã ticket và thời điểm có thể liên kết trở lại một người.
+
+<Warning>
+
+Không gửi dữ liệu chưa được phép xử lý vào mô hình để nhờ nó phân loại hoặc ẩn thông tin. Thực hiện bước này trong môi trường nội bộ đã được phép, dùng ví dụ tự tạo nếu chưa rõ quyền.
+
+</Warning>
+
+<ExpectedOutput>
+
+Danh mục trường dữ liệu, mục đích, loại và trạng thái quyền xử lý theo tác vụ.
+
+</ExpectedOutput>

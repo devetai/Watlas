@@ -15,3 +15,8 @@ Each phase has review/acceptance gate. Owner authorized G0 through Phase 8 and d
 Phase 9 public deployment hardening and launch readiness: owner approved keeping
 website and source repository public; support verified static Vercel build,
 exact response smoke, noindex policy and separate indexing/license decision.
+
+Phase 10 content expansion and discovery: 30 reviewed VI workflows, 9 curated
+collections, focused taxonomy, scaling tests and bounded release budgets.
+Growth readiness documentation only; no indexing, analytics, feedback
+collection, separate content publication or license grant.

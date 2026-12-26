@@ -1,0 +1,160 @@
+{
+  "id": "content-calendar",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Lập lịch nội dung kỹ thuật khả thi",
+  "summary": "Xây lịch sản xuất theo quỹ thời gian thật, ưu tiên câu hỏi có giá trị, phân bổ công việc và cơ chế điều chỉnh khi phát sinh.",
+  "domain": "content-creation",
+  "estimatedMinutes": 35,
+  "aliases": [
+    "content calendar",
+    "lịch nội dung",
+    "kế hoạch content",
+    "editorial calendar",
+    "content planning"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capacity",
+      "type": "action",
+      "label": "Đo quỹ thời gian và chủ đề",
+      "contentFile": "capacity.mdx",
+      "checklist": [
+        {
+          "id": "capacity",
+          "label": "Có quỹ thời gian, tệp người đọc và danh sách câu hỏi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "production-mode",
+      "type": "decision",
+      "label": "Có đủ thời gian cho bài mới từ đầu?",
+      "contentFile": "production-mode.mdx",
+      "options": [
+        {
+          "id": "original",
+          "label": "Có, có giờ nghiên cứu và kiểm chứng"
+        },
+        {
+          "id": "reuse",
+          "label": "Không, chỉ đủ cập nhật hoặc tái sử dụng nguồn có sẵn"
+        }
+      ]
+    },
+    {
+      "id": "original-plan",
+      "type": "action",
+      "label": "Xếp các bài mới theo thời gian thực tế",
+      "contentFile": "original-plan.mdx",
+      "checklist": [
+        {
+          "id": "new",
+          "label": "Mỗi bài đã có thời gian và tiêu chí kiểm chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reuse-plan",
+      "type": "action",
+      "label": "Xếp các lần cập nhật và chuyển đổi",
+      "contentFile": "reuse-plan.mdx",
+      "checklist": [
+        {
+          "id": "reuse",
+          "label": "Nguồn có sẵn có quyền sử dụng và phần cần kiểm chứng lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "type": "action",
+      "label": "Xếp lịch có điểm quyết định",
+      "contentFile": "schedule.mdx",
+      "checklist": [
+        {
+          "id": "schedule",
+          "label": "Có ngày dự kiến, thời lượng, trạng thái và điều kiện xuất bản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "weekly-review",
+      "type": "checkpoint",
+      "label": "Kiểm tra lịch và tiêu chí điều chỉnh",
+      "contentFile": "weekly-review.mdx",
+      "checklist": [
+        {
+          "id": "hours",
+          "label": "Tổng giờ không vượt quỹ và còn khoảng đệm",
+          "required": true
+        },
+        {
+          "id": "adjust",
+          "label": "Có tiêu chí hoãn, cập nhật và rút kinh nghiệm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capacity"
+    },
+    {
+      "id": "edge-2",
+      "source": "capacity",
+      "target": "production-mode"
+    },
+    {
+      "id": "edge-3",
+      "source": "production-mode",
+      "target": "original-plan",
+      "option": "original"
+    },
+    {
+      "id": "edge-4",
+      "source": "production-mode",
+      "target": "reuse-plan",
+      "option": "reuse"
+    },
+    {
+      "id": "edge-5",
+      "source": "original-plan",
+      "target": "schedule"
+    },
+    {
+      "id": "edge-6",
+      "source": "reuse-plan",
+      "target": "schedule"
+    },
+    {
+      "id": "edge-7",
+      "source": "schedule",
+      "target": "weekly-review"
+    },
+    {
+      "id": "edge-8",
+      "source": "weekly-review",
+      "target": "end"
+    }
+  ]
+}

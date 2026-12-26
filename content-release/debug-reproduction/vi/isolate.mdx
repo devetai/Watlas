@@ -1,0 +1,11 @@
+## Thu nhỏ phạm vi lỗi có kiểm soát
+
+1. Tạo test với đầu vào nhỏ nhất còn gây lỗi. Giữ cả ca đối chứng không lỗi.
+2. Bỏ từng dữ liệu, cấu hình hoặc lớp tích hợp; mỗi lần chạy ghi giả thuyết và kết quả.
+3. Đọc call stack và điểm biến đổi trạng thái. Nếu xác định commit tốt và commit lỗi, có thể thử trên bản sao Git riêng để thu hẹp lịch sử.
+
+Ví dụ giỏ hàng: giữ hai bản ghi cùng mã, bỏ mã giảm giá. So sánh đầu vào, giá trị nhóm theo mã và tổng đầu ra để xác định lỗi có nằm ở bước tổng hợp hay không.
+
+<ExpectedOutput>
+Ca thất bại nhỏ nhất cùng ca đối chứng và vị trí cần kiểm tra, có bằng chứng thay vì suy đoán.
+</ExpectedOutput>

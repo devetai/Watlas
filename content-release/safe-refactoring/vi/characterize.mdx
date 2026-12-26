@@ -1,0 +1,9 @@
+## Lấp khoảng trống an toàn
+
+Tạo characterization test trên mã cũ trước. Dùng fixture cố định và quan sát giá trị trả về, lỗi cùng side effect cần thiết. Phân biệt kết quả theo yêu cầu với hành vi chỉ quan sát thấy.
+
+Ví dụ: một hàm tạo nhãn đơn hàng nhận trạng thái rỗng. Ghi giá trị hiện tại, hỏi owner nếu không rõ có chủ ý; không thay hành vi trong cùng refactor. Khi test đạt và hợp đồng rõ, thực hiện một thay đổi nhỏ, chạy lại chính test đó. Nếu chưa rõ hợp đồng hoặc baseline chưa ổn định, dừng sửa và ghi blocker.
+
+<ExpectedOutput>
+Test trước/sau hoặc kế hoạch bổ sung test nếu chưa có quyền hay dữ liệu; phần hành vi không rõ được tách khỏi refactor.
+</ExpectedOutput>

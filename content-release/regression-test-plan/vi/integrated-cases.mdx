@@ -1,0 +1,11 @@
+## Thử hành vi tại điểm nối
+
+Lập sơ đồ các thành phần thực sự đi qua: UI, API, dịch vụ, kho lưu trữ. Chọn lớp kiểm thử nhỏ nhất có thể bắt lỗi tích hợp và thêm một ca xuyên luồng thiết yếu nếu có môi trường.
+
+- Dùng fixture có tài khoản thử và quyền khác nhau.
+- Kiểm tra trạng thái lưu sau thành công, trạng thái còn lại sau lỗi, thao tác lặp và kết quả phản hồi.
+- Kiểm tra timeout hoặc lỗi dependency bằng stub có hợp đồng rõ ràng; tránh gọi dịch vụ thật từ bộ test tự động.
+
+<ExpectedOutput>
+Ma trận ca ranh giới và một luồng thiết yếu nếu phù hợp, có fixture lặp lại được.
+</ExpectedOutput>

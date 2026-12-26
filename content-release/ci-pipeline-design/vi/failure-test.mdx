@@ -1,0 +1,9 @@
+## Chứng minh pipeline thực sự chặn lỗi
+
+Trên nhánh thử được phép, tạo một test thất bại có chủ đích, chạy pipeline và xác nhận job bắt buộc báo lỗi. Hoàn tác đúng thay đổi thử, chạy lại và so sánh kết quả.
+
+Thử cài đặt từ cache trống, xác nhận không bỏ qua lockfile; kiểm tra artifact đúng commit. Xem log mẫu bằng dữ liệu giả để phát hiện biến môi trường hoặc cấu hình vô tình xuất hiện. Không tạo thông tin xác thực thật để thử leak.
+
+<ExpectedOutput>
+Hai lượt runner gắn với commit thử, exit code, trạng thái gate, thời lượng và phần chưa xác minh.
+</ExpectedOutput>

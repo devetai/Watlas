@@ -1,0 +1,9 @@
+## Tạo các job kiểm tra PR không đặc quyền
+
+Chạy cài dependency theo lockfile rồi lint, kiểm tra kiểu, unit test và build. Tên job phản ánh quality gate để reviewer biết bước nào lỗi. Cấu hình timeout hợp lý; ưu tiên cache theo lockfile, phiên bản runtime và hệ điều hành.
+
+Tách cache cho nhánh không tin cậy khỏi cache có thể thực thi hoặc dùng bởi job đặc quyền. Pin hoặc review nguồn action/image bên ngoài theo chuẩn dự án. Không dùng continue-on-error cho gate bắt buộc.
+
+<ExpectedOutput>
+Cấu hình pipeline dự thảo, quyền đọc tối thiểu và kết quả chạy trên nhánh thử.
+</ExpectedOutput>

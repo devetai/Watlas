@@ -1,0 +1,164 @@
+{
+  "id": "structured-data-extraction",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Trích xuất dữ liệu có cấu trúc với AI",
+  "summary": "Biến văn bản thành dữ liệu theo schema, xử lý giá trị thiếu và kiểm tra bằng chứng trước khi chuyển sang ứng dụng.",
+  "domain": "ai",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "structured output",
+    "JSON extraction",
+    "data extraction",
+    "schema extraction"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "contract",
+      "type": "action",
+      "label": "Xác định schema và nguồn bằng chứng",
+      "contentFile": "contract.mdx",
+      "checklist": [
+        {
+          "id": "schema",
+          "label": "Đã xác định kiểu, quy tắc thiếu và trường thừa",
+          "required": true
+        },
+        {
+          "id": "evidence",
+          "label": "Đã yêu cầu bằng chứng cho các giá trị có dữ kiện",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-mode",
+      "type": "decision",
+      "label": "Chọn giao thức nhận dữ liệu",
+      "contentFile": "choose-mode.mdx",
+      "options": [
+        {
+          "id": "native",
+          "label": "Schema ở giao diện mô hình"
+        },
+        {
+          "id": "text",
+          "label": "JSON văn bản"
+        }
+      ]
+    },
+    {
+      "id": "schema-mode",
+      "type": "action",
+      "label": "Ràng buộc định dạng đầu ra",
+      "contentFile": "schema-mode.mdx",
+      "checklist": [
+        {
+          "id": "mapping",
+          "label": "Đã đối chiếu schema giao diện với contract và thử trạng thái lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "text-mode",
+      "type": "action",
+      "label": "Chuẩn hóa phản hồi văn bản",
+      "contentFile": "text-mode.mdx",
+      "checklist": [
+        {
+          "id": "parser",
+          "label": "Đã thử parser với JSON hợp lệ, văn bản thừa và JSON hỏng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "checkpoint",
+      "label": "Kiểm tra cấu trúc và độ trung thành",
+      "contentFile": "verify.mdx",
+      "checklist": [
+        {
+          "id": "fixtures",
+          "label": "Đã kiểm thử ca thiếu, mâu thuẫn và sai định dạng",
+          "required": true
+        },
+        {
+          "id": "grounded",
+          "label": "Đã đối chiếu bằng chứng với văn bản gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "type": "action",
+      "label": "Thiết kế bàn giao dữ liệu",
+      "contentFile": "handoff.mdx",
+      "checklist": [
+        {
+          "id": "handoff",
+          "label": "Đã lưu quy tắc chấp nhận, kiểm tra và từ chối dữ liệu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "contract"
+    },
+    {
+      "id": "edge-2",
+      "source": "contract",
+      "target": "choose-mode"
+    },
+    {
+      "id": "edge-3",
+      "source": "choose-mode",
+      "target": "schema-mode",
+      "option": "native"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-mode",
+      "target": "text-mode",
+      "option": "text"
+    },
+    {
+      "id": "edge-5",
+      "source": "schema-mode",
+      "target": "verify"
+    },
+    {
+      "id": "edge-6",
+      "source": "text-mode",
+      "target": "verify"
+    },
+    {
+      "id": "edge-7",
+      "source": "verify",
+      "target": "handoff"
+    },
+    {
+      "id": "edge-8",
+      "source": "handoff",
+      "target": "end"
+    }
+  ]
+}

@@ -31,3 +31,9 @@
   READY and anonymous exact-artifact 94-request smoke PASS on watlas.devet.dev.
   Indexing remains disabled, no new license/publication. Branch cleanup
   recovery pending due to startup_failure before cleanup job.
+- Phase 9 recovery PR #11 merged at f983386; main quality and cleanup runs
+  51885953173 and 51885953237 passed. PR #9/#10/#11 source branches verified
+  absent; exact live 94-request smoke passed again.
+- Owner authorized Phase 10 content expansion in the existing public site/repo:
+  [scope](phases/phase-10.md), [report](reports/PHASE-10.md). Local review and
+  quality gates passed; remote integration and live checks pending.

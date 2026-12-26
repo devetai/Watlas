@@ -1,0 +1,165 @@
+{
+  "id": "debug-reproduction",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tái hiện và khoanh vùng lỗi phần mềm",
+  "summary": "Biến báo cáo lỗi thành ca tái hiện tối thiểu, thu hẹp giả thuyết theo bằng chứng và kiểm tra hồi quy trước khi kết luận.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "debugging",
+    "bug reproduction",
+    "root cause analysis",
+    "tái hiện bug",
+    "gỡ lỗi"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capture",
+      "type": "action",
+      "label": "Ghi nhận hiện tượng",
+      "contentFile": "capture.mdx",
+      "checklist": [
+        {
+          "id": "facts",
+          "label": "Đã ghi môi trường, dữ liệu thử và hành vi sai",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Đã xác nhận hành vi mong muốn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reproducible",
+      "type": "decision",
+      "label": "Lỗi lặp ổn định?",
+      "contentFile": "reproducible.mdx",
+      "options": [
+        {
+          "id": "stable",
+          "label": "Lỗi lặp ổn định"
+        },
+        {
+          "id": "intermittent",
+          "label": "Lỗi gián đoạn"
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "type": "action",
+      "label": "Thu nhỏ ca tái hiện",
+      "contentFile": "isolate.mdx",
+      "checklist": [
+        {
+          "id": "minimal",
+          "label": "Đã lưu ca lỗi tối thiểu và giả thuyết được đối chiếu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "instrument",
+      "type": "action",
+      "label": "Thu tín hiệu lỗi gián đoạn",
+      "contentFile": "instrument.mdx",
+      "checklist": [
+        {
+          "id": "signals",
+          "label": "Đã ghi giả thuyết, tín hiệu tối thiểu và kết quả lặp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "action",
+      "label": "Kiểm tra giả thuyết và bản sửa",
+      "contentFile": "verify.mdx",
+      "checklist": [
+        {
+          "id": "comparison",
+          "label": "Đã so sánh trước/sau hoặc ghi rõ chưa có bằng chứng",
+          "required": true
+        },
+        {
+          "id": "regression",
+          "label": "Đã kiểm tra ca đối chứng hoặc ghi phần chưa chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "conclusion",
+      "type": "checkpoint",
+      "label": "Xác nhận kết luận",
+      "contentFile": "conclusion.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Đã ghi trạng thái lỗi và việc tiếp theo",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capture"
+    },
+    {
+      "id": "edge-2",
+      "source": "capture",
+      "target": "reproducible"
+    },
+    {
+      "id": "edge-3",
+      "source": "reproducible",
+      "target": "isolate",
+      "option": "stable"
+    },
+    {
+      "id": "edge-4",
+      "source": "reproducible",
+      "target": "instrument",
+      "option": "intermittent"
+    },
+    {
+      "id": "edge-5",
+      "source": "isolate",
+      "target": "verify"
+    },
+    {
+      "id": "edge-6",
+      "source": "instrument",
+      "target": "verify"
+    },
+    {
+      "id": "edge-7",
+      "source": "verify",
+      "target": "conclusion"
+    },
+    {
+      "id": "edge-8",
+      "source": "conclusion",
+      "target": "end"
+    }
+  ]
+}
