@@ -19,3 +19,11 @@
 - [Open decisions](../development/OPEN_DECISIONS.md).
 - Phase 7 product and UX review accepted and merged (PR #8); PR CI, main CI and branch cleanup succeeded. [Specification](phases/phase-07.md) and [evidence](reports/PHASE-07.md).
 - Phase 8 infrastructure/staging preparation independently reviewed and locally accepted; Vercel selected, live deployment pending access and confirmed protection. [Specification](phases/phase-08.md), [report](reports/PHASE-08.md), [Vercel staging handoff](../development/VERCEL_STAGING.md). Integration pending.
+- Phase 8 PR #9 merged; exact main CI passed. Branch cleanup remains blocked.
+  Owner deployed a READY Vercel production build; read-only check found public
+  production routes, Public repository and absent security headers. Phase 8
+  live acceptance remains blocked. Phase 9 preparations are local only:
+  [scope](phases/phase-09.md), [preliminary evidence](reports/PHASE-09.md).
+- 26 December 2026: owner confirmed website and platform repository may remain
+  public, with PRs/pushes authorized. Phase 9 public-access hardening in progress;
+  indexing and companion license/publication remain separate decisions.

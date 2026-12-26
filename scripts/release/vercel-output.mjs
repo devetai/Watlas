@@ -1,5 +1,6 @@
-// Prepare a private, static-only Vercel Build Output API v3 directory. No deploy,
-// secrets, project linking, Git integration or provider authentication is performed.
+// Prepare a static-only Vercel Build Output API v3 directory. Both the default
+// private profile and explicit public-access profile require a noindex artifact.
+// No deploy, provider access change, credentials or Git integration is performed.
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -12,9 +13,17 @@ const budget = fileURLToPath(new URL("../quality/check-release-artifacts.mjs", i
 const privateEnv = { ...process.env, WATLAS_PUBLIC_INDEXING: "0", WATLAS_SITE_URL: "" };
 const methods = ["GET", "HEAD"];
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const privateHeaders = html => ({
+const cachePolicy = new Map([
+  ["private", "private, no-store"],
+  ["public-access", "no-store"]
+]);
+function validateMode(mode) {
+  if (!cachePolicy.has(mode)) throw new Error("Unknown Vercel output mode: expected private or public-access");
+  return mode;
+}
+const headersFor = (html, mode) => ({
   ...staticHeaders(html),
-  "Cache-Control": "private, no-store",
+  "Cache-Control": cachePolicy.get(mode),
   "X-Robots-Tag": "noindex, nofollow"
 });
 
@@ -25,7 +34,8 @@ function run(script, args, root) {
   if (result.status !== 0) throw new Error(`Release verification failed: ${result.stderr || result.stdout || result.error}`);
 }
 
-export async function buildVercelConfig(dist, files) {
+export async function buildVercelConfig(dist, files, mode = "private") {
+  validateMode(mode);
   const routes = [];
   for (const { path } of files) {
     const dest = `/${path}`;
@@ -37,23 +47,24 @@ export async function buildVercelConfig(dist, files) {
       aliases.push(directory);
       routes.push({
         src: `^${escapeRegex(directory.slice(0, -1))}$`, caseSensitive: true,
-        methods, status: 308, headers: { ...privateHeaders(), Location: directory }
+        methods, status: 308, headers: { ...headersFor(undefined, mode), Location: directory }
       });
     }
     routes.push({
       src: `^(?:${aliases.map(escapeRegex).join("|")})$`, caseSensitive: true,
-      methods, dest, headers: privateHeaders(html)
+      methods, dest, headers: headersFor(html, mode)
     });
   }
   const errorHtml = await readFile(join(dist, "404.html"), "utf8");
-  routes.push({ src: "^/.*$", methods, status: 404, dest: "/404.html", headers: privateHeaders(errorHtml) });
-  routes.push({ src: "^/.*$", status: 405, headers: { ...privateHeaders(), Allow: "GET, HEAD" } });
+  routes.push({ src: "^/.*$", methods, status: 404, dest: "/404.html", headers: headersFor(errorHtml, mode) });
+  routes.push({ src: "^/.*$", status: 405, headers: { ...headersFor(undefined, mode), Allow: "GET, HEAD" } });
   return { version: 3, routes };
 }
 
 // root has the exact artifact.mjs layout; target must be a newly created, empty
 // packaging directory. Copy only manifest-verified static files, never the repo.
-export async function prepareVercelOutput(root, target) {
+export async function prepareVercelOutput(root, target, mode = "private") {
+  validateMode(mode);
   const dist = resolve(root, "apps/web/dist");
   const manifestBytes = await readFile(resolve(root, "release-output/manifest.json"));
   run(artifact, ["verify"], root);
@@ -76,13 +87,23 @@ export async function prepareVercelOutput(root, target) {
   } finally {
     await rm(verifyRoot, { recursive: true, force: true });
   }
-  const config = await buildVercelConfig(join(output, "static"), manifest.files);
+  const config = await buildVercelConfig(join(output, "static"), manifest.files, mode);
   await writeFile(join(output, "config.json"), `${JSON.stringify(config, null, 2)}\n`, { flag: "wx" });
   return { output, files: manifest.files.length, routes: config.routes.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const target = await mkdtemp(join(projectRoot, "release-output/vercel-private-"));
-  const result = await prepareVercelOutput(projectRoot, target);
-  console.log(`Prepared static Vercel output (NOT deployed): ${result.files} files, ${result.routes} routes at ${result.output}`);
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && !args[0].startsWith("--mode="))) {
+    throw new Error("Usage: node scripts/release/vercel-output.mjs [--mode=private|--mode=public-access]");
+  }
+  const mode = validateMode(args[0]?.slice("--mode=".length) ?? "private");
+  const target = await mkdtemp(join(projectRoot, `release-output/vercel-${mode}-`));
+  try {
+    const result = await prepareVercelOutput(projectRoot, target, mode);
+    console.log(`Prepared ${mode}, noindex static Vercel output (NOT deployed): ${result.files} files, ${result.routes} routes at ${result.output}`);
+  } catch (error) {
+    await rm(target, { recursive: true, force: true });
+    throw error;
+  }
 }

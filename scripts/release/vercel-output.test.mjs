@@ -13,6 +13,7 @@ const artifact = fileURLToPath(new URL("./artifact.mjs", import.meta.url));
 const inventory = "release-output/manifest.json";
 const run = (root, mode) => spawnSync(process.execPath, [artifact, mode], { cwd: root, encoding: "utf8" });
 const configAt = output => join(output, "config.json");
+const packager = fileURLToPath(new URL("./vercel-output.mjs", import.meta.url));
 
 async function copyRelease(root) {
   await mkdir(join(root, "apps/web"), { recursive: true });
@@ -21,48 +22,79 @@ async function copyRelease(root) {
   await cp(join(projectRoot, inventory), join(root, inventory));
 }
 
-test("Vercel static output maps every verified file/alias to exact bytes and private CSP", async () => {
-  const scratch = await mkdtemp(join(tmpdir(), "watlas-vercel-"));
-  try {
-    const prepared = await prepareVercelOutput(projectRoot, scratch);
-    const { output } = prepared;
-    assert.deepEqual((await readdir(output)).sort(), ["config.json", "static"]);
-    const manifest = JSON.parse(await readFile(join(projectRoot, inventory), "utf8"));
-    assert.equal(prepared.files, manifest.files.length);
-    const config = JSON.parse(await readFile(configAt(output), "utf8"));
-    assert.equal(config.version, 3);
-    const route = (url, method = "GET") => config.routes.find(rule =>
-      new RegExp(rule.src).test(url) && (!rule.methods || rule.methods.includes(method)));
-    for (const { path } of manifest.files) {
-      const bytes = await readFile(join(projectRoot, "apps/web/dist", path));
-      assert.deepEqual(await readFile(join(output, "static", path)), bytes);
-      const expectedHeaders = staticHeaders(path.endsWith(".html") ? bytes.toString("utf8") : undefined);
-      const rule = route(`/${path}`);
-      assert.equal(rule.dest, `/${path}`);
-      assert.equal(rule.headers["Content-Security-Policy"], expectedHeaders["Content-Security-Policy"]);
-      assert.equal(rule.headers["Cache-Control"], "private, no-store");
-      assert.equal(rule.headers["X-Robots-Tag"], "noindex, nofollow");
-      assert.deepEqual(route(`/${path}`, "HEAD"), rule);
-      if (path === "index.html") assert.deepEqual(route("/"), rule);
-      if (path.endsWith("/index.html")) {
-        const directory = `/${path.slice(0, -"index.html".length)}`;
-        assert.deepEqual(route(directory), rule);
-        assert.equal(route(directory.slice(0, -1)).status, 308);
-        assert.equal(route(directory.slice(0, -1)).headers.Location, directory);
+for (const [mode, expectedCache] of [[undefined, "private, no-store"], ["public-access", "no-store"]]) {
+  test(`Vercel ${mode ?? "default private"} output maps verified file/alias to exact bytes and CSP`, async () => {
+    const scratch = await mkdtemp(join(tmpdir(), "watlas-vercel-"));
+    try {
+      const prepared = await prepareVercelOutput(projectRoot, scratch, mode);
+      const { output } = prepared;
+      assert.deepEqual((await readdir(output)).sort(), ["config.json", "static"]);
+      const manifest = JSON.parse(await readFile(join(projectRoot, inventory), "utf8"));
+      assert.equal(prepared.files, manifest.files.length);
+      const config = JSON.parse(await readFile(configAt(output), "utf8"));
+      assert.equal(config.version, 3);
+      const route = (url, method = "GET") => config.routes.find(rule =>
+        new RegExp(rule.src).test(url) && (!rule.methods || rule.methods.includes(method)));
+      for (const { path } of manifest.files) {
+        const bytes = await readFile(join(projectRoot, "apps/web/dist", path));
+        assert.deepEqual(await readFile(join(output, "static", path)), bytes);
+        const expectedHeaders = staticHeaders(path.endsWith(".html") ? bytes.toString("utf8") : undefined);
+        const rule = route(`/${path}`);
+        assert.equal(rule.dest, `/${path}`);
+        assert.deepEqual(rule.headers, { ...expectedHeaders, "Cache-Control": expectedCache, "X-Robots-Tag": "noindex, nofollow" });
+        assert.deepEqual(route(`/${path}`, "HEAD"), rule);
+        if (path === "index.html") assert.deepEqual(route("/"), rule);
+        if (path.endsWith("/index.html")) {
+          const directory = `/${path.slice(0, -"index.html".length)}`;
+          assert.deepEqual(route(directory), rule);
+          assert.equal(route(directory.slice(0, -1)).status, 308);
+          assert.equal(route(directory.slice(0, -1)).headers.Location, directory);
+        }
       }
+      for (const path of ["/.env", "/release-output/manifest.json", "/src/main.ts", "/not-a-route", "/VI/explore/"]) {
+        assert.equal(route(path).status, 404);
+        assert.equal(route(path).dest, "/404.html");
+        const errorHtml = await readFile(join(output, "static/404.html"), "utf8");
+        assert.equal(route(path).headers["Content-Security-Policy"], staticHeaders(errorHtml)["Content-Security-Policy"]);
+      }
+      assert.equal(route("/", "POST").status, 405);
+      assert.equal(route("/", "POST").headers.Allow, "GET, HEAD");
+      for (const rule of config.routes) {
+        assert.equal(rule.headers["Cache-Control"], expectedCache);
+        assert.equal(rule.headers["X-Robots-Tag"], "noindex, nofollow");
+        assert(!rule.headers["Content-Security-Policy"].includes("script-src 'self' 'unsafe-inline'"));
+      }
+      assert.equal(await readFile(join(output, "static/robots.txt"), "utf8"), "User-agent: *\nDisallow: /\n");
+      assert(!((await readFile(join(output, "static/sitemap.xml"), "utf8")).includes("<loc>")));
+      await assert.rejects(prepareVercelOutput(projectRoot, scratch, mode), /target must be empty/);
+    } finally { await rm(scratch, { recursive: true, force: true }); }
+  });
+}
+
+test("only explicit known output modes are accepted and public-access cannot enable indexing", async () => {
+  const scratch = await mkdtemp(join(tmpdir(), "watlas-vercel-mode-"));
+  try {
+    const target = join(scratch, "target");
+    const candidate = join(scratch, "candidate");
+    await mkdir(target);
+    await assert.rejects(prepareVercelOutput(projectRoot, target, "public-indexing"), /Unknown Vercel output mode/);
+    for (const args of [["--mode=public-indexing"], ["--prod"], ["--mode=private", "--mode=public-access"]]) {
+      const result = spawnSync(process.execPath, [packager, ...args], { cwd: projectRoot, encoding: "utf8" });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /Unknown Vercel output mode|Usage:/);
     }
-    for (const path of ["/.env", "/release-output/manifest.json", "/src/main.ts", "/not-a-route", "/VI/explore/"]) {
-      assert.equal(route(path).status, 404);
-      assert.equal(route(path).dest, "/404.html");
-    }
-    assert.equal(route("/", "POST").status, 405);
-    assert.equal(route("/", "POST").headers.Allow, "GET, HEAD");
-    for (const rule of config.routes) {
-      assert.equal(rule.headers["Cache-Control"], "private, no-store");
-      assert.equal(rule.headers["X-Robots-Tag"], "noindex, nofollow");
-      assert(!rule.headers["Content-Security-Policy"].includes("script-src 'self' 'unsafe-inline'"));
-    }
-    await assert.rejects(prepareVercelOutput(projectRoot, scratch), /target must be empty/);
+    await copyRelease(candidate);
+    // A new manifest is not sufficient to approve an indexable candidate.
+    const page = join(candidate, "apps/web/dist/index.html");
+    const current = await readFile(page, "utf8");
+    const indexable = current.replace('name="robots" content="noindex,nofollow"', 'name="robots" content="index,follow"');
+    assert.notEqual(indexable, current);
+    await writeFile(page, indexable);
+    assert.equal(run(candidate, "write").status, 0);
+    await assert.rejects(prepareVercelOutput(candidate, target, "public-access"), /Incorrect robots metadata/);
+    await appendFile(page, "<!-- unreviewed bytes -->");
+    await assert.rejects(prepareVercelOutput(candidate, target, "public-access"), /Release artifact differs from manifest/);
+    assert.deepEqual(await readdir(target), []);
   } finally { await rm(scratch, { recursive: true, force: true }); }
 });
 

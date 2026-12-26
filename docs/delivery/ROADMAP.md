@@ -11,3 +11,7 @@ Phase 6 security remediation: resolve dependency advisories, regression-test and
 Phase 7 product and UX review: actual user journeys, responsive usability fixes and release regression gates.
 Phase 8 infrastructure/staging readiness: private candidate CI, authenticated loopback HTTPS, Vercel output and rollback rehearsal; live hosting validation gated.
 Each phase has review/acceptance gate. Owner authorized G0 through Phase 8 and delegated independent review/merge of each authorized phase.
+
+Phase 9 public deployment hardening and launch readiness: owner approved keeping
+website and source repository public; support verified static Vercel build,
+exact response smoke, noindex policy and separate indexing/license decision.
