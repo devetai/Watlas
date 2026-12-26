@@ -1,7 +1,7 @@
-import { type DiscoveryWorkflow, TAXONOMY } from "@watlas/search";
+import { type ExploreWorkflow, TAXONOMY } from "@watlas/search";
 
 export default function DiscoveryList({ workflows, empty }: {
-  workflows: readonly DiscoveryWorkflow[];
+  workflows: readonly Pick<ExploreWorkflow, "id" | "title" | "summary" | "domain" | "estimatedMinutes" | "difficulty">[];
   empty?: string;
 }) {
   return workflows.length ? (

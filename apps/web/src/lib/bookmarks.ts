@@ -1,4 +1,4 @@
-import { progressSummary, type Workflow } from "@watlas/workflow-core";
+import { progressSummary, projectExecution, type ExecutionWorkflow, type Workflow } from "@watlas/workflow-core";
 import { readProgress } from "./progress";
 
 export const bookmarksKey = "watlas:bookmarks:v1";
@@ -82,20 +82,31 @@ export function resetInvalidBookmarks(store: Writer): BookmarkWrite {
   return writeBookmarks(store, previous, []);
 }
 
-export type WorkflowProgress = {
-  workflow: Workflow;
+// Card metadata plus the validated execution projection, never all graph
+// labels, file paths or search aliases. This remains entirely offline.
+export type DashboardWorkflow = ExecutionWorkflow & Pick<Workflow, "title" | "summary" | "domain" | "estimatedMinutes">;
+export function projectDashboardWorkflow(workflow: Workflow): DashboardWorkflow {
+  return {
+    ...projectExecution(workflow),
+    title: workflow.title, summary: workflow.summary,
+    domain: workflow.domain, estimatedMinutes: workflow.estimatedMinutes,
+  };
+}
+
+export type WorkflowProgress<T extends DashboardWorkflow = DashboardWorkflow> = {
+  workflow: T;
   status: "in-progress" | "completed";
   completed: number;
   total: number | null;
 };
 
-export function readMyWorkflows(workflows: readonly Workflow[], store: Reader) {
+export function readMyWorkflows<T extends DashboardWorkflow>(workflows: readonly T[], store: Reader) {
   const bookmarks = readBookmarks(store);
   const knownIds = new Set(workflows.map(workflow => workflow.id));
   const savedIds = new Set(bookmarks.ids);
-  const inProgress: WorkflowProgress[] = [];
-  const completed: WorkflowProgress[] = [];
-  const needsAttention: Workflow[] = [];
+  const inProgress: WorkflowProgress<T>[] = [];
+  const completed: WorkflowProgress<T>[] = [];
+  const needsAttention: T[] = [];
   let progressUnavailable = false;
   for (const workflow of workflows) {
     const data = readProgress(workflow, store);

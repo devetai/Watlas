@@ -25,3 +25,12 @@ Phase 4 imports the companion's reviewed discovery metadata and taxonomy as pinn
 including concrete prerequisites and outputs. Both validation implementations are mirrored
 and checked for drift; the index still contains discovery metadata only. The graph v1
 contract remains unchanged.
+
+Phase 11: index retains all weighted searchable fields but stores only the
+result card fields. Return a typed result shape, not full authoring metadata.
+Explore receives a minimal display-and-facet projection; after hydration,
+show at most 30 ordered results per page with URL page state. No-script
+fallback retains every static link. Editorial related IDs stay authoritative;
+fallback ranking is the same deterministic lexicographic order with bounded
+top-K work. The scale lab explicitly measures clone-based synthetic data,
+not field-device latency or approval to expand the public corpus.

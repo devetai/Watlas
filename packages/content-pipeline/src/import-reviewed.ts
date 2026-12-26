@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync, existsSync, readFileSync, rmdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { loadRelease } from "./index";
+import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
 
 /**
  * The source repository is data, not trusted tooling. Ignore ambient Git context
@@ -51,7 +52,9 @@ export function importReviewedContent(root: string, source: string, revision: st
       }
     }
     const lines = git(["ls-tree", "-r", "-z", revision, "--", "content/"]).toString("utf8").split("\0").filter(Boolean);
-    if (!lines.length || lines.length > 1000) throw new Error("Invalid source content size");
+    if (!lines.length || lines.length > MAX_CONTENT_FILES || lines.filter(line => line.endsWith("/workflow.json")).length > MAX_WORKFLOWS) {
+      throw new Error("Invalid source content size");
+    }
     const temp = mkdtempSync(join(root, ".reviewed-content-"));
     const pinTemp = join(lock, "release.json");
     const files: Record<string, string> = Object.create(null);
@@ -64,7 +67,7 @@ export function importReviewedContent(root: string, source: string, revision: st
         if (!object || !path || Object.hasOwn(files, path)) throw new Error("Invalid duplicate path");
         const data = git(["cat-file", "blob", object]);
         bytes += data.length;
-        if (bytes > 8_000_000 || data.length > (path.endsWith(".json") ? 256000 : 50000)) throw new Error("Content limits exceeded");
+        if (bytes > MAX_CONTENT_BYTES || data.length > contentFileLimit(path)) throw new Error("Content limits exceeded");
         files[path] = createHash("sha256").update(data).digest("hex");
         const location = join(temp, path);
         mkdirSync(dirname(location), { recursive: true });

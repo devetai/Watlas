@@ -29,7 +29,8 @@
     "release:rehearse-public": "node scripts/release/rehearse-public.mjs",
     "build:vercel": "pnpm build && pnpm release:budget && pnpm release:manifest && node scripts/release/vercel-git-output.mjs",
     "release:vercel:public-access": "node scripts/release/vercel-output.mjs --mode=public-access",
-    "public:smoke": "node scripts/quality/public-smoke.mjs"
+    "public:smoke": "node scripts/quality/public-smoke.mjs",
+    "scale:rehearse": "node --import tsx scripts/quality/scale-rehearsal.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.8",

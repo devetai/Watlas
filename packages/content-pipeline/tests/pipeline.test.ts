@@ -94,3 +94,11 @@ it("rejects a changed release metadata file before parsing", () => {
 it("rejects invalid reviewed revision", () => {
   expect(() => loadRelease(releaseRoot,{sourceRevision:"main",files:{}})).toThrow(/revision/);
 });
+
+it("bounds workflow count and file count before opening a snapshot", () => {
+  const excessiveWorkflows = Object.fromEntries(Array.from({length:301}, (_, i) => [`example-${i}/workflow.json`, "x"]));
+  const excessiveFiles = Object.fromEntries(Array.from({length:5001}, (_, i) => [`example/vi/node-${i}.mdx`, "x"]));
+  for (const manifest of [excessiveWorkflows, excessiveFiles]) {
+    expect(() => loadRelease("missing-directory", {sourceRevision:"0".repeat(40),files:manifest})).toThrow(/Invalid snapshot size/);
+  }
+});

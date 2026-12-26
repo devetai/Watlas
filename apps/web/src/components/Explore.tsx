@@ -1,9 +1,10 @@
-import { type SubmitEvent, useEffect, useState } from "react";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import {
-  type DiscoveryWorkflow, type Filters, TAXONOMY,
+  type ExploreWorkflow, type Filters, TAXONOMY,
   parseFilters, serializeFilters, filterWorkflows
 } from "@watlas/search";
 import DiscoveryList from "./DiscoveryList";
+import { exploreDestination, paginateExplore, parseExplorePage } from "../lib/explore";
 import { useDiscoverySearch } from "./useDiscoverySearch";
 
 function readLocation() {
@@ -11,14 +12,6 @@ function readLocation() {
   const pathDomain = /^\/vi\/explore\/([^/]+)\/?$/.exec(window.location.pathname)?.[1];
   if (pathDomain) params.set("domain", pathDomain);
   return parseFilters(params);
-}
-
-function destination(filters: Filters) {
-  const params = serializeFilters(filters);
-  const domain = filters.domain;
-  if (domain) params.delete("domain");
-  const query = params.toString();
-  return `/vi/explore/${domain ? `${domain}/` : ""}${query ? `?${query}` : ""}`;
 }
 
 type Option = { id: string; label: string };
@@ -39,13 +32,15 @@ function Facet({ label, name, value, options, onChange, disabled }: {
 }
 
 export default function Explore({ workflows, initialDomain = "" }: {
-  workflows: readonly DiscoveryWorkflow[];
+  workflows: readonly ExploreWorkflow[];
   initialDomain?: string;
 }) {
   const initial = parseFilters(new URLSearchParams(initialDomain ? { domain: initialDomain } : {}));
   const [applied, setApplied] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [ready, setReady] = useState(false);
+  const [requestedPage, setRequestedPage] = useState(1);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const search = useDiscoverySearch(applied.q);
 
   useEffect(() => {
@@ -53,6 +48,7 @@ export default function Explore({ workflows, initialDomain = "" }: {
       const filters = readLocation();
       setApplied(filters);
       setDraft(filters);
+      setRequestedPage(parseExplorePage(new URLSearchParams(window.location.search).get("page")));
     }
     fromUrl();
     setReady(true);
@@ -72,7 +68,7 @@ export default function Explore({ workflows, initialDomain = "" }: {
 
   function apply(next: Filters) {
     const filters = parseFilters(serializeFilters(next));
-    const path = destination(filters);
+    const path = exploreDestination(filters);
     // Domain changes navigate to the corresponding static route, keeping its
     // heading, canonical domain links and document title in sync with filters.
     if (new URL(path, window.location.origin).pathname !== window.location.pathname) {
@@ -82,6 +78,7 @@ export default function Explore({ workflows, initialDomain = "" }: {
     if (path !== window.location.pathname + window.location.search) window.history.pushState(null, "", path);
     setApplied(filters);
     setDraft(filters);
+    setRequestedPage(1);
   }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -120,6 +117,22 @@ export default function Explore({ workflows, initialDomain = "" }: {
   const failed = search.status === "error";
   const matched = applied.q ? search.results.filter(document => document.kind === "workflow").map(document => document.slug) : undefined;
   const results = filterWorkflows(workflows, applied, matched);
+  const pagination = paginateExplore(results, requestedPage);
+  // SSR (and no-script browsing) still includes every workflow link. Once
+  // hydrated, only one page of ranked/filtered results is rendered.
+  const visible = ready ? pagination.workflows : results;
+
+  function changePage(page: number) {
+    // A directly visited generic route may already have domain=... in its
+    // query. Paging never switches the server-rendered route via pushState.
+    // Keep that domain in the generic query, preserving heading and metadata.
+    const path = exploreDestination(applied, page, window.location.pathname === "/vi/explore/");
+    if (path !== window.location.pathname + window.location.search) window.history.pushState(null, "", path);
+    setRequestedPage(page);
+    // Previous/next can become disabled at a boundary. Move focus to the
+    // results heading, which also scrolls to the newly shown page.
+    resultsHeading.current?.focus();
+  }
 
   return (
     <div className="explore">
@@ -141,7 +154,7 @@ export default function Explore({ workflows, initialDomain = "" }: {
         </div>
       </form>
       <section className="explore-results" aria-labelledby="explore-results-title" aria-busy={waiting}>
-        <h2 id="explore-results-title">Workflow phù hợp</h2>
+        <h2 id="explore-results-title" ref={resultsHeading} tabIndex={-1}>Workflow phù hợp</h2>
         {(applied.q || appliedLabels.length > 0) && <p className="applied-filters">
           {applied.q && <>Từ khóa: “{applied.q}”{appliedLabels.length > 0 && " · "}</>}
           {appliedLabels.join(" · ")}
@@ -154,7 +167,16 @@ export default function Explore({ workflows, initialDomain = "" }: {
         ) : (
           <>
             <output className="result-count">{results.length} workflow</output>
-            <DiscoveryList workflows={results} empty="Không có workflow phù hợp với bộ lọc. Hãy điều chỉnh lựa chọn hoặc xóa bộ lọc."/>
+            <DiscoveryList workflows={visible} empty="Không có workflow phù hợp với bộ lọc. Hãy điều chỉnh lựa chọn hoặc xóa bộ lọc."/>
+            {ready && pagination.totalPages > 1 && (
+              <nav aria-label="Trang kết quả" className="explore-pagination">
+                <button type="button" className="discovery-secondary" disabled={pagination.page === 1}
+                  onClick={() => changePage(pagination.page - 1)}>Trang trước</button>
+                <output>Trang {pagination.page}/{pagination.totalPages}</output>
+                <button type="button" className="discovery-secondary" disabled={pagination.page === pagination.totalPages}
+                  onClick={() => changePage(pagination.page + 1)}>Trang sau</button>
+              </nav>
+            )}
           </>
         )}
       </section>

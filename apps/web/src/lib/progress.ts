@@ -1,4 +1,4 @@
-import { restore, type Workflow, type Session } from "@watlas/workflow-core";
+import { restore, type ExecutionWorkflow, type Session, type Workflow } from "@watlas/workflow-core";
 
 const key = (id: string) => `watlas:session:v1:${id}`;
 const maxBytes = 2_000_000;
@@ -10,7 +10,7 @@ function checkSize(raw: string) {
 
 type ReadResult = { session: Session | null; warning: string | null; requiresReset: boolean };
 
-export function readProgress(w: Workflow, store: Pick<Storage, "getItem">): ReadResult {
+export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem">): ReadResult {
   let raw: string | null;
   try {
     raw = store.getItem(key(w.id));

@@ -28,3 +28,10 @@ artifact copying, Vercel exact route/CSP/static packaging and synthetic rollback
 real authenticated loopback HTTPS and negative access/transport/header cases.
 Require actual protected Vercel deployment smoke before any launch; local tests
 are not provider verification. Never auto-deploy PR code or publish source.
+
+Phase 11: `pnpm scale:rehearse` builds isolated local Git fixtures at 100 and 300
+workflow definitions, validates/imports via the real pipeline, builds Astro and
+counts exact static output routes. Run in PR/main CI; no fixture can enter the
+production manifest, output, repository or deployment. This is a capacity lab,
+not an approval to publish a larger corpus. Preserve real release budgets,
+including the restored 18 KiB dashboard cap. Report larger-corpus bottlenecks.

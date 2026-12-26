@@ -3,6 +3,7 @@ import Shell from "../layouts/Shell.astro";
 import DomainLinks from "./DomainLinks.astro";
 import Explore from "./Explore";
 import { readDiscovery } from "../catalog-discovery";
+import { projectExploreWorkflow } from "../lib/explore";
 import { TAXONOMY } from "@watlas/search";
 
 interface Props { domain?: string }
@@ -13,7 +14,8 @@ const summary = label
   ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời lượng phù hợp.`
   : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời lượng phù hợp.";
 const { workflows } = readDiscovery();
-const domainWorkflows = domain ? workflows.filter(workflow => workflow.domain === domain) : workflows;
+const domainWorkflows = (domain ? workflows.filter(workflow => workflow.domain === domain) : workflows)
+  .map(projectExploreWorkflow);
 ---
 <Shell title={title} summary={summary}>
   <section class="page-intro explore-intro">

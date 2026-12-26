@@ -37,3 +37,7 @@
 - Owner authorized Phase 10 content expansion in the existing public site/repo:
   [scope](phases/phase-10.md), [report](reports/PHASE-10.md). Local review and
   quality gates passed; remote integration and live checks pending.
+- Phase 10 PR #12 merged at 2c6e291; PR/main CI passed (51917769516 /
+  51918063888), cleanup 51918063910 passed, branch verified absent. Production
+  READY, exact 70-file/175-request noindex smoke PASS. Evidence in PR #12.
+- Phase 11 authorized: [scope](phases/phase-11.md). Local review and gates PASS; [report](reports/PHASE-11.md). Remote integration and live checks pending.

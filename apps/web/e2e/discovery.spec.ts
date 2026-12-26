@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import type { DiscoveryData } from "@watlas/search";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import Explore from "../src/components/Explore";
+import { projectExploreWorkflow } from "../src/lib/explore";
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
@@ -185,4 +191,129 @@ test("expanded taxonomy routes and URL filters help find new topics", async ({ p
   await page.reload();
   await expect(page.locator(".applied-filters")).toContainText("Chủ đề: Debug và tái hiện lỗi");
   await expect(page.locator(".entry")).toHaveCount(1);
+});
+
+
+// Test-only corpus injection into the existing static Explore page. This
+// replaces the island's typed props *and* its SSR markup; no fixture workflow
+// or new route may enter the production artifact. Astro's hydration protocol
+// is checked against actual generated HTML rather than a separate demo app.
+async function installLargeExplore(page: Page, count: number) {
+  const { discovery } = JSON.parse(readFileSync(new URL("../../../generated/catalog.json", import.meta.url), "utf8")) as { discovery: DiscoveryData };
+  const catalog = discovery.workflows;
+  const workflows = Array.from({ length: count }, (_, i) => ({
+    ...projectExploreWorkflow(catalog[i % catalog.length]),
+    id: `synthetic-${i + 1}`,
+    title: `Workflow kiểm thử ${i + 1}`,
+    difficulty: i % 2 ? "advanced" : "beginner"
+  }));
+  function serialize(value: unknown): unknown {
+    if (Array.isArray(value)) return [1, value.map(serialize)];
+    if (value !== null && typeof value === "object") {
+      return [0, Object.fromEntries(Object.entries(value).map(([key, item]) => [key, serialize(item)]))];
+    }
+    return [0, value];
+  }
+  // Astro's root props object omits the outer tuple.
+  const props = JSON.stringify({ workflows: serialize(workflows), initialDomain: [0, ""] })
+    .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const ssr = renderToString(createElement(Explore, { workflows, initialDomain: "" }));
+  await page.route(url => url.pathname === explore, async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const island = /(<astro-island[^>]*component-url="[^"]*Explore[^"]*"[^>]*>)[\s\S]*?(<!--astro:end--><\/astro-island>)/;
+    expect(html).toMatch(island);
+    const body = html.replace(island, (_match, opening, closing) =>
+      opening.replace(/props="[^"]*"/, () => `props="${props}"`) + ssr + closing
+    );
+    // Reuse the original CSP; no inline executable script was altered.
+    await route.fulfill({ response, body });
+  });
+  return workflows;
+}
+
+test("100-workflow Explore paginates, keeps filters and recovers deep links", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await installLargeExplore(page, 100);
+  await page.goto(explore);
+  const pagination = page.getByRole("navigation", { name: "Trang kết quả" });
+  await expect(pagination).toContainText("Trang 1/4");
+  await expect(page.locator(".result-count")).toHaveText("100 workflow");
+  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(pagination.getByRole("button", { name: "Trang trước" })).toBeDisabled();
+  await pagination.getByRole("button", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/page=2$/);
+  await expect(page.locator(".entry").first()).toHaveAttribute("href", "/vi/workflows/synthetic-31/");
+  await expect(page.getByRole("heading", { name: "Workflow phù hợp" })).toBeFocused();
+  await page.reload();
+  await expect(pagination).toContainText("Trang 2/4");
+  await page.goBack();
+  await expect(pagination).toContainText("Trang 1/4");
+  await page.goForward();
+  await expect(pagination).toContainText("Trang 2/4");
+
+  await page.locator(".advanced-filters summary").click();
+  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
+  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await expect(pagination).toContainText("Trang 1/2");
+  await expect(page).toHaveURL(/difficulty=advanced$/);
+  await expect(page.locator(".result-count")).toHaveText("50 workflow");
+  await pagination.getByRole("button", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/difficulty=advanced&page=2$/);
+  await expect(page.locator(".entry")).toHaveCount(20);
+  await expect(pagination.getByRole("button", { name: "Trang sau" })).toBeDisabled();
+  await page.reload();
+  await expect(pagination).toContainText("Trang 2/2");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.goto(`${explore}?page=999`);
+  await expect(pagination).toContainText("Trang 4/4");
+  await expect(page.locator(".entry")).toHaveCount(10);
+  await page.goto(`${explore}?page=0`);
+  await expect(pagination).toContainText("Trang 1/4");
+  expect(errors).toEqual([]);
+});
+
+test("300-workflow Explore has bounded hydrated results and all no-script links", async ({ page, browser, baseURL }) => {
+  await installLargeExplore(page, 300);
+  // A generic deep link with a domain facet must stay on its own SSR route
+  // during pagination (no history rewrite to another static pathname).
+  await page.goto(`${explore}?domain=ai`);
+  const pagination = page.getByRole("navigation", { name: "Trang kết quả" });
+  await expect(pagination).toContainText("Trang 1/4");
+  const heading = await page.getByRole("heading", { level: 1 }).innerText();
+  const title = await page.title();
+  await pagination.getByRole("button", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/\/vi\/explore\/\?domain=ai&page=2$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  await expect(page).toHaveTitle(title);
+  await page.reload();
+  await expect(pagination).toContainText("Trang 2/4");
+  await page.goto(`${explore}?page=10`);
+  await expect(page.getByRole("navigation", { name: "Trang kết quả" })).toContainText("Trang 10/10");
+  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry").last()).toHaveAttribute("href", "/vi/workflows/synthetic-300/");
+  const fallback = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await installLargeExplore(fallback, 300);
+    await fallback.goto(explore);
+    await expect(fallback.locator(".entry")).toHaveCount(300);
+    await expect(fallback.locator(".entry").last()).toHaveAttribute("href", "/vi/workflows/synthetic-300/");
+    await expect(fallback.getByRole("navigation", { name: "Trang kết quả" })).toHaveCount(0);
+  } finally {
+    await fallback.close();
+  }
+});
+
+test("Explore island receives no ranking-only or detailed workflow metadata", async ({ page }) => {
+  await page.goto(explore);
+  const island = page.locator('astro-island[component-url*="Explore"]');
+  const props = JSON.parse((await island.getAttribute("props")) ?? "{}");
+  expect(props.workflows[1]).toHaveLength(30);
+  const fields = props.workflows[1].map((workflow: [number, Record<string, unknown>]) => Object.keys(workflow[1]));
+  for (const keys of fields) {
+    expect(keys.sort()).toEqual(["difficulty", "domain", "estimatedMinutes", "id", "intents", "secondaryTopics", "summary", "title", "tools", "topic"]);
+  }
 });
