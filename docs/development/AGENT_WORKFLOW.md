@@ -16,3 +16,9 @@ limitations and scope deviations. Store handoff in repo, not chat memory.
 After merge, verify merged status and remove the same-repository feature branch
 as instructed in AGENTS.md. Verify that it is gone. If cleanup is blocked or the
 branch advanced, report the outstanding branch and reason.
+
+Cleanup recovery runs on trusted pushes to main or a manually dispatched
+default-branch workflow, with no candidate checkout. It scans at most the
+latest 50 closed PRs updated recently and merged within seven days; if a
+branch is outside this window or the run is blocked, verify and clean up
+manually. Never delete newer, protected or dependent work.
