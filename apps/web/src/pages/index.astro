@@ -6,6 +6,8 @@ import GlobalSearch from "../components/GlobalSearch";
 import DomainLinks from "../components/DomainLinks.astro";
 
 const { workflows, collections, guides } = readDiscovery();
+const featuredIds = ["prompt-improvement", "ai-model-evaluation", "structured-data-extraction", "ai-assisted-development", "debug-reproduction", "ci-pipeline-design", "technical-blog", "technical-tutorial", "build-in-public-video"];
+const featured = featuredIds.flatMap(id => workflows.filter(workflow => workflow.id === id));
 const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
 ---
 <Shell title="Thư viện workflow" summary={summary}>
@@ -19,11 +21,11 @@ const summary = "Khám phá cách developer và tech creator lên kế hoạch, 
   </section>
   <section aria-labelledby="home-workflows">
     <div class="section-heading">
-      <h2 id="home-workflows">Duyệt workflow</h2>
-      <a href="/vi/explore/">Xem toàn bộ</a>
+      <h2 id="home-workflows">Workflow nổi bật</h2>
+      <a href="/vi/explore/">Xem toàn bộ {workflows.length} workflow</a>
     </div>
     <DomainLinks />
-    <DiscoveryList workflows={workflows} />
+    <DiscoveryList workflows={featured} />
   </section>
   <section class="discovery-section" aria-labelledby="home-collections">
     <div class="section-heading">

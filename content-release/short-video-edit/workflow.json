@@ -1,0 +1,165 @@
+{
+  "id": "short-video-edit",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dựng video kỹ thuật ngắn từ footage",
+  "summary": "Biên tập tư liệu sẵn có thành video kỹ thuật ngắn có nhịp rõ ràng, chữ dễ đọc, âm thanh phù hợp và bản xuất đã được kiểm tra.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "dựng video ngắn",
+    "short video editing",
+    "edit video",
+    "video dọc",
+    "phụ đề"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inventory",
+      "type": "action",
+      "label": "Lập bảng tư liệu và cấu trúc",
+      "contentFile": "inventory.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Có danh sách clip được phép sử dụng và thông điệp duy nhất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "screen-format",
+      "type": "decision",
+      "label": "Cơ chế kỹ thuật có còn rõ khi cắt dọc?",
+      "contentFile": "screen-format.mdx",
+      "options": [
+        {
+          "id": "vertical",
+          "label": "Có, giao diện cắt khung vẫn đủ thông tin"
+        },
+        {
+          "id": "context",
+          "label": "Không, cần giữ ngữ cảnh màn hình"
+        }
+      ]
+    },
+    {
+      "id": "vertical-layout",
+      "type": "action",
+      "label": "Dựng khung dọc có điểm nhấn",
+      "contentFile": "vertical-layout.mdx",
+      "checklist": [
+        {
+          "id": "framing",
+          "label": "Khung dọc giữ được vùng thông tin và phụ đề cần đọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "context-layout",
+      "type": "action",
+      "label": "Giữ ngữ cảnh và tạo cận cảnh có chủ đích",
+      "contentFile": "context-layout.mdx",
+      "checklist": [
+        {
+          "id": "context",
+          "label": "Bản dựng giữ đủ quan hệ giữa thao tác và kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "edit-pass",
+      "type": "action",
+      "label": "Hoàn thiện nhịp, chữ và âm thanh",
+      "contentFile": "edit-pass.mdx",
+      "checklist": [
+        {
+          "id": "cut",
+          "label": "Đã xem nháp liên tục và chỉnh các chỗ khó hiểu",
+          "required": true
+        },
+        {
+          "id": "captions",
+          "label": "Đã soát chữ, phụ đề và lời thoại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "export-review",
+      "type": "checkpoint",
+      "label": "Xem lại chính tệp xuất",
+      "contentFile": "export-review.mdx",
+      "checklist": [
+        {
+          "id": "playback",
+          "label": "Đã phát toàn bộ bản xuất ở kích thước thật",
+          "required": true
+        },
+        {
+          "id": "rights",
+          "label": "Đã rà quyền hình/tiếng, bí mật và nhãn kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inventory"
+    },
+    {
+      "id": "edge-2",
+      "source": "inventory",
+      "target": "screen-format"
+    },
+    {
+      "id": "edge-3",
+      "source": "screen-format",
+      "target": "vertical-layout",
+      "option": "vertical"
+    },
+    {
+      "id": "edge-4",
+      "source": "screen-format",
+      "target": "context-layout",
+      "option": "context"
+    },
+    {
+      "id": "edge-5",
+      "source": "vertical-layout",
+      "target": "edit-pass"
+    },
+    {
+      "id": "edge-6",
+      "source": "context-layout",
+      "target": "edit-pass"
+    },
+    {
+      "id": "edge-7",
+      "source": "edit-pass",
+      "target": "export-review"
+    },
+    {
+      "id": "edge-8",
+      "source": "export-review",
+      "target": "end"
+    }
+  ]
+}

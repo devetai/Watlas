@@ -1,0 +1,161 @@
+{
+  "id": "release-readiness",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chuẩn bị phát hành và khôi phục phiên bản",
+  "summary": "Lập kế hoạch phát hành theo rủi ro, kiểm chứng artifact đúng phiên bản và xác định điều kiện dừng hoặc khôi phục trước deploy.",
+  "domain": "development",
+  "estimatedMinutes": 55,
+  "aliases": [
+    "release checklist",
+    "deployment plan",
+    "rollback",
+    "release management",
+    "go no go",
+    "triển khai release"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inventory",
+      "type": "action",
+      "label": "Kiểm kê thay đổi phát hành",
+      "contentFile": "inventory.mdx",
+      "checklist": [
+        {
+          "id": "revision",
+          "label": "Đã ghi phiên bản, artifact và quality gate",
+          "required": true
+        },
+        {
+          "id": "owners",
+          "label": "Đã xác định người vận hành và môi trường đích",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reversibility",
+      "type": "decision",
+      "label": "Có thay đổi dữ liệu?",
+      "contentFile": "reversibility.mdx",
+      "options": [
+        {
+          "id": "reversible",
+          "label": "Artifact dễ thay thế"
+        },
+        {
+          "id": "stateful",
+          "label": "Có thay đổi dữ liệu/trạng thái"
+        }
+      ]
+    },
+    {
+      "id": "rollback-plan",
+      "type": "action",
+      "label": "Thiết kế khôi phục artifact",
+      "contentFile": "rollback-plan.mdx",
+      "checklist": [
+        {
+          "id": "rollback",
+          "label": "Đã ghi phiên bản chuẩn và diễn tập khôi phục an toàn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "state-plan",
+      "type": "action",
+      "label": "Thiết kế bảo vệ dữ liệu",
+      "contentFile": "state-plan.mdx",
+      "checklist": [
+        {
+          "id": "state",
+          "label": "Đã đánh giá tương thích dữ liệu và giới hạn khôi phục",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "smoke-plan",
+      "type": "action",
+      "label": "Xác định smoke và ngưỡng dừng",
+      "contentFile": "smoke-plan.mdx",
+      "checklist": [
+        {
+          "id": "checks",
+          "label": "Đã lập kiểm tra phiên bản, luồng thiết yếu và ngưỡng dừng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "go-no-go",
+      "type": "checkpoint",
+      "label": "Review go/no-go",
+      "contentFile": "go-no-go.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi quyết định, phê duyệt và rủi ro",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inventory"
+    },
+    {
+      "id": "edge-2",
+      "source": "inventory",
+      "target": "reversibility"
+    },
+    {
+      "id": "edge-3",
+      "source": "reversibility",
+      "target": "rollback-plan",
+      "option": "reversible"
+    },
+    {
+      "id": "edge-4",
+      "source": "reversibility",
+      "target": "state-plan",
+      "option": "stateful"
+    },
+    {
+      "id": "edge-5",
+      "source": "rollback-plan",
+      "target": "smoke-plan"
+    },
+    {
+      "id": "edge-6",
+      "source": "state-plan",
+      "target": "smoke-plan"
+    },
+    {
+      "id": "edge-7",
+      "source": "smoke-plan",
+      "target": "go-no-go"
+    },
+    {
+      "id": "edge-8",
+      "source": "go-no-go",
+      "target": "end"
+    }
+  ]
+}

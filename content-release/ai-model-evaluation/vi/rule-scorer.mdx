@@ -1,0 +1,13 @@
+## Mỗi tiêu chí có một phép kiểm và mã lỗi
+
+Ví dụ với trường trạng thái phải thuộc tập giá trị cho trước: kiểm tra phân tích được JSON, đủ trường, đúng kiểu và giá trị nằm trong tập. Chấm riêng từng lỗi, không tự sửa đầu ra trước khi chấm.
+
+- Tạo fixture hợp lệ, sai kiểu, thiếu trường và trường thừa.
+- Xác minh mỗi fixture bị phát hiện bởi phép kiểm tương ứng.
+- Lưu lỗi theo ID mẫu và lần chạy; tách lỗi gọi dịch vụ khỏi lỗi chất lượng.
+
+<Tip>
+
+Bộ chấm cũng cần được kiểm thử. Nếu phép chấm thay đổi, chạy lại baseline với cùng phiên bản mới trước khi so sánh.
+
+</Tip>

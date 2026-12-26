@@ -1,0 +1,187 @@
+{
+  "id": "ai-model-evaluation",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xây bộ đánh giá hồi quy cho AI",
+  "summary": "Đo chất lượng đầu ra theo bộ dữ liệu cố định, phát hiện hồi quy giữa các phiên bản và đặt cổng quyết định triển khai.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "LLM evaluation",
+    "AI eval",
+    "regression testing",
+    "golden dataset"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-rubric",
+      "type": "action",
+      "label": "Xác định tiêu chí và lỗi chặn",
+      "contentFile": "define-rubric.mdx",
+      "checklist": [
+        {
+          "id": "rubric",
+          "label": "Đã viết rubric có ví dụ và ngưỡng cụ thể",
+          "required": true
+        },
+        {
+          "id": "blocking",
+          "label": "Đã xác định lỗi chặn độc lập với điểm trung bình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-dataset",
+      "type": "action",
+      "label": "Tạo tập giữ lại và baseline",
+      "contentFile": "build-dataset.mdx",
+      "checklist": [
+        {
+          "id": "holdout",
+          "label": "Đã tách tập giữ lại khỏi tập tinh chỉnh",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Baseline có đầy đủ các lần chạy và cấu hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-scorer",
+      "type": "decision",
+      "label": "Chọn cách chấm phù hợp",
+      "contentFile": "choose-scorer.mdx",
+      "options": [
+        {
+          "id": "rule",
+          "label": "Chấm bằng quy tắc"
+        },
+        {
+          "id": "rubric",
+          "label": "Chấm theo rubric"
+        }
+      ]
+    },
+    {
+      "id": "rule-scorer",
+      "type": "action",
+      "label": "Cài phép chấm xác định",
+      "contentFile": "rule-scorer.mdx",
+      "checklist": [
+        {
+          "id": "scorer-test",
+          "label": "Đã thử bộ chấm với fixture hợp lệ và không hợp lệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rubric-scorer",
+      "type": "action",
+      "label": "Hiệu chỉnh người chấm",
+      "contentFile": "rubric-scorer.mdx",
+      "checklist": [
+        {
+          "id": "calibration",
+          "label": "Đã hiệu chỉnh cách chấm và lưu các bất đồng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "type": "checkpoint",
+      "label": "So sánh hồi quy trên cùng tập",
+      "contentFile": "compare.mdx",
+      "checklist": [
+        {
+          "id": "paired",
+          "label": "Đã so sánh đủ ID và từng nhóm ca",
+          "required": true
+        },
+        {
+          "id": "decision-evidence",
+          "label": "Đã review lỗi chặn và ca hồi quy, kể cả khi không đạt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-verdict",
+      "type": "action",
+      "label": "Ghi quyết định phát hành",
+      "contentFile": "record-verdict.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Đã ghi verdict và điều kiện đánh giá lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-rubric"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-rubric",
+      "target": "build-dataset"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-dataset",
+      "target": "choose-scorer"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-scorer",
+      "target": "rule-scorer",
+      "option": "rule"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-scorer",
+      "target": "rubric-scorer",
+      "option": "rubric"
+    },
+    {
+      "id": "edge-6",
+      "source": "rule-scorer",
+      "target": "compare"
+    },
+    {
+      "id": "edge-7",
+      "source": "rubric-scorer",
+      "target": "compare"
+    },
+    {
+      "id": "edge-8",
+      "source": "compare",
+      "target": "record-verdict"
+    },
+    {
+      "id": "edge-9",
+      "source": "record-verdict",
+      "target": "end"
+    }
+  ]
+}

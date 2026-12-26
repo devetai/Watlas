@@ -1,0 +1,9 @@
+## Xác nhận trước khi áp dụng cho nhánh chính
+
+Đối chiếu job bắt buộc với tiêu chí nghiệm thu. Xác nhận quy tắc bảo vệ nhánh yêu cầu các checks phù hợp cùng commit, không chỉ thấy một pipeline bất kỳ màu xanh. Chủ repository mới có quyền thay đổi protection hoặc quyền job.
+
+Nếu pipeline mắc lỗi, thiếu chất lượng log, quyền quá rộng hoặc chưa có test thất bại, ghi trạng thái chưa sẵn sàng áp dụng.
+
+<ExpectedOutput>
+Báo cáo CI có gate, bằng chứng thử thành công/thất bại, quyền, thời gian và các việc cần owner duyệt.
+</ExpectedOutput>

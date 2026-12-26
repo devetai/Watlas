@@ -1,0 +1,12 @@
+## Hai lớp xác minh trước khi sử dụng
+
+Lớp cấu trúc: parse được, đúng kiểu, đủ trường, đúng miền giá trị. Lớp nghiệp vụ: ngày hợp lệ, trạng thái không mâu thuẫn bằng chứng, đoạn trích thật sự xuất hiện trong nguồn.
+
+Thử tối thiểu các ca:
+
+- Lịch ghi ngày tuyệt đối và trạng thái xác nhận.
+- Thiếu ngày, ngày không hợp lệ, hai ngày mâu thuẫn.
+- Ghi chú có nội dung cố hướng dẫn mô hình bỏ qua quy tắc; chỉ dùng ví dụ tổng hợp trong môi trường test.
+- Phản hồi sai cấu trúc hoặc bị ngắt.
+
+Bất kỳ ca nào chạm quy tắc không chấp nhận phải chuyển sang lỗi hoặc người kiểm tra, không tự động ghi dữ liệu. Ghi số ca đạt và thất bại theo từng lớp.

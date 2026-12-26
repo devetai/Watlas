@@ -1,0 +1,9 @@
+## Giảm thay đổi phá vỡ trong một lần
+
+Ví dụ đổi trường tên hiển thị sang định dạng mới. Lập kế hoạch bổ sung trường mới trước, triển khai phiên bản đọc/ghi tương thích, chuyển dữ liệu cũ theo lô có thể tiếp tục, rồi kiểm tra sai khác nếu phải đồng bộ hai trường.
+
+Ghi điều kiện kiểm tra từng lô, xử lý bản ghi thay đổi trong lúc chuyển và cách dừng khi thấy sai lệch. Chỉ dự kiến gỡ cấu trúc cũ sau khi xác nhận không còn bên gọi cũ, dữ liệu đã đối chiếu và owner duyệt đợt riêng. Nếu không thể tương thích, lập kế hoạch thời gian bảo trì và phê duyệt thay vì chạy ngay.
+
+<ExpectedOutput>
+Các đợt mở rộng/chuyển đổi/thu gọn, ma trận phiên bản và điều kiện phục hồi từng đợt.
+</ExpectedOutput>

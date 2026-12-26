@@ -1,0 +1,182 @@
+{
+  "id": "ai-model-selection",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chọn mô hình AI phù hợp cho một tác vụ",
+  "summary": "So sánh ứng viên trên dữ liệu đại diện và ngân sách thực tế thay vì chọn theo bảng xếp hạng chung.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "model selection",
+    "chọn LLM",
+    "model benchmark",
+    "cost quality latency"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "requirements",
+      "type": "action",
+      "label": "Chốt yêu cầu và giới hạn",
+      "contentFile": "requirements.mdx",
+      "checklist": [
+        {
+          "id": "must",
+          "label": "Đã tách yêu cầu bắt buộc và tiêu chí ưu tiên",
+          "required": true
+        },
+        {
+          "id": "budget",
+          "label": "Đã đặt ngân sách và cách đo chi phí",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "shortlist",
+      "type": "action",
+      "label": "Lập danh sách ứng viên hợp lệ",
+      "contentFile": "shortlist.mdx",
+      "checklist": [
+        {
+          "id": "eligibility",
+          "label": "Đã ghi trạng thái đáp ứng từng yêu cầu cứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prioritize",
+      "type": "decision",
+      "label": "Chọn ưu tiên của tác vụ",
+      "contentFile": "prioritize.mdx",
+      "options": [
+        {
+          "id": "quality",
+          "label": "Chất lượng trước"
+        },
+        {
+          "id": "efficiency",
+          "label": "Hiệu quả trước"
+        }
+      ]
+    },
+    {
+      "id": "quality-test",
+      "type": "action",
+      "label": "Đo chất lượng theo nhóm ca",
+      "contentFile": "quality-test.mdx",
+      "checklist": [
+        {
+          "id": "paired",
+          "label": "Đã chuẩn bị hoặc chạy phép đo chất lượng ghép cặp theo nhóm ca",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "efficiency-test",
+      "type": "action",
+      "label": "Đo độ trễ và chi phí toàn lượt",
+      "contentFile": "efficiency-test.mdx",
+      "checklist": [
+        {
+          "id": "measurement",
+          "label": "Đã chuẩn bị hoặc thu độ trễ, chi phí/tài nguyên và tỷ lệ hợp lệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "type": "checkpoint",
+      "label": "So sánh ứng viên có thể sử dụng",
+      "contentFile": "compare.mdx",
+      "checklist": [
+        {
+          "id": "matrix",
+          "label": "Đã lập bảng có bằng chứng và trạng thái chưa đo",
+          "required": true
+        },
+        {
+          "id": "gate",
+          "label": "Đã giữ nguyên yêu cầu cứng và ngưỡng chất lượng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "type": "action",
+      "label": "Ghi lựa chọn và điều kiện đổi mô hình",
+      "contentFile": "selection.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi lựa chọn có điều kiện hoặc chưa đủ bằng chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "requirements"
+    },
+    {
+      "id": "edge-2",
+      "source": "requirements",
+      "target": "shortlist"
+    },
+    {
+      "id": "edge-3",
+      "source": "shortlist",
+      "target": "prioritize"
+    },
+    {
+      "id": "edge-4",
+      "source": "prioritize",
+      "target": "quality-test",
+      "option": "quality"
+    },
+    {
+      "id": "edge-5",
+      "source": "prioritize",
+      "target": "efficiency-test",
+      "option": "efficiency"
+    },
+    {
+      "id": "edge-6",
+      "source": "quality-test",
+      "target": "compare"
+    },
+    {
+      "id": "edge-7",
+      "source": "efficiency-test",
+      "target": "compare"
+    },
+    {
+      "id": "edge-8",
+      "source": "compare",
+      "target": "selection"
+    },
+    {
+      "id": "edge-9",
+      "source": "selection",
+      "target": "end"
+    }
+  ]
+}

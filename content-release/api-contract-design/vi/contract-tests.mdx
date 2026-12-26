@@ -1,0 +1,19 @@
+## Dùng test để làm rõ đặc tả
+
+Tạo ca success, thiếu trường bắt buộc, sai kiểu, biên kích thước, trang rỗng, ID không tồn tại và tài khoản A truy cập tài nguyên giả của tài khoản B. Mong đợi truy cập chéo bị từ chối mà không tiết lộ tồn tại tài nguyên nếu chính sách yêu cầu.
+
+Với API đang dùng, chạy fixture phản hồi cũ qua client hoặc mock client hiện có. Với API mới, thử fixture bằng schema validation trước khi viết handler.
+
+<PromptBlock title="Tạo ca contract test">
+
+```text
+Từ đặc tả API đã lọc, lập bảng điều kiện, request giả, status và schema mong đợi.
+Tách xác thực, phân quyền, validation, lỗi nghiệp vụ, retry và tương thích.
+Không bịa policy chưa xác định; đánh dấu open question. Không gọi endpoint thật.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+Ma trận ca có đầu vào và kỳ vọng kiểm tra được, cùng kết quả fixture/test đã chạy hoặc kế hoạch test chưa chạy.
+</ExpectedOutput>

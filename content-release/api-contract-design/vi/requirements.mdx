@@ -1,0 +1,11 @@
+## Mô tả ranh giới trước khi chọn endpoint
+
+- Xác định bên gọi, tác vụ nghiệp vụ, dữ liệu tối thiểu được phép đọc hoặc sửa.
+- Mô tả trường bắt buộc, tùy chọn, kiểu dữ liệu, giới hạn kích thước và ý nghĩa khi trường vắng hoặc rỗng.
+- Liệt kê phản hồi thành công, input không hợp lệ, tài nguyên không tồn tại, không có quyền và lỗi tạm thời.
+
+Ví dụ: API danh sách ghi chú thử có ID và tiêu đề; chỉ trả ghi chú thuộc tài khoản đang xác thực. Trường tiêu đề là chuỗi không rỗng; ID không do bên gọi tự gán. Với ghi dữ liệu, xác định hành vi khi request đi lặp.
+
+<ExpectedOutput>
+Bảng tác vụ, quyền, input/output và lỗi dự kiến; ví dụ dùng dữ liệu giả.
+</ExpectedOutput>

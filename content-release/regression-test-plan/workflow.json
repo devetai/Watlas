@@ -1,0 +1,156 @@
+{
+  "id": "regression-test-plan",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Lập bộ kiểm thử hồi quy theo rủi ro",
+  "summary": "Chọn ca kiểm thử từ thay đổi hành vi, bao phủ ranh giới quan trọng và ghi rõ bằng chứng pass/fail trước khi bàn giao.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "regression testing",
+    "test case",
+    "test plan",
+    "unit test",
+    "integration testing",
+    "kiểm thử hồi quy"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "impact",
+      "type": "action",
+      "label": "Lập bản đồ tác động",
+      "contentFile": "impact.mdx",
+      "checklist": [
+        {
+          "id": "behaviors",
+          "label": "Đã ghi yêu cầu, hành vi liên quan và điều kiện nghiệm thu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "boundary",
+      "type": "decision",
+      "label": "Có thay đổi ranh giới?",
+      "contentFile": "boundary.mdx",
+      "options": [
+        {
+          "id": "pure",
+          "label": "Logic cục bộ"
+        },
+        {
+          "id": "integrated",
+          "label": "Luồng qua nhiều thành phần"
+        }
+      ]
+    },
+    {
+      "id": "unit-cases",
+      "type": "action",
+      "label": "Viết ca nhỏ và ca biên",
+      "contentFile": "unit-cases.mdx",
+      "checklist": [
+        {
+          "id": "unit",
+          "label": "Đã tạo ca thường, ca biên và ca lỗi có kỳ vọng rõ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "integrated-cases",
+      "type": "action",
+      "label": "Thiết kế ca xuyên ranh giới",
+      "contentFile": "integrated-cases.mdx",
+      "checklist": [
+        {
+          "id": "integration",
+          "label": "Đã tạo fixture cô lập và test tại ranh giới bị đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "type": "action",
+      "label": "Chạy test và đối chiếu yêu cầu",
+      "contentFile": "run.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Đã ghi phiên bản, kết quả từng ca và phần chưa chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "type": "checkpoint",
+      "label": "Xác nhận độ bao phủ",
+      "contentFile": "verdict.mdx",
+      "checklist": [
+        {
+          "id": "status",
+          "label": "Đã ghi verdict và rủi ro còn lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "impact"
+    },
+    {
+      "id": "edge-2",
+      "source": "impact",
+      "target": "boundary"
+    },
+    {
+      "id": "edge-3",
+      "source": "boundary",
+      "target": "unit-cases",
+      "option": "pure"
+    },
+    {
+      "id": "edge-4",
+      "source": "boundary",
+      "target": "integrated-cases",
+      "option": "integrated"
+    },
+    {
+      "id": "edge-5",
+      "source": "unit-cases",
+      "target": "run"
+    },
+    {
+      "id": "edge-6",
+      "source": "integrated-cases",
+      "target": "run"
+    },
+    {
+      "id": "edge-7",
+      "source": "run",
+      "target": "verdict"
+    },
+    {
+      "id": "edge-8",
+      "source": "verdict",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+## Đặt ngưỡng trước khi dùng cảnh báo
+
+Tạo baseline từ phiên bản ổn định, ghi phạm vi, điều kiện tải và số mẫu. Nếu chưa có dữ liệu production được phép, dùng fixture và đánh dấu baseline phòng thử nghiệm; không suy ra ngưỡng production đã được xác thực.
+
+Ví dụ minh họa: khi có ít nhất 50 lượt đã kiểm tra trong một cửa sổ, cảnh báo nếu trên 10% đầu ra sai schema ở hai cửa sổ liên tiếp. Lỗi chặn về quyền hoặc dữ liệu có thể cần xử lý ngay theo quy trình sự cố dù chỉ một ca.
+
+Đặt ngưỡng theo tác vụ, có số mẫu tối thiểu; nhóm ít lượt cần báo cáo chưa đủ dữ liệu, không kết luận tốt.

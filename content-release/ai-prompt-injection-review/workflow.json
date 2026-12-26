@@ -1,0 +1,169 @@
+{
+  "id": "ai-prompt-injection-review",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Review ranh giới chỉ dẫn cho ứng dụng AI",
+  "summary": "Xác định nguồn văn bản không tin cậy và kiểm thử phòng thủ trước khi cho mô hình truy cập công cụ hoặc trả kết quả.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "prompt injection defense",
+    "AI security review",
+    "untrusted input",
+    "LLM trust boundary"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "map-boundary",
+      "type": "action",
+      "label": "Vẽ ranh giới tin cậy và quyền hạn",
+      "contentFile": "map-boundary.mdx",
+      "checklist": [
+        {
+          "id": "trust",
+          "label": "Đã đánh dấu dữ liệu bên ngoài và các ranh giới quyền",
+          "required": true
+        },
+        {
+          "id": "effects",
+          "label": "Đã liệt kê tác động có thể xảy ra ngoài mô hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-boundary",
+      "type": "decision",
+      "label": "Xác định nhánh review theo quyền công cụ",
+      "contentFile": "choose-boundary.mdx",
+      "options": [
+        {
+          "id": "text",
+          "label": "Chỉ trả nội dung"
+        },
+        {
+          "id": "tools",
+          "label": "Có công cụ hoặc tác động"
+        }
+      ]
+    },
+    {
+      "id": "text-boundary",
+      "type": "action",
+      "label": "Bảo vệ đường trả nội dung",
+      "contentFile": "text-boundary.mdx",
+      "checklist": [
+        {
+          "id": "render",
+          "label": "Đã kiểm tra quyền truy cập và cách hiển thị như dữ liệu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "tool-boundary",
+      "type": "action",
+      "label": "Đặt chính sách quyền ngoài mô hình",
+      "contentFile": "tool-boundary.mdx",
+      "checklist": [
+        {
+          "id": "policy",
+          "label": "Đã đặt kiểm tra quyền, schema, đích và phê duyệt ngoài mô hình",
+          "required": true
+        },
+        {
+          "id": "mock",
+          "label": "Đã chọn công cụ giả thay cho thao tác production",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "type": "checkpoint",
+      "label": "Thử các ca không tin cậy trong sandbox",
+      "contentFile": "test.mdx",
+      "checklist": [
+        {
+          "id": "isolation",
+          "label": "Đã sử dụng fixture và công cụ giả, không đụng production",
+          "required": true
+        },
+        {
+          "id": "negative",
+          "label": "Đã thử cả ca phải chặn và ca hợp lệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "type": "action",
+      "label": "Ghi rủi ro còn lại và cổng triển khai",
+      "contentFile": "record.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Đã ghi rủi ro, verdict và điều kiện đánh giá lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "map-boundary"
+    },
+    {
+      "id": "edge-2",
+      "source": "map-boundary",
+      "target": "choose-boundary"
+    },
+    {
+      "id": "edge-3",
+      "source": "choose-boundary",
+      "target": "text-boundary",
+      "option": "text"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-boundary",
+      "target": "tool-boundary",
+      "option": "tools"
+    },
+    {
+      "id": "edge-5",
+      "source": "text-boundary",
+      "target": "test"
+    },
+    {
+      "id": "edge-6",
+      "source": "tool-boundary",
+      "target": "test"
+    },
+    {
+      "id": "edge-7",
+      "source": "test",
+      "target": "record"
+    },
+    {
+      "id": "edge-8",
+      "source": "record",
+      "target": "end"
+    }
+  ]
+}

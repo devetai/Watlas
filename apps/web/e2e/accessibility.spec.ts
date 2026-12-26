@@ -188,7 +188,7 @@ test("static browsing stays usable without JavaScript; hydration placeholders do
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await page.goto("/vi/explore/");
   await expect(page.locator(".discovery-filters")).toBeHidden();
-  await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.locator(".entry")).toHaveCount(30);
   await page.goto("/vi/workflows/ai-assisted-development/");
   await expect(page.locator(".workspace-loading")).toBeHidden();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();

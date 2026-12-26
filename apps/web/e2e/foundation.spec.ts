@@ -6,6 +6,8 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện workflow");
   await expect(page.locator(".entry")).toHaveCount(9);
+  await expect(page.getByRole("link", { name: "Xem toàn bộ 30 workflow" })).toHaveAttribute("href", "/vi/explore/");
+  await expect(page.locator(".entry[href='/vi/workflows/debug-reproduction/']")).toBeVisible();
   await page.locator(".entry[href='/vi/workflows/ai-assisted-development/']").click();
   await expect(page.locator("noscript p")).toBeVisible();
   await expect(page.locator("noscript p")).toContainText("Bật JavaScript để thực hiện workflow tương tác.");

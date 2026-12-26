@@ -1,0 +1,10 @@
+## Tạo thí nghiệm cho lỗi không ổn định
+
+- Chọn một giả thuyết: tranh chấp dữ liệu, thời gian chờ, thay đổi dữ liệu hoặc môi trường.
+- Gắn mã tương quan thử nghiệm; ghi trạng thái, thời lượng và thứ tự sự kiện, tránh payload và thông tin cá nhân.
+- Dùng đồng hồ giả, dữ liệu cố định hoặc móc đồng bộ trong test để tái tạo điều kiện; chạy lại số lần hữu hạn đã ghi trước.
+- Tắt log bổ sung sau khi thu đủ và lưu phần còn thiếu. Không chạy tải thử hoặc gắn mã debug trực tiếp lên production nếu chưa được phép.
+
+<ExpectedOutput>
+Bảng giả thuyết, tín hiệu mong đợi, số lần thử, kết quả, và bước thu thêm dữ liệu nếu chưa xác định được lỗi.
+</ExpectedOutput>

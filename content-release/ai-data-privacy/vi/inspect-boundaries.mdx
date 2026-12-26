@@ -1,0 +1,11 @@
+## Xác minh từ đầu vào đến cuối pipeline
+
+Trong môi trường cô lập, cài các dấu hiệu giả dễ nhận biết ở trường bị loại, file đính kèm và log lỗi. Kiểm tra payload chuẩn bị gửi, request thực tế thông qua công cụ được phép, log hệ thống và đầu ra. Dấu hiệu bị loại không được xuất hiện ở nơi không được phép.
+
+Kiểm tra cả lỗi mạng, thử lại và nội dung đi qua thư viện hoặc công cụ tích hợp. Không bật log chi tiết chứa dữ liệu thật để chứng minh bộ lọc; dùng dấu hiệu tổng hợp.
+
+<ExpectedOutput>
+
+Biên bản từng ranh giới có trạng thái đạt, không đạt hoặc chưa xác minh và bằng chứng từ dữ liệu tổng hợp.
+
+</ExpectedOutput>

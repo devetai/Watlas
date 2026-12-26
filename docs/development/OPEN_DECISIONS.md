@@ -20,3 +20,7 @@
   Do not enable search indexing or publish the separate content repository without
   separate approval. The private-candidate workflow remains disabled by its
   live repository-visibility gate; never weaken that gate.
+
+- Phase 10 owner authorized expansion of workflow content in the existing public
+  platform repository/site; companion publication/licensing remains pending.
+  No analytics, visitor tracking or feedback data collection authorized.

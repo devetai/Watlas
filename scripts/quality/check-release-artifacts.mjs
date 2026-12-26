@@ -10,12 +10,17 @@ const kib = 1024;
 const limits = {
   // Initial corpus Phase 4 measured: all JS 188 KiB gz, CSS 6.5 KiB gz,
   // largest HTML 9.9 KiB gz, search index 4.7 KiB gz; measured using gzip.
-  // Headroom covers Phase 5 fixes while limiting unnecessary growth.
+  // Retain the original JS, CSS, ordinary-page and search limits.
+  // Phase 10 has 30 workflow pages and 9 collections; My Workflows needs the
+  // complete graph definitions to validate and restore local progress offline.
+  // Measured aggregate page 23,179 B gzip; total static output 2,214,145 B.
+  // Narrow exception for that page only and bounded total artifact growth.
   jsGzipTotal: 230 * kib,
   cssGzipTotal: 12 * kib,
   htmlGzipMax: 18 * kib,
+  myWorkflowsGzip: 24 * kib,
   searchGzip: 12 * kib,
-  rawTotal: 1536 * kib
+  rawTotal: 2560 * kib
 };
 
 function walk(dir) {
@@ -83,7 +88,8 @@ const total = entries => entries.reduce((sum, entry) => sum + entry.compressed, 
 const actual = {
   jsGzipTotal: total(files.filter(entry => /\.[cm]?js$/.test(entry.path))),
   cssGzipTotal: total(files.filter(entry => entry.path.endsWith(".css"))),
-  htmlGzipMax: Math.max(...pages.map(entry => entry.compressed)),
+  htmlGzipMax: Math.max(...pages.filter(entry => entry.path !== "vi/my-workflows/index.html").map(entry => entry.compressed)),
+  myWorkflowsGzip: pages.find(entry => entry.path === "vi/my-workflows/index.html")?.compressed,
   searchGzip: files.find(entry => entry.path === "vi/search-index.json")?.compressed,
   rawTotal: files.reduce((sum, entry) => sum + entry.raw, 0)
 };

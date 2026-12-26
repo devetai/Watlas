@@ -1,0 +1,166 @@
+{
+  "id": "ci-pipeline-design",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết lập CI kiểm tra thay đổi mã",
+  "summary": "Xây pipeline tái lập được với quality gate cho nhánh thay đổi, phân tách quyền và kiểm chứng thất bại có chủ đích.",
+  "domain": "development",
+  "estimatedMinutes": 55,
+  "aliases": [
+    "ci cd",
+    "continuous integration",
+    "pipeline",
+    "quality gate",
+    "github actions",
+    "gitlab ci"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "baseline",
+      "type": "action",
+      "label": "Chốt lệnh kiểm tra",
+      "contentFile": "baseline.mdx",
+      "checklist": [
+        {
+          "id": "commands",
+          "label": "Đã ghi lệnh chuẩn và phiên bản môi trường",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Đã kiểm kê secret, quyền và nguồn thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "type": "decision",
+      "label": "Cần tài nguyên nhạy cảm?",
+      "contentFile": "trust.mdx",
+      "options": [
+        {
+          "id": "isolated",
+          "label": "Kiểm tra không cần secret"
+        },
+        {
+          "id": "privileged",
+          "label": "Có bước cần quyền đặc biệt"
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "action",
+      "label": "Thiết kế job kiểm tra cô lập",
+      "contentFile": "checks.mdx",
+      "checklist": [
+        {
+          "id": "jobs",
+          "label": "Đã cấu hình job với quyền đọc tối thiểu và timeout",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "separate",
+      "type": "action",
+      "label": "Tách job có đặc quyền",
+      "contentFile": "separate.mdx",
+      "checklist": [
+        {
+          "id": "boundary",
+          "label": "Đã ghi điều kiện tin cậy, quyền và cơ chế phê duyệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "failure-test",
+      "type": "action",
+      "label": "Kiểm thử gate thành công và lỗi",
+      "contentFile": "failure-test.mdx",
+      "checklist": [
+        {
+          "id": "negative",
+          "label": "Đã thấy ca hợp lệ đạt và ca cố ý lỗi bị chặn hoặc ghi chưa chạy",
+          "required": true
+        },
+        {
+          "id": "logs",
+          "label": "Đã kiểm tra exit code và log không chứa dữ liệu nhạy cảm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "type": "checkpoint",
+      "label": "Review chất lượng CI",
+      "contentFile": "handoff.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Đã ghi gate bắt buộc, hạn chế và người quản lý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "baseline"
+    },
+    {
+      "id": "edge-2",
+      "source": "baseline",
+      "target": "trust"
+    },
+    {
+      "id": "edge-3",
+      "source": "trust",
+      "target": "checks",
+      "option": "isolated"
+    },
+    {
+      "id": "edge-4",
+      "source": "trust",
+      "target": "separate",
+      "option": "privileged"
+    },
+    {
+      "id": "edge-5",
+      "source": "checks",
+      "target": "failure-test"
+    },
+    {
+      "id": "edge-6",
+      "source": "separate",
+      "target": "failure-test"
+    },
+    {
+      "id": "edge-7",
+      "source": "failure-test",
+      "target": "handoff"
+    },
+    {
+      "id": "edge-8",
+      "source": "handoff",
+      "target": "end"
+    }
+  ]
+}

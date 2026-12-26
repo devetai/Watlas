@@ -134,3 +134,23 @@ test("public smoke fails closed on wrong bytes, unsafe response policy, redirect
     }
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test("public smoke scales file checks with bounded concurrency", async () => {
+  const { root, manifest, fetch } = await fixture();
+  let active = 0;
+  let peak = 0;
+  try {
+    manifest();
+    const measuredFetch = async (...args) => {
+      active++;
+      peak = Math.max(peak, active);
+      try {
+        await new Promise(resolve => setTimeout(resolve, 5));
+        return await fetch(...args);
+      } finally { active--; }
+    };
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 9, pages: 4, requests: 22 });
+    assert.equal(peak, 3);
+    assert.equal(active, 0);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

@@ -1,0 +1,160 @@
+{
+  "id": "api-contract-design",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết kế hợp đồng API có thể kiểm thử",
+  "summary": "Chuyển yêu cầu tích hợp thành hợp đồng có ví dụ, điều kiện phân quyền và chiến lược tương thích trước khi triển khai.",
+  "domain": "development",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "api design",
+    "api contract",
+    "openapi",
+    "endpoint",
+    "thiết kế api"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "requirements",
+      "type": "action",
+      "label": "Xác định hợp đồng",
+      "contentFile": "requirements.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã xác định bên gọi, tài nguyên và quyền",
+          "required": true
+        },
+        {
+          "id": "cases",
+          "label": "Đã ghi ví dụ yêu cầu và phản hồi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compatibility",
+      "type": "decision",
+      "label": "Đã có bên sử dụng?",
+      "contentFile": "compatibility.mdx",
+      "options": [
+        {
+          "id": "new",
+          "label": "API mới"
+        },
+        {
+          "id": "existing",
+          "label": "Đang được sử dụng"
+        }
+      ]
+    },
+    {
+      "id": "new-contract",
+      "type": "action",
+      "label": "Đặc tả API mới",
+      "contentFile": "new-contract.mdx",
+      "checklist": [
+        {
+          "id": "schema",
+          "label": "Đã ghi schema và ví dụ cho thành công/lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compatible-change",
+      "type": "action",
+      "label": "Lập phương án tương thích",
+      "contentFile": "compatible-change.mdx",
+      "checklist": [
+        {
+          "id": "plan",
+          "label": "Đã ghi tác động client và phương án di chuyển",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "contract-tests",
+      "type": "action",
+      "label": "Chuẩn bị ca kiểm thử",
+      "contentFile": "contract-tests.mdx",
+      "checklist": [
+        {
+          "id": "matrix",
+          "label": "Đã lập ma trận contract test và quyền truy cập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "checkpoint",
+      "label": "Xác nhận phạm vi hợp đồng",
+      "contentFile": "approval.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi chấp nhận đặc tả hoặc câu hỏi cần giải quyết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "requirements"
+    },
+    {
+      "id": "edge-2",
+      "source": "requirements",
+      "target": "compatibility"
+    },
+    {
+      "id": "edge-3",
+      "source": "compatibility",
+      "target": "new-contract",
+      "option": "new"
+    },
+    {
+      "id": "edge-4",
+      "source": "compatibility",
+      "target": "compatible-change",
+      "option": "existing"
+    },
+    {
+      "id": "edge-5",
+      "source": "new-contract",
+      "target": "contract-tests"
+    },
+    {
+      "id": "edge-6",
+      "source": "compatible-change",
+      "target": "contract-tests"
+    },
+    {
+      "id": "edge-7",
+      "source": "contract-tests",
+      "target": "approval"
+    },
+    {
+      "id": "edge-8",
+      "source": "approval",
+      "target": "end"
+    }
+  ]
+}

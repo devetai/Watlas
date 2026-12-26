@@ -1,0 +1,187 @@
+{
+  "id": "ai-output-monitoring",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Theo dõi chất lượng AI sau phát hành",
+  "summary": "Thiết kế chỉ số an toàn và chất lượng từ mẫu được phép, phát hiện suy giảm và lập quy trình xử lý khi có cảnh báo.",
+  "domain": "ai",
+  "estimatedMinutes": 55,
+  "aliases": [
+    "AI monitoring",
+    "LLM observability",
+    "quality monitoring",
+    "model drift"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-signals",
+      "type": "action",
+      "label": "Chọn tín hiệu có thể hành động",
+      "contentFile": "define-signals.mdx",
+      "checklist": [
+        {
+          "id": "metrics",
+          "label": "Đã định nghĩa công thức, mẫu số và người xử lý",
+          "required": true
+        },
+        {
+          "id": "privacy",
+          "label": "Đã giới hạn telemetry theo loại dữ liệu được phép",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "type": "action",
+      "label": "Xác định mốc và cửa sổ cảnh báo",
+      "contentFile": "baseline.mdx",
+      "checklist": [
+        {
+          "id": "baseline",
+          "label": "Đã ghi baseline, ngưỡng và cỡ mẫu tối thiểu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-signal",
+      "type": "decision",
+      "label": "Chọn nguồn bằng chứng chất lượng",
+      "contentFile": "choose-signal.mdx",
+      "options": [
+        {
+          "id": "fixtures",
+          "label": "Kiểm tra tự động bằng fixture"
+        },
+        {
+          "id": "review",
+          "label": "Review mẫu được phép"
+        }
+      ]
+    },
+    {
+      "id": "fixture-probes",
+      "type": "action",
+      "label": "Thiết lập phép thử định kỳ trong phạm vi an toàn",
+      "contentFile": "fixture-probes.mdx",
+      "checklist": [
+        {
+          "id": "schedule",
+          "label": "Đã ghi fixture, tần suất dự kiến và giới hạn tải, chi phí",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review-samples",
+      "type": "action",
+      "label": "Thiết kế lấy mẫu và rubric review",
+      "contentFile": "review-samples.mdx",
+      "checklist": [
+        {
+          "id": "permission",
+          "label": "Đã xác nhận điều kiện xử lý mẫu trước khi thu hoặc đánh dấu chưa được phép",
+          "required": true
+        },
+        {
+          "id": "rubric",
+          "label": "Đã chốt rubric và cách lấy mẫu có ghi hạn chế",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rehearse",
+      "type": "checkpoint",
+      "label": "Diễn tập luồng cảnh báo và phục hồi",
+      "contentFile": "rehearse.mdx",
+      "checklist": [
+        {
+          "id": "alert",
+          "label": "Đã thử giả lập vượt ngưỡng, dưới ngưỡng và thiếu dữ liệu",
+          "required": true
+        },
+        {
+          "id": "response",
+          "label": "Đã diễn tập luồng xác minh, quyết định và ghi nhận sự cố",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "runbook",
+      "type": "action",
+      "label": "Bàn giao runbook theo dõi",
+      "contentFile": "runbook.mdx",
+      "checklist": [
+        {
+          "id": "handoff",
+          "label": "Đã ghi người xử lý, điều kiện chặn và cách đánh giá lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-signals"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-signals",
+      "target": "baseline"
+    },
+    {
+      "id": "edge-3",
+      "source": "baseline",
+      "target": "choose-signal"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-signal",
+      "target": "fixture-probes",
+      "option": "fixtures"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-signal",
+      "target": "review-samples",
+      "option": "review"
+    },
+    {
+      "id": "edge-6",
+      "source": "fixture-probes",
+      "target": "rehearse"
+    },
+    {
+      "id": "edge-7",
+      "source": "review-samples",
+      "target": "rehearse"
+    },
+    {
+      "id": "edge-8",
+      "source": "rehearse",
+      "target": "runbook"
+    },
+    {
+      "id": "edge-9",
+      "source": "runbook",
+      "target": "end"
+    }
+  ]
+}

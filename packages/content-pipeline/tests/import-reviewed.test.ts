@@ -54,7 +54,7 @@ afterEach(() => {
 
 function unchanged(root: string, manifest: string) {
   expect(JSON.parse(readFileSync(manifest, "utf8"))).toEqual(release);
-  expect(loadRelease(join(root, "content-release")).workflows).toHaveLength(9);
+  expect(loadRelease(join(root, "content-release")).workflows).toHaveLength(30);
   expect(existsSync(join(root, ".reviewed-content-backup"))).toBe(false);
 }
 
@@ -72,10 +72,10 @@ it("ignores ambient Git repository context and imports the reviewed object", () 
   vi.stubEnv("GIT_DIR", join(root, "nonexistent-repo"));
   vi.stubEnv("GIT_WORK_TREE", root);
   vi.stubEnv("GIT_OBJECT_DIRECTORY", join(root, "nonexistent-objects"));
-  expect(importReviewedContent(root, source, revision)).toBe(9);
+  expect(importReviewedContent(root, source, revision)).toBe(30);
   const pin = JSON.parse(readFileSync(manifest, "utf8"));
   expect(pin).toEqual({ ...release, sourceRevision: revision });
-  expect(loadRelease(join(root, "content-release"), pin).workflows).toHaveLength(9);
+  expect(loadRelease(join(root, "content-release"), pin).workflows).toHaveLength(30);
   expect(existsSync(join(root, ".reviewed-content-lock"))).toBe(false);
 });
 
@@ -120,7 +120,7 @@ it("cannot replace the reviewed commit with local replacement refs", () => {
   git(source, "commit", "-qm", "bad replacement");
   const replacement = git(source, "rev-parse", "HEAD");
   git(source, "replace", revision, replacement);
-  expect(importReviewedContent(root, source, revision)).toBe(9);
+  expect(importReviewedContent(root, source, revision)).toBe(30);
   expect(JSON.parse(readFileSync(manifest, "utf8"))).toEqual({ ...release, sourceRevision: revision });
 });
 

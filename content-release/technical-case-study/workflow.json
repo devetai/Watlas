@@ -1,0 +1,160 @@
+{
+  "id": "technical-case-study",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết case study kỹ thuật có bằng chứng",
+  "summary": "Tổng hợp một vấn đề, lựa chọn kỹ thuật, kết quả và bài học thành case study minh bạch về dữ liệu, giới hạn và quyền chia sẻ.",
+  "domain": "content-creation",
+  "estimatedMinutes": 70,
+  "aliases": [
+    "technical case study",
+    "case study kỹ thuật",
+    "bài học dự án",
+    "engineering retrospective",
+    "before after"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "question",
+      "type": "action",
+      "label": "Xác định câu hỏi và mốc so sánh",
+      "contentFile": "question.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Có câu hỏi, trạng thái trước/sau và phạm vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "comparability",
+      "type": "decision",
+      "label": "Có bằng chứng định lượng so sánh được không?",
+      "contentFile": "comparability.mdx",
+      "options": [
+        {
+          "id": "quantitative",
+          "label": "Có, cùng điều kiện và phép đo rõ"
+        },
+        {
+          "id": "qualitative",
+          "label": "Không, chỉ có quan sát định tính"
+        }
+      ]
+    },
+    {
+      "id": "metric-report",
+      "type": "action",
+      "label": "Ghi phép đo và bảng so sánh",
+      "contentFile": "metric-report.mdx",
+      "checklist": [
+        {
+          "id": "measure",
+          "label": "Số đo có đơn vị, mẫu, điều kiện và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "observation-report",
+      "type": "action",
+      "label": "Ghi quan sát và bài học định tính",
+      "contentFile": "observation-report.mdx",
+      "checklist": [
+        {
+          "id": "observations",
+          "label": "Quan sát cụ thể, không suy diễn thành mức cải thiện định lượng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "narrative",
+      "type": "action",
+      "label": "Viết bản case study theo quyết định",
+      "contentFile": "narrative.mdx",
+      "checklist": [
+        {
+          "id": "narrative",
+          "label": "Có vấn đề, phương án, kết quả, hạn chế và khả năng áp dụng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "claims-review",
+      "type": "checkpoint",
+      "label": "Kiểm tra bằng chứng và quyền công bố",
+      "contentFile": "claims-review.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Đã đối chiếu từng tuyên bố quan trọng với sổ bằng chứng",
+          "required": true
+        },
+        {
+          "id": "permission",
+          "label": "Đã loại hoặc được phép chia sẻ chi tiết dự án và tài sản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "question"
+    },
+    {
+      "id": "edge-2",
+      "source": "question",
+      "target": "comparability"
+    },
+    {
+      "id": "edge-3",
+      "source": "comparability",
+      "target": "metric-report",
+      "option": "quantitative"
+    },
+    {
+      "id": "edge-4",
+      "source": "comparability",
+      "target": "observation-report",
+      "option": "qualitative"
+    },
+    {
+      "id": "edge-5",
+      "source": "metric-report",
+      "target": "narrative"
+    },
+    {
+      "id": "edge-6",
+      "source": "observation-report",
+      "target": "narrative"
+    },
+    {
+      "id": "edge-7",
+      "source": "narrative",
+      "target": "claims-review"
+    },
+    {
+      "id": "edge-8",
+      "source": "claims-review",
+      "target": "end"
+    }
+  ]
+}

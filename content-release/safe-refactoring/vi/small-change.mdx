@@ -1,0 +1,9 @@
+## Thay đổi từng điểm có thể kiểm tra
+
+Với logic lặp, tách hàm dùng chung có input/output rõ. Với hàm nhiều trách nhiệm, tách phần tính toán khỏi đọc/ghi thay vì thay toàn bộ kiến trúc.
+
+Giữ chữ ký, kiểu lỗi, điều kiện null và thứ tự side effect theo contract. Không đồng thời đổi thư viện, sửa bug nghiệp vụ hoặc đổi format hàng loạt. Chạy test sau mỗi thay đổi nhỏ để xác định chính xác commit gây lỗi.
+
+<ExpectedOutput>
+Diff giới hạn trong mục tiêu, danh sách lời gọi được chỉnh và kết quả test từng bước.
+</ExpectedOutput>

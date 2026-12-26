@@ -1,0 +1,164 @@
+{
+  "id": "ai-context-budget",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết kế ngân sách ngữ cảnh cho AI",
+  "summary": "Phân bổ dung lượng ngữ cảnh giữa chỉ dẫn, dữ liệu, lịch sử và đầu ra; đo lỗi mất thông tin khi giảm ngữ cảnh.",
+  "domain": "ai",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "context window",
+    "token budget",
+    "context management",
+    "context compaction"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "budget",
+      "type": "action",
+      "label": "Tính ngân sách cho toàn bộ lượt gọi",
+      "contentFile": "budget.mdx",
+      "checklist": [
+        {
+          "id": "budget",
+          "label": "Đã ghi giới hạn áp dụng, phần giữ lại cho đầu ra và dự phòng",
+          "required": true
+        },
+        {
+          "id": "critical",
+          "label": "Đã đánh dấu dữ liệu bắt buộc không được cắt tùy ý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-overflow",
+      "type": "decision",
+      "label": "Xác định nguồn vượt ngân sách",
+      "contentFile": "measure-overflow.mdx",
+      "options": [
+        {
+          "id": "documents",
+          "label": "Lọc tài liệu theo truy vấn"
+        },
+        {
+          "id": "history",
+          "label": "Rút gọn lịch sử hội thoại"
+        }
+      ]
+    },
+    {
+      "id": "select-documents",
+      "type": "action",
+      "label": "Chọn và đóng gói đoạn nguồn",
+      "contentFile": "select-documents.mdx",
+      "checklist": [
+        {
+          "id": "source-ids",
+          "label": "Đã giữ ID nguồn và kiểm tra đoạn ngoại lệ không bị cắt mất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "summarize-history",
+      "type": "action",
+      "label": "Rút gọn lịch sử thành trạng thái có cấu trúc",
+      "contentFile": "summarize-history.mdx",
+      "checklist": [
+        {
+          "id": "state",
+          "label": "Đã tách quyết định xác nhận khỏi đề xuất và giữ tham chiếu nguồn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "checkpoint",
+      "label": "Đo dung lượng và kiểm tra mất thông tin",
+      "contentFile": "verify.mdx",
+      "checklist": [
+        {
+          "id": "measurement",
+          "label": "Đã ghi token và kết quả theo từng mẫu",
+          "required": true
+        },
+        {
+          "id": "fallback",
+          "label": "Đã thử ca vượt ngân sách và giữ nguyên quy tắc bảo toàn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "type": "action",
+      "label": "Ghi cấu hình ngữ cảnh và điều kiện thay đổi",
+      "contentFile": "record.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu cấu hình, lỗi còn lại và mốc đánh giá lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "budget"
+    },
+    {
+      "id": "edge-2",
+      "source": "budget",
+      "target": "measure-overflow"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-overflow",
+      "target": "select-documents",
+      "option": "documents"
+    },
+    {
+      "id": "edge-4",
+      "source": "measure-overflow",
+      "target": "summarize-history",
+      "option": "history"
+    },
+    {
+      "id": "edge-5",
+      "source": "select-documents",
+      "target": "verify"
+    },
+    {
+      "id": "edge-6",
+      "source": "summarize-history",
+      "target": "verify"
+    },
+    {
+      "id": "edge-7",
+      "source": "verify",
+      "target": "record"
+    },
+    {
+      "id": "edge-8",
+      "source": "record",
+      "target": "end"
+    }
+  ]
+}

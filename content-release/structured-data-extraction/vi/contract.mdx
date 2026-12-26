@@ -1,0 +1,14 @@
+## Đầu ra cần có ý nghĩa, không chỉ đúng JSON
+
+Ví dụ trích xuất lịch demo từ ghi chú tổng hợp: tên buổi, ngày giờ theo nguồn, trạng thái xác nhận và đoạn trích bằng chứng. Nếu ghi chú nói “tuần sau” nhưng thiếu ngày tham chiếu, không tự tạo ngày.
+
+- Phân biệt bắt buộc có trường với bắt buộc có giá trị. Cho phép giá trị null khi dữ kiện thiếu.
+- Định nghĩa kiểu, tập giá trị, độ dài, trường thừa và quy tắc giữa các trường.
+- Quy định trích đoạn bằng chứng nguyên văn và trạng thái chưa xác định; tránh dùng điểm tự tin của mô hình để thay thế xác minh.
+- Tạo bảng ví dụ hợp lệ, thiếu trường và thông tin mâu thuẫn từ dữ liệu tổng hợp.
+
+<ExpectedOutput>
+
+Schema cùng quy tắc nghiệp vụ, mapping bằng chứng và tập ví dụ mong đợi.
+
+</ExpectedOutput>

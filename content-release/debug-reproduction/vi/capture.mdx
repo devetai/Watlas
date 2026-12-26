@@ -1,0 +1,11 @@
+## Đóng băng bối cảnh lỗi
+
+- Ghi commit hoặc phiên bản, cấu hình liên quan, điều kiện trước khi lỗi và hành vi thực tế so với mong muốn.
+- Tạo bộ dữ liệu giả lập tối thiểu; che token, thông tin khách hàng, nội dung request nhạy cảm. Dùng log giới hạn phạm vi, không ghi toàn bộ môi trường.
+- Thử lại cùng chuỗi thao tác trong môi trường cô lập và ghi số lần lỗi trên số lần thử.
+
+Ví dụ: khi giỏ hàng thử có 2 sản phẩm cùng mã, tổng số lượng hiển thị 1 thay vì 2. Ghi kết quả từng lần, không chỉ ảnh chụp cuối cùng.
+
+<ExpectedOutput>
+Phiếu lỗi có bước tái hiện, expected/actual, phiên bản, tần suất và dữ liệu thử đã lọc.
+</ExpectedOutput>

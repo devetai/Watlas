@@ -28,10 +28,19 @@ function runPaths(workflow: Workflow, state = start(workflow)): Session[] {
   return runPaths(workflow,transition(workflow,state,{type:"complete",nodeId:node.id}));
 }
 
+function expectedPaths(workflow: Workflow, nodeId = workflow.entryNode): number {
+  const edges = workflow.edges.filter(edge => edge.source === nodeId);
+  return edges.length ? edges.reduce((count, edge) => count + expectedPaths(workflow, edge.target), 0) : 1;
+}
+
 const entries = readEntries();
 describe("reviewed release workflow paths", () => {
+  it("contains the complete reviewed corpus", () => expect(entries).toHaveLength(30));
   it.each(entries.map(entry => [entry.definition.id,entry.definition] as const))("%s completes every decision path with canonical restore", (_id,workflow) => {
-    expect(runPaths(workflow)).toHaveLength(workflow.nodes.some(node => node.type === "decision") ? 2 : 1);
+    const paths = runPaths(workflow);
+    expect(paths).toHaveLength(expectedPaths(workflow));
+    const reached = new Set([workflow.entryNode, ...paths.flatMap(state => [...state.completedNodeIds, state.activeNodeId])]);
+    expect(reached).toEqual(new Set(workflow.nodes.map(node => node.id)));
   });
   it.each(["technical-blog","ai-assisted-development"])("preserves legacy %s stored sessions", id => {
     const old = JSON.parse(readFileSync(new URL(`../../../../experiments/phase-0/fixtures/${id}/workflow.json`,import.meta.url),"utf8")) as Workflow;

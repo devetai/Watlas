@@ -1,0 +1,9 @@
+## So sánh ngữ cảnh gốc với ngữ cảnh đã tối ưu
+
+Chọn mẫu còn nằm trong giới hạn để chạy cả hai cách. Dùng câu hỏi bình thường, câu hỏi cần một ngoại lệ, chuỗi đổi quyết định và câu hỏi không đủ bằng chứng.
+
+- Đo số token thực tế của cả request và đầu ra; ghi số ca vượt giới hạn.
+- Đối chiếu câu trả lời với nguồn, không chỉ so hai câu trả lời có giống nhau hay không.
+- Kiểm tra giới hạn đầu ra, phần cần bảo toàn và trạng thái báo thiếu thay vì âm thầm cắt.
+
+Đặt hành vi rõ khi vẫn quá ngân sách: yêu cầu đầu vào hẹp hơn, chia tác vụ có kiểm chứng hoặc từ chối lượt gọi; không bỏ chỉ dẫn bảo vệ dữ liệu.

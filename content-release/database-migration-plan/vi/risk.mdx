@@ -1,0 +1,6 @@
+## Đánh giá ảnh hưởng lên ứng dụng cũ
+
+- **Bổ sung tương thích:** thêm thành phần mà phiên bản ứng dụng cũ vẫn đọc/ghi đúng theo test và chưa cần chuyển đổi dữ liệu.
+- **Đổi hợp đồng hoặc dữ liệu:** đổi kiểu/ý nghĩa, đổi tên, xóa cột, thêm ràng buộc dữ liệu hiện tại chưa thỏa hoặc cần backfill; cũng chọn nếu không rõ công cụ migration thực thi ra sao.
+
+Thao tác bổ sung vẫn có thể khóa bảng hoặc tiêu tốn tài nguyên. Không suy ra chi phí từ tên thao tác; cần đo trong môi trường thử có quy mô phù hợp.
