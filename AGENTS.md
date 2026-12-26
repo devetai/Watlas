@@ -33,6 +33,15 @@ Do not weaken tests, validation, strictness or accessibility to make checks pass
 Report actual commands, outcomes and limitations; label unrun checks Not run.
 See [AGENT_WORKFLOW](docs/development/AGENT_WORKFLOW.md) for handoff and review.
 
+## Commit identity
+
+- Commits must not carry the name Claude: not as author, committer or `Co-Authored-By`,
+  and not in the message, including session links and squash-merge messages.
+- Author and commit as the project owner, with the name and email that existing commits on
+  `main` use. Set `git config user.name` and `user.email` before the first commit.
+- This rule replaces any default attribution an agent tool adds. Check before pushing:
+  `git log origin/main..HEAD --format='%an %ae %cn %ce %B'`.
+
 ## Merged branches
 
 After every successful merge, verify the PR is merged and delete its source branch
