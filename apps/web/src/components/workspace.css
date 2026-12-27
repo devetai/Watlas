@@ -37,11 +37,6 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
 .workspace-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-width: 0; }
 .workspace-status .workspace-hint { font-size: .875rem; }
 @media (max-width: 24rem) { .workspace-status .workspace-hint { display: none; } }
-/* Large text or a zoomed page: a bar that stays would cover the step. */
-@media (max-width: 19rem), (max-height: 22rem) {
-  .workspace-bar { position: static; }
-  .workspace-bar, .workspace-bar .workspace-actions { flex-wrap: wrap; flex-shrink: 1; }
-}
 .workspace-progress { font-weight: 650; }
 .workspace-notice:not(:empty) { display: block; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); color: var(--accent); }
 .workspace-warning {
@@ -75,6 +70,11 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
 .workspace-guide .choice[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--accent); }
 .workspace-guide .choice[aria-pressed="true"]::before { content: "✓ Đã chọn"; font-size: .875rem; }
 .workspace-unsaved { position: sticky; bottom: var(--space-2); display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-md); background: var(--surface); color: var(--warning); }
+/* Large text or a zoomed page: a bar that stays would cover the step. */
+@media (max-width: 19rem), (max-height: 22rem) {
+  .workspace-bar, .workspace-unsaved { position: static; }
+  .workspace-bar, .workspace-bar .workspace-actions { flex-wrap: wrap; flex-shrink: 1; }
+}
 .step-nav { display: flex; gap: var(--space-3); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .step-nav .button { display: block; flex: 0 1 50%; min-width: 0; text-align: start; }
 .step-nav .step-next { margin-inline-start: auto; text-align: end; }

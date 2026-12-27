@@ -7,15 +7,19 @@ import { storedProgressIds } from "../lib/progress";
 const failure = (error: unknown) => error instanceof BackupError ? error.message : "Không thể truy cập bộ nhớ trình duyệt. Chưa có gì thay đổi.";
 
 /** Saving to a file and reading it back. Nothing leaves the browser. */
-export default function BackupPanel({ workflows, unusable, result, onImported, children }: {
-  workflows: readonly DashboardWorkflow[]; /** Stored progress that the current library cannot use. */
-  unusable: number;
-  /** Outcome of an action offered in children. */
-  result?: string;
-  onImported: () => void; children?: ReactNode;
+export default function BackupPanel({ workflows, unusable, unchecked, message, setMessage, onImported, children }: {
+  workflows: readonly DashboardWorkflow[];
+  /** Stored progress that the current library cannot use. */
+  unusable: readonly string[];
+  /** Stored progress whose workflow data has not loaded. */
+  unchecked: number;
+  /** Outcome of the latest action here or in children. */
+  message: string;
+  setMessage: (message: string) => void;
+  onImported: () => void;
+  children?: ReactNode;
 }) {
   const [plan, setPlan] = useState<ImportPlan | null>(null);
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -30,7 +34,8 @@ export default function BackupPanel({ workflows, unusable, result, onImported, c
       link.download = `watlas-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-      setMessage(`Đã tạo tệp với ${backup.sessions} tiến độ và ${backup.bookmarks} workflow đã lưu.${backup.skipped ? ` ${backup.skipped} mục bị hỏng không đưa vào được.` : ""}${unusable ? ` Có ${unusable} tiến độ không khớp với workflow hiện tại; tệp vẫn giữ nhưng có thể không nhập lại được.` : ""}`);
+      const outdated = unusable.filter(id => backup.ids.includes(id)).length;
+      setMessage(`Đã tạo tệp với ${backup.sessions} tiến độ và ${backup.bookmarks} workflow đã lưu.${backup.skipped ? ` ${backup.skipped} mục bị hỏng không đưa vào được.` : ""}${outdated ? ` Có ${outdated} tiến độ không khớp với workflow hiện tại; tệp vẫn giữ nhưng có thể không nhập lại được.` : ""}${unchecked ? ` Chưa kiểm tra được ${unchecked} tiến độ vì dữ liệu workflow chưa tải được.` : ""}`);
     } catch (error) {
       setMessage(failure(error));
     }
@@ -48,7 +53,7 @@ export default function BackupPanel({ workflows, unusable, result, onImported, c
       if (chosen.size > 20_000_000) throw new BackupError("Tệp quá lớn để là bản sao lưu của Watlas.");
       const next = await planImport(await chosen.text(), new Set(titles.keys()), localStorage, id => dataClient.execution(id));
       const unusable = next.rejected + next.unknown;
-      if (next.added.length + next.conflicts.length + next.newBookmarks) {
+      if (next.added.length + next.conflicts.length + next.bookmarks.length) {
         setPlan(next);
         setMessage("");
         requestAnimationFrame(() => review.current?.focus());
@@ -74,7 +79,7 @@ export default function BackupPanel({ workflows, unusable, result, onImported, c
       applyImport(plan, replace, localStorage);
       const count = plan.added.length + (replace ? plan.conflicts.length : 0);
       onImported();
-      finish(`Đã nhập ${count} tiến độ và ${plan.newBookmarks} workflow đã lưu.`);
+      finish(`Đã nhập ${count} tiến độ và ${plan.bookmarks.length} workflow đã lưu.`);
     } catch (error) {
       finish(failure(error));
     }
@@ -89,18 +94,18 @@ export default function BackupPanel({ workflows, unusable, result, onImported, c
         <button type="button" className="button" disabled={busy} onClick={() => file.current?.click()}>Nhập từ tệp</button>
         <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Chọn tệp sao lưu" onChange={choose} />
       </div>
-      <output>{message || result}</output>
+      <output>{message}</output>
       {plan && <div className="backup-plan">
         <h3 ref={review} tabIndex={-1}>Kiểm tra trước khi nhập</h3>
         <ul>
           {plan.added.length > 0 && <li>{plan.added.length} tiến độ mới</li>}
-          {plan.newBookmarks > 0 && <li>{plan.newBookmarks} workflow đã lưu mới</li>}
+          {plan.bookmarks.length > 0 && <li>{plan.bookmarks.length} workflow đã lưu mới</li>}
           {plan.unchanged > 0 && <li>{plan.unchanged} tiến độ đã giống nhau</li>}
           {plan.conflicts.length > 0 && <li>{plan.conflicts.length} tiến độ khác với bản trên trình duyệt này: {plan.conflicts.map(({ id }) => titles.get(id)).join("; ")}</li>}
           {plan.rejected + plan.unknown > 0 && <li>{plan.rejected + plan.unknown} mục không dùng được với thư viện hiện tại, sẽ bị bỏ qua</li>}
         </ul>
         <div className="saved-actions">
-          {plan.added.length + plan.newBookmarks > 0 && <button type="button" className="button primary" onClick={() => run(false)}>{plan.conflicts.length ? "Chỉ nhập phần mới" : "Nhập"}</button>}
+          {plan.added.length + plan.bookmarks.length > 0 && <button type="button" className="button primary" onClick={() => run(false)}>{plan.conflicts.length ? "Chỉ nhập phần mới" : "Nhập"}</button>}
           {plan.conflicts.length > 0 && <button type="button" className="button" onClick={() => run(true)}>Nhập và thay bản hiện có</button>}
           <button type="button" className="button quiet" onClick={() => finish("Chưa có gì được nhập.")}>Hủy</button>
         </div>

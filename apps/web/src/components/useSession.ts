@@ -7,6 +7,7 @@ const blocked = "Trình duyệt không cho phép lưu tiến độ. Bạn vẫn 
 const updated = "Tiến độ vừa thay đổi ở tab khác. Đây là bản mới nhất.";
 const conflict = "Tiến độ đã thay đổi ở tab khác nên thao tác vừa rồi chưa được áp dụng. Đây là bản mới nhất; hãy thực hiện lại nếu cần.";
 const otherCopy = "Tab khác đã lưu tiến độ khác, còn phần làm ở tab này chưa được lưu. Hãy chọn bản muốn giữ.";
+const deletedCopy = "Tiến độ đã bị xóa ở tab khác, còn phần làm ở tab này chưa được lưu. Hãy chọn giữ lại hay bỏ.";
 const kept = "Đã lưu tiến độ.";
 
 type State = {
@@ -19,8 +20,13 @@ type State = {
   /** The session on screen is newer than what is stored. */
   unsaved: boolean;
   /** Unsaved here while another tab stored something else: the reader has to choose. */
-  diverged: boolean;
+  diverged: false | "changed" | "deleted";
 };
+
+/** What to tell a reader whose unsaved work meets another stored state. */
+const conflicting = (raw: string | null) => raw === null
+  ? { warning: deletedCopy, diverged: "deleted" as const }
+  : { warning: otherCopy, diverged: "changed" as const };
 
 /** One workflow's session. Storage is shared by every open tab and by pages the
  * browser keeps for Back, so it is compared with what this page last saw before
@@ -52,10 +58,12 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
     loadLatest.current(null);
     function sync() {
       if (memoryOnly.current) return;
-      try { if (readRawProgress(workflow.id, localStorage) === seen.current) return; } catch { return; }
+      let raw: string | null;
+      try { raw = readRawProgress(workflow.id, localStorage); } catch { return; }
+      if (raw === seen.current) return;
       // Unsaved work on this page is not thrown away for another tab's copy.
       if (unsaved.current) {
-        setState(previous => ({ ...previous, warning: otherCopy, diverged: true }));
+        setState(previous => ({ ...previous, ...conflicting(raw) }));
         return;
       }
       loadLatest.current(updated);
@@ -80,14 +88,19 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
 
   /** False when newer progress from another tab was loaded instead. */
   function save(session: Session, notice: string | null = null): boolean {
-    const show = (warning: string | null, failed: boolean) => {
+    const show = (warning: string | null, failed: boolean, diverged: State["diverged"] = false) => {
       unsaved.current = failed;
-      setState({ session, requiresReset: false, warning, notice: failed ? null : notice, unsaved: failed, diverged: warning === otherCopy });
+      setState({ session, requiresReset: false, warning, notice: failed ? null : notice, unsaved: failed, diverged });
     };
     if (memoryOnly.current) { show(blocked, true); return true; }
     try {
-      if (readRawProgress(workflow.id, localStorage) !== seen.current) {
-        if (unsaved.current) { show(otherCopy, true); return true; }
+      const raw = readRawProgress(workflow.id, localStorage);
+      if (raw !== seen.current) {
+        if (unsaved.current) {
+          const { warning, diverged } = conflicting(raw);
+          show(warning, true, diverged);
+          return true;
+        }
         load(conflict);
         return false;
       }
@@ -110,12 +123,19 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
     save(session, notice);
   }
 
+  /** True when nothing is left unsaved. */
+  function settle(write: (session: Session, notice: string) => unknown) {
+    if (state.session) write(state.session, kept);
+    if (unsaved.current) setState(previous => ({ ...previous, warning: `Vẫn chưa lưu được. ${previous.warning ?? ""}` }));
+    return !unsaved.current;
+  }
+
   return {
     ...state, save,
     canRetry: state.unsaved && !memoryOnly.current,
-    retry: () => { if (state.session) save(state.session, kept); },
-    keepMine: () => { if (state.session) overwrite(state.session, kept); },
-    useStored: () => load(null),
+    retry: () => settle(save),
+    keepMine: () => settle(overwrite),
+    useStored: () => { load(null); return true; },
     begin: () => (state.diverged ? overwrite : save)(start(workflow)),
   };
 }

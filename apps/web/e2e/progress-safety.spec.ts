@@ -116,6 +116,11 @@ test("a failed save says so next to the work and can be retried", async ({ page 
   await expect(retry).toBeInViewport();
   await expect(page.getByText(/phần chưa lưu sẽ mất/)).toBeInViewport();
   expect(await stored(page)).toBe(before);
+  // Failing again is said, and the button stays under the reader's hands.
+  await retry.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Vẫn chưa lưu được/)).toBeVisible();
+  await expect(retry).toBeFocused();
   await page.evaluate(() => Reflect.set(window, "__full", false));
   await retry.click();
   await expect(retry).toHaveCount(0);
@@ -230,6 +235,9 @@ test("progress is called obsolete only if the current library agrees", async ({ 
   await page.reload();
   const remove = page.getByRole("button", { name: "Xóa tiến độ cũ" });
   const old = () => stored(page, "watlas:session:v1:retired-workflow");
+  // An earlier message must not hide the ones below.
+  await page.getByRole("button", { name: "Tải tệp sao lưu" }).click();
+  await expect(page.getByText(/Đã tạo tệp với 1 tiến độ.*Có 1 tiến độ không khớp/)).toBeVisible();
   // The library has it after all: this page is older than the site.
   await page.route("**/vi/data/execution/retired-workflow.json", route => route.fulfill({ json: {} }));
   page.on("dialog", dialog => { expect(dialog.message()).toContain("retired-workflow"); void dialog.accept(); });
@@ -245,4 +253,22 @@ test("progress is called obsolete only if the current library agrees", async ({ 
   await remove.click();
   await expect(page.getByRole("heading", { name: "Dữ liệu của bạn" })).toBeFocused();
   expect(await old()).toBeNull();
+});
+
+test("progress deleted in another tab is not described as a stored copy", async ({ context }) => {
+  const [first, second] = [await context.newPage(), await context.newPage()];
+  await limitStorage(first);
+  await first.goto(blog);
+  await begin(first).click();
+  await first.evaluate(() => Reflect.set(window, "__full", true));
+  await outline(first).check();
+  await second.goto(my);
+  second.once("dialog", dialog => dialog.accept());
+  await second.getByRole("button", { name: `Xóa tiến độ: ${blogTitle}` }).click();
+  await expect(first.getByText(/Tiến độ đã bị xóa ở tab khác/)).toBeVisible();
+  await expect(first.getByRole("button", { name: "Dùng bản đã lưu" })).toHaveCount(0);
+  await first.evaluate(() => Reflect.set(window, "__full", false));
+  await first.getByRole("button", { name: "Giữ bản ở tab này" }).click();
+  await expect(first.getByText("Đã lưu tiến độ.")).toBeVisible();
+  expect(JSON.parse((await stored(first)) ?? "{}").checklist["outline.outline"]).toBe(true);
 });

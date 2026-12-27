@@ -233,8 +233,17 @@ test("a map enlarged by double tap on a phone can be moved", async ({ page }) =>
   await page.mouse.move(box.x + 60, box.y + 80, { steps: 5 });
   await page.mouse.up();
   expect(await view.getAttribute("style")).not.toBe(before);
-  await page.getByRole("button", { name: "Vừa khung" }).last().click();
+  // Zooming out from there ends in the whole map, not in an empty frame that cannot be moved.
+  const smaller = page.locator(".watlas-diagram").getByRole("button", { name: /Thu nhỏ/ });
+  for (let i = 0; i < 4; i++) { await smaller.click(); await page.waitForTimeout(100); }
   await expect(canvas).toHaveClass(/still/);
+  await expect.poll(() => canvas.evaluate(e => {
+    const frame = e.getBoundingClientRect();
+    return [...e.querySelectorAll(".react-flow__node")].every(node => {
+      const r = node.getBoundingClientRect();
+      return r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1 && r.left >= frame.left - 1 && r.right <= frame.right + 1;
+    });
+  })).toBe(true);
 });
 
 test("typing in the search field survives links within the page, and reload keeps the reading position", async ({ page }) => {
@@ -264,16 +273,30 @@ for (const width of [320, 390]) {
     await session.send("Page.enable");
     await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
     await page.setViewportSize({ width, height: 640 });
+    await page.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (Reflect.get(window, "__full")) throw new DOMException("full", "QuotaExceededError");
+        set.call(this, key, value);
+      };
+    });
     await page.goto("/vi/workflows/technical-blog/");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
     await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
     const box = page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
     await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
-    await box.focus();
-    expect(await box.evaluate(e => {
+    const uncovered = () => box.evaluate(e => {
       const r = e.getBoundingClientRect();
       return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e;
-    })).toBe(true);
+    });
+    await box.focus();
+    expect(await uncovered()).toBe(true);
+    await page.evaluate(() => Reflect.set(window, "__full", true));
+    await box.check();
+    await expect(page.getByRole("button", { name: "Thử lưu lại" })).toBeVisible();
+    await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
+    await box.focus();
+    expect(await uncovered()).toBe(true);
     const bar = page.locator(".workspace-bar");
     expect(await bar.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

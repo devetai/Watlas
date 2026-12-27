@@ -112,8 +112,8 @@ export default function Workspace({ data, outputs = [], next }: Props) {
   }
 
   /** The buttons that settle unsaved work disappear with the problem. */
-  function settle(action: () => void) {
-    action();
+  function settle(action: () => boolean) {
+    if (!action()) return;
     setView(null);
     focusGuide();
   }
@@ -297,10 +297,10 @@ export default function Workspace({ data, outputs = [], next }: Props) {
             {canRetry && !diverged && <button type="button" className="button" onClick={() => settle(retry)}>Thử lưu lại</button>}
             {diverged && <div className="completion-links">
               <button type="button" className="button" onClick={() => {
-                if (window.confirm("Bỏ phần làm ở tab này và mở bản đã lưu?")) settle(useStored);
-              }}>Dùng bản đã lưu</button>
+                if (window.confirm(diverged === "deleted" ? "Bỏ phần làm ở tab này?" : "Bỏ phần làm ở tab này và mở bản đã lưu?")) settle(useStored);
+              }}>{diverged === "deleted" ? "Bỏ và bắt đầu lại" : "Dùng bản đã lưu"}</button>
               <button type="button" className="button" onClick={() => {
-                if (window.confirm("Thay bản đã lưu bằng tiến độ của tab này?")) settle(keepMine);
+                if (diverged === "deleted" || window.confirm("Thay bản đã lưu bằng tiến độ của tab này?")) settle(keepMine);
               }}>Giữ bản ở tab này</button>
             </div>}
           </div>}

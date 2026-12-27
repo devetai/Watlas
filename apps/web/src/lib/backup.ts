@@ -31,7 +31,7 @@ export function createBackup(ids: readonly string[], store: Pick<Store, "getItem
   if (bookmarks.status !== "ready") skipped++;
   return {
     text: JSON.stringify({ format, version, exportedAt: now.toISOString(), bookmarks: bookmarks.ids, recent: readRecent(store), sessions }),
-    sessions: Object.keys(sessions).length, bookmarks: bookmarks.ids.length, skipped,
+    ids: Object.keys(sessions), sessions: Object.keys(sessions).length, bookmarks: bookmarks.ids.length, skipped,
   };
 }
 
@@ -46,10 +46,9 @@ export type ImportPlan = {
   rejected: number;
   /** Not in this library. */
   unknown: number;
-  /** Saved workflows of the file that this library has. */
+  /** Saved workflows of the file that this library has and this browser did not. */
   bookmarks: string[];
   recent: string[];
-  newBookmarks: number;
 };
 
 /** Reads and checks a file. Nothing is written, whatever the file holds. */
@@ -64,12 +63,12 @@ export async function planImport(text: string, known: ReadonlySet<string>, store
       !bookmarks.every(id => typeof id === "string" && validId(id))) throw new BackupError("Bản sao lưu bị hỏng.");
   const saved = readBookmarks(store);
   if (saved.status !== "ready") throw new BackupError("Danh sách đã lưu trên trình duyệt đang lỗi. Hãy đặt lại danh sách trước khi nhập.");
-  const plan: ImportPlan = { added: [], conflicts: [], unchanged: 0, rejected: 0, unknown: 0, bookmarks: [], recent: cleanRecent(data.recent), newBookmarks: 0 };
+  const plan: ImportPlan = { added: [], conflicts: [], unchanged: 0, rejected: 0, unknown: 0, bookmarks: [], recent: cleanRecent(data.recent) };
   const wantedBookmarks = [...new Set(bookmarks as string[])];
-  plan.bookmarks = wantedBookmarks.filter(id => known.has(id));
-  plan.newBookmarks = plan.bookmarks.filter(id => !saved.ids.includes(id)).length;
+  const usable = wantedBookmarks.filter(id => known.has(id));
+  plan.bookmarks = usable.filter(id => !saved.ids.includes(id));
   const wanted = Object.entries(sessions).filter(([id]) => known.has(id));
-  plan.unknown = Object.keys(sessions).length - wanted.length + wantedBookmarks.length - plan.bookmarks.length;
+  plan.unknown = Object.keys(sessions).length - wanted.length + wantedBookmarks.length - usable.length;
   const loaded = await Promise.all(wanted.map(async ([id, session]) => {
     try { return { id, session, graph: await graphs(id) }; }
     catch { throw new BackupError("Không tải được dữ liệu để kiểm tra bản sao lưu. Chưa có gì thay đổi; hãy kiểm tra kết nối rồi thử lại."); }

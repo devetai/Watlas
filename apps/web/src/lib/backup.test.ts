@@ -35,7 +35,7 @@ it("restores into an empty browser exactly what was exported", async () => {
   expect(target.data.size).toBe(0);
   applyImport(plan, false, target);
   expect(target.data).toEqual(source.data);
-  expect(await planImport(backup.text, known, target, graphs)).toMatchObject({ added: [], conflicts: [], unchanged: 1, newBookmarks: 0 });
+  expect(await planImport(backup.text, known, target, graphs)).toMatchObject({ added: [], conflicts: [], unchanged: 1, bookmarks: [] });
 });
 
 it("reports what it could not export", () => {
@@ -46,7 +46,7 @@ it("keeps different progress unless the reader chooses to replace it", async () 
   const existing = { [progressKey(id)]: JSON.stringify(fresh), [bookmarksKey]: saved(["mine"]) };
   const store = memory(existing);
   const plan = await planImport(file(), known, store, graphs);
-  expect(plan).toMatchObject({ added: [], conflicts: [{ id }], newBookmarks: 1 });
+  expect(plan).toMatchObject({ added: [], conflicts: [{ id }], bookmarks: ["other"] });
   applyImport(plan, false, store);
   expect(store.getItem(progressKey(id))).toBe(existing[progressKey(id)]);
   expect(store.getItem(bookmarksKey)).toBe(saved(["mine", "other"]));
@@ -81,8 +81,8 @@ it("changes nothing when a graph is missing, another tab wrote, or storage is fu
 
 it("respects a removal made during the review and skips saved workflows it does not know", async () => {
   const store = memory({ [bookmarksKey]: saved([id]) });
-  const plan = await planImport(file({ sessions: {}, bookmarks: ["other", "zz-1", "zz-2"] }), known, store, graphs);
-  expect(plan).toMatchObject({ bookmarks: ["other"], newBookmarks: 1, unknown: 2 });
+  const plan = await planImport(file({ sessions: {}, bookmarks: [id, "other", "zz-1", "zz-2"] }), known, store, graphs);
+  expect(plan).toMatchObject({ bookmarks: ["other"], unknown: 2 });
   store.setItem(bookmarksKey, saved([]));
   applyImport(plan, false, store);
   expect(store.getItem(bookmarksKey)).toBe(saved(["other"]));
