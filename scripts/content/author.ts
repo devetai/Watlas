@@ -93,7 +93,9 @@ switch (command) {
   }
   case "links": finish(await checkLinks(), "No broken external link"); break;
   case "due": {
-    const due = dueReviews(reviews(), options.get("date") ?? today());
+    const date = options.get("date") ?? today();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new Error("--date must be YYYY-MM-DD");
+    const due = dueReviews(reviews(), date);
     console.log(due.length ? `Due for review:\n${due.join("\n")}` : "No workflow is due for review");
     break;
   }

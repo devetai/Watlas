@@ -1,5 +1,5 @@
 {
-  "sourceRevision": "3821f9cd53858cc6a7b4ab5fa7895928986652dd",
+  "sourceRevision": "37e606acb2d0f8026478d64f4c4c4ebb7b179774",
   "files": {
     "agent-or-fixed-workflow/vi/build-fixed.mdx": "b1e47e1c70b2c31fe7df8399c64e7c5c832d3c43640eb34445b5e72f56bb1526",
     "agent-or-fixed-workflow/vi/define-task.mdx": "76f57d1b6f0a0b24c3ba33ad6bee19bb106216af585633de6a57b957e30f390f",
@@ -123,7 +123,7 @@
     "ai-model-upgrade-check/workflow.json": "055e4f359a36352614f1fd79c6f04ceb1b8ec10a2fcaa0fb41e8e53d48694463",
     "ai-output-error-analysis/vi/agreement-check.mdx": "3cb1f7c7ce81b8e03ab9705ee1d521a9d65f3cbd1b263cd62602b1883f153f59",
     "ai-output-error-analysis/vi/choose-fix.mdx": "cf213285a0e864578c9003c9e42ce4ef031c6d5fbeae403367d3415660495314",
-    "ai-output-error-analysis/vi/draw-sample.mdx": "6979258602ef6191575c982124856f169f678091c106cbef46e3f2dd4467b989",
+    "ai-output-error-analysis/vi/draw-sample.mdx": "bc8e61f86aea31b3976e3788f3b2d5450534cca5e609cff78496309c708cbc76",
     "ai-output-error-analysis/vi/form-groups.mdx": "ad90cb65c40b2ac37862d7faa8c764a442a41ed04a335a72acfb67550878414d",
     "ai-output-error-analysis/vi/machine-checkable.mdx": "f736ecc17b4c8c8a25510090371f85df01ed252fc5a6fdf87f08687db32e6d74",
     "ai-output-error-analysis/vi/rank-groups.mdx": "7c5e6c5a28401e922d75e957f49164af757c619a5de42fe5e16fee1b04da8eb8",
@@ -571,7 +571,7 @@
     "prompt-improvement/vi/baseline.mdx": "fe5336e71061d61617064301153f8ef736dc4159a07c4be188eba983ebb74381",
     "prompt-improvement/vi/choose-technique.mdx": "d24b64abd04312d409811ad5c2060ea25ae0d7617085f8dc7ad48ff5dd3dfdff",
     "prompt-improvement/vi/define-objective.mdx": "15851c2c8f532a034677cd456e020a7e31eae58940d7b2b9e20fba137b855465",
-    "prompt-improvement/vi/evaluate.mdx": "a300eb9b8b60d2c09a1ad3c9d5944575a161712bd9a119b4e979eadf1252faf3",
+    "prompt-improvement/vi/evaluate.mdx": "f62fa2f8ccb47e5225d03419285e86959dbb5ed28cd90e67171f029172d33cd2",
     "prompt-improvement/vi/example-prompt.mdx": "a7793544ed211b921201d505c31c80446a5c1696f69004e3b4cf2f253e09dba4",
     "prompt-improvement/vi/record.mdx": "55f46eab3bbc94ac951c31d751940e7f1aae3be3ea097d0d64ebfa149053a7bc",
     "prompt-improvement/vi/structured-prompt.mdx": "f0885024da6db9186ee06c54d2ab568efed8bfdcb363281e316df82cc21cada5",

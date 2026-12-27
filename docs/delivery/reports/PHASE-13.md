@@ -57,13 +57,15 @@ No blocker. All findings were fixed:
 | Major | A recommended base image was no longer maintained. |
 | Minor | Link check ignored unreadable files; one review date was not compared; a practice block could run in the wrong repository; a real domain in a sample address; one term with two names; a guide named a filter wrongly; outdated scaling document. |
 
-@@FINAL@@
+A further independent check of those fixes passed with seven minor findings, all fixed: a
+pre-release instruction that skipped the random sample, one leftover term, two gaps in the
+placeholder check, an unvalidated date option and two inexact statements in this report.
 
 ## Compatibility
 
 - All 30 published IDs, graphs, options, checklist IDs, required flags and progress versions are
-  equal to those on `main`; a script compared them. Only text and the patch version changed, so
-  saved progress and bookmarks keep working.
+  equal to those on `main`; a script compared them. Only text, discovery metadata, two time
+  estimates and the patch version changed, so saved progress and bookmarks keep working.
 - Search results and order equal the frozen Phase 11 index at 100 and 300 workflows.
 - 189 distinct external links answered without an error on the release date.
 
@@ -73,12 +75,12 @@ Local, Node 24.24.0, Chromium. All exit 0.
 
 | Command | Outcome |
 | --- | --- |
-| `pnpm check` | @@CHECK@@ |
+| `pnpm check` | 584 unit and 73 browser tests, 100-tier budgets, staging and public rehearsals: PASS |
 | `pnpm scale:rehearse --browser` | 100 and 300 workflows within budget; 11 browser tests at 300: PASS |
 | `pnpm content:links` | 189 external links: PASS |
-| `pnpm build:vercel` | @@VERCEL@@ |
+| `pnpm build:vercel` | 269 files, 408 routes, `noindex`: PASS |
 | `pnpm security:audit` | No known vulnerabilities in either lockfile |
-| Branch cleanup tests, Phase 0 suite | @@OTHER@@ |
+| Branch cleanup tests, Phase 0 suite | 2 cleanup, 40 unit and 5 browser tests: PASS |
 
 Pull request CI, main CI, Vercel deployment, production smoke and branch deletion happen after
 this file is written; their evidence is recorded in the pull request.
@@ -89,7 +91,7 @@ this file is written; their evidence is recorded in the pull request.
   committed in a local copy rebuilt from the pinned snapshot, so the revision in `release.json`
   exists only there. It is handed to the owner as a private Git bundle and was not published.
 - Two workflows published before the standard keep recorded exceptions, because adding steps
-  would invalidate saved progress.
+  or checklist items would invalidate saved progress.
 - Browser tests that assumed 30 workflows, one title or an unsharded index now read their
   expectations from the pinned snapshot. No test was removed or skipped.
 - The 100 tier is almost full. The next workflow moves the library to the 300 tier.

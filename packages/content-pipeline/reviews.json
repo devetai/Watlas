@@ -116,7 +116,7 @@
   },
   "ai-output-error-analysis": {
     "batch": "ai-2",
-    "digest": "65c56de62e07eb4fe1b956f8f6326a9bd596ac215f64d03a0defb7ecba527e57",
+    "digest": "d2f7cd784de95e7d6096830b1eccde2b69bce8b9f08830041cd8d22c09699bcd",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
@@ -500,7 +500,7 @@
   },
   "prompt-improvement": {
     "batch": "legacy-ai",
-    "digest": "6fa284a7e573a79fd250bc67759a92e7cf67bb9ba5d292ec91e5ed7b4e1699f9",
+    "digest": "aba150900055d27fe7ad57b8939aa4668b508354598df0a77b35bb5561f90c35",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",

@@ -121,7 +121,7 @@ const flatten = (blocks: Block[]): Block[] => blocks.flatMap(block => [block, ..
 // Keep separate blocks apart: joined without a space, a word boundary disappears.
 const containers = ["root", "list", "listItem", "component"];
 /** Prose only. Code samples may legitimately contain words such as TODO. */
-const prose = (block: Block): string => block.type === "text" ? block.value ?? "" :
+const prose = (block: Block): string => block.type === "break" ? "\n" : block.type === "text" ? block.value ?? "" :
   block.children ? block.children.map(prose).join(containers.includes(block.type) ? "\n" : "") : "";
 const textOf = (blocks: Block[]) => blocks.map(prose).filter(Boolean).join("\n");
 
@@ -168,7 +168,7 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
   check(workflow.summary.length >= 60 && workflow.summary.length <= 240, "text-length", "Summary must be 60–240 characters");
   check(workflow.estimatedMinutes >= 15 && workflow.estimatedMinutes <= 120, "duration", "Estimated time must be 15–120 minutes");
   check(workflow.aliases.length >= 2, "aliases", "Needs at least two search aliases");
-  for (const label of [workflow.title, workflow.summary, ...workflow.nodes.flatMap(node =>
+  for (const label of [workflow.title, workflow.summary, ...workflow.aliases, ...workflow.nodes.flatMap(node =>
     [node.label, ...(node.options ?? []).map(option => option.label), ...(node.checklist ?? []).map(item => item.label)])]) {
     if (PLACEHOLDER.test(label)) found.push(["placeholder", `Placeholder label "${label}"`]);
   }
@@ -240,9 +240,9 @@ export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
       for (const item of [...w.prerequisites, ...w.outputs]) if (PLACEHOLDER.test(item)) report("placeholder", `Placeholder metadata "${item}"`);
       if (w.prerequisites.length < 2 || w.outputs.length < 2) report("metadata", "Needs at least two prerequisites and two outputs");
     }
-    for (const { id, title, summary, ...entry } of [...discovery.collections, ...discovery.guides]) {
+    for (const { id, title, summary, aliases, ...entry } of [...discovery.collections, ...discovery.guides]) {
       const sections = "sections" in entry ? entry.sections.flatMap(part => [part.title, ...part.paragraphs]) : [];
-      for (const item of [title, summary, ...sections]) if (PLACEHOLDER.test(item)) issues.push({ workflow: id, rule: "placeholder", message: `Placeholder text "${item}"` });
+      for (const item of [title, summary, ...aliases, ...sections]) if (PLACEHOLDER.test(item)) issues.push({ workflow: id, rule: "placeholder", message: `Placeholder text "${item}"` });
     }
     const ids = new Map<string, string>();
     for (const { slug, kind } of discovery.documents) {

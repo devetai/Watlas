@@ -35,6 +35,8 @@ describe("published content", () => {
 describe("editorial checks", () => {
   it.each<[string, string, (source: string) => string]>([
     ["placeholder", step, source => `${source}\nTODO viết tiếp\n`],
+    ["placeholder", step, source => `${source}\nDòng một\\\nTODO viết tiếp\n`],
+    ["placeholder", `${sample}/workflow.json`, source => source.replace(/("aliases": \[\s*)"/, '$1"TODO ')],
     ["placeholder", step, source => `${source}\n- Commit\n- TODO viết tiếp\n`],
     ["placeholder", step, source => `${source}\n<Tip>\n\nMục tiêu\n\nTODO viết tiếp\n\n</Tip>\n`],
     ["placeholder", step, source => `${source}\n<Tip title="TODO">\n\nMục tiêu\n\n</Tip>\n`],
@@ -150,11 +152,11 @@ it("scaffolds a valid graph that cannot pass the checks until it is written", ()
   expect(() => scaffoldWorkflow("ok", "unknown", "x")).toThrow(/Schema/);
 });
 
-it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint", "--content="], ["due", "2026-01-01"]])(
+it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint", "--content="], ["due", "2026-01-01"], ["due", "--date=01/03/2027"]])(
   "the command line rejects %s %s instead of checking the published content", (...args) => {
     const script = join(releaseRoot, "../scripts/content/author.ts");
     const result = spawnSync(process.execPath, ["--import", "tsx", script, ...args], { encoding: "utf8", cwd: join(releaseRoot, "..") });
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toMatch(/Unknown or empty option|Unexpected argument/);
+    expect(result.stderr).toMatch(/Unknown or empty option|Unexpected argument|must be YYYY-MM-DD/);
   });
