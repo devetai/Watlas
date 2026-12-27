@@ -3,7 +3,8 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
-import { parseRestricted, type Block } from "./restricted";
+import type { Block } from "./restricted";
+import { parseStep, rejectHiddenText } from "./text-safety";
 import snapshot from "../snapshot.json" with { type: "json" };
 import release from "../release.json" with { type: "json" };
 import { buildDiscovery } from "@watlas/search";
@@ -67,6 +68,7 @@ function parseEntries(files: Map<string, string>): Entry[] {
   for (const [path, source] of files) {
     if (!path.endsWith("/workflow.json")) continue;
     const definition = validateWorkflow(JSON.parse(source));
+    rejectHiddenText(definition);
     if (path !== `${definition.id}/workflow.json`) throw new Error("Workflow ID mismatch");
     unused.delete(path);
     const content: Record<string, Block[]> = Object.create(null);
@@ -75,7 +77,7 @@ function parseEntries(files: Map<string, string>): Entry[] {
       const local = `${definition.id}/vi/${node.contentFile}`;
       const text = files.get(local);
       if (!text || !unused.delete(local)) throw new Error(`Missing or reused content ${local}`);
-      content[node.id] = parseRestricted(text);
+      content[node.id] = parseStep(text);
     }
     entries.push({ definition, content });
   }
@@ -96,7 +98,9 @@ export function loadRelease(root = releaseRoot, pin: Release = release) {
   if (!metadata) throw new Error("Missing discovery metadata");
   files.delete("discovery.json");
   const workflows = parseEntries(files);
-  const discovery = buildDiscovery(workflows.map(entry => entry.definition), JSON.parse(metadata));
+  const parsed = JSON.parse(metadata);
+  rejectHiddenText(parsed);
+  const discovery = buildDiscovery(workflows.map(entry => entry.definition), parsed);
   return { sourceRevision: pin.sourceRevision, workflows, discovery };
 }
 

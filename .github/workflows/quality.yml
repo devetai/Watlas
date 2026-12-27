@@ -5,29 +5,90 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  # A newer push replaces the run of a pull request. Every main revision is tested.
+  group: quality-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WATLAS_PUBLIC_INDEXING: "0"
+defaults:
+  run:
+    shell: bash
 jobs:
-  verify:
+  source:
+    name: Source, unit tests and supply chain
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the secret scan reads the whole history
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm security:secrets
+      - run: pnpm security:audit
+      - run: pnpm check:source
+
+  release:
+    name: Release build and browser tests
     runs-on: ubuntu-22.04
     timeout-minutes: 15
-    env:
-      ASTRO_TELEMETRY_DISABLED: "1"
-      WATLAS_PUBLIC_INDEXING: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "24.24.0"
-      - uses: pnpm/action-setup@v4
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm security:audit
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          browser: "true"
+      - run: pnpm check:release
       - run: pnpm build:vercel
+      - run: pnpm release:reproduce
+      - name: Keep the browser evidence of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  scale-and-recovery:
+    name: Scale, rollback rehearsal and Phase 0
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the rehearsal builds an earlier revision
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          browser: "true"
       - run: pnpm scale:rehearse --browser
-      - run: node --test scripts/quality/cleanup-branch.test.mjs
+      - name: Rehearse a rollback to the last known-good release
+        run: |
+          set -euo pipefail
+          known_good=$(node scripts/release/version.mjs known-good --before=HEAD)
+          pnpm release:rehearse-rollback "$known_good"
       - run: pnpm --dir experiments/phase-0 install --frozen-lockfile
       - run: pnpm --dir experiments/phase-0 typecheck
       - run: pnpm --dir experiments/phase-0 test
       - run: pnpm --dir experiments/phase-0 build
       - run: pnpm --dir experiments/phase-0 test:e2e
-      - run: WATLAS_SVG_TEST_PHASE0=1 pnpm security:svg
+      - run: pnpm build && WATLAS_SVG_TEST_PHASE0=1 pnpm security:svg
+
+  # The one check to require in branch protection and in Vercel. It fails when any
+  # job above failed, was cancelled or was skipped.
+  verify:
+    if: always()
+    needs: [source, release, scale-and-recovery]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          [[ "$RESULTS" == "success success success" ]]

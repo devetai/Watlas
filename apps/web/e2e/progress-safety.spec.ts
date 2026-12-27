@@ -168,6 +168,8 @@ test("a backup file moves progress to another browser and never replaces work un
   const upload = { name: "watlas.json", mimeType: "application/json", buffer };
 
   const other = await (await browser.newContext({ baseURL })).newPage();
+  // On a busy device the next frame can come before React has drawn the result.
+  await other.addInitScript(() => { window.requestAnimationFrame = callback => { callback(performance.now()); return 0; }; });
   await other.goto(my);
   const input = other.getByLabel("Chọn tệp sao lưu");
   await input.setInputFiles({ ...upload, buffer: Buffer.from("{}") });

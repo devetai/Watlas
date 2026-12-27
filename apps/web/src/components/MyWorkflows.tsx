@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, type DashboardWorkflow, readMyWorkflows, resetInvalidBookmarks, setBookmark } from "../lib/bookmarks";
-import { removeProgress, storedProgressIds } from "../lib/progress";
+import { claimedStatus, removeProgress, storedProgressIds } from "../lib/progress";
 import { readRecent, sortByRecent } from "../lib/recent";
 import { dataClient } from "../lib/data-client";
 import { createGraphLoader } from "../lib/graph-loader";
@@ -14,20 +14,25 @@ const workspaceUrl = (workflow: DashboardWorkflow) => `${url(workflow)}#workflow
 
 const unavailableStore = { getItem() { throw new Error("Storage unavailable"); } };
 
+/** Progress whose numbers are still loading. The card already has its place, so
+ * the list does not jump when they arrive. */
+type Shown = WorkflowProgress & { loading?: boolean };
+
 function WorkflowCard({ workflow, summary, progress, children }: {
-  workflow: DashboardWorkflow; summary?: string; progress?: WorkflowProgress; children?: ReactNode;
+  workflow: DashboardWorkflow; summary?: string; progress?: Shown; children?: ReactNode;
 }) {
-  const description = !progress ? summary
+  const description = !progress ? summary : progress.loading ? "Đang tải tiến độ…"
     : progress.status === "completed" ? `Đã hoàn thành workflow · ${progress.completed} bước`
       : progress.total === null ? `${progress.completed} bước đã xong`
         : `${progress.completed}/${progress.total} bước`;
   return (
-    <li className="saved-row">
+    <li className="saved-row" data-loading={progress?.loading ? "" : undefined}>
       <div>
         <p className="metadata"><strong data-domain={workflow.domain}>{domains[workflow.domain]}</strong>
           <span>{workflow.estimatedMinutes} phút</span></p>
         <h3><a href={url(workflow)}>{workflow.title}</a></h3>
         {description && <p>{description}</p>}
+        {progress?.loading && progress.status === "in-progress" && <progress className="saved-progress" aria-hidden="true" value={0} />}
         {progress?.status === "in-progress" && progress.total !== null &&
           <progress className="saved-progress" aria-label={`Tiến độ: ${workflow.title}`} value={progress.completed} max={progress.total} />}
       </div>
@@ -38,7 +43,7 @@ function WorkflowCard({ workflow, summary, progress, children }: {
 
 // Reads storage at once, then again as each needed graph arrives.
 function useMyWorkflows(workflows: DashboardWorkflow[], beforeUpdate: () => void) {
-  const [data, setData] = useState<(MyWorkflowsData & { retrying: boolean; retried: boolean }) | null>(null);
+  const [data, setData] = useState<(MyWorkflowsData & { inProgress: Shown[]; completed: Shown[]; retrying: boolean; retried: boolean }) | null>(null);
   const [attempt, setAttempt] = useState(0);
   const actions = useRef({ sync() {}, retry() {} });
 
@@ -52,8 +57,13 @@ function useMyWorkflows(workflows: DashboardWorkflow[], beforeUpdate: () => void
       try {
         const next = readMyWorkflows(workflows, window.localStorage, loader.graphs);
         const recent = readRecent(window.localStorage);
-        const newest = (items: WorkflowProgress[]) => sortByRecent(items, item => item.workflow.id, recent);
-        return { ...next, inProgress: newest(next.inProgress), completed: newest(next.completed) };
+        const waiting = next.pending.flatMap((workflow): Shown[] => {
+          const status = claimedStatus(workflow.id, window.localStorage);
+          return status ? [{ workflow, status, completed: 0, total: null, range: [0, 0], loading: true }] : [];
+        });
+        const newest = (items: Shown[], status: Shown["status"]) =>
+          sortByRecent([...items, ...waiting.filter(item => item.status === status)], item => item.workflow.id, recent);
+        return { ...next, inProgress: newest(next.inProgress, "in-progress"), completed: newest(next.completed, "completed") };
       }
       catch { return readMyWorkflows(workflows, unavailableStore, loader.graphs); }
     };
@@ -123,22 +133,28 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const progressHeading = useRef<HTMLHeadingElement>(null);
   const attentionHeading = useRef<HTMLHeadingElement>(null);
   const attentionShown = useRef(0);
+  const unavailableHeading = useRef<HTMLHeadingElement>(null);
+  const unavailableShown = useRef(0);
   const unavailableSection = useRef<HTMLElement>(null);
   const hadFocus = useRef(false);
   const beforeUpdate = useCallback(() => {
-    hadFocus.current ||= unavailableSection.current?.contains(document.activeElement) ?? false;
+    const { activeElement } = document;
+    hadFocus.current ||= !!activeElement && (!!unavailableSection.current?.contains(activeElement) || !!activeElement.closest("[data-loading]"));
   }, []);
   const { data, attempt, actions } = useMyWorkflows(workflows, beforeUpdate);
   const summaries = useSummaries(Boolean(data && data.saved.length + data.needsAttention.length + data.dataUnavailable.length), attempt);
 
-  // A successful retry removes the focused button (or card): continue at the
-  // progress it revealed, or at the problem it uncovered.
+  // An answer can remove the focused button or card: continue at the progress it
+  // revealed, or at the problem it uncovered.
   useEffect(() => {
     const attention = data?.needsAttention.length ?? 0;
+    const unavailable = data?.dataUnavailable.length ?? 0;
     if (hadFocus.current && document.activeElement === document.body) {
-      (attention > attentionShown.current ? attentionHeading : progressHeading).current?.focus();
+      (attention > attentionShown.current ? attentionHeading
+        : unavailable > unavailableShown.current ? unavailableHeading : progressHeading).current?.focus();
     }
     attentionShown.current = attention;
+    unavailableShown.current = unavailable;
     hadFocus.current = false;
   }, [data]);
 
@@ -169,7 +185,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
 
   async function forgetUnknown(ids: string[], button: HTMLElement) {
     if (checking) return;
-    if (!window.confirm(`Xóa tiến độ của ${ids.length} workflow không còn trong thư viện (${ids.join(", ")})? Không thể hoàn tác.`)) return;
+    if (!window.confirm(`Xóa tiến độ của ${ids.length} workflow không có trong thư viện (${ids.join(", ")})? Nếu workflow chỉ tạm gỡ, tiến độ này sẽ dùng lại được. Xóa thì không thể hoàn tác.`)) return;
     setChecking(true);
     setDataMessage("Đang kiểm tra thư viện hiện tại…");
     try {
@@ -218,7 +234,8 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   } catch { /* Reported by progressUnavailable. */ }
   return (
     <div className="my-workflows">
-      <output className="saved-status">{status || message}</output>
+      {/* While loading, the cards say so themselves; a visible line would push them down. */}
+      <output className={pending && !message ? "sr-only" : "saved-status"}>{pending && message ? message : status || message}</output>
       {data.inProgress.length + data.saved.length + data.completed.length > 3 && <nav className="saved-jump" aria-label="Trong trang này">
         <a href="#my-in-progress">Đang thực hiện</a><a href="#my-saved">Đã lưu</a><a href="#my-completed">Đã hoàn thành</a><a href="#my-data">Dữ liệu của bạn</a>
       </nav>}
@@ -233,7 +250,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
         ))}</ul>
       </section>}
       {data.dataUnavailable.length > 0 && <section ref={unavailableSection} aria-labelledby="my-unavailable">
-        <h2 id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
+        <h2 tabIndex={-1} ref={unavailableHeading} id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
         <output className="saved-warning">Chưa thể hiển thị tiến độ của các workflow bên dưới. Tiến độ của bạn vẫn được giữ nguyên trên trình duyệt này.</output>
         <button className="button" type="button" aria-disabled={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>Thử lại</button>
         <ul className="saved-list">{data.dataUnavailable.map(workflow => (
@@ -299,7 +316,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
         actions.current.sync();
         window.dispatchEvent(new Event(bookmarksChanged));
       }}>
-        {unknown.length > 0 && <p>{unknown.length} tiến độ thuộc workflow không còn trong thư viện. <button type="button" className="button" aria-disabled={checking} onClick={event => { void forgetUnknown(unknown, event.currentTarget); }}>Xóa tiến độ cũ</button></p>}
+        {unknown.length > 0 && <p>{unknown.length} tiến độ thuộc workflow hiện không có trong thư viện, có thể chỉ là tạm thời. <button type="button" className="button" aria-disabled={checking} onClick={event => { void forgetUnknown(unknown, event.currentTarget); }}>Xóa tiến độ cũ</button></p>}
       </BackupPanel>
     </div>
   );

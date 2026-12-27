@@ -1,0 +1,21 @@
+name: Set up Watlas
+description: Pinned Node.js and pnpm, a locked install, and optionally the test browser.
+inputs:
+  browser:
+    description: Install Chromium with its system packages ("true" or "false").
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    # No dependency or browser cache: the locked install takes about 4 seconds and
+    # the browser download about 5. A shared cache would save less than it risks.
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - if: inputs.browser == 'true'
+      run: pnpm exec playwright install --with-deps chromium
+      shell: bash

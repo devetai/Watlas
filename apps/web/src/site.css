@@ -190,3 +190,4 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .overview-facts li + li { margin-top: var(--space-1); }
 /* Results replace the browsing sections; after a failure those are the way on. */
 main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: none; }
+#load-error { padding-block-start: var(--space-4); }

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
 import { buildDiscovery, type DiscoveryData } from "@watlas/search";
 import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
-import { parseRestricted, type Block } from "./restricted";
+import type { Block } from "./restricted";
+import { parseStep, rejectHiddenText } from "./text-safety";
 
 // Editorial checks for authors and for the release gate. They add to the schema,
 // graph and restricted-MDX validation and never replace it. Rules and rationale:
@@ -38,6 +39,8 @@ const sha256 = (data: string) => createHash("sha256").update(data).digest("hex")
 /** JSON.parse silently keeps the last of two equal keys, which would hide a
  * duplicated workflow ID in discovery.json. */
 export function duplicateKeys(source: string): string[] {
+  // Malformed input fails here, in linear time; the scan below is quadratic on it.
+  JSON.parse(source);
   const duplicates: string[] = [];
   const scopes: { keys?: Set<string>; expectKey: boolean }[] = [];
   for (const [token] of source.matchAll(/"(?:[^"\\]|\\.)*"|[{}[\],]/g)) {
@@ -90,6 +93,7 @@ export function loadDraft(root: string): Draft {
       const repeated = duplicateKeys(source);
       if (repeated.length) throw new Error(`Duplicate JSON keys: ${repeated.join(", ")}`);
       definition = validateWorkflow(JSON.parse(source));
+      rejectHiddenText(definition);
       if (definition.id !== id) throw new Error(`Workflow ID ${definition.id} differs from its directory`);
     } catch (error) { report("graph", error); continue; }
     const content: Record<string, Block[]> = Object.create(null);
@@ -100,7 +104,7 @@ export function loadDraft(root: string): Draft {
       try {
         const source = files.get(file);
         if (source === undefined || !unused.delete(file)) throw new Error("Missing or reused content file");
-        content[node.id] = parseRestricted(source);
+        content[node.id] = parseStep(source);
       } catch (error) { report("mdx", `${node.contentFile}: ${message(error)}`); }
     }
     for (const file of unused) report("mdx", `Orphan file ${file}`);
@@ -112,7 +116,9 @@ export function loadDraft(root: string): Draft {
     if (source === undefined) throw new Error("Missing discovery.json");
     const repeated = duplicateKeys(source);
     if (repeated.length) throw new Error(`Duplicate JSON keys: ${repeated.join(", ")}`);
-    discovery = buildDiscovery(workflows.map(entry => entry.definition), JSON.parse(source));
+    const metadata = JSON.parse(source);
+    rejectHiddenText(metadata);
+    discovery = buildDiscovery(workflows.map(entry => entry.definition), metadata);
   } catch (error) { issues.push({ workflow: "discovery.json", rule: "taxonomy", message: message(error) }); }
   return { files, workflows, discovery, issues };
 }

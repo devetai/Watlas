@@ -43,3 +43,10 @@ requires inspection before further import: preserve the original pin and both
 candidate and backup directories, verify the committed release hashes, then restore
 the known-good snapshot/manifest together or explicitly resume from a re-reviewed
 commit. Never blindly clear another process's lock.
+
+Phase 15: `text-safety.ts` guards the restricted parser. It rejects characters nobody can see (control,
+bidirectional, zero-width, tag and private-use characters) in every MDX file, `workflow.json` string and
+in `discovery.json`, before and after entities are decoded, because readers copy prompts and commands.
+It also refuses extreme nesting before parsing: one legal-size file could keep the parser busy for
+minutes. The guard is separate from `restricted.ts`, which stays identical to the companion's validator;
+the companion does not have it yet.

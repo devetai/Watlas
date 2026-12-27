@@ -58,7 +58,7 @@ if (command === 'gh') {
   if (args[2] === 'init' || args[2] === 'remote') process.exit(0);
   if (args[2] === 'ls-remote') { if (data.branches[name]) console.log(data.branches[name] + '\\trefs/heads/' + name); }
   else if (args[2] === 'push') {
-    if (data.race) { data.branches[name] = 'b'.repeat(40); save(); }
+    if (data.race === true || data.race === name) { data.branches[name] = 'b'.repeat(40); save(); }
     assert.equal(args[3], '--force-with-lease=refs/heads/' + name + ':' + data.branches[name]);
     assert.equal(args.at(-1), ':refs/heads/' + name);
     delete data.branches[name]; data.deleted.push(name); save();
@@ -108,4 +108,21 @@ test("cleanup cannot run from a non-default ref and rejects a branch change at t
   assert.notEqual(raced.result.status, 0);
   assert.deepEqual(raced.state.deleted, []);
   assert.equal(raced.state.branches["feat/recover"], b);
+});
+
+test("one lost race fails the job but does not keep the other merged branches", async () => {
+  const { result, state } = await run({ prs: [pr(1, "feat/raced"), pr(2, "fix/clean")], branches: { "feat/raced": a, "fix/clean": a },
+    protected: [], dependent: [], open: [], race: "feat/raced" });
+  assert.equal(result.status, 1);
+  assert.deepEqual(state.details, [1, 2]);
+  assert.deepEqual(state.deleted, ["fix/clean"]);
+  assert.equal(state.branches["feat/raced"], b);
+  assert.match(result.stdout, /PR #1: cleanup failed/);
+});
+
+test("a failed safety check never falls through to deletion", async () => {
+  // The branch answer is unusable: the subshell must stop there, not go on.
+  const { result, state } = await run({ prs: [pr(1, "feat/unknown")], branches: { "feat/unknown": a }, protected: null, dependent: [], open: [] });
+  assert.equal(result.status, 1);
+  assert.deepEqual(state.deleted, []);
 });

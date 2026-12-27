@@ -49,3 +49,10 @@ Phase 13: `pnpm content:lint` is part of `pnpm check`. It applies the
 technical and an editorial review record whose digest matches the content. Run
 `pnpm content:links` before an import; it needs the network and is not in CI. The rehearsal now
 builds the published library and the larger tiers.
+
+Phase 15: `Quality gates` runs three parallel jobs; `verify` sums them up and is the only check to require.
+New gates: `pnpm security:secrets` (every file version in the history), registry signatures in
+`pnpm security:audit`, `pnpm release:reproduce`, `pnpm release:rehearse-rollback <revision>`, reviewed
+inline scripts and no style attributes in `pnpm release:budget`, and the workflow rules in
+`scripts/quality/workflow-policy.test.mjs`. After a merge, `Production` compares the public site with the
+revision. See [RELEASE_RUNBOOK](RELEASE_RUNBOOK.md) and [OPERATIONS](OPERATIONS.md).

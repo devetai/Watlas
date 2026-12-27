@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { fixtureRoot, loadCatalog, loadSnapshot, serializeCatalog, loadRelease, releaseRoot } from "../src/index";
 import { parseRestricted } from "../src/restricted";
+import { parseStep, rejectHiddenText } from "../src/text-safety";
 import release from "../release.json" with { type: "json" };
 import snapshot from "../snapshot.json" with { type: "json" };
 
@@ -103,4 +104,26 @@ it("bounds workflow count and file count before opening a snapshot", () => {
   for (const manifest of [excessiveWorkflows, excessiveFiles]) {
     expect(() => loadRelease("missing-directory", {sourceRevision:"0".repeat(40),files:manifest})).toThrow(/Invalid snapshot size/);
   }
+});
+
+it.each([
+  ["right-to-left override", "Chạy `rm \u202E txt`"], ["zero-width space", "[mốc](/\u200B/evil.com)"],
+  ["invisible tag character", "```\nnpm test\u{E0069}\n```"], ["terminal escape", "Gõ \u001B[31m"],
+  ["private use", "Biểu tượng \uE000"], ["entity that decodes to an override", "Chạy &#8238; lệnh"],
+  ["entity in a title", '<Tip title="a&#x200B;b">\n\nMột\n\n</Tip>'],
+])("rejects text a reviewer cannot see: %s", (_name, source) => {
+  expect(() => parseStep(source)).toThrow(/Hidden character U\+/);
+});
+it("checks hidden characters in every workflow and catalog string, and keeps ordinary text", () => {
+  expect(() => rejectHiddenText({ nodes: [{ label: "Kiểm tra\u2066" }] })).toThrow(/U\+2066/);
+  expect(() => rejectHiddenText({ "a\u200Db": 1 })).toThrow(/U\+200D/);
+  rejectHiddenText({ label: "Kiểm tra – “kỹ” ✅ → xong\n\tdòng hai", count: 1, none: null });
+});
+it.each([
+  ["lists", `${"- ".repeat(24_995)}a`], ["emphasis", `${"*".repeat(24_000)}a${"*".repeat(24_000)}`],
+  ["mixed emphasis", "*_".repeat(24_995)], ["braces", "{".repeat(24_000) + "}".repeat(24_000)], ["quotes", ">".repeat(49_990)],
+])("refuses deep nesting of %s before the parser starts", (_name, source) => {
+  const started = performance.now();
+  expect(() => parseStep(source)).toThrow(/Nesting resource limit/);
+  expect(performance.now() - started).toBeLessThan(500);
 });
