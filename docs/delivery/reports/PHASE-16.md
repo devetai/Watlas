@@ -33,6 +33,7 @@ Documents: [architecture](../../architecture/SEO.md),
 | Budgets, unchanged limits | Workflow scripts 180 of 200 KiB, CSS 8,087 of 8,192 bytes, search 26,388 of 26,624, catalog 12,582 of 12,800, files 275 of 290 |
 | Scale rehearsal at 100 and 300 workflows | Pass; largest Explore page 9,302 and 9,724 of 9,728 bytes |
 | Rollback rehearsal from and to v0.15.1 | Pass, saved progress kept |
+| Whole release gate, host build and reproducible build in a copy with the switch open | Pass, 123 browser tests |
 | Secret scan | None |
 
 An Explore page grew by the image metadata. The space came from simpler markup of the list, not from a
@@ -63,6 +64,8 @@ copies. None would have merged the first version. Corrected:
 - The owner's companion repository was not reachable. The changed `discovery.json` was committed in a
   local copy rebuilt from the pinned snapshot, as in Phase 13, so that revision exists only there. The
   owner's copy needs this file and the optional `sections` field.
+- The browser test "retries by itself when the connection returns" failed once and then passed 85 times in
+  a row. This phase changed neither that test nor the code it covers; the cause was not found.
 - Not tested on real phones, Safari or Firefox.
 
 ## Waiting for the owner
