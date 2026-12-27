@@ -38,7 +38,7 @@ export function releaseNotes({ version, previous, revision, changes, files, mani
     `## Changes${previous ? ` since ${previous}` : ""}`, "", ...changes.map(change => `- ${change}`), "",
     "## Identity", "", `- Revision: ${revision}`, `- SHA-256 of \`manifest.json\`: \`${manifestSha256}\``, "",
     "## Verify or go back", "",
-    `Check out \`${version}\`, run \`pnpm install --frozen-lockfile\` and \`pnpm build:vercel\`, and compare \`release-output/manifest.json\` with the attached one. ` +
+    `Check out \`${version}\`, run \`pnpm install --frozen-lockfile\` and \`VERCEL_ENV=production pnpm build:vercel\`, and compare \`release-output/manifest.json\` with the attached one. ` +
     "To roll back, follow `docs/development/INCIDENT_RUNBOOK.md`.", ""
   ].join("\n");
 }

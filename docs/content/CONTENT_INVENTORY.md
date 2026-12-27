@@ -138,15 +138,15 @@ Dates: every technical and editorial review was finished on 27 December 2026.
 
 | ID | Title | Workflows |
 | --- | --- | ---: |
-| `ai-powered-developer` | AI-Powered Developer | 3 |
-| `ai-builder-essentials` | AI Builder Essentials | 3 |
-| `tech-creator-toolkit` | Tech Creator Toolkit | 3 |
-| `ai-quality-toolkit` | AI Quality Toolkit | 4 |
-| `ai-safety-toolkit` | AI Safety Toolkit | 3 |
-| `developer-quality-toolkit` | Developer Quality Toolkit | 4 |
-| `release-engineering-toolkit` | Release Engineering Toolkit | 3 |
-| `technical-content-toolkit` | Technical Content Toolkit | 4 |
-| `creator-distribution-toolkit` | Creator Distribution Toolkit | 3 |
+| `ai-powered-developer` | Lập trình cùng AI coding agent | 3 |
+| `ai-builder-essentials` | Nền tảng xây ứng dụng AI | 3 |
+| `tech-creator-toolkit` | Làm nội dung kỹ thuật từ ý tưởng | 3 |
+| `ai-quality-toolkit` | Đo và giữ chất lượng AI | 4 |
+| `ai-safety-toolkit` | Dùng AI an toàn với dữ liệu | 3 |
+| `developer-quality-toolkit` | Gỡ lỗi, thiết kế API và refactor | 4 |
+| `release-engineering-toolkit` | CI, migration và phát hành | 3 |
+| `technical-content-toolkit` | Viết và dựng nội dung kỹ thuật | 4 |
+| `creator-distribution-toolkit` | Lên lịch và phân phối nội dung | 3 |
 | `ai-for-daily-work` | Dùng AI cho việc văn phòng hằng ngày | 8 |
 | `team-ai-rollout` | Đưa AI vào công việc của nhóm | 6 |
 | `agent-building` | Xây agent có công cụ và giới hạn | 6 |

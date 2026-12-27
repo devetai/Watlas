@@ -60,7 +60,8 @@ async function fixture() {
     assert.equal(init.signal.aborted, false);
     const path = url.pathname;
     calls.push([path, init.method]);
-    const redirect = ["/vi/my-workflows", "/vi/explore"].includes(path);
+    const moved = { "/vi/": "/", "/vi": "/", "/vi/workflows/": "/vi/explore/", "/vi/workflows": "/vi/explore/" }[path];
+    const redirect = moved || ["/vi/my-workflows", "/vi/explore"].includes(path);
     const file = path.endsWith("/") ? `${path.slice(1)}index.html` : path.slice(1);
     const name = files.has(file) ? file : "404.html";
     const html = !redirect && name.endsWith(".html") ? files.get(name) : undefined;
@@ -71,7 +72,7 @@ async function fixture() {
         "Content-Type": mime[name],
         "Cache-Control": files.has(file) && file.startsWith("_astro/") ? "public, max-age=31536000, immutable" : "no-store",
         "X-Robots-Tag": "noindex, nofollow",
-        ...(redirect ? { Location: `${path}/` } : {})
+        ...(redirect ? { Location: moved ?? `${path}/` } : {})
       }
     }));
   };
@@ -93,7 +94,7 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 11, pages: 4, requests: 28 });
+    assert.deepEqual(result, { files: 11, pages: 4, requests: 32, indexing: false });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
@@ -164,7 +165,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 28 });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 32, indexing: false });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }

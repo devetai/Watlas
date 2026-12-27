@@ -3,8 +3,15 @@
 import { mkdir, mkdtemp, rename, rm, lstat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readReleaseSettings } from "../../apps/web/src/release-site.ts";
 import { prepareVercelOutput } from "./vercel-output.mjs";
 
+// What is written here goes public at once. Only the committed policy may open it, and only in a
+// build that the host itself calls production.
+if (process.env.WATLAS_PUBLIC_INDEXING === "1") throw new Error("WATLAS_PUBLIC_INDEXING=1 must not reach a deployment");
+if (readReleaseSettings(process.env).publicIndexing && process.env.VERCEL_ENV !== "production") {
+  throw new Error("An indexed deployment needs VERCEL_ENV=production; expose the system environment variables in Vercel");
+}
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const parent = join(root, "apps/web/.vercel");
 const output = join(parent, "output");
@@ -21,7 +28,7 @@ try {
   await mkdir(parent, { recursive: true });
   if (!(await lstat(parent)).isDirectory() || await exists(output)) throw new Error("Unsafe Vercel output target");
   await rename(prepared.output, output);
-  console.log(`Vercel Build Output API ready: ${prepared.files} static files, ${prepared.routes} routes; noindex.`);
+  console.log(`Vercel Build Output API ready: ${prepared.files} static files, ${prepared.routes} routes; ${prepared.indexing ? "INDEXED" : "noindex"}.`);
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

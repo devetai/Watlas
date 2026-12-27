@@ -99,6 +99,6 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   try {
     const { root, smoke } = revision ? await releaseOf(revision, scratch) : { root: process.cwd(), smoke: runPublicSmoke };
     const { result, attempts } = await waitFor(() => smoke(root, origin), seconds);
-    console.log(`Production serves ${revision ?? "the release built here"}: ${result.files} exact files, ${result.pages} pages, ${result.requests} requests, attempt ${attempts}.`);
+    console.log(`Production serves ${revision ?? "the release built here"}: ${result.files} exact files, ${result.pages} pages, ${result.requests} requests, ${result.indexing ? "INDEXED" : "noindex"}, attempt ${attempts}.`);
   } finally { await rm(scratch, { recursive: true, force: true }); }
 }

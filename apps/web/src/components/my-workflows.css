@@ -1,13 +1,10 @@
-.bookmark { min-width: 0; }
-.bookmark-status:not(:empty) { display: inline-block; margin: var(--space-2); color: var(--muted); font-size: .875rem; }
-.saved-row .bookmark-status { display: none; }
-.saved-warning { display: block; color: var(--warning); font-size: .95rem; }
-.bookmark .saved-warning { margin-top: var(--space-2); }
+/* More specific than bookmark.css: the order of the two files is not fixed. */
+.saved-row .bookmark .bookmark-status { display: none; }
 .my-workflows { display: grid; gap: var(--space-6); }
 .my-workflows section { min-width: 0; }
 .my-workflows section h2 { margin-block-end: var(--space-4); }
 .my-workflows h2 span { color: var(--muted); font-size: .8em; }
-.my-workflows .saved-warning { margin-block: var(--space-3); }
+.my-workflows .saved-warning, .my-workflows .bookmark .saved-warning { margin-block: var(--space-3); }
 .saved-status { color: var(--muted); }
 /* Stays in the accessibility tree without taking a grid row. */
 .saved-status:empty { position: absolute; }

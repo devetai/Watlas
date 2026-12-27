@@ -28,6 +28,12 @@ test("permissions are read-only except in the two jobs that need to write", () =
   assert.deepEqual(writes.sort(), ["cleanup-merged-branch.yml contents", "production.yml contents"]);
 });
 
+test("the host build runs as the host runs it, so an indexed release is built the same way", () => {
+  const steps = workflows.flatMap(([, text]) => text.split(/^ {6}- /m).filter(step => step.includes("build:vercel")));
+  assert.equal(steps.length, 2);
+  for (const step of steps) assert.match(step, /^ +VERCEL_ENV: production\b/m, step);
+});
+
 test("a job that can write never checks out or runs repository code", () => {
   for (const [name, text] of workflows) for (const job of text.split(/^ {2}(?=[a-z-]+:\n)/m).filter(part => /: write\b/.test(part))) {
     assert.doesNotMatch(job, /uses: (?:actions\/checkout|\.\/)|^\s*(?:- )?(?:run: )?(?:pnpm|node|npx|npm) /m, name);

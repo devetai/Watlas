@@ -1,6 +1,6 @@
 {
   "name": "watlas-platform",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -33,7 +33,7 @@
     "security:audit": "pnpm audit --audit-level low && pnpm --dir experiments/phase-0 audit --audit-level low && pnpm audit signatures && pnpm --dir experiments/phase-0 audit signatures",
     "security:secrets": "node scripts/quality/secret-scan.mjs",
     "security:svg": "node --test scripts/quality/test-svg-optimizer.mjs",
-    "release:staging-checks": "node --test scripts/release/candidate-gate.test.mjs scripts/release/candidate-package.test.mjs scripts/release/vercel-output.test.mjs scripts/quality/staging-smoke.test.mjs scripts/quality/public-smoke.test.mjs && pnpm staging:smoke",
+    "release:staging-checks": "node scripts/release/closed-checks.mjs",
     "staging:smoke": "node scripts/quality/staging-smoke.mjs",
     "release:vercel": "node scripts/release/vercel-output.mjs",
     "release:rehearse-public": "node scripts/release/rehearse-public.mjs",

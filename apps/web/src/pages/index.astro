@@ -1,6 +1,7 @@
 ---
 import { isLearningPath, readDiscovery } from "../catalog-discovery";
 import { TAXONOMY } from "@watlas/search";
+import { website } from "../lib/structured-data";
 import Shell from "../layouts/Shell.astro";
 import DiscoveryList from "../components/DiscoveryList";
 import GlobalSearch from "../components/GlobalSearch";
@@ -9,15 +10,20 @@ import DomainLinks from "../components/DomainLinks.astro";
 
 const { workflows, collections, guides } = readDiscovery();
 const featuredIds = ["prompt-improvement", "ai-model-evaluation", "ai-assisted-development", "debug-reproduction", "technical-blog", "technical-tutorial"];
-const featured = featuredIds.flatMap(id => workflows.filter(workflow => workflow.id === id));
+/** A curated ID that no longer exists must stop the build, not leave a gap. */
+const curated = <T extends { id: string }>(ids: string[], items: T[]) => ids.map(id => {
+  const item = items.find(entry => entry.id === id);
+  if (!item) throw new Error(`Unknown featured entry: ${id}`);
+  return item;
+});
+const featured = curated(featuredIds, workflows);
 const paths = collections.filter(isLearningPath);
-const featuredCollections = ["ai-for-daily-work", "ai-powered-developer", "agent-building", "incident-response-toolkit", "codebase-maintenance", "technical-content-toolkit"]
-  .flatMap(id => collections.filter(collection => collection.id === id));
+const featuredCollections = curated(["ai-for-daily-work", "ai-powered-developer", "agent-building", "incident-response-toolkit", "codebase-maintenance", "technical-content-toolkit"], collections);
 const topicSize = (id: string) => workflows.filter(({ topic }) => topic === id).length;
 const topics = [...TAXONOMY.topics].sort((a, b) => topicSize(b.id) - topicSize(a.id)).slice(0, 8);
 const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
 ---
-<Shell title="Thư viện workflow" summary={summary}>
+<Shell title="Thư viện workflow cho developer và tech creator" summary={summary} structured={canonical => [website(canonical, summary)]}>
   <section class="intro home-intro">
     <h1>Thư viện <em>workflow</em></h1>
     <p>{summary}</p>

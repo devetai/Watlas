@@ -50,4 +50,5 @@
 - Phase 14 PR #16 merged at 46d2729; main CI, branch cleanup, production and public smoke passed.
 - Phase 15 authorized: [scope](phases/phase-15.md), [report](reports/PHASE-15.md).
 - Phase 15 PR #17 merged at 8ffcb6e; main CI, branch cleanup and production check passed; first recorded release v0.15.0.
-- After Phase 15 the owner approved the browser cache for hashed files; released as the next v0.15 patch.
+- After Phase 15 the owner approved the browser cache for hashed files; PR #18 merged at 7fb9782, release v0.15.1.
+- Phase 16 authorized: [scope](phases/phase-16.md), [report](reports/PHASE-16.md). Indexing stays off: [gate](../development/SEARCH_LAUNCH.md).

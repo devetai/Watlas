@@ -2,8 +2,9 @@
 // the absence of lab fixtures. Shared by the release gate and the scale lab.
 import { deepStrictEqual } from "node:assert/strict";
 import { tsImport } from "tsx/esm/api";
-import { inlineHashes } from "./static-headers.mjs";
-import { pageMetadata, createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
+import { inlineHashes, structuredDataTag } from "./static-headers.mjs";
+import { REDIRECTS } from "../../apps/web/src/redirects.ts";
+import { pageMetadata, createRobots, createSitemap, socialImage } from "../../apps/web/src/release-site.ts";
 
 export const SYNTHETIC_ID = "lab-workflow-";
 const EXPLORE_PAGE_SIZE = 30;
@@ -49,6 +50,56 @@ export function verifyMarkup(html, path) {
   }
 }
 
+const unescapeHtml = text => text.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi, (_, decimal, hex, name) =>
+  name ? { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[name.toLowerCase()] : String.fromCodePoint(decimal ? Number(decimal) : Number.parseInt(hex, 16)));
+/** Two titles that differ only in case, accents or punctuation compete for the same search. */
+const plain = text => unescapeHtml(text).normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** JSON-LD must be readable, about this page, and point only at pages that may be indexed. */
+export function verifyStructuredData(html, path, canonical, indexable) {
+  const blocks = [...html.matchAll(/<script\b[^>]*ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)];
+  if (!canonical) {
+    if (blocks.length) throw new Error(`Structured data on a noindex page: ${path}`);
+    return;
+  }
+  let own = 0;
+  for (const [tag, body] of blocks) {
+    if (!tag.startsWith(structuredDataTag)) throw new Error(`Unexpected structured data tag in ${path}`);
+    let item;
+    try { item = JSON.parse(body); } catch { throw new Error(`Malformed structured data in ${path}`); }
+    if (item["@context"] !== "https://schema.org" || typeof item["@type"] !== "string") throw new Error(`Incomplete structured data in ${path}`);
+    const check = (value, key) => {
+      if (value === null || value === undefined || value === "") throw new Error(`Empty structured data ${key} in ${path}`);
+      if (typeof value === "object") for (const [name, inner] of Object.entries(value)) check(inner, name);
+      else if ((key === "url" || key === "item") && !indexable.has(value)) throw new Error(`Structured data in ${path} names a page that is not indexed: ${value}`);
+    };
+    check(item, "item");
+    const subject = item["@type"] === "BreadcrumbList" ? item.itemListElement.at(-1).item : item.url;
+    if (subject !== canonical) throw new Error(`Structured data in ${path} describes another page`);
+    own++;
+  }
+  if (!own && /^\/(?:$|vi\/(?:workflows|collections|guides)\/[^/]+\/$)/.test(path)) throw new Error(`Missing structured data in ${path}`);
+}
+
+/** Every link leads straight to a page, and every page can be reached by one. */
+export function verifyLinks(pages) {
+  for (const [from, to] of Object.entries(REDIRECTS)) {
+    if (pages.has(from) || !pages.has(to) || !/^\/(?:[a-z0-9-]+\/)+$/.test(from)) throw new Error(`Invalid redirect ${from} to ${to}`);
+  }
+  const reached = new Set();
+  for (const [path, html] of pages) {
+    for (const [, raw] of html.matchAll(/<a\b(?:[^>"']|"[^"]*"|'[^']*')*?\shref="([^"]*)"/gi)) {
+      const href = unescapeHtml(raw);
+      if (!href || href.startsWith("#") || /^https:\/\//.test(href)) continue;
+      const target = href.replace(/[?#].*$/, "");
+      if (!pages.has(target)) throw new Error(`Broken internal link ${href} in ${path}`);
+      if (target !== path) reached.add(target);
+    }
+  }
+  const orphan = [...pages.keys()].find(path => path !== "/404/" && !reached.has(path));
+  if (orphan) throw new Error(`No page links to ${orphan}`);
+}
+
 export function verifyPages(files, catalog, taxonomy, settings) {
   const text = path => {
     const file = files.find(entry => entry.path === path);
@@ -63,21 +114,30 @@ export function verifyPages(files, catalog, taxonomy, settings) {
   const titles = new Set();
   const summaries = new Set();
   const paths = [];
+  const documents = new Map();
+  const indexable = new Set([...expected].flatMap(path => pageMetadata(settings, path).canonical ?? []));
   for (const entry of files.filter(file => file.path.endsWith(".html"))) {
     const path = entry.path === "404.html" ? "/404/" : `/${entry.path.replace(/index\.html$/, "")}`;
     if (!expected.delete(path)) throw new Error(`Unexpected or duplicate route: ${path}`);
     paths.push(path);
     const html = entry.content.toString("utf8");
     verifyMarkup(html, path);
+    documents.set(path, html);
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
     if (!head) throw new Error(`Missing head in ${path}`);
     const requireUnique = (value, seen, label) => {
-      if (!value || seen.has(value)) throw new Error(`Missing or duplicate ${label} in ${path}`);
-      seen.add(value);
+      const key = plain(value ?? "");
+      if (!key || seen.has(key)) throw new Error(`Missing or duplicate ${label} in ${path}`);
+      seen.add(key);
     };
     if (html.match(/<html\s+lang="([^"]+)"/)?.[1] !== "vi") throw new Error(`Missing Vietnamese language in ${path}`);
-    requireUnique(head.match(/<title>([^<]+)<\/title>/)?.[1], titles, "title");
-    requireUnique(head.match(/<meta name="description" content="([^"]+)"/)?.[1], summaries, "description");
+    const title = head.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description = head.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    requireUnique(title, titles, "title");
+    requireUnique(description, summaries, "description");
+    // The random text of the scale lab has no editor.
+    if (!path.includes(SYNTHETIC_ID) && (unescapeHtml(title).length > 70 || unescapeHtml(description).length > 200)) throw new Error(`Title or description too long in ${path}`);
+    if (html.match(/<h1\b/g)?.length !== 1) throw new Error(`Expected exactly one h1 in ${path}`);
     const meta = pageMetadata(settings, path);
     const robots = head.match(/<meta name="robots" content="([^"]+)"/g) ?? [];
     if (robots.length !== 1 || robots[0] !== `<meta name="robots" content="${meta.robots}"`) {
@@ -88,12 +148,21 @@ export function verifyPages(files, catalog, taxonomy, settings) {
     if (canonical.length !== (meta.canonical ? 1 : 0) || (meta.canonical && canonical[0] !== meta.canonical)) {
       throw new Error(`Incorrect canonical in ${path}`);
     }
-    if (!/<meta property="og:title" content="[^"]+"/.test(head) ||
-        !/<meta property="og:description" content="[^"]+"/.test(head)) {
-      throw new Error(`Missing social preview metadata in ${path}`);
+    verifyStructuredData(html, path, meta.canonical, indexable);
+    const social = Object.fromEntries([...head.matchAll(/<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]+)"/g)].map(([, name, value]) => [name, value]));
+    const image = /\/social\/([a-z-]+)\.png$/.exec(social["og:image"] ?? "")?.[1];
+    if (unescapeHtml(social["og:title"] ?? "") !== unescapeHtml(title) || unescapeHtml(social["og:description"] ?? "") !== unescapeHtml(description) ||
+        social["twitter:card"] !== "summary_large_image" || (social["og:url"] ?? null) !== meta.canonical ||
+        !image || social["og:image"] !== socialImage(settings, image)) {
+      throw new Error(`Missing or inconsistent social preview metadata in ${path}`);
+    }
+    const png = files.find(file => file.path === `social/${image}.png`)?.content;
+    if (!png || png.toString("latin1", 1, 4) !== "PNG" || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
+      throw new Error(`Missing or wrong preview image for ${path}`);
     }
   }
   if (expected.size) throw new Error(`Missing routes: ${[...expected].join(", ")}`);
+  verifyLinks(documents);
   if (text("robots.txt") !== createRobots(settings)) throw new Error("Incorrect robots.txt for build policy");
   if (text("sitemap.xml") !== createSitemap(settings, paths)) throw new Error("Sitemap is missing, contains unexpected URLs, or includes a noindex page");
   return paths.length;

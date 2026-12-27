@@ -1,9 +1,9 @@
 // Fixtures only: proves that the release gate rejects each defect it claims to.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
+import { createRobots, createSitemap, socialImage } from "../../apps/web/src/release-site.ts";
 import { tsImport } from "tsx/esm/api";
-import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyMarkup, verifyPages } from "./release-contract.mjs";
+import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyLinks, verifyMarkup, verifyPages, verifyStructuredData } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
 
 const revision = "0123456789abcdef";
@@ -139,17 +139,53 @@ test("page contract rejects missing Explore pages, orphans and repeated titles",
   const taxonomy = { domains: [{ id: "ai" }, { id: "development" }] };
   const paths = ["/", "/404/", "/vi/my-workflows/", "/vi/collections/", "/vi/guides/", "/vi/about/",
     ...explorePaths(workflows, taxonomy.domains), ...catalog.discovery.documents.map(document => document.href)];
-  const page = (path, title = path) => file(path === "/404/" ? "404.html" : `${path.slice(1)}index.html`, `<html lang="vi"><head><title>${title}</title>
+  const all = paths.map(path => `<a href="${path}">x</a>`).join("");
+  const page = (path, title = `Trang ${path}`, change = html => html) => file(path === "/404/" ? "404.html" : `${path.slice(1)}index.html`, change(`<html lang="vi"><head><title>${title}</title>
     <meta name="description" content="${title}"><meta name="robots" content="noindex,nofollow">
-    <meta property="og:title" content="x"><meta property="og:description" content="x"></head></html>`);
-  const rest = [file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, []))];
+    <meta property="og:title" content="${title}"><meta property="og:description" content="${title}">
+    <meta property="og:image" content="${socialImage(settings, "ai")}"><meta name="twitter:card" content="summary_large_image"></head>
+    <body><h1>x</h1>${all}</body></html>`));
+  const png = Buffer.alloc(24);
+  png.write("PNG", 1, "latin1");
+  png.writeUInt32BE(1200, 16);
+  png.writeUInt32BE(630, 20);
+  const rest = [{ path: "social/ai.png", content: png, raw: 24, gzip: 24 }, file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, []))];
   const verify = pages => verifyPages([...pages, ...rest], catalog, taxonomy, settings);
   const pages = paths.map(path => page(path));
   assert.equal(verify(pages), paths.length);
   const second = "vi/explore/page/2/index.html";
-  assert.throws(() => verify(pages.filter(item => item.path !== second)), /Missing routes: \/vi\/explore\/page\/2\//);
+  const unlinked = pages.map(item => page(item.path === "404.html" ? "/404/" : `/${item.path.replace(/index\.html$/, "")}`, undefined, html => html.replaceAll('<a href="/vi/explore/page/2/">x</a>', "")));
+  assert.throws(() => verify(unlinked), /No page links to \/vi\/explore\/page\/2\//);
+  assert.throws(() => verify(unlinked.filter(item => item.path !== second)), /Missing routes: \/vi\/explore\/page\/2\//);
   assert.throws(() => verify([...pages, page("/vi/explore/page/3/")]), /Unexpected or duplicate route/);
-  assert.throws(() => verify(pages.map(item => item.path === second ? page("/vi/explore/page/2/", "/vi/explore/") : item)), /duplicate title/);
+  assert.throws(() => verify(pages.map(item => item.path === second ? page("/vi/explore/page/2/", "Trang /vi/explore/") : item)), /duplicate title/);
+  // The same words with other accents, case and punctuation still compete with each other.
+  assert.throws(() => verify(pages.map(item => item.path === second ? page("/vi/explore/page/2/", "TRÁNG – ví, Explore!") : item)), /duplicate title/);
+  for (const [change, error] of [
+    [html => html.replace("<h1>x</h1>", ""), /exactly one h1/], [html => html.replace("</h1>", "</h1><h1>y</h1>"), /exactly one h1/],
+    [html => html.replace('og:title" content="', 'og:title" content="Other '), /social preview/], [html => html.replace("/social/ai.png", "/social/none.png"), /preview image/],
+    [html => html.replace("https://watlas.devet.dev/social", "/social"), /social preview/], [html => html.replace("</head>", '<meta property="og:url" content="https://example.com/"></head>'), /social preview/],
+    [html => html.replace("</head>", '<script type="application/ld+json">{}</script></head>'), /noindex page/], [html => html.replace("</body>", '<a href="/vi/gone/">x</a></body>'), /Broken internal link/]
+  ]) assert.throws(() => verify(pages.map(item => item.path === second ? page("/vi/explore/page/2/", undefined, change) : item)), error);
+});
+
+test("links must lead straight to pages, and every page needs one", () => {
+  const site = links => new Map([["/", links], ["/vi/explore/", '<a href="/">x</a><a href="/vi/explore/?topic=rag#x">x</a><a href="https://example.com/">x</a>'], ["/404/", ""]]);
+  verifyLinks(site('<a class="a>b" href="/vi/explore/?topic=rag">x</a>'));
+  assert.throws(() => verifyLinks(site("")), /No page links to \/vi\/explore\//);
+  assert.throws(() => verifyLinks(site('<a href="/vi/explore">x</a>')), /Broken internal link/);
+  assert.throws(() => verifyLinks(site('<a href="/vi/explore/">x</a><a href="/vi/">x</a>')), /Broken internal link/);
+});
+
+test("structured data describes this page and only pages that may be indexed", () => {
+  const canonical = "https://example.com/vi/collections/c/";
+  const pages = new Set([canonical]);
+  const page = (item, tag = '<script type="application/ld+json">') => `${tag}${typeof item === "string" ? item : JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", url: canonical, ...item })}</script>`;
+  const check = html => verifyStructuredData(html, "/vi/collections/c/", canonical, pages);
+  check(page({}));
+  for (const [html, error] of [["", /Missing structured data/], [page("{"), /Malformed/], [page({ url: "https://example.com/" }), /not indexed/],
+    [page({ mainEntity: { item: "https://other.example/" } }), /not indexed/], [page({ name: "" }), /Empty/], [page({ "@context": "x" }), /Incomplete/],
+    [page({}, '<script id="a" type="application/ld+json">'), /Unexpected structured data tag/]]) assert.throws(() => check(html), error);
 });
 
 test("a page with a script nobody reviewed is rejected, whatever form it takes", () => {

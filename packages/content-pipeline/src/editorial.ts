@@ -247,7 +247,7 @@ export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
       if (w.prerequisites.length < 2 || w.outputs.length < 2) report("metadata", "Needs at least two prerequisites and two outputs");
     }
     for (const { id, title, summary, aliases, ...entry } of [...discovery.collections, ...discovery.guides]) {
-      const sections = "sections" in entry ? entry.sections.flatMap(part => [part.title, ...part.paragraphs]) : [];
+      const sections = "sections" in entry && entry.sections ? entry.sections.flatMap(part => [part.title, ...part.paragraphs]) : [];
       for (const item of [title, summary, ...aliases, ...sections]) if (PLACEHOLDER.test(item)) issues.push({ workflow: id, rule: "placeholder", message: `Placeholder text "${item}"` });
     }
     const ids = new Map<string, string>();

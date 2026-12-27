@@ -41,3 +41,7 @@ layout stability from 320 px. No redesign, content change or new dependency.
 Phase 15 production reliability: pinned and faster CI, reproducible builds, production check after
 every release and daily, recorded known-good releases, rehearsed rollback, stricter content security
 policy, tested failure states, runbooks. No change to hosting, privacy or repository settings.
+
+Phase 16 SEO and growth: one tested switch between noindex and index, page contract for metadata,
+links and structured data, eight pillar pages, copy link and preview images, launch checklist.
+Indexing, Search Console, feedback and measurement wait for the owner.

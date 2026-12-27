@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createRobots, createSitemap, pageMetadata, readReleaseSettings } from "../release-site";
+import { REDIRECTS } from "../redirects";
+import policy from "../release-policy.json";
+import { createRobots, createSitemap, pageMetadata, readReleaseSettings, robotsHeader, socialImage } from "../release-site";
 
 describe("release SEO policy", () => {
   it("keeps preview artifacts private even when an origin was provided", () => {
-    const settings = readReleaseSettings({ WATLAS_SITE_URL: "https://example.com" });
+    const settings = readReleaseSettings({ WATLAS_SITE_URL: "https://example.com" }, { publicIndexing: false, origin: "https://example.com" });
     expect(pageMetadata(settings, "/")).toEqual({ robots: "noindex,nofollow", canonical: null });
     expect(createRobots(settings)).toContain("Disallow: /");
     expect(createSitemap(settings, ["/", "/vi/explore/"])).not.toContain("<loc>");
@@ -35,5 +37,49 @@ describe("release SEO policy", () => {
     expect(sitemap).not.toContain("my-workflows");
     expect(sitemap).not.toContain("/404/");
     expect(createRobots(settings)).toEqual("User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n");
+  });
+
+  // Turning this on is the owner's decision. Change this test only together with the
+  // approval in docs/development/OPEN_DECISIONS.md and the steps in SEARCH_LAUNCH.md.
+  it("is committed as noindex", () => {
+    expect(policy).toEqual({ publicIndexing: false, origin: "https://watlas.devet.dev" });
+    expect(readReleaseSettings({})).toEqual({ publicIndexing: false, origin: null });
+  });
+
+  it("turns on by the committed policy alone, and never for a preview deployment", () => {
+    const approved = { publicIndexing: true, origin: "https://example.com" };
+    const indexed = { publicIndexing: true, origin: "https://example.com" };
+    const closed = { publicIndexing: false, origin: null };
+    expect(readReleaseSettings({}, approved)).toEqual(indexed);
+    expect(readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "", VERCEL_ENV: "production" }, approved)).toEqual(indexed);
+    expect(readReleaseSettings({ VERCEL_ENV: "preview" }, approved)).toEqual(closed);
+    expect(readReleaseSettings({ VERCEL: "1" }, approved)).toEqual(closed);
+    expect(readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "0" }, approved)).toEqual(closed);
+    expect(() => readReleaseSettings({}, { publicIndexing: true, origin: "http://example.com" })).toThrow();
+  });
+
+  it("cannot be opened by a setting at the host", () => {
+    for (const host of [{ VERCEL: "1" }, { VERCEL_ENV: "production" }, { VERCEL: "1", VERCEL_ENV: "preview" }]) {
+      expect(() => readReleaseSettings({ ...host, WATLAS_PUBLIC_INDEXING: "1", WATLAS_SITE_URL: "https://example.com" })).toThrow(/local rehearsals/);
+    }
+  });
+
+  it("sends a robots header that agrees with the page and keeps data out of an indexed site", () => {
+    const closed = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "0" });
+    const open = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "1", WATLAS_SITE_URL: "https://example.com" });
+    for (const file of [undefined, "index.html", "404.html", "robots.txt", "vi/data/catalog.json", "social/ai.png"]) {
+      expect(robotsHeader(closed, file)).toBe("noindex, nofollow");
+    }
+    for (const file of [undefined, "404.html", "vi/my-workflows/index.html", "vi/data/catalog.json"]) expect(robotsHeader(open, file)).toBe("noindex");
+    for (const file of ["index.html", "vi/workflows/rag-design/index.html", "robots.txt", "sitemap.xml", "social/ai.png"]) expect(robotsHeader(open, file)).toBeNull();
+  });
+
+  it("gives shared links an absolute image of the site they lead to", () => {
+    expect(socialImage({ publicIndexing: false, origin: null }, "ai")).toBe("https://watlas.devet.dev/social/ai.png");
+    expect(socialImage({ publicIndexing: true, origin: "https://example.com" }, "ai")).toBe("https://example.com/social/ai.png");
+  });
+
+  it("redirects in one step", () => {
+    for (const target of Object.values(REDIRECTS)) expect(REDIRECTS[target]).toBeUndefined();
   });
 });

@@ -34,3 +34,7 @@
 
 - 27 December 2026: owner approved the browser cache for hashed files under `/_astro/`
   ([rules](OPERATIONS.md#browser-cache)). Everything else stays `no-store`.
+
+- Phase 16, waiting for the owner; meaning and recommendation in [SEARCH_LAUNCH](SEARCH_LAUNCH.md):
+  indexing, rights to the indexed texts, Search Console, a feedback channel, visitor measurement.
+  Until then the committed policy is noindex.

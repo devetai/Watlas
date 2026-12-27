@@ -1,4 +1,4 @@
-// Read-only public/noindex production smoke. Run against an explicitly approved
+// Read-only production smoke for the committed indexing policy. Run against an explicitly approved
 // HTTPS origin only; never deploy, authenticate, follow redirects or mutate state.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -6,11 +6,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRobots, createSitemap, readReleaseSettings } from "../../apps/web/src/release-site.ts";
+import { REDIRECTS } from "../../apps/web/src/redirects.ts";
+import { createRobots, createSitemap, pageMetadata, readReleaseSettings, robotsHeader } from "../../apps/web/src/release-site.ts";
 import { publicCacheControl, staticHeaders } from "./static-headers.mjs";
 
 const artifactScript = fileURLToPath(new URL("../release/artifact.mjs", import.meta.url));
-const noindexPolicy = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "0" });
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const routeFor = path => path === "index.html" ? "/" : `/${path.replace(/\/index\.html$/, "/")}`;
 const mimeTypes = {
@@ -19,10 +19,11 @@ const mimeTypes = {
   ".css": ["text/css"],
   ".json": ["application/json"],
   ".xml": ["application/xml", "text/xml"],
-  ".txt": ["text/plain"]
+  ".txt": ["text/plain"],
+  ".png": ["image/png"]
 };
 
-async function verifiedFiles(root) {
+async function verifiedFiles(root, settings) {
   const manifestPath = join(root, "release-output/manifest.json");
   const before = await readFile(manifestPath).catch(() => null);
   const result = spawnSync(process.execPath, [artifactScript, "verify"], { cwd: root, encoding: "utf8" });
@@ -38,20 +39,22 @@ async function verifiedFiles(root) {
     assert.equal(sha256(bytes), file.sha256, `Local artifact changed: ${file.path}`);
     if (file.path.endsWith(".html")) {
       const head = bytes.toString("utf8").match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? "";
+      const { robots, canonical } = pageMetadata(settings, file.path === "404.html" ? "/404/" : `/${file.path.replace(/index\.html$/, "")}`);
       assert.deepEqual(head.match(/<meta name="robots" content="[^"]+"/g),
-        ['<meta name="robots" content="noindex,nofollow"'], `${file.path}: expected exactly one noindex,nofollow meta tag`);
-      assert.doesNotMatch(head, /<link rel="canonical"/, `${file.path}: unexpected canonical link`);
+        [`<meta name="robots" content="${robots}"`], `${file.path}: expected exactly one ${robots} meta tag`);
+      assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map(match => match[1]), canonical ? [canonical] : [], `${file.path}: unexpected canonical link`);
     }
     files.set(file.path, { ...file, bytes });
   }
   assert.ok(files.has("404.html"), "Missing release 404 fixture");
-  assert.equal(files.get("robots.txt")?.bytes.toString(), createRobots(noindexPolicy), "Expected private indexing policy in robots.txt");
-  assert.equal(files.get("sitemap.xml")?.bytes.toString(), createSitemap(noindexPolicy, []), "Expected empty sitemap");
+  assert.equal(files.get("robots.txt")?.bytes.toString(), createRobots(settings), "Unexpected indexing policy in robots.txt");
+  const pages = [...files.keys()].filter(path => path.endsWith(".html") && path !== "404.html").map(path => `/${path.replace(/index\.html$/, "")}`);
+  assert.equal(files.get("sitemap.xml")?.bytes.toString(), createSitemap(settings, pages), "Unexpected sitemap");
   return files;
 }
 
-function assertPolicy(response, path, html, file) {
-  const headers = { ...staticHeaders(html), "Cache-Control": publicCacheControl(file?.path), "X-Robots-Tag": "noindex, nofollow" };
+function assertPolicy(settings, response, path, html, file) {
+  const headers = { ...staticHeaders(html), "Cache-Control": publicCacheControl(file?.path), "X-Robots-Tag": robotsHeader(settings, file?.path) };
   for (const [name, value] of Object.entries(headers)) assert.equal(response.headers.get(name), value, `${path}: ${name}`);
 }
 
@@ -83,7 +86,9 @@ async function readExactBody(response, file, path) {
 export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThis.fetch) {
   const { origin } = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "1", WATLAS_SITE_URL: approvedOrigin });
   if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") throw new Error("Refusing smoke with disabled TLS validation");
-  const files = await verifiedFiles(root);
+  const settings = readReleaseSettings(process.env);
+  if (settings.publicIndexing) assert.equal(settings.origin, origin, "The release names another origin");
+  const files = await verifiedFiles(root, settings);
   const overall = AbortSignal.timeout(120_000);
   let requests = 0;
   const probe = async (path, method, check) => {
@@ -97,12 +102,18 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
   };
   const verify = (path, file, method = "GET", status = 200) => probe(path, method, async response => {
     assert.equal(response.status, status, `${method} ${path}`);
-    assertPolicy(response, path, file.path.endsWith(".html") ? file.bytes.toString("utf8") : undefined, file);
+    assertPolicy(settings, response, path, file.path.endsWith(".html") ? file.bytes.toString("utf8") : undefined, file);
     assertMime(response, path, file);
     if (method === "GET") await readExactBody(response, file, path);
     else assert.equal(response.body, null, `${path}: unexpected HEAD body`);
   });
 
+  const assertRedirect = (response, path, target) => {
+    assert.equal(response.status, 308, path);
+    const location = response.headers.get("location");
+    assert.ok(location && new URL(location, origin).href === `${origin}${target}`, `${path}: unexpected Location`);
+    assertPolicy(settings, response, path);
+  };
   const pages = [...files.values()].filter(file => file.path.endsWith(".html")).length;
   const verifyFile = async file => {
     // Cover canonical routes and direct aliases: access and headers must agree
@@ -112,13 +123,13 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
       const canonical = routeFor(file.path);
       const path = canonical.slice(0, -1);
       await probe(path, "GET", response => {
-        assert.equal(response.status, 308, path);
-        const location = response.headers.get("location");
-        assert.ok(location && new URL(location, origin).href === `${origin}${canonical}`, `${path}: unexpected Location`);
-        assertPolicy(response, path);
+        assertRedirect(response, path, canonical);
       });
     }
   };
+  for (const [from, to] of Object.entries(REDIRECTS)) {
+    for (const path of [from, from.slice(0, -1)]) await probe(path, "GET", response => assertRedirect(response, path, to));
+  }
   // At most three concurrent requests. Keep the existing wall-clock timeout
   // and per-request timeout while scaling with the published corpus. Settle
   // each batch before reporting failure; do not start additional batches.
@@ -137,11 +148,11 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
   await verify("/", files.get("index.html"), "HEAD");
   await verify("/vi/data/catalog.json", files.get("vi/data/catalog.json"), "HEAD");
 
-  return { files: files.size, pages, requests };
+  return { files: files.size, pages, requests, indexing: settings.publicIndexing };
 }
 
 if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 3) throw new Error("Usage: node scripts/quality/public-smoke.mjs https://approved-origin");
   const result = await runPublicSmoke(process.cwd(), process.argv[2]);
-  console.log(`Public-access/noindex smoke PASS (${result.files} exact files, ${result.pages} HTML pages, ${result.requests} anonymous read-only requests; response headers, routes and metadata)`);
+  console.log(`Public ${result.indexing ? "INDEXED" : "noindex"} smoke PASS (${result.files} exact files, ${result.pages} HTML pages, ${result.requests} anonymous read-only requests; response headers, routes and metadata)`);
 }

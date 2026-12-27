@@ -19,3 +19,4 @@
 - [ADR-016: Per-visit and per-build scalability budgets](ADR-016-scalability-budgets.md)
 - [ADR-017: Compact encoding of static data](ADR-017-compact-wire-data.md)
 - [ADR-018: Verified releases and rollback by revision](ADR-018-known-good-releases.md)
+- [ADR-019: The indexing policy is committed](ADR-019-committed-indexing-policy.md)

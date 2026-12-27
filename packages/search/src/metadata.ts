@@ -17,12 +17,17 @@ export type DiscoveryWorkflow = Pick<Workflow, "id" | "title" | "summary" | "dom
   outputs: string[];
 };
 
+/** Editorial text of one part of a page, with the workflows or collections it leads to. */
+export type EditorialSection = { title: string; paragraphs: string[]; workflowIds?: string[]; collectionIds?: string[] };
+
 export type Collection = {
   id: string;
   title: string;
   summary: string;
   aliases: string[];
   workflowIds: string[];
+  /** Makes the collection a pillar page. Shown on that page only, never sent with the catalog. */
+  sections?: EditorialSection[];
 };
 
 export type Guide = {
@@ -30,7 +35,7 @@ export type Guide = {
   title: string;
   summary: string;
   aliases: string[];
-  sections: { title: string; paragraphs: string[] }[];
+  sections: EditorialSection[];
 };
 
 export type DiscoveryDocument = {
@@ -63,8 +68,8 @@ function record(value: unknown, context: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`invalid object ${context}`);
   return value as Record<string, unknown>;
 }
-function keys(value: Record<string, unknown>, expected: string[], context: string) {
-  if (Object.keys(value).length !== expected.length || expected.some(k => !Object.hasOwn(value, k))) fail(`invalid keys ${context}`);
+function keys(value: Record<string, unknown>, expected: string[], context: string, optional: string[] = []) {
+  if (Object.keys(value).some(k => !expected.includes(k) && !optional.includes(k)) || expected.some(k => !Object.hasOwn(value, k))) fail(`invalid keys ${context}`);
 }
 function list(value: unknown, context: string): unknown[] {
   if (!Array.isArray(value) || value.length > 1000) fail(`invalid list ${context}`);
@@ -156,22 +161,32 @@ export function buildDiscovery(catalog: readonly Workflow[], metadata: unknown):
       relatedIds,
     };
   });
+  const knownCollections = list(root.collections, "collections").map(value => ({ id: String(record(value, "collection").id), label: "" }));
+  const editorial = (value: unknown, context: string): EditorialSection[] => {
+    const sections = list(value, context).map(value => {
+      const section = record(value, context);
+      keys(section, ["title","paragraphs"], context, ["workflowIds","collectionIds"]);
+      return {
+        title: nonempty(section.title, context), paragraphs: textList(section.paragraphs, context, 1),
+        ...(section.workflowIds !== undefined && { workflowIds: refs(section.workflowIds, knownWorkflows, context, 1) }),
+        ...(section.collectionIds !== undefined && { collectionIds: refs(section.collectionIds, knownCollections, context, 1) }),
+      };
+    });
+    if (!sections.length) fail(`empty ${context}`);
+    if (new Set(sections.map(({ title }) => title)).size !== sections.length) fail(`duplicate title in ${context}`);
+    return sections;
+  };
   const collections = list(root.collections, "collections").map(value => {
     const item = record(value, "collection");
-    keys(item, ["id","title","summary","aliases","workflowIds"], "collection");
-    return { ...entryText(item, "collection"), workflowIds: refs(item.workflowIds, knownWorkflows, "collection workflows", 1) };
+    keys(item, ["id","title","summary","aliases","workflowIds"], "collection", ["sections"]);
+    return { ...entryText(item, "collection"), workflowIds: refs(item.workflowIds, knownWorkflows, "collection workflows", 1),
+      ...(item.sections !== undefined && { sections: editorial(item.sections, "collection sections") }) };
   });
   checkUniqueIds(collections, "collections");
   const guides = list(root.guides, "guides").map(value => {
     const item = record(value, "guide");
     keys(item, ["id","title","summary","aliases","sections"], "guide");
-    const sections = list(item.sections, "guide sections").map(value => {
-      const section = record(value, "guide section");
-      keys(section, ["title","paragraphs"], "guide section");
-      return { title: nonempty(section.title, "guide section"), paragraphs: textList(section.paragraphs, "guide section", 1) };
-    });
-    if (!sections.length) fail("empty guide");
-    return { ...entryText(item, "guide"), sections };
+    return { ...entryText(item, "guide"), sections: editorial(item.sections, "guide sections") };
   });
   checkUniqueIds(guides, "guides");
   return { workflows, collections, guides, documents: toDocuments(workflows, collections, guides) };

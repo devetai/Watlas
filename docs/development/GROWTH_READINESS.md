@@ -1,5 +1,7 @@
 # Growth readiness
 
+Written in Phase 10. The current gate, checklist and options are in [SEARCH_LAUNCH](SEARCH_LAUNCH.md).
+
 Phase 10 focuses on content quality and findability, not data collection.
 
 - Feedback: before enabling submissions, select an owner-managed channel, define

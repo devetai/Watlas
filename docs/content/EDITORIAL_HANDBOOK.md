@@ -54,6 +54,13 @@ fenced code with a language, links, and `Tip`, `Warning`, `ExpectedOutput`, `Pro
 (literal `title` only). No tables, images, block quotes, HTML or expressions. Outside code,
 `<` and `{` start syntax: write “nhỏ hơn”, or use inline code.
 
+## Pillar pages
+
+A collection may have `sections` (title, paragraphs, optional `workflowIds` and `collectionIds`). Write them
+only when there is advice that the list itself cannot give: which workflow in which situation, the
+decision that matters, costly mistakes, when not to use the set. Every sentence follows from the
+workflows. Plain text, no summary repeated, no sentence that would fit another collection.
+
 ## Lifecycle
 
 1. **Propose** an item in the backlog: trigger, artifact, decision, example, closest neighbour.
