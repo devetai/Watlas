@@ -55,6 +55,36 @@
       "domain": "ai"
     },
     {
+      "id": "ai-knowledge-work",
+      "label": "AI cho công việc văn phòng",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-data-work",
+      "label": "Xử lý dữ liệu với AI",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-agents",
+      "label": "AI agent và công cụ",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-adoption",
+      "label": "Áp dụng AI trong nhóm",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-support",
+      "label": "AI hỗ trợ khách hàng",
+      "domain": "ai"
+    },
+    {
+      "id": "ai-operations",
+      "label": "Vận hành tính năng AI",
+      "domain": "ai"
+    },
+    {
       "id": "feature-development",
       "label": "Phát triển tính năng",
       "domain": "development"
@@ -105,6 +135,41 @@
       "domain": "development"
     },
     {
+      "id": "reliability",
+      "label": "Độ tin cậy và sự cố",
+      "domain": "development"
+    },
+    {
+      "id": "app-security",
+      "label": "Bảo mật ứng dụng",
+      "domain": "development"
+    },
+    {
+      "id": "performance",
+      "label": "Hiệu năng",
+      "domain": "development"
+    },
+    {
+      "id": "database-operations",
+      "label": "Vận hành cơ sở dữ liệu",
+      "domain": "development"
+    },
+    {
+      "id": "version-control",
+      "label": "Quản lý phiên bản với Git",
+      "domain": "development"
+    },
+    {
+      "id": "accessibility",
+      "label": "Giao diện dễ tiếp cận",
+      "domain": "development"
+    },
+    {
+      "id": "dependency-management",
+      "label": "Quản lý dependency",
+      "domain": "development"
+    },
+    {
       "id": "technical-writing",
       "label": "Viết kỹ thuật",
       "domain": "content-creation"
@@ -132,6 +197,26 @@
     {
       "id": "content-distribution",
       "label": "Phân phối nội dung",
+      "domain": "content-creation"
+    },
+    {
+      "id": "product-docs",
+      "label": "Tài liệu sản phẩm",
+      "domain": "content-creation"
+    },
+    {
+      "id": "content-editing",
+      "label": "Biên tập và dịch thuật",
+      "domain": "content-creation"
+    },
+    {
+      "id": "content-accessibility",
+      "label": "Nội dung dễ tiếp cận",
+      "domain": "content-creation"
+    },
+    {
+      "id": "technical-speaking",
+      "label": "Thuyết trình kỹ thuật",
       "domain": "content-creation"
     }
   ],
@@ -221,6 +306,30 @@
     {
       "id": "privacy",
       "label": "Quyền riêng tư"
+    },
+    {
+      "id": "security",
+      "label": "Bảo mật"
+    },
+    {
+      "id": "performance",
+      "label": "Hiệu năng"
+    },
+    {
+      "id": "accessibility",
+      "label": "Khả năng tiếp cận"
+    },
+    {
+      "id": "documentation",
+      "label": "Tài liệu"
+    },
+    {
+      "id": "collaboration",
+      "label": "Phối hợp nhóm"
+    },
+    {
+      "id": "data-quality",
+      "label": "Chất lượng dữ liệu"
     }
   ],
   "tools": [
@@ -247,6 +356,46 @@
     {
       "id": "video-editor",
       "label": "Trình biên tập video"
+    },
+    {
+      "id": "spreadsheet",
+      "label": "Bảng tính"
+    },
+    {
+      "id": "database",
+      "label": "Cơ sở dữ liệu"
+    },
+    {
+      "id": "terminal",
+      "label": "Dòng lệnh"
+    },
+    {
+      "id": "browser-devtools",
+      "label": "DevTools trình duyệt"
+    },
+    {
+      "id": "container",
+      "label": "Container"
+    },
+    {
+      "id": "text-editor",
+      "label": "Trình soạn thảo văn bản"
+    },
+    {
+      "id": "screen-recorder",
+      "label": "Công cụ quay màn hình"
+    },
+    {
+      "id": "monitoring",
+      "label": "Công cụ giám sát"
+    },
+    {
+      "id": "diagram-tool",
+      "label": "Công cụ vẽ sơ đồ"
+    },
+    {
+      "id": "screen-reader",
+      "label": "Trình đọc màn hình"
     }
   ],
   "durations": [
