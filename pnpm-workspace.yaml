@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+# A wrong Node.js or pnpm version stops the install instead of printing a warning.
+engineStrict: true
 allowBuilds:
   esbuild: true
 # Scoped security bridge for SVGO 4.1.0's ESM optimization path.

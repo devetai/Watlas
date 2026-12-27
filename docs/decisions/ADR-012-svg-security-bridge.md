@@ -50,3 +50,9 @@ workspaces; regenerate locks, update exact graph guard and rerun audit, SVG
 compatibility, full browser/regression and artifact checks before merge.
 If a new advisory or regression is detected, stop release and reevaluate.
 No permanent audit exception; registry errors fail the security gate.
+
+## Rechecks
+
+- 27 December 2026 (Phase 15): SVGO 4.1.0 is still the newest release and asks for css-select ^6 and
+  css-what ^7. Without the overrides the audit reports 9 advisories (2 high). The bridge stays. The daily
+  `Production` workflow now warns when a newer SVGO is published.

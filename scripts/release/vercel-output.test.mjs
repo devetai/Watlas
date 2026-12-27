@@ -62,7 +62,7 @@ for (const [mode, expectedCache] of [[undefined, "private, no-store"], ["public-
       for (const rule of config.routes) {
         assert.equal(rule.headers["Cache-Control"], expectedCache);
         assert.equal(rule.headers["X-Robots-Tag"], "noindex, nofollow");
-        assert(!rule.headers["Content-Security-Policy"].includes("script-src 'self' 'unsafe-inline'"));
+        assert(!rule.headers["Content-Security-Policy"].includes("unsafe-"));
       }
       assert.equal(await readFile(join(output, "static/robots.txt"), "utf8"), "User-agent: *\nDisallow: /\n");
       assert(!((await readFile(join(output, "static/sitemap.xml"), "utf8")).includes("<loc>")));

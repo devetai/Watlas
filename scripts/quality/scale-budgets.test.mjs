@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
 import { tsImport } from "tsx/esm/api";
-import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
+import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyMarkup, verifyPages } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
 
 const revision = "0123456789abcdef";
@@ -150,4 +150,15 @@ test("page contract rejects missing Explore pages, orphans and repeated titles",
   assert.throws(() => verify(pages.filter(item => item.path !== second)), /Missing routes: \/vi\/explore\/page\/2\//);
   assert.throws(() => verify([...pages, page("/vi/explore/page/3/")]), /Unexpected or duplicate route/);
   assert.throws(() => verify(pages.map(item => item.path === second ? page("/vi/explore/page/2/", "/vi/explore/") : item)), /duplicate title/);
+});
+
+test("a page with a script nobody reviewed is rejected, whatever form it takes", () => {
+  const page = body => `<!doctype html><html><body>${body}</body></html>`;
+  verifyMarkup(page('<a href="/vi/">Về <b>onload=</b></a><script src="/_astro/a.js"></script><p title="style=x onclick=y">x</p><style>a{}</style>'), "/");
+  for (const [body, error] of [
+    ["<script>fetch('/x')</script>", /Unreviewed inline script/], ["<SCRIPT type=module>x()</SCRIPT >", /Unreviewed inline script/],
+    ['<script src="https://evil.example/a.js"></script>', /outside the build/], ['<script src=//evil.example/a.js></script>', /outside the build/],
+    ['<p onclick="x()">', /onclick/], ['<svg/onload=x()>', /onload/], ['<p style="color:red">', /style/], ['<iframe srcdoc="x">', /srcdoc/],
+    ['<a href=" javascript:x()">', /Script URL/], ["<a title='>' href='javascript:x()'>", /Script URL/]
+  ]) assert.throws(() => verifyMarkup(page(body), "/"), error, body);
 });

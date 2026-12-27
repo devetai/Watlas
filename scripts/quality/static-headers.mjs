@@ -1,32 +1,37 @@
 import { createHash } from "node:crypto";
 
-// Hash the inline boot scripts in trusted, already-validated Astro HTML.
-// A production host must use the same immutable artifact and tested policy,
-// never hash arbitrary user-provided HTML. React diagram positioning needs inline styles.
-export function staticHeaders(html) {
+/** CSP hashes of the inline scripts or styles in trusted, already-validated Astro HTML. */
+export function inlineHashes(html, tag) {
   const hashes = new Set();
-  if (html !== undefined) {
-    for (const match of html.matchAll(/<script\b([^>]*?)>([\s\S]*?)<\/script\s*>/gi)) {
-      if (/\bsrc\s*=/i.test(match[1]) || !match[2]) continue;
-      // HTML parsing normalizes CRLF and CR in script text.
-      const normalized = match[2].replace(/\r\n?/g, "\n");
-      hashes.add(`'sha256-${createHash("sha256").update(normalized).digest("base64")}'`);
-    }
+  for (const match of html.matchAll(new RegExp(`<${tag}\\b([^>]*?)>([\\s\\S]*?)</${tag}\\s*>`, "gi"))) {
+    if (/\bsrc\s*=/i.test(match[1]) || !match[2]) continue;
+    // HTML parsing normalizes CRLF and CR in the text.
+    const normalized = match[2].replace(/\r\n?/g, "\n");
+    hashes.add(`'sha256-${createHash("sha256").update(normalized).digest("base64")}'`);
   }
+  return [...hashes];
+}
+
+// A production host must use the same immutable artifact and tested policy,
+// never hash arbitrary user-provided HTML. The site has no images, fonts or style
+// attributes: React sets styles through the DOM, which this policy does not limit.
+// Whoever adds one of them must extend the policy on purpose. Trusted Types cannot
+// be required: Astro's React adapter restores static page content through innerHTML.
+export function staticHeaders(html = "") {
   return {
     "Content-Security-Policy": [
       "default-src 'none'",
-      ["script-src 'self'", ...hashes].join(" "),
+      ["script-src 'self'", ...inlineHashes(html, "script")].join(" "),
       "script-src-attr 'none'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data:",
-      "font-src 'self'",
+      ["style-src 'self'", ...inlineHashes(html, "style")].join(" "),
       "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'"
     ].join("; "),
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",

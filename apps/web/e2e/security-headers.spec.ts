@@ -14,12 +14,21 @@ test("trusted static CSP preserves hydration without allowing arbitrary scripts"
   const headers = response?.headers() ?? {};
   expect(headers["content-security-policy"]).toContain("script-src 'self' 'sha256-");
   expect(headers["content-security-policy"]).toContain("script-src-attr 'none'");
+  expect(headers["content-security-policy"]).not.toContain("unsafe-");
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   await expect(page.getByRole("button", { name: "Bắt đầu workflow", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await expect(page.locator(".diagram-steps").first()).toBeAttached();
   await expect(page.getByRole("button", { name: "Hoàn thành bước này", exact: true })).toBeVisible();
+  // The diagram positions its nodes with styles set through the DOM.
+  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+  await page.goto("/vi/my-workflows/");
+  await expect(page.getByRole("region", { name: /Đang thực hiện/ })).toBeVisible();
+  await page.goto("/vi/guides/");
+  await page.goto("/");
+  await page.getByRole("searchbox").or(page.locator("#global-query")).first().fill("kiểm thử");
+  await expect(page.locator("#global-query")).toHaveValue("kiểm thử");
   expect(violations).toEqual([]);
   // Actual inline injection must be rejected; Playwright's own evaluate is exempt,
   // but a script element created by it is not.
@@ -29,6 +38,21 @@ test("trusted static CSP preserves hydration without allowing arbitrary scripts"
     document.head.append(script);
   });
   await expect.poll(() => violations).toContain("script-src-elem");
+  expect(await page.evaluate(() => (window as unknown as { watlasUnsafeScriptExecuted?: boolean }).watlasUnsafeScriptExecuted)).toBeUndefined();
+  // The same holds for an event handler in markup and for an injected style.
+  await page.evaluate(() => {
+    const holder = document.createElement("div");
+    holder.innerHTML = '<img src="data:," onerror="window.watlasUnsafeScriptExecuted = true">';
+    document.body.append(holder);
+  });
+  await expect.poll(() => violations).toContain("script-src-attr");
+  await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent = "body { display: none }";
+    document.head.append(style);
+  });
+  await expect.poll(() => violations).toContain("style-src-elem");
+  await expect(page.locator("body")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { watlasUnsafeScriptExecuted?: boolean }).watlasUnsafeScriptExecuted)).toBeUndefined();
 });
 

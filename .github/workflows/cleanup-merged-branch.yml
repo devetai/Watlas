@@ -3,9 +3,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: write
-  pull-requests: read
+permissions: {}
 concurrency:
   group: merged-branch-cleanup
   cancel-in-progress: false
@@ -15,6 +13,9 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-22.04
     timeout-minutes: 5
+    permissions:
+      contents: write # delete the merged branch
+      pull-requests: read
     steps:
       # No checkout: this job uses only trusted default-branch workflow code
       # and GitHub API metadata. Never execute code from a candidate branch.
@@ -45,57 +46,71 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           git -C "$tmp" init -q
           git -C "$tmp" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          failed=0
           while IFS= read -r number; do
             [[ -n "$number" ]] || continue
-            [[ "$number" =~ ^[1-9][0-9]*$ ]]
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
-            if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg base "$default" --argjson number "$number" '
-              .number == $number and .state == "closed" and .merged == true and
-              .merged_at != null and .merged_at >= ((now - 7*86400)|todateiso8601) and
-              .head.repo.full_name == $repo and .base.ref == $base
-            ' <<< "$pr" >/dev/null; then
-              echo "PR #$number is no longer eligible."
-              continue
+            # Each PR runs in its own strict subshell: any failed check or lost race
+            # stops that PR before deletion, fails the job, and leaves the others to run.
+            set +e
+            (
+              set -euo pipefail
+              [[ "$number" =~ ^[1-9][0-9]*$ ]]
+              pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
+              if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg base "$default" --argjson number "$number" '
+                .number == $number and .state == "closed" and .merged == true and
+                .merged_at != null and .merged_at >= ((now - 7*86400)|todateiso8601) and
+                .head.repo.full_name == $repo and .base.ref == $base
+              ' <<< "$pr" >/dev/null; then
+                echo "PR #$number is no longer eligible."
+                exit 0
+              fi
+              head=$(jq -er '.head.ref' <<< "$pr")
+              sha=$(jq -er '.head.sha' <<< "$pr")
+              if [[ "$head" == "$default" || "$head" == main ]]; then
+                echo "PR #$number: preserving default/long-lived branch."
+                exit 0
+              fi
+              case "$head" in
+                feat/*|fix/*|docs/*|chore/*|refactor/*|test/*|ci/*|perf/*|build/*|hotfix/*) ;;
+                *) echo "PR #$number: preserving branch outside disposable convention."; exit 0 ;;
+              esac
+              if ! git check-ref-format "refs/heads/$head" || [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+                echo "PR #$number: invalid ref or reviewed SHA; preserving branch."
+                exit 0
+              fi
+              ref="refs/heads/$head"
+              current=$(git -C "$tmp" ls-remote --heads origin "$ref" | awk -v ref="$ref" '$2 == ref {print $1}')
+              if [[ -z "$current" ]]; then
+                echo "PR #$number: branch already gone."
+                exit 0
+              fi
+              if [[ "$current" != "$sha" ]]; then
+                echo "PR #$number: branch advanced since review; preserving newer work."
+                exit 0
+              fi
+              encoded=$(jq -rn --arg name "$head" '$name|@uri')
+              branch=$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded")
+              if ! jq -e --arg head "$head" --arg sha "$sha" '.name == $head and .protected == false and .commit.sha == $sha' <<< "$branch" >/dev/null; then
+                echo "PR #$number: protected, changed, or unknown branch; preserving it."
+                exit 0
+              fi
+              open=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$owner:$head" -f per_page=1 --jq 'length')
+              dependent=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "base=$head" -f per_page=1 --jq 'length')
+              if [[ "$open" != 0 || "$dependent" != 0 ]]; then
+                echo "PR #$number: branch is still used by an open pull request."
+                exit 0
+              fi
+              # Git lease makes deletion atomic with respect to that reviewed SHA.
+              git -C "$tmp" push --force-with-lease="$ref:$sha" origin ":$ref"
+              remaining=$(git -C "$tmp" ls-remote --heads origin "$ref" | awk -v ref="$ref" '$2 == ref {print $1}')
+              [[ -z "$remaining" ]]
+              echo "PR #$number: merged source branch deleted and verified."
+            )
+            result=$?
+            set -e
+            if [[ "$result" != 0 ]]; then
+              echo "PR #$number: cleanup failed; branch preserved or not verified."
+              failed=1
             fi
-            head=$(jq -er '.head.ref' <<< "$pr")
-            sha=$(jq -er '.head.sha' <<< "$pr")
-            if [[ "$head" == "$default" || "$head" == main ]]; then
-              echo "PR #$number: preserving default/long-lived branch."
-              continue
-            fi
-            case "$head" in
-              feat/*|fix/*|docs/*|chore/*|refactor/*|test/*|ci/*|perf/*|build/*|hotfix/*) ;;
-              *) echo "PR #$number: preserving branch outside disposable convention."; continue ;;
-            esac
-            if ! git check-ref-format "refs/heads/$head" || [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "PR #$number: invalid ref or reviewed SHA; preserving branch."
-              continue
-            fi
-            ref="refs/heads/$head"
-            current=$(git -C "$tmp" ls-remote --heads origin "$ref" | awk -v ref="$ref" '$2 == ref {print $1}')
-            if [[ -z "$current" ]]; then
-              echo "PR #$number: branch already gone."
-              continue
-            fi
-            if [[ "$current" != "$sha" ]]; then
-              echo "PR #$number: branch advanced since review; preserving newer work."
-              continue
-            fi
-            encoded=$(jq -rn --arg name "$head" '$name|@uri')
-            branch=$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded")
-            if ! jq -e --arg head "$head" --arg sha "$sha" '.name == $head and .protected == false and .commit.sha == $sha' <<< "$branch" >/dev/null; then
-              echo "PR #$number: protected, changed, or unknown branch; preserving it."
-              continue
-            fi
-            open=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=$owner:$head" -f per_page=1 --jq 'length')
-            dependent=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "base=$head" -f per_page=1 --jq 'length')
-            if [[ "$open" != 0 || "$dependent" != 0 ]]; then
-              echo "PR #$number: branch is still used by an open pull request."
-              continue
-            fi
-            # Git lease makes deletion atomic with respect to that reviewed SHA.
-            git -C "$tmp" push --force-with-lease="$ref:$sha" origin ":$ref"
-            remaining=$(git -C "$tmp" ls-remote --heads origin "$ref" | awk -v ref="$ref" '$2 == ref {print $1}')
-            [[ -z "$remaining" ]]
-            echo "PR #$number: merged source branch deleted and verified."
           done <<< "$numbers"
+          exit "$failed"

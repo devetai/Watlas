@@ -98,6 +98,10 @@ describe("editorial checks", () => {
     expect(second.lint().map(issue => issue.message)).toContain(`Duplicate JSON keys: ${sample}`);
     expect(duplicateKeys('{"a":{"b":"a","c":["a","a"]},"b":1}')).toEqual([]);
     expect(duplicateKeys('{"a":1,"x":{"a":1,"\\u0061":2}}')).toEqual(["a"]);
+    // An unterminated string used to take seconds.
+    const started = performance.now();
+    expect(() => duplicateKeys(`"${'\\"'.repeat(100_000)}`)).toThrow();
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it("ignores exceptions for rules that protect readers", () => {

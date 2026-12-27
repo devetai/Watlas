@@ -2,6 +2,7 @@
 // the absence of lab fixtures. Shared by the release gate and the scale lab.
 import { deepStrictEqual } from "node:assert/strict";
 import { tsImport } from "tsx/esm/api";
+import { inlineHashes } from "./static-headers.mjs";
 import { pageMetadata, createRobots, createSitemap } from "../../apps/web/src/release-site.ts";
 
 export const SYNTHETIC_ID = "lab-workflow-";
@@ -23,6 +24,31 @@ export function rejectSynthetic(files, catalog) {
   if (file) throw new Error(`Synthetic lab workflow in release artifact: ${file.path}`);
 }
 
+// The only inline scripts a page may hold: the theme script of Shell.astro and two
+// parts of Astro's island loader. The CSP allows whatever hash the build contains,
+// so a new inline script must fail here and be reviewed, for example after an
+// Astro upgrade, before its hash is listed.
+const reviewedScripts = new Set([
+  "'sha256-gtnIlPMuRcwSwUnsd56FYQe7RR1FJHOSd7N1VWt7FMA='",
+  "'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I='",
+  "'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y='"
+]);
+
+/** No script beyond the reviewed ones, in any form a browser would run. */
+export function verifyMarkup(html, path) {
+  const unknown = inlineHashes(html, "script").find(hash => !reviewedScripts.has(hash));
+  if (unknown) throw new Error(`Unreviewed inline script ${unknown} in ${path}`);
+  const markup = html.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2\s*>/gi, "$1");
+  for (const [, tag, attributes] of markup.matchAll(/<([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi)) {
+    for (const [, name, double, single, bare] of attributes.matchAll(/([^\s"'=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
+      const value = double ?? single ?? bare ?? "";
+      if (/^(?:on[a-z]+|style|srcdoc)$/i.test(name)) throw new Error(`Inline ${name} attribute in ${path}`);
+      if (/^(?:href|src|action|formaction)$/i.test(name) && /^\s*(?:javascript|data|vbscript):/i.test(value)) throw new Error(`Script URL in ${path}`);
+      if (/^script$/i.test(tag) && /^src$/i.test(name) && !value.startsWith("/_astro/")) throw new Error(`Script from outside the build in ${path}`);
+    }
+  }
+}
+
 export function verifyPages(files, catalog, taxonomy, settings) {
   const text = path => {
     const file = files.find(entry => entry.path === path);
@@ -42,6 +68,7 @@ export function verifyPages(files, catalog, taxonomy, settings) {
     if (!expected.delete(path)) throw new Error(`Unexpected or duplicate route: ${path}`);
     paths.push(path);
     const html = entry.content.toString("utf8");
+    verifyMarkup(html, path);
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
     if (!head) throw new Error(`Missing head in ${path}`);
     const requireUnique = (value, seen, label) => {

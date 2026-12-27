@@ -1,0 +1,137 @@
+name: Production
+# Reads the public site and compares it with a build of the expected revision.
+# It never deploys and never rolls back. After a merge it also records the
+# verified revision as a release: the list of known-good versions.
+on:
+  workflow_run:
+    workflows: [Quality gates]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "17 21 * * *" # 04:17 in Vietnam
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Tag or full SHA that production should serve, for example after a rollback. Empty means the latest release.
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: production-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WATLAS_PUBLIC_INDEXING: "0"
+  PRODUCTION_ORIGIN: https://watlas.devet.dev
+defaults:
+  run:
+    shell: bash
+jobs:
+  verify-production:
+    # A pull request from a branch or fork that is also called main never counts.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      verified: ${{ steps.check.outputs.verified }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Compare production with the expected revision
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            wanted=HEAD
+            wait=600 # a new deployment needs a moment to go live
+          else
+            latest=$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)
+            wanted=${REQUESTED:-${latest:-HEAD}}
+            wait=60
+          fi
+          [[ "$wanted" =~ ^(HEAD|v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$ ]]
+          revision=$(git rev-parse --verify --end-of-options "$wanted^{commit}")
+          # Only reviewed code is built: the revision must be part of main.
+          git merge-base --is-ancestor "$revision" origin/main
+          echo "Production should serve $wanted ($revision)."
+          if pnpm production:check "$PRODUCTION_ORIGIN" "--wait=$wait" "--revision=$revision"; then
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]] &&
+             [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$revision" ]]; then
+            echo "::warning::A newer revision replaced this one before it was checked. Not recorded as known-good."
+            exit 0
+          fi
+          echo "::error::Production does not serve the expected release. See docs/development/INCIDENT_RUNBOOK.md"
+          exit 1
+      - name: Prepare the release record
+        if: github.event_name == 'workflow_run' && steps.check.outputs.verified == 'true'
+        run: pnpm build:vercel && pnpm release:version
+      - if: github.event_name == 'workflow_run' && steps.check.outputs.verified == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-record
+          path: |
+            release-output/manifest.json
+            release-output/release.json
+            release-output/release-notes.md
+          retention-days: 7
+          if-no-files-found: error
+
+  # New advisories appear while the repository is quiet.
+  audit-dependencies:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm security:audit
+      - name: Report when the SVG bridge of ADR-012 may no longer be needed
+        run: |
+          set -euo pipefail
+          latest=$(pnpm view svgo version)
+          [[ "$latest" == 4.1.0 ]] || echo "::warning::SVGO $latest is out. Check whether ADR-012 can be removed."
+
+  record-release:
+    needs: verify-production
+    if: github.event_name == 'workflow_run' && needs.verify-production.outputs.verified == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # create one tag and its release
+    steps:
+      # No checkout: the only job that can write runs no repository code.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-record
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MERGED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))' release.json)
+          [[ "$(jq -r .revision release.json)" == "$MERGED" ]]
+          if [[ "$(jq -r .recorded release.json)" == true ]]; then
+            echo "$version already records this revision."
+            exit 0
+          fi
+          gh release create "$version" manifest.json --target "$MERGED" --title "$version" --notes-file release-notes.md
