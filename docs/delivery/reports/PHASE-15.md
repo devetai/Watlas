@@ -96,7 +96,7 @@ older fault from Phase 14: on a slow device the review of a backup file did not 
 - **Vercel publishes `main` before CI has finished.** For Phase 14 the gap was 4 min 40 s. Closing it
   needs two owner settings, described in [OPERATIONS](../../development/OPERATIONS.md#settings-only-the-owner-can-change).
 - The rollback button in Vercel was not pressed. On the free plan it reaches only the previous release.
-- Every page view downloads the scripts again, because the policy is `no-store`. Changing that is an
-  owner decision with a large gain, described in OPERATIONS.
+- In this release every page view downloads the scripts again, because the policy is `no-store`. The owner
+  approved a browser cache for them afterwards; see [OPERATIONS](../../development/OPERATIONS.md#browser-cache).
 - Tested only in Chromium with emulated networks, not on phones, Safari or Firefox.
 - The daily check is not monitoring: an outage can last hours before it is seen.

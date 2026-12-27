@@ -42,6 +42,12 @@ try {
   const changed = manifestDifferences(before, after);
   console.log(`Built ${revision.slice(0, 7)} (${before.files.length} files) and the new release (${after.files.length} files); ${changed.length} files differ.`);
 
+  // Browsers keep these files for a year: one name must never stand for two contents.
+  const known = new Map(before.files.map(file => [file.path, file.sha256]));
+  for (const { path, sha256 } of after.files) {
+    if (path.startsWith("_astro/") && known.has(path)) assert.equal(sha256, known.get(path), `${path} changed without a new name`);
+  }
+
   host = await startEmulator();
   await host.activate(outputOf(previous));
   await smoke(previous);

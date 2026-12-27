@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/pr
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
-import { staticHeaders } from "../quality/static-headers.mjs";
+import { publicCacheControl, staticHeaders } from "../quality/static-headers.mjs";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const artifact = fileURLToPath(new URL("./artifact.mjs", import.meta.url));
@@ -14,16 +14,16 @@ const privateEnv = { ...process.env, WATLAS_PUBLIC_INDEXING: "0", WATLAS_SITE_UR
 const methods = ["GET", "HEAD"];
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const cachePolicy = new Map([
-  ["private", "private, no-store"],
-  ["public-access", "no-store"]
+  ["private", () => "private, no-store"],
+  ["public-access", publicCacheControl]
 ]);
 function validateMode(mode) {
   if (!cachePolicy.has(mode)) throw new Error("Unknown Vercel output mode: expected private or public-access");
   return mode;
 }
-const headersFor = (html, mode) => ({
+const headersFor = (html, mode, path) => ({
   ...staticHeaders(html),
-  "Cache-Control": cachePolicy.get(mode),
+  "Cache-Control": cachePolicy.get(mode)(path),
   "X-Robots-Tag": "noindex, nofollow"
 });
 
@@ -52,7 +52,7 @@ export async function buildVercelConfig(dist, files, mode = "private") {
     }
     routes.push({
       src: `^(?:${aliases.map(escapeRegex).join("|")})$`, caseSensitive: true,
-      methods, dest, headers: headersFor(html, mode)
+      methods, dest, headers: headersFor(html, mode, path)
     });
   }
   const errorHtml = await readFile(join(dist, "404.html"), "utf8");

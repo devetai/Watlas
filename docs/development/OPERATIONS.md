@@ -84,17 +84,22 @@ the lab sees one input per page.
 
 | Option | Cost | Privacy | Recommendation |
 | --- | --- | --- | --- |
-| Keep hashed files in the browser cache (`/_astro/*`: `public, max-age=31536000, immutable`) | None | None | **Yes.** See below |
 | Uptime service that requests one page every few minutes | Free plans exist | No reader data | Useful once the site has readers |
 | Chrome UX Report | None | Google's public data, from Chrome users who opted in; nothing added to the site | Look when there is enough traffic |
 | Vercel Speed Insights or Web Analytics | Limited free use | Measures visitors | Not without a privacy decision |
 | Error reporting from the browser | Varies | Sends data about readers | Not without a privacy decision |
 | Vercel Pro | Paid | None | Only for older rollbacks and Skew Protection |
 
-**Browser cache.** Every response is now `no-store`, a policy from Phase 9. A reader therefore downloads
-the same code again on every page: about 190 KB for a workflow, 90 KB elsewhere. The names of these files contain a hash of their content, so
-a stored copy can never be stale. Measured in the lab on slow 4G with a slow processor, opening a second
-workflow takes **3.7 s today and 0.8 s with the cache**, 195 KB against 8 KB. Pages and data would keep
-`no-store`. A tab that stays open during a release would also keep working more often. It changes the
-hosting policy, so it waits for a yes; the change is one rule in `scripts/release/vercel-output.mjs`, the
-smoke test and their tests.
+## Browser cache
+
+Approved by the owner on 27 December 2026. Browsers keep the scripts and styles under `/_astro/` for a
+year (`public, max-age=31536000, immutable`). Their names contain a hash of their content, so changed
+content always has a new name and a stored copy is never stale. Pages, data, redirects and 404 answers
+stay `no-store`: a new release is visible at once, and a missing file is not remembered.
+
+Measured in the lab on slow 4G with a slow processor: a second workflow opens in 0.8 s instead of 2.6 s
+and transfers 8 KB instead of 196 KB. The first visit is unchanged.
+
+The production check requires both rules. The rollback rehearsal fails if one name ever stands for two
+contents. If wrong content was served under such a name, going back is not enough for readers who
+stored it: release a changed file, which gets a new name.

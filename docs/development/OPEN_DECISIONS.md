@@ -30,5 +30,7 @@
   2. Vercel Deployment Checks, so that production waits for `verify`.
   3. GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting;
      then a `SECURITY.md` that names the channel.
-  4. Browser cache for hashed files under `/_astro/`.
-  5. An uptime service, when the site has readers.
+  4. An uptime service, when the site has readers.
+
+- 27 December 2026: owner approved the browser cache for hashed files under `/_astro/`
+  ([rules](OPERATIONS.md#browser-cache)). Everything else stays `no-store`.
