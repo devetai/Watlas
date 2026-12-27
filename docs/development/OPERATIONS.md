@@ -29,7 +29,7 @@ documentation names no plan limit, but whether the Hobby plan offers it has not 
 **3. GitHub → Settings → Advanced Security:** secret scanning, push protection, Dependabot alerts and
 private vulnerability reporting. Then a `SECURITY.md` can point to that private channel.
 
-**4. Protect releases.** Tag ruleset for `v*`: block updates and deletions.
+**4. Protect releases.** Tag ruleset for `v*` and `withdrawn/*`: block updates and deletions.
 
 ## What runs by itself
 
@@ -40,8 +40,9 @@ private vulnerability reporting. Then a `SECURITY.md` can point to that private 
 | Daily, 04:17 in Vietnam | `Production` | The same for the last release, plus new advisories and news on SVGO |
 
 GitHub reports a failed run to the person who last changed the schedule, if their notification settings
-allow it. GitHub pauses schedules in a public repository after 60 days without activity; start the
-workflow once by hand to resume. A daily check can miss an outage of hours: it is a check, not monitoring.
+allow it. GitHub **disables** a scheduled workflow in a public repository after 60 days without
+activity. `Production` then also stops checking and recording merges. Once a month look at Actions →
+Production; if it is disabled, choose **Enable workflow** and run it once. A daily check can miss an outage of hours: it is a check, not monitoring.
 
 ## Dependency updates
 
@@ -91,7 +92,7 @@ the lab sees one input per page.
 | Vercel Pro | Paid | None | Only for older rollbacks and Skew Protection |
 
 **Browser cache.** Every response is now `no-store`, a policy from Phase 9. A reader therefore downloads
-the same 190 KB of code again on every page. The names of these files contain a hash of their content, so
+the same code again on every page: about 190 KB for a workflow, 90 KB elsewhere. The names of these files contain a hash of their content, so
 a stored copy can never be stale. Measured in the lab on slow 4G with a slow processor, opening a second
 workflow takes **3.7 s today and 0.8 s with the cache**, 195 KB against 8 KB. Pages and data would keep
 `no-store`. A tab that stays open during a release would also keep working more often. It changes the

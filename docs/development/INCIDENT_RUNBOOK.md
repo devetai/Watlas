@@ -14,7 +14,13 @@ browser, so no action here can restore it, and a bad release can damage it.
 
 ## Look
 
-1. `pnpm production:check https://watlas.devet.dev --revision=<newest release tag>` or run the
+Work in an up-to-date clone: releases and merges are made on GitHub.
+
+```bash
+git fetch origin --tags && pnpm install --frozen-lockfile
+```
+
+1. `pnpm production:check https://watlas.devet.dev --revision=<release tag>` or run the
    `Production` workflow by hand. The first line that fails says what differs.
 2. Open the site in a private window. Check https://www.vercel-status.com and the deployment log.
 3. Write down the time, the revision that is live and what readers see.
@@ -33,16 +39,28 @@ Allowed when a level 1 or 2 problem comes from a release. It needs the owner, or
 named, because it changes production. An agent prepares and verifies; it does not do this on its own.
 
 1. In Vercel open the project, then **Deployments**. Find the last production deployment before the
-   broken one; its commit must be the revision of a known-good release.
+   broken one; its commit must be the revision of a known-good release. Before `v0.15.0` that is Phase 14,
+   `46d272977447cc620e4907aa0f14506f98c9b892`.
 2. Choose **Instant Rollback** and confirm. No build runs. On the free Hobby plan only the
    **immediately previous** production deployment can be chosen. For an older one, use the next section.
-3. Verify: run the `Production` workflow with `revision` set to the tag you went back to.
-4. **New merges no longer go live now.** Vercel stops assigning the domain after a rollback, until
+3. Verify: run the `Production` workflow with `revision` set to the tag you went back to, or to the full
+   SHA of 40 characters.
+4. Mark the broken release, if it has a tag. The daily check then expects the release before it, and
+   CI rehearses rollbacks to that one:
+
+   ```bash
+   git tag withdrawn/v0.15.3 v0.15.3 && git push origin withdrawn/v0.15.3
+   ```
+
+   Also open the release on GitHub and set it to **pre-release**, for people who look there.
+5. **New merges no longer go live now.** Vercel stops assigning the domain after a rollback, until
    you undo it.
-5. Fix with a pull request, or revert the broken merge. When its deployment is ready, open the
+6. Fix with a pull request, or revert the broken merge. When its deployment is ready, open the
    production deployment, choose **Manage**, select the new deployment and confirm. That also turns
    automatic assignment on again. With the CLI: `vercel promote <deployment>`.
-6. Verify again without `revision`, once the new release is recorded.
+7. The `Production` run of the fix waits ten minutes after green tests for the new version. If you
+   promoted later, it has failed: open it and choose **Re-run failed jobs**. Only this run records
+   the release; a run started by hand does not.
 
 ### If Instant Rollback is not possible
 
@@ -56,7 +74,9 @@ git switch -c fix/revert-broken-release origin/main
 git revert --no-edit <broken squash commit>
 ```
 
-Open a pull request, wait for `verify`, merge. This takes about ten minutes.
+Open a pull request, wait for `verify`, merge. This takes about ten minutes. Then mark the broken
+release as in step 4 above. The revert also restores the old `version` in `package.json`; that is fine,
+the next release still gets the next free number.
 
 ### Readers' data
 
@@ -64,7 +84,8 @@ Open a pull request, wait for `verify`, merge. This takes about ten minutes.
 - **Fix forward instead of rolling back** if the broken release added workflows or changed a
   `progressVersion` or a workflow's graph, unless readers are being harmed. After a rollback the older
   version cannot use that new progress. It keeps it, and says that it may work again later, but a reader
-  can still choose to delete it. See what a release changed with
+  can still choose to delete it. Versions before 0.15.0 keep it too, but call it outdated and do not
+  warn before deleting. See what a release changed with
   `git diff --stat <known-good tag> <broken commit> -- content-release`.
 - `1b2aeda` (Phase 13) and older lack the protection against two tabs overwriting each other and the
   backup file. Prefer `46d2729` or newer.

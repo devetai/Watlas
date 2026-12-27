@@ -29,7 +29,7 @@ export function rejectSynthetic(files, catalog) {
 // so a new inline script must fail here and be reviewed, for example after an
 // Astro upgrade, before its hash is listed.
 const reviewedScripts = new Set([
-  "'sha256-xofocTqGW3at98chwtmthf00Z/6HXWyErK0Lv0VHhJc='",
+  "'sha256-Zzl2Ai6OsYJgJWMXNRkyW0hPoYYnHBU7k0Gh2zHo6Os='",
   "'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I='",
   "'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y='"
 ]);

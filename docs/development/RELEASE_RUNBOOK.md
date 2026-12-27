@@ -56,8 +56,11 @@ holds the SHA-256 of every published file. Preview the notes with `pnpm release:
 
 ## Known-good releases
 
-The newest release is the last known-good version; `git tag --list 'v*' --sort=-version:refname`
-lists them. Before the first tag, the known-good revision was `46d2729` (Phase 14).
+A tag proves that all tests passed and that production served exactly this version. It cannot prove
+that the version has no fault. The last known-good release is therefore the newest one that nobody
+withdrew: `node scripts/release/version.mjs known-good` prints it. How to withdraw one is in
+[INCIDENT_RUNBOOK](INCIDENT_RUNBOOK.md#roll-back). Before the first tag, the known-good revision was
+`46d272977447cc620e4907aa0f14506f98c9b892` (Phase 14).
 
 A build can be repeated: the same revision gives the same bytes in another directory, time zone,
 locale and on another machine. CI checks that on every change (`pnpm release:reproduce`), and the

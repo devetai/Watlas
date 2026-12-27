@@ -26,7 +26,7 @@ function WorkflowCard({ workflow, summary, progress, children }: {
       : progress.total === null ? `${progress.completed} bước đã xong`
         : `${progress.completed}/${progress.total} bước`;
   return (
-    <li className="saved-row">
+    <li className="saved-row" data-loading={progress?.loading ? "" : undefined}>
       <div>
         <p className="metadata"><strong data-domain={workflow.domain}>{domains[workflow.domain]}</strong>
           <span>{workflow.estimatedMinutes} phút</span></p>
@@ -133,22 +133,28 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const progressHeading = useRef<HTMLHeadingElement>(null);
   const attentionHeading = useRef<HTMLHeadingElement>(null);
   const attentionShown = useRef(0);
+  const unavailableHeading = useRef<HTMLHeadingElement>(null);
+  const unavailableShown = useRef(0);
   const unavailableSection = useRef<HTMLElement>(null);
   const hadFocus = useRef(false);
   const beforeUpdate = useCallback(() => {
-    hadFocus.current ||= unavailableSection.current?.contains(document.activeElement) ?? false;
+    const { activeElement } = document;
+    hadFocus.current ||= !!activeElement && (!!unavailableSection.current?.contains(activeElement) || !!activeElement.closest("[data-loading]"));
   }, []);
   const { data, attempt, actions } = useMyWorkflows(workflows, beforeUpdate);
   const summaries = useSummaries(Boolean(data && data.saved.length + data.needsAttention.length + data.dataUnavailable.length), attempt);
 
-  // A successful retry removes the focused button (or card): continue at the
-  // progress it revealed, or at the problem it uncovered.
+  // An answer can remove the focused button or card: continue at the progress it
+  // revealed, or at the problem it uncovered.
   useEffect(() => {
     const attention = data?.needsAttention.length ?? 0;
+    const unavailable = data?.dataUnavailable.length ?? 0;
     if (hadFocus.current && document.activeElement === document.body) {
-      (attention > attentionShown.current ? attentionHeading : progressHeading).current?.focus();
+      (attention > attentionShown.current ? attentionHeading
+        : unavailable > unavailableShown.current ? unavailableHeading : progressHeading).current?.focus();
     }
     attentionShown.current = attention;
+    unavailableShown.current = unavailable;
     hadFocus.current = false;
   }, [data]);
 
@@ -229,7 +235,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   return (
     <div className="my-workflows">
       {/* While loading, the cards say so themselves; a visible line would push them down. */}
-      <output className={pending ? "sr-only" : "saved-status"}>{status || message}</output>
+      <output className={pending && !message ? "sr-only" : "saved-status"}>{pending && message ? message : status || message}</output>
       {data.inProgress.length + data.saved.length + data.completed.length > 3 && <nav className="saved-jump" aria-label="Trong trang này">
         <a href="#my-in-progress">Đang thực hiện</a><a href="#my-saved">Đã lưu</a><a href="#my-completed">Đã hoàn thành</a><a href="#my-data">Dữ liệu của bạn</a>
       </nav>}
@@ -244,7 +250,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
         ))}</ul>
       </section>}
       {data.dataUnavailable.length > 0 && <section ref={unavailableSection} aria-labelledby="my-unavailable">
-        <h2 id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
+        <h2 tabIndex={-1} ref={unavailableHeading} id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
         <output className="saved-warning">Chưa thể hiển thị tiến độ của các workflow bên dưới. Tiến độ của bạn vẫn được giữ nguyên trên trình duyệt này.</output>
         <button className="button" type="button" aria-disabled={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>Thử lại</button>
         <ul className="saved-list">{data.dataUnavailable.map(workflow => (

@@ -27,7 +27,11 @@ test("each kind of credential is found, and ordinary text is not", () => {
   for (const [kind, sample] of Object.entries(samples)) {
     assert.ok(findSecrets(`first line\n${sample}`).some(found => found.kind === kind && found.line === 2), kind);
   }
-  for (const text of ["integrity: sha512-abc", "https://example.com/path@latest", "GH_TOKEN: $" + "{{ github.token }}", "const TOKEN = readToken();",
+  const v = x(24);
+  for (const text of [`{"VERCEL_TOKEN": "${v}"}`, `VERCEL_TOKEN=${v};`, `const apiKey = "${v}";`, `password: ${v}`, `vercel --token=${v}`]) {
+    assert.deepEqual(findSecrets(text), [{ kind: "assigned credential", line: 1 }], text.replace(v, "…"));
+  }
+  for (const text of ["integrity: sha512-abc", "https://example.com/path@latest", "GH_TOKEN: $" + "{{ github.token }}", "const TOKEN = readToken();", "token: someFunctionWithAVeryLongName;",
     "WATLAS_SITE_URL=https://example.com", "task-force-of-people-and-things-that-are-long"]) assert.deepEqual(findSecrets(text), [], text);
   for (const path of [".env", "apps/web/.env.local", "id_rsa", "certs/site.pem", "apps/web/.vercel/project.json"]) assert.ok(isForbiddenName(path), path);
   for (const path of [".env.example", "docs/environment.md", "scripts/key.mjs"]) assert.ok(!isForbiddenName(path), path);

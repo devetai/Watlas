@@ -9,7 +9,9 @@ service. No GitHub, Vercel or privacy setting was changed. The live site was not
 - **CI/CD.** One exact Node.js version in `.node-version`; a wrong version now stops the install. Every
   action is pinned to a commit, and a test keeps it so. Quality gates run as three parallel jobs with
   one result, `verify`. Read-only permissions except where a job writes. A failure while cleaning up
-  one merged branch no longer blocks the others.
+  one merged branch no longer blocks the others. Pull requests take about 4 minutes instead of 5,
+  with more machine time in total. No package cache: the locked install takes about 4 seconds and the
+  browser about 5.
 - **Security.** Styles are allowed by hash, `unsafe-inline` is gone; images and fonts are off because
   the site has none; two isolation headers added. The build refuses inline scripts nobody reviewed.
   Content with invisible or direction-changing characters is refused. New: scan of the whole Git
@@ -59,8 +61,9 @@ slow 3G and gains more than 3 s until the page works. LCP on slow 3G misses the 
 good. My Workflows with saved progress shifted by 0.16 to 0.31 before; a test now holds it under 0.1
 at 320, 390 and 1280 px.
 
-No size limit was raised. Closest to its limit: CSS per page, 8,083 of 8,192 bytes; Explore HTML,
-9,368 of 9,728.
+No size limit was raised. Closest to their limits: all search data, 26,329 of 26,624 bytes; CSS per
+page, 8,111 of 8,192; the catalogue, 12,557 of 12,800. In the lab with 300 workflows Explore HTML has only
+7 bytes left of 9,728. New content or visual rules must first make room.
 
 ## Verification
 
@@ -68,7 +71,7 @@ No size limit was raised. Closest to its limit: CSS per page, 8,083 of 8,192 byt
 | --- | --- |
 | Lint, governance, boundaries, types | Passed |
 | Unit tests | 624 passed |
-| Browser tests, including 10 new failure-state tests | 116 passed |
+| Browser tests, including 13 new failure-state tests | 119 passed |
 | Reproducible build | 270 files identical in another directory, time zone and locale |
 | Rollback rehearsal to `46d2729` and `1b2aeda` | Passed: broken release noticed, every byte verified again, saved progress kept both ways |
 | Production check against the live `46d2729` | Passed: 270 files, 139 pages, 556 requests, TLS 1.3 |
@@ -76,6 +79,13 @@ No size limit was raised. Closest to its limit: CSS per page, 8,083 of 8,192 byt
 
 Scale rehearsal with 300 workflows, Phase 0 and staging rehearsal run in `Quality gates` on the pull
 request; results after the merge are in the pull request and in the first release.
+
+## Independent review
+
+Three automated reviewers, each checked by a second one: 19 findings confirmed,
+one refuted. All confirmed ones are fixed. The important ones: the 300-workflow lab did not know a new
+build file; a faulty release stayed "known-good" after a rollback; reverting a phase would have blocked
+the next release record; keyboard focus was lost when loading progress failed.
 
 ## Known limits
 

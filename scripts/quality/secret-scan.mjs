@@ -17,14 +17,16 @@ const kinds = [
   ["Vercel token", /\bvc[acikpr]_[A-Za-z0-9]{24,}\b/],
   ["JSON Web Token", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
   ["password in a URL", /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s/:@'"`<>${}]{1,64}:[^\s/@'"`<>${}]{6,128}@[a-z0-9.-]+/i],
-  ["assigned credential", /(?:_authToken|\b[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*)\s*[=:]\s*["']?[A-Za-z0-9+/_-]{24,}={0,2}(?:["'\s]|$)/]
+  ["assigned credential", /(?:_authToken|\b[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*)["']?\s*[=:]\s*["']?[A-Za-z0-9+/_-]{24,}={0,2}(?:["'\s;,)}]|$)/],
+  // Other spellings also name ordinary variables: only a value with a digit counts.
+  ["assigned credential", /(?:secret|token|password|api[_-]?key|private[_-]?key)["']?\s*[=:]\s*["']?(?=[A-Za-z+/_-]*\d)[A-Za-z0-9+/_-]{24,}={0,2}(?:["'\s;,)}]|$)/i]
 ];
 const forbiddenNames = /(?:^|\/)(?:\.env(?:\.(?!example$)[^/]*)?|id_(?:rsa|ed25519|ecdsa)|credentials\.json|[^/]+\.(?:pem|p12|pfx|jks|keystore)|\.vercel\/project\.json)$/;
 
 /** Kinds of credential in one text, with the line they are on. */
 export function findSecrets(text) {
   return text.split("\n").flatMap((line, index) =>
-    kinds.flatMap(([kind, pattern]) => pattern.test(line) ? [{ kind, line: index + 1 }] : []));
+    [...new Set(kinds.flatMap(([kind, pattern]) => pattern.test(line) ? [kind] : []))].map(kind => ({ kind, line: index + 1 })));
 }
 export const isForbiddenName = path => forbiddenNames.test(path);
 
@@ -68,5 +70,5 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   if (findings.length) {
     console.error("Revoke the credential first, then follow docs/development/INCIDENT_RUNBOOK.md. Do not print it.");
     process.exitCode = 1;
-  } else console.log(`Secret scan PASS (${files} file versions in the whole history, ${kinds.length} kinds of credential).`);
+  } else console.log(`Secret scan PASS (${files} file versions in the whole history, ${new Set(kinds.map(([kind]) => kind)).size} kinds of credential).`);
 }

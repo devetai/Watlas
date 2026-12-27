@@ -1,6 +1,7 @@
 // Version and notes of a verified release. See docs/development/RELEASE_RUNBOOK.md:
 // package.json names the line (major.minor.0); each further release of that line
 // takes the next patch number. A tag is a release whose production check passed.
+// `known-good [--before=<revision>]` prints the newest release nobody withdrew.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -14,6 +15,9 @@ const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 /** Release tags, newest version first. Other tags are not releases. */
 export const releaseTags = tags => tags.filter(parse).sort((a, b) => compare(parse(b), parse(a)));
 
+/** Newest release first, without those that a tag such as withdrawn/v0.15.3 marks as bad. */
+export const knownGood = (candidates, tags) => releaseTags(candidates).filter(tag => !tags.includes(`withdrawn/${tag}`));
+
 export function nextVersion(packageVersion, tags) {
   const wanted = parse(`v${packageVersion}`);
   if (!wanted || wanted[2] !== 0) throw new Error("package.json must name a release line such as 0.15.0");
@@ -21,13 +25,13 @@ export function nextVersion(packageVersion, tags) {
   if (!newest) return `v${wanted.join(".")}`;
   const last = parse(newest);
   const line = (last[0] - wanted[0]) || (last[1] - wanted[1]);
-  if (line > 0) throw new Error(`package.json names ${packageVersion}, but ${newest} is already released`);
+  // Also when package.json is older: a reverted release brings back the old number.
   return line < 0 ? `v${wanted.join(".")}` : `v${last[0]}.${last[1]}.${last[2] + 1}`;
 }
 
 export function releaseNotes({ version, previous, revision, changes, files, manifestSha256 }) {
   return [
-    `Known-good release: production served exactly these ${files} files when it was recorded.`, "",
+    `All tests passed, and production served exactly these ${files} files when this release was recorded.`, "",
     `## Changes${previous ? ` since ${previous}` : ""}`, "", ...changes.map(change => `- ${change}`), "",
     "## Identity", "", `- Revision: ${revision}`, `- SHA-256 of \`manifest.json\`: \`${manifestSha256}\``, "",
     "## Verify or go back", "",
@@ -40,7 +44,14 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
   const lines = text => text.split("\n").filter(Boolean);
-  if (git("rev-parse", "--is-shallow-repository") !== "false") throw new Error("Release notes need the whole history and its tags");
+  if (git("rev-parse", "--is-shallow-repository") !== "false") throw new Error("Releases need the whole history and its tags");
+  if (process.argv[2] === "known-good") {
+    const before = /^--before=([A-Za-z0-9][\w./^~-]*)$/.exec(process.argv[3] ?? "")?.[1];
+    if (process.argv.length > (before ? 4 : 3)) throw new Error("Usage: version.mjs known-good [--before=<revision>]");
+    const [tag] = knownGood(lines(git("tag", ...(before ? ["--no-contains", before] : []))), lines(git("tag")));
+    if (tag) console.log(tag);
+    process.exit();
+  }
   const revision = git("rev-parse", "HEAD");
   const [existing] = releaseTags(lines(git("tag", "--points-at", "HEAD")));
   const tags = lines(git("tag"));

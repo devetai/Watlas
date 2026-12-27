@@ -127,7 +127,7 @@ export default function Workspace({ data, outputs = [], next }: Props) {
 
   function restart() {
     if (requiresReset) {
-      if (!window.confirm("Thay tiến độ cũ không dùng được bằng tiến độ mới?")) return;
+      if (!window.confirm("Xóa tiến độ đã lưu của workflow này và bắt đầu lại từ đầu? Không thể hoàn tác.")) return;
     } else if (session && !window.confirm(`Xóa tiến độ đã lưu và bắt đầu lại workflow?${finished ? " Trạng thái hoàn thành cũng sẽ mất." : ""}`)) return;
     setTransitionError(false);
     begin();

@@ -12,7 +12,7 @@ const git = (...args) => execFileSync("git", ["-C", projectRoot, ...args], { enc
 export function resolveRevision(ref) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._/^~-]*$/.test(ref)) throw new Error("Invalid revision");
   try { return git("rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`).trim(); }
-  catch { throw new Error(`Unknown revision ${ref}. A shallow clone needs its history: git fetch --unshallow`); }
+  catch { throw new Error(`Unknown revision ${ref}. Run git fetch origin --tags; a shallow clone also needs --unshallow`); }
 }
 
 /** Write the sources of a commit, or of the current working tree when revision is null. */

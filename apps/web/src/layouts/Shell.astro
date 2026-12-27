@@ -32,12 +32,13 @@ const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/40
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="Watlas" />
     {metadata.canonical && <meta property="og:url" content={metadata.canonical} />}
+    {/* Theme before the first paint. A script file that stays missing, for example after a
+      * new release, leaves controls dead: say so. Comments inside the script would be sent. */}
     <script is:inline>
       try {
         const theme = localStorage.getItem("watlas:theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch {}
-      // A script file that stays missing, for example after a new release, leaves controls dead.
       addEventListener("astro:hydration-error", () => { document.getElementById("load-error").hidden = false; });
     </script>
   </head>
@@ -60,7 +61,7 @@ const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/40
       </div>
     </header>
     <main class="wrap" id="main" tabindex="-1">
-      <p id="load-error" role="alert" hidden>Một phần trang chưa tải được. Dữ liệu đã lưu không bị ảnh hưởng. <a href="">Tải lại trang</a></p>
+      <p id="load-error" role="alert" hidden>Một phần trang chưa tải được. Dữ liệu của bạn vẫn còn. <a href="">Tải lại trang</a></p>
       <slot />
     </main>
   </body>

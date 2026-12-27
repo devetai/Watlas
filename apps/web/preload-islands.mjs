@@ -15,6 +15,7 @@ export function addPreloads(html, importsOf) {
     wanted.add(name);
     importsOf(name).forEach(add);
   };
+  // Also the scripts the page names itself: it reaches those half a second later on slow 4G.
   for (const [, name] of html.matchAll(/ (?:component|renderer)-url="\/_astro\/([\w.-]+\.js)"/g)) add(name);
   const links = [...wanted].sort().map(name => `<link rel="modulepreload" href="/_astro/${name}">`).join("");
   return links ? html.replace("</head>", `${links}</head>`) : html;

@@ -48,7 +48,7 @@ See [Phase 4 report](docs/delivery/reports/PHASE-04.md), [Phase 3 report](docs/d
 **Running the site:** [release runbook](docs/development/RELEASE_RUNBOOK.md),
 [incident and rollback runbook](docs/development/INCIDENT_RUNBOOK.md),
 [operations](docs/development/OPERATIONS.md), [Phase 15 report](docs/delivery/reports/PHASE-15.md).
-For the origin of the release artifact see [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. Keep the manifest private; publish only dist after owner approval.
+For the origin of the release artifact see [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. The manifest holds only hashes of public files; it is attached to each release and is not part of the site.
 
 ## Dependency security
 

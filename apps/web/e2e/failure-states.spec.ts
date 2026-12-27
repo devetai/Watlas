@@ -114,6 +114,39 @@ test("after a rollback, newer progress and withdrawn workflows are kept and expl
   expect(await stored(page, "withdrawn")).not.toBeNull();
 });
 
+for (const [name, answer, heading] of [
+  ["unavailable", "failed", "Chưa tải được dữ liệu workflow"],
+  ["incompatible", "newer", "Tiến độ cần kiểm tra"],
+] as const) {
+  test(`focus on a loading card moves on when its progress turns out ${name}`, async ({ page }) => {
+    await begin(page);
+    if (answer === "newer") await page.evaluate(key => {
+      const session = JSON.parse(localStorage.getItem(key) ?? "");
+      localStorage.setItem(key, JSON.stringify({ ...session, progressVersion: session.progressVersion + 1 }));
+    }, sessionKey(ai));
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/vi/data/execution/*.json", async route => {
+      await gate;
+      await (answer === "failed" ? route.fulfill({ status: 500, body: "" }) : route.continue());
+    });
+    await page.goto("/vi/my-workflows/");
+    await page.getByRole("link", { name: /^Tiếp tục workflow/ }).focus();
+    release();
+    await expect(page.getByRole("heading", { name: heading })).toBeFocused();
+  });
+}
+
+test("deleting progress is confirmed while other progress still loads", async ({ page }) => {
+  for (const id of [ai, blog]) await begin(page, id);
+  await page.route("**/vi/data/execution/*.json", () => { /* Held open. */ });
+  await page.goto("/vi/my-workflows/");
+  page.once("dialog", dialog => void dialog.accept());
+  await page.getByRole("button", { name: `Xóa tiến độ: ${titleOf(blog)}` }).click();
+  await expect(page.locator(".saved-status")).toContainText("Đã xóa tiến độ");
+  expect(await stored(page, blog)).toBeNull();
+});
+
 for (const width of [320, 390, 1280]) {
   test(`My workflows at ${width}px keeps its layout while saved progress loads`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
