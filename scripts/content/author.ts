@@ -114,7 +114,9 @@ switch (command) {
     const web = join(root, "apps/web");
     const manifest = createRequire(join(web, "package.json")).resolve("astro/package.json");
     const bin = join(dirname(manifest), (JSON.parse(readFileSync(manifest, "utf8")) as { bin: { astro: string } }).bin.astro);
-    const server = spawn(process.execPath, [bin, "dev", "--host", "127.0.0.1", "--port", options.get("port") ?? "4321"], { cwd: web, stdio: "inherit" });
+    // Stay in the foreground: Astro detaches when it detects an agent, and the
+    // published catalog would then be restored before the first page is viewed.
+    const server = spawn(process.execPath, [bin, "dev", "--ignore-lock", "--host", "127.0.0.1", "--port", options.get("port") ?? "4321"], { cwd: web, stdio: "inherit" });
     for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill(signal));
     server.on("exit", code => {
       writeFileSync(catalogPath, serializeCatalog());
