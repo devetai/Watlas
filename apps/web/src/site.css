@@ -22,6 +22,8 @@ main { padding-bottom: var(--space-8); }
 .arrow { grid-area: 1/2; position: relative; width: .85rem; height: .85rem; margin-top: .35rem; border-top: 2px solid currentColor; border-right: 2px solid currentColor; color: var(--accent); }
 .arrow::before { content: ""; position: absolute; top: -1px; right: -1px; width: 1.12rem; height: 2px; transform: rotate(-45deg); transform-origin: right center; background: currentColor; }
 .workflow-page { min-width: 0; }
+.numbered { counter-reset: order; }
+.numbered h3::before { counter-increment: order; content: counter(order) ". "; color: var(--muted); }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-block: var(--space-6); }
 article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .static-steps summary { font-weight: 600; padding-block: var(--space-4); cursor: pointer; }
@@ -48,10 +50,10 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .main-nav a[aria-current], .main-nav a:hover { color: var(--accent); }
 .main-nav a[aria-current] { text-decoration: underline; text-underline-offset: .4em; font-weight: 600; }
 
-.home-intro { padding-block: clamp(var(--space-6), 5vw, var(--space-8)) var(--space-5); max-width: 52rem; }
+.home-intro { padding-block: clamp(var(--space-6), 5vw, var(--space-8)) var(--space-6); max-width: 52rem; }
+.intro > .home-how { margin-top: var(--space-3); font-size: 1rem; }
 .home-search { scroll-margin-top: var(--space-5); }
 .global-search { margin-top: var(--space-5); }
-.global-search:empty { margin: 0; }
 .discovery-filters > label, .global-search form > label { font-size: .875rem; font-weight: 650; display: block; margin-bottom: var(--space-2); }
 .search-row { display: flex; gap: var(--space-2); align-items: stretch; }
 .search-row input { min-width: 0; flex: 1; }
@@ -65,19 +67,8 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
   border-radius: var(--radius-md);
 }
 .global-search input::placeholder, .discovery-filters input::placeholder { color: var(--muted); }
-.discovery-primary, .discovery-secondary {
-  min-height: 44px;
-  font-size: .9375rem;
-  font-weight: 650;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--accent);
-}
-.discovery-primary { color: var(--surface); background: var(--accent); }
-.discovery-secondary { color: var(--accent); background: var(--surface); }
-.discovery-primary:hover { text-decoration: underline; }
-.discovery-secondary:hover { background: var(--paper); }
-
+/* Results replace the browsing sections; after a failure those are the way on. */
+main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: none; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .section-heading a { font-size: .9375rem; }
 .domain-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
@@ -98,8 +89,14 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .domain-links a:hover { border-color: var(--accent); text-decoration: underline; }
 .entry h3 { margin: 0; font: 600 clamp(1.125rem, 3vw, 1.55rem)/1.35 var(--body); letter-spacing: -.03em; }
 .entry:hover h3, .entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .18em; color: var(--accent); }
+.topic-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-bottom: var(--space-6); font-size: .9375rem; }
+.topic-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
+.resume .button { display: block; max-width: 100%; overflow: hidden; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
 .discovery-section { margin-block: var(--space-7); }
 .editorial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+/* Four cards read better as two pairs than as three and an orphan. */
+.editorial-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
 .editorial-card {
   height: 100%;
   display: flex;
@@ -130,6 +127,7 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .search-results h2, .explore-results h2 { font-size: 1.25rem; margin-bottom: var(--space-2); }
 .search-results [role="alert"], .explore-results [role="alert"] { color: var(--warning); margin-block: var(--space-2); }
 .discovery-empty, .discovery-note { color: var(--muted); }
+.discovery-empty .button { margin: var(--space-3) var(--space-2) 0 0; }
 .discovery-empty { border: 1px dashed var(--line); padding: var(--space-4); margin-block: var(--space-3); border-radius: var(--radius-md); }
 .discovery-note { margin-block: var(--space-3); }
 .page-intro { padding-block: var(--space-7) var(--space-6); }
@@ -138,13 +136,13 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .compact-intro { padding-top: 0; }
 .explore-intro { padding-block: var(--space-6) var(--space-5); }
 @media (scripting: none) {
-  .discovery-filters[data-pending] { display: none; }
+  .discovery-filters[data-pending], .global-search { display: none; }
 }
 .discovery-filters { padding: var(--space-4); border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-md); }
 .advanced-filters { margin-block: var(--space-2); }
 .advanced-filters summary { padding-block: var(--space-2); min-height: 44px; font-size: .9375rem; font-weight: 650; color: var(--accent); cursor: pointer; }
 .advanced-filters summary:hover { text-decoration: underline; text-underline-offset: .2em; }
-.facet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-3); margin-block: var(--space-2) var(--space-4); }
+.facet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3); margin-block: var(--space-2) var(--space-4); }
 .facet { display: flex; flex-direction: column; gap: var(--space-1); font-size: .875rem; font-weight: 600; min-width: 0; }
 .facet select { font-weight: 400; }
 .filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -152,18 +150,17 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .search-results output, .explore-results output { display: block; }
 .result-count { margin-bottom: var(--space-3); }
 .explore-pagination { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: center; margin-top: var(--space-5); }
-.explore-pagination a { display: inline-flex; align-items: center; text-decoration: none; }
-.explore-pagination a:hover { text-decoration: underline; }
 .explore-pagination output, .explore-pagination [aria-current] { font-size: .875rem; color: var(--muted); }
-.explore-pagination button:disabled { border-color: var(--control-line); color: var(--muted); cursor: not-allowed; }
-.applied-filters { color: var(--muted); font-size: .875rem; margin-bottom: var(--space-2); }
+.applied-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.applied-filters .button { font-size: .875rem; font-weight: 400; }
+.applied-filters .button::after { content: "×"; font-size: 1.25em; line-height: 1; }
 .guide-article { max-width: 70ch; }
 .guide-article section { margin-block: var(--space-5); }
 .guide-article section p { margin-block: var(--space-3); }
 .about-title { padding-top: var(--space-7); }
 .bookmark-slot { margin-top: var(--space-4); }
 @media (min-width: 70rem) {
-  .main-nav { flex: 1; justify-content: center; }
+  .main-nav { flex: 1; justify-content: end; }
 }
 @media (max-width: 24rem) {
   .search-row { flex-wrap: wrap; }
@@ -172,9 +169,10 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 }
 
 @media (max-width: 40rem) {
-  .main-nav { gap: 0 var(--space-3); }
+  .main-nav { gap: 0 var(--space-4); }
   .main-nav a { font-size: .875rem; }
-  .bar { padding-block: var(--space-3); }
+  .bar { padding-block: var(--space-2); row-gap: 0; }
+  .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .domain-links a { padding-inline: var(--space-2); }
   .explore-intro p { font-size: 1rem; margin-top: var(--space-3); }
 }

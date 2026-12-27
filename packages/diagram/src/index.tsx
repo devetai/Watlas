@@ -12,9 +12,14 @@ type Props = {
   session: Session | null;
   view: string | null;
   onPreview(id: string): void;
+  /** Show the whole diagram even when that makes its text too small to read. */
+  overview?: boolean;
 };
 const symbols = { active: "→", completed: "✓", available: "○", inactive: "–" };
 const fit = { padding: "16px" as const, minZoom: 0.004, maxZoom: 1.4 };
+// Below this the 17px labels drop under 10px on screen.
+const readableZoom = 0.6;
+const margin = 16;
 const instructions = "Nhấn Enter hoặc phím cách để xem trước bước này.";
 
 // Preserve Dagre waypoints so a branch that skips a rank goes around its nodes.
@@ -28,10 +33,42 @@ function RoutedEdge(props: EdgeProps) {
 }
 const edgeTypes = { routed: RoutedEdge };
 
-export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
+export function WorkflowDiagram({workflow, session, view, onPreview, overview = false}: Props) {
   const canvas = useRef<HTMLDivElement>(null);
   const flow = useRef<ReactFlowInstance | null>(null);
   const [visible, setVisible] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const positions = useMemo(() => layout(workflow), [workflow]);
+
+  // Center a node that is (partly) outside the canvas; leave the rest alone.
+  function reveal(id: string | null, zoom?: number) {
+    const instance = flow.current;
+    const box = canvas.current?.getBoundingClientRect();
+    const place = positions.nodes.find(({ node }) => node.id === id)?.position;
+    if (!instance || !box || !place) return;
+    const now = instance.getViewport();
+    const left = place.x * now.zoom + now.x;
+    const top = place.y * now.zoom + now.y;
+    if (zoom === undefined && left >= 0 && top >= 0 && left + dimensions.width * now.zoom <= box.width && top + dimensions.height * now.zoom <= box.height) return;
+    // Center it, but do not waste the canvas on the space beyond the diagram.
+    const scale = zoom ?? now.zoom;
+    const fitAxis = (size: number, center: number, extent: number) => {
+      const edge = size - extent * scale - margin;
+      return edge >= margin ? (size - extent * scale) / 2 : Math.min(margin, Math.max(edge, size / 2 - center * scale));
+    };
+    void instance.setViewport({
+      x: fitAxis(box.width, place.x + dimensions.width / 2, Math.max(...positions.nodes.map(({ position }) => position.x)) + dimensions.width),
+      y: fitAxis(box.height, place.y + dimensions.height / 2, Math.max(...positions.nodes.map(({ position }) => position.y)) + dimensions.height),
+      zoom: scale,
+    });
+  }
+  const start = async () => {
+    await flow.current?.fitView(fit);
+    if (!overview && (flow.current?.getZoom() ?? 1) < readableZoom) reveal(view, readableZoom);
+  };
+  const latest = useRef({ reveal, start });
+  latest.current = { reveal, start };
+  useEffect(() => latest.current.reveal(view), [view]);
   useEffect(() => {
     const host = canvas.current;
     if (!host) return;
@@ -41,7 +78,7 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
       const shown = Boolean(rect?.width && rect.height);
       setVisible(shown);
       cancelAnimationFrame(frame);
-      if (shown) frame = requestAnimationFrame(() => void flow.current?.fitView(fit));
+      if (shown) frame = requestAnimationFrame(() => void latest.current.start());
       else flow.current = null;
     });
     observer.observe(host);
@@ -50,7 +87,6 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
       cancelAnimationFrame(frame);
     };
   }, []);
-  const positions = useMemo(() => layout(workflow), [workflow]);
   const model = useMemo(() => diagramModel(workflow, session, view, positions),
     [workflow, session, view, positions]);
   const nodes: Node[] = model.nodes.map(node => ({
@@ -59,7 +95,7 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
     style: dimensions,
     data: { label: <>
       <span className="diagram-label" title={node.label}>{node.label}</span>
-      <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>
+      {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>}
     </> },
     className: [node.state, node.terminal && "terminal", node.preview && "preview"].filter(Boolean).join(" "),
     ariaLabel: node.ariaLabel,
@@ -81,11 +117,12 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
     };
   });
   return <div className="watlas-diagram">
-    <div className="diagram-canvas" ref={canvas}>
+    <div className={overview && !zoomed ? "diagram-canvas still" : "diagram-canvas"} ref={canvas}>
       {visible && <ReactFlow aria-label="Sơ đồ các bước và nhánh" edgeTypes={edgeTypes} nodes={nodes} edges={edges} fitView fitViewOptions={fit}
+        panOnDrag={!overview || zoomed} zoomOnScroll={false} preventScrolling={false}
         minZoom={fit.minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false}
         edgesFocusable={false} edgesReconnectable={false} deleteKeyCode={null}
-        onInit={instance => { flow.current = instance; }}
+        onInit={instance => { flow.current = instance; void latest.current.start(); }}
         ariaLabelConfig={{"node.a11yDescription.default": instructions, "node.a11yDescription.keyboardDisabled": instructions}}
         onNodesChange={changes => {
           const picked = changes.getByType("select").find(change => change.selected);
@@ -95,17 +132,17 @@ export function WorkflowDiagram({workflow, session, view, onPreview}: Props) {
       </ReactFlow>}
     </div>
     <div className="diagram-controls">
-      <button type="button" aria-label="Phóng to" onClick={() => void flow.current?.zoomIn()}>+</button>
-      <button type="button" aria-label="Thu nhỏ" onClick={() => void flow.current?.zoomOut()}>−</button>
-      <button type="button" onClick={() => void flow.current?.fitView(fit)}>Vừa khung</button>
+      <button className="button" type="button" aria-label="Phóng to" onClick={() => { setZoomed(true); void flow.current?.zoomIn(); }}>+</button>
+      <button className="button" type="button" aria-label="Thu nhỏ" onClick={() => void flow.current?.zoomOut()}>−</button>
+      <button className="button" type="button" onClick={() => { setZoomed(false); void flow.current?.fitView(fit); }}>Vừa khung</button>
     </div>
     <details className="diagram-steps" open>
       <summary>Danh sách bước</summary>
       <ul>{model.nodes.map(node => <li key={node.id}>
         <button type="button" data-id={node.id} aria-label={node.ariaLabel}
-          aria-pressed={view === node.id} className={node.state} onClick={() => onPreview(node.id)}>
-          <span>{node.label}</span>
-          <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>
+          aria-pressed={view === node.id} className={`button ${node.state}`} onClick={() => onPreview(node.id)}>
+          <span>{node.label}{node.decision && <small> · Quyết định</small>}</span>
+          {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>}
         </button>
       </li>)}</ul>
     </details>

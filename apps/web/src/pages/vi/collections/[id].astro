@@ -28,6 +28,6 @@ const path = isLearningPath(collection);
       <span class="document-meta">{workflows.length} workflow</span>
     </div>
     {path && <p class="discovery-note">Làm lần lượt từ đầu danh sách. Mỗi workflow vẫn dùng độc lập được nếu bạn đã có kết quả của bước trước.</p>}
-    <DiscoveryList workflows={workflows} />
+    <DiscoveryList workflows={workflows} ordered={path} />
   </section>
 </Shell>

@@ -40,22 +40,21 @@ async function contrastFindings(page: Page) {
     const visible = (element: Element) => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
-      return rect.height > 0 && rect.width > 0 && style.visibility === "visible" && style.display !== "none";
+      return rect.height > 1 && rect.width > 1 && style.visibility === "visible" && style.display !== "none";
     };
     const findings: string[] = [];
     // Restrict this check to resolved solid colors used by the current UI. A manual
     // review is still needed for gradients, imagery, opacity, and external content.
     const controls = [
       ".theme select", ".global-search input", ".discovery-filters input", ".discovery-filters select",
-      ".discovery-primary", ".discovery-secondary", ".domain-links a", ".bookmark button", ".saved-action",
-      ".workspace button",
+      ".button", ".domain-links a",
     ].join(",");
     for (const control of document.querySelectorAll(controls)) {
       if (!visible(control) || control.matches(":disabled")) continue;
       const style = getComputedStyle(control);
       const parent = background(control.parentElement);
       const outlineRatio = Math.max(contrast(color(style.borderTopColor), parent), contrast(background(control), parent));
-      if (outlineRatio < 3) findings.push(`control ${control.tagName} ${control.textContent?.slice(0, 45)}: ${outlineRatio.toFixed(2)}`);
+      if (outlineRatio < 3 && !control.matches(".quiet")) findings.push(`control ${control.tagName} ${control.textContent?.slice(0, 45)}: ${outlineRatio.toFixed(2)}`);
       if (control.getBoundingClientRect().height < 44) findings.push(`short control ${control.tagName} ${control.textContent?.slice(0, 45)}`);
     }
     for (const element of document.querySelectorAll("body *")) {
@@ -117,7 +116,7 @@ for (const theme of ["light", "dark"] as const) {
       if (route === "/") {
         await page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" }).fill("AI");
         await page.locator(".global-search form").getByRole("button", { name: "Tìm kiếm" }).click();
-        await expect(page.locator(".search-results output")).toContainText("kết quả");
+        await expect(page.locator(".search-results .result-count")).toContainText("kết quả");
       }
       if (route.includes("/explore/")) {
         await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();

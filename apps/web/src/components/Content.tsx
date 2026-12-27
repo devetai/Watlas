@@ -23,7 +23,7 @@ function Code({ value, lang }: { value: string; lang?: string }) {
     <div className="code-block">
       <div className="workspace-actions">
         <span>{lang}</span>
-        <button type="button" onClick={copy}>Sao chép</button>
+        <button type="button" className="button" onClick={copy}>Sao chép</button>
       </div>
       <output>{message}</output>
       <pre><code>{value}</code></pre>

@@ -1,7 +1,10 @@
-import { restore, type ExecutionWorkflow, type Session, type Workflow } from "@watlas/workflow-core";
+import { restore, start, type ExecutionWorkflow, type Session, type Workflow } from "@watlas/workflow-core";
 
-const key = (id: string) => `watlas:session:v1:${id}`;
+export const progressKey = (id: string) => `watlas:session:v1:${id}`;
+const key = progressKey;
 const maxBytes = 2_000_000;
+const damaged = "Tiến độ đã lưu bị lỗi hoặc không tương thích. Hãy xác nhận trước khi thay thế.";
+const outdated = "Workflow đã được cập nhật nên tiến độ cũ không còn khớp. Dữ liệu cũ được giữ nguyên cho đến khi bạn đặt lại.";
 function checkSize(raw: string) {
   if (raw.length > maxBytes || new TextEncoder().encode(raw).length > maxBytes) {
     throw new Error("Oversized session");
@@ -10,8 +13,11 @@ function checkSize(raw: string) {
 
 type ReadResult = { session: Session | null; warning: string | null; requiresReset: boolean };
 
+/** The stored text itself, to notice that another tab changed it. */
+export const readRawProgress = (id: string, store: Pick<Storage, "getItem">) => store.getItem(key(id));
+
 /** Whether anything is stored, without judging it. Throws when storage is unreadable. */
-export const hasStoredProgress = (id: string, store: Pick<Storage, "getItem">) => store.getItem(key(id)) !== null;
+export const hasStoredProgress = (id: string, store: Pick<Storage, "getItem">) => readRawProgress(id, store) !== null;
 
 export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem">): ReadResult {
   let raw: string | null;
@@ -21,13 +27,36 @@ export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem
     return { session: null, warning: "Không thể đọc bộ nhớ trình duyệt. Tiến độ chỉ được giữ trong phiên này.", requiresReset: false };
   }
   if (raw === null) return { session: null, warning: null, requiresReset: false };
+  let data: Partial<Session> | null = null;
   try {
     checkSize(raw);
-    return { session: restore(w, JSON.parse(raw)), warning: null, requiresReset: false };
+    data = JSON.parse(raw);
+    return { session: restore(w, data), warning: null, requiresReset: false };
   } catch {
-    return { session: null, warning: "Tiến độ đã lưu bị lỗi hoặc không tương thích. Hãy xác nhận trước khi thay thế.", requiresReset: true };
+    // Intact, but saved for an earlier shape of this workflow: not the reader's fault.
+    const older = data?.storageVersion === 1 && data.workflowId === w.id &&
+      (data.progressVersion !== w.progressVersion || data.graphSignature !== start(w).graphSignature);
+    return { session: null, warning: older ? outdated : damaged, requiresReset: true };
   }
 }
+
+/** Workflows with stored progress, whether or not the library still has them. */
+export function storedProgressIds(store: Pick<Storage, "key" | "length">): string[] {
+  const prefix = key("");
+  return Array.from({ length: store.length }, (_, index) => store.key(index) ?? "")
+    .filter(name => name.startsWith(prefix) && name.length > prefix.length).map(name => name.slice(prefix.length));
+}
+
+/** Workflows that say they are under way. Only for pointing back to them: the
+ * workflow page itself decides whether the progress is usable. */
+export function unfinishedIds(store: Pick<Storage, "key" | "length" | "getItem">): string[] {
+  return storedProgressIds(store).filter(id => {
+    try { return JSON.parse(readRawProgress(id, store) ?? "null")?.status === "in-progress"; } catch { return false; }
+  });
+}
+
+/** Deletes the stored progress of one workflow. Throws when storage refuses. */
+export const removeProgress = (id: string, store: Pick<Storage, "removeItem">) => store.removeItem(key(id));
 
 export function saveProgress(w: Workflow, s: Session, store: Pick<Storage, "setItem">): string | null {
   try {
@@ -36,6 +65,6 @@ export function saveProgress(w: Workflow, s: Session, store: Pick<Storage, "setI
     store.setItem(key(w.id), raw);
     return null;
   } catch {
-    return "Trình duyệt không lưu được tiến độ. Phiên hiện tại vẫn hoạt động.";
+    return "Trình duyệt không lưu được tiến độ mới. Bạn vẫn có thể làm tiếp, nhưng phần chưa lưu sẽ mất khi tải lại hoặc rời trang.";
   }
 }

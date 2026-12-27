@@ -4,7 +4,7 @@
   font-family: var(--body);
 }
 .watlas-diagram .diagram-canvas {
-  height: clamp(360px, 56dvh, 600px);
+  height: clamp(22rem, 56dvh, 44rem);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -24,8 +24,10 @@
 }
 .watlas-diagram .react-flow__node .diagram-label {
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
 }
 .watlas-diagram .react-flow__node.terminal { border-radius: 40px; }
 .watlas-diagram .react-flow__node.active {
@@ -43,25 +45,20 @@
   outline: 4px solid var(--accent);
   outline-offset: 6px;
 }
+/* A diagram that already fits has nothing to drag: let a swipe scroll the page. */
+.watlas-diagram .still .react-flow__pane { touch-action: pan-y pinch-zoom; }
+.watlas-diagram .react-flow { --xy-background-color: var(--paper); }
 .watlas-diagram .react-flow__handle { visibility: hidden; }
 .watlas-diagram .react-flow__attribution { background: var(--surface); }
-.watlas-diagram .react-flow__attribution a { color: var(--muted); }
+.watlas-diagram .react-flow__attribution a { display: inline-flex; align-items: center; min-height: 24px; color: var(--muted); }
 .watlas-diagram .diagram-controls {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-block: var(--space-2);
 }
-.watlas-diagram button {
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control-line);
-  min-height: 44px;
-  min-width: 44px;
-}
-.watlas-diagram button:hover, .watlas-diagram button[aria-pressed="true"] {
+.watlas-diagram .diagram-controls button { min-width: 44px; padding-inline: var(--space-3); }
+.watlas-diagram button[aria-pressed="true"] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
 }
@@ -80,8 +77,9 @@
 }
 .watlas-diagram .diagram-steps button {
   width: 100%;
-  display: flex;
   justify-content: space-between;
+  padding-inline: var(--space-3);
+  font-weight: 400;
   text-align: start;
   gap: var(--space-2);
   flex-wrap: wrap;
@@ -89,3 +87,7 @@
 .watlas-diagram .diagram-state { color: var(--muted); font-size: .85em; }
 .watlas-diagram .active .diagram-state { color: var(--accent); }
 .watlas-diagram .completed .diagram-state { color: var(--success); }
+/* Selection is otherwise a tint and a shadow, which forced colors remove. */
+@media (forced-colors: active) {
+  .watlas-diagram button[aria-pressed="true"], .watlas-diagram .react-flow__node.preview { outline: 3px solid Highlight; outline-offset: -5px; }
+}

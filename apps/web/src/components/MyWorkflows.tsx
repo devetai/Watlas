@@ -1,7 +1,10 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, type DashboardWorkflow, readMyWorkflows, resetInvalidBookmarks } from "../lib/bookmarks";
+import { bookmarksChanged, type MyWorkflowsData, type WorkflowProgress, type DashboardWorkflow, readMyWorkflows, resetInvalidBookmarks, setBookmark } from "../lib/bookmarks";
+import { removeProgress, storedProgressIds } from "../lib/progress";
+import { readRecent, sortByRecent } from "../lib/recent";
 import { dataClient } from "../lib/data-client";
 import { createGraphLoader } from "../lib/graph-loader";
+import BackupPanel from "./BackupPanel";
 import Bookmark from "./Bookmark";
 import "./my-workflows.css";
 
@@ -15,7 +18,7 @@ function WorkflowCard({ workflow, summary, progress, children }: {
   workflow: DashboardWorkflow; summary?: string; progress?: WorkflowProgress; children?: ReactNode;
 }) {
   const description = !progress ? summary
-    : progress.status === "completed" ? "Đã hoàn thành workflow"
+    : progress.status === "completed" ? `Đã hoàn thành workflow · ${progress.completed} bước`
       : progress.total === null ? `${progress.completed} bước đã xong`
         : `${progress.completed}/${progress.total} bước`;
   return (
@@ -46,7 +49,12 @@ function useMyWorkflows(workflows: DashboardWorkflow[], beforeUpdate: () => void
     // responses that arrive within the same frame.
     const loader = createGraphLoader(dataClient.execution, () => { timer ??= setTimeout(sync, 16); });
     const read = () => {
-      try { return readMyWorkflows(workflows, window.localStorage, loader.graphs); }
+      try {
+        const next = readMyWorkflows(workflows, window.localStorage, loader.graphs);
+        const recent = readRecent(window.localStorage);
+        const newest = (items: WorkflowProgress[]) => sortByRecent(items, item => item.workflow.id, recent);
+        return { ...next, inProgress: newest(next.inProgress), completed: newest(next.completed) };
+      }
       catch { return readMyWorkflows(workflows, unavailableStore, loader.graphs); }
     };
     function sync() {
@@ -97,9 +105,19 @@ function useSummaries(needed: boolean, attempt: number) {
   return summaries;
 }
 
+const verbs = { "in-progress": "Tiếp tục", completed: "Xem lại" };
+
+function OpenLink({ workflow, status, primary }: { workflow: DashboardWorkflow; status?: WorkflowProgress["status"]; primary?: boolean }) {
+  const verb = status ? verbs[status] : "Mở";
+  return <a className={primary ? "button primary" : "button"} href={status ? workspaceUrl(workflow) : url(workflow)} aria-label={`${verb} workflow: ${workflow.title}`}>{verb}</a>;
+}
+
 export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflow[] }) {
   const [resetError, setResetError] = useState<string | null>(null);
   const savedHeading = useRef<HTMLHeadingElement>(null);
+  const completedHeading = useRef<HTMLHeadingElement>(null);
+  const [removed, setRemoved] = useState<DashboardWorkflow | null>(null);
+  const [message, setMessage] = useState("");
   const progressHeading = useRef<HTMLHeadingElement>(null);
   const attentionHeading = useRef<HTMLHeadingElement>(null);
   const attentionShown = useRef(0);
@@ -122,6 +140,42 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
     hadFocus.current = false;
   }, [data]);
 
+  function forget({ workflow, status }: WorkflowProgress) {
+    if (!window.confirm(`Xóa tiến độ của “${workflow.title}” trên trình duyệt này? Không thể hoàn tác. Danh sách đã lưu không thay đổi.`)) return;
+    try {
+      removeProgress(workflow.id, window.localStorage);
+      setMessage(`Đã xóa tiến độ: ${workflow.title}`);
+    } catch {
+      setMessage("Không thể xóa tiến độ. Dữ liệu được giữ nguyên.");
+    }
+    actions.current.sync();
+    requestAnimationFrame(() => (status === "completed" ? completedHeading : progressHeading).current?.focus());
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+    try {
+      const result = setBookmark(window.localStorage, removed.id, true);
+      setResetError(result.error);
+      if (!result.error) setRemoved(null);
+      window.dispatchEvent(new Event(bookmarksChanged));
+    } catch {
+      setResetError("Không thể truy cập bộ nhớ trình duyệt.");
+    }
+    savedHeading.current?.focus();
+  }
+
+  function forgetUnknown(ids: string[]) {
+    if (!window.confirm(`Xóa ${ids.length} tiến độ thuộc workflow không còn trong thư viện? Không thể hoàn tác.`)) return;
+    try {
+      for (const id of ids) removeProgress(id, window.localStorage);
+      setMessage(`Đã xóa ${ids.length} tiến độ không còn dùng được.`);
+    } catch {
+      setMessage("Không thể xóa tiến độ. Dữ liệu được giữ nguyên.");
+    }
+    actions.current.sync();
+  }
+
   function reset() {
     if (!window.confirm("Đặt lại toàn bộ danh sách workflow đã lưu bị lỗi? Tiến độ workflow sẽ không bị thay đổi.")) return;
     try {
@@ -142,36 +196,48 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
     : data.retrying ? "Đang tải lại dữ liệu workflow…"
       : data.retried ? "Vẫn chưa tải được dữ liệu workflow. Hãy kiểm tra kết nối rồi thử lại."
         : "";
+  const states = new Map([...data.inProgress, ...data.completed].map(item => [item.workflow.id, item]));
+  let unknown: string[] = [];
+  try {
+    const known = new Set(workflows.map(({ id }) => id));
+    unknown = storedProgressIds(window.localStorage).filter(id => !known.has(id));
+  } catch { /* Reported by progressUnavailable. */ }
   return (
     <div className="my-workflows">
-      <output className="saved-status">{status}</output>
+      <output className="saved-status">{status || message}</output>
+      {data.inProgress.length + data.saved.length + data.completed.length > 3 && <nav className="saved-jump" aria-label="Trong trang này">
+        <a href="#my-in-progress">Đang thực hiện</a><a href="#my-saved">Đã lưu</a><a href="#my-completed">Đã hoàn thành</a><a href="#my-data">Dữ liệu của bạn</a>
+      </nav>}
       {data.progressUnavailable && <output className="saved-warning">Không thể đọc một hoặc nhiều tiến độ từ trình duyệt. Danh sách tiến độ có thể chưa đầy đủ.</output>}
       {data.needsAttention.length > 0 && <section aria-labelledby="my-attention">
         <h2 tabIndex={-1} ref={attentionHeading} id="my-attention">Tiến độ cần kiểm tra</h2>
         <output className="saved-warning">Tiến độ đã lưu của các workflow bên dưới bị lỗi hoặc không tương thích. Dữ liệu được giữ nguyên; chỉ đặt lại khi bạn xác nhận trong workflow.</output>
         <ul className="saved-list">{data.needsAttention.map(workflow => (
           <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)}>
-            <a className="saved-action" href={workspaceUrl(workflow)} aria-label={`Kiểm tra workflow: ${workflow.title}`}>Kiểm tra</a>
+            <a className="button" href={workspaceUrl(workflow)} aria-label={`Kiểm tra workflow: ${workflow.title}`}>Kiểm tra</a>
           </WorkflowCard>
         ))}</ul>
       </section>}
       {data.dataUnavailable.length > 0 && <section ref={unavailableSection} aria-labelledby="my-unavailable">
         <h2 id="my-unavailable">Chưa tải được dữ liệu workflow</h2>
         <output className="saved-warning">Chưa thể hiển thị tiến độ của các workflow bên dưới. Tiến độ của bạn vẫn được giữ nguyên trên trình duyệt này.</output>
-        <button className="saved-action" type="button" aria-disabled={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>Thử lại</button>
+        <button className="button" type="button" aria-disabled={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>Thử lại</button>
         <ul className="saved-list">{data.dataUnavailable.map(workflow => (
           <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)}>
-            <a className="saved-action" href={workspaceUrl(workflow)} aria-label={`Mở workflow: ${workflow.title}`}>Mở workflow</a>
+            <a className="button" href={workspaceUrl(workflow)} aria-label={`Mở workflow: ${workflow.title}`}>Mở workflow</a>
           </WorkflowCard>
         ))}</ul>
       </section>}
       <section aria-labelledby="my-in-progress">
         <h2 tabIndex={-1} ref={progressHeading} id="my-in-progress">Đang thực hiện{!incomplete && <span> ({data.inProgress.length})</span>}</h2>
         {data.inProgress.length ? (
-          <ul className="saved-list">{data.inProgress.map(item => (
+          <ul className="saved-list">{data.inProgress.map((item, index) => (
             <WorkflowCard key={item.workflow.id} workflow={item.workflow}
               progress={item}>
-              <a className="saved-action" href={workspaceUrl(item.workflow)} aria-label={`Tiếp tục workflow: ${item.workflow.title}`}>Tiếp tục</a>
+              <div className="saved-actions">
+                <OpenLink workflow={item.workflow} status={item.status} primary={index === 0} />
+                <button type="button" className="button quiet" aria-label={`Xóa tiến độ: ${item.workflow.title}`} onClick={() => forget(item)}>Xóa tiến độ</button>
+              </div>
             </WorkflowCard>
           ))}</ul>
         ) : <p className="saved-empty">{pending ? "Đang tải tiến độ…" : incomplete ? "Chưa đọc được tiến độ đang thực hiện." : "Bạn chưa có workflow đang thực hiện."}</p>}
@@ -179,29 +245,48 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
       <section aria-labelledby="my-saved">
         <h2 tabIndex={-1} ref={savedHeading} id="my-saved">Đã lưu{data.bookmarks.status === "ready" && <span> ({data.saved.length})</span>}</h2>
         {data.bookmarks.warning && <output className="saved-warning">{data.bookmarks.warning}</output>}
+        {removed && !data.saved.some(({ id }) => id === removed.id) && <div className="saved-undo">
+          <output>Đã bỏ lưu: {removed.title}</output>
+          <button type="button" className="button" onClick={undoRemove}>Hoàn tác</button>
+        </div>}
         {resetError && <output className="saved-warning">{resetError}</output>}
-        {data.bookmarks.status === "invalid" && <button className="saved-action" type="button" onClick={reset}>Đặt lại danh sách đã lưu</button>}
+        {data.bookmarks.status === "invalid" && <button className="button" type="button" onClick={reset}>Đặt lại danh sách đã lưu</button>}
         {data.unavailableBookmarkCount > 0 && <output className="saved-warning">
           {data.unavailableBookmarkCount} workflow đã lưu không còn có trong thư viện hiện tại. Mã đã lưu vẫn được giữ nguyên.
         </output>}
         {data.saved.length > 0 ? (
           <ul className="saved-list">{data.saved.map(workflow => (
-            <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)}>
-              <Bookmark workflowId={workflow.id} title={workflow.title} onRemoved={() => requestAnimationFrame(() => savedHeading.current?.focus())} />
+            <WorkflowCard key={workflow.id} workflow={workflow} summary={summaries?.get(workflow.id)} progress={states.get(workflow.id)}>
+              <div className="saved-actions">
+                <OpenLink workflow={workflow} status={states.get(workflow.id)?.status} />
+                <Bookmark workflowId={workflow.id} title={workflow.title} onRemoved={() => {
+                  setRemoved(workflow);
+                  requestAnimationFrame(() => savedHeading.current?.focus());
+                }} />
+              </div>
             </WorkflowCard>
           ))}</ul>
         ) : data.bookmarks.status === "ready" && <p className="saved-empty">Chọn “Lưu workflow” trên một workflow để tìm lại ở đây.</p>}
       </section>
       <section aria-labelledby="my-completed">
-        <h2 id="my-completed">Đã hoàn thành{!incomplete && <span> ({data.completed.length})</span>}</h2>
+        <h2 tabIndex={-1} ref={completedHeading} id="my-completed">Đã hoàn thành{!incomplete && <span> ({data.completed.length})</span>}</h2>
         {data.completed.length ? (
           <ul className="saved-list">{data.completed.map(item => (
             <WorkflowCard key={item.workflow.id} workflow={item.workflow} progress={item}>
-              <a className="saved-action" href={workspaceUrl(item.workflow)} aria-label={`Xem lại workflow: ${item.workflow.title}`}>Xem lại</a>
+              <div className="saved-actions">
+                <OpenLink workflow={item.workflow} status={item.status} />
+                <button type="button" className="button quiet" aria-label={`Xóa tiến độ: ${item.workflow.title}`} onClick={() => forget(item)}>Xóa tiến độ</button>
+              </div>
             </WorkflowCard>
           ))}</ul>
         ) : <p className="saved-empty">{pending ? "Đang tải tiến độ…" : incomplete ? "Chưa đọc được tiến độ đã hoàn thành." : "Bạn chưa hoàn thành workflow nào."}</p>}
       </section>
+      <BackupPanel workflows={workflows} onImported={() => {
+        actions.current.sync();
+        window.dispatchEvent(new Event(bookmarksChanged));
+      }}>
+        {unknown.length > 0 && <p>{unknown.length} tiến độ thuộc workflow không còn trong thư viện. <button type="button" className="button" onClick={() => forgetUnknown(unknown)}>Xóa tiến độ cũ</button></p>}
+      </BackupPanel>
     </div>
   );
 }

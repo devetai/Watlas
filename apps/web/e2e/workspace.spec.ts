@@ -238,7 +238,8 @@ test("mobile overview offers a direct path to start or resume the current guide"
   await expect(page.locator(".workspace-progress")).toBeInViewport();
   const before = await persisted(page);
   await page.goto(ai);
-  await jump.click();
+  await page.getByRole("link", { name: "Tiếp tục workflow" }).click();
+  await expect(current).toBeFocused();
   await expect(current).toBeInViewport();
   expect(await persisted(page)).toBe(before);
 });

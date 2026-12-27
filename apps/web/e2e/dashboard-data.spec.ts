@@ -165,7 +165,7 @@ test("saved summaries come from the catalog and are simply absent when it fails"
   const failed = page.waitForEvent("requestfailed");
   await page.goto(my);
   await failed;
-  await expect(card.getByRole("link")).toBeVisible();
+  await expect(card.getByRole("heading", { level: 3 }).getByRole("link")).toBeVisible();
   await expect(card.locator("h3 + p")).toHaveCount(0);
   await expect(page.locator(".my-workflows .saved-warning")).toHaveCount(0);
 });

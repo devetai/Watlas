@@ -150,10 +150,30 @@ export function start(w: ExecutionWorkflow): Session {
   };
 }
 
-export function progressSummary(w: ExecutionWorkflow, s: Session): { completed: number; total: number | null } {
-  const path = selectedPath(w, s.decisions);
-  const known = nodeOf(w, path[path.length - 1]).type === "end";
-  return { completed: s.completedNodeIds.length, total: known ? path.length - 2 : null };
+/** Fewest and most steps a reader can do, given the decisions made so far. */
+export function pathRange(w: ExecutionWorkflow, decisions: Record<string, string>): [number, number] {
+  const memo = new Map<string, [number, number]>();
+  const from = (id: string): [number, number] => {
+    const known = memo.get(id);
+    if (known) return known;
+    const node = nodeOf(w, id);
+    const own = node.type === "start" || node.type === "end" ? 0 : 1;
+    const chosen = Object.hasOwn(decisions, id) ? decisions[id] : undefined;
+    const next = outgoing(w, id).filter(edge => chosen === undefined || edge.option === chosen).map(edge => from(edge.target));
+    const range: [number, number] = next.length
+      ? [own + Math.min(...next.map(([least]) => least)), own + Math.max(...next.map(([, most]) => most))]
+      : [own, own];
+    memo.set(id, range);
+    return range;
+  };
+  return from(w.entryNode);
+}
+
+/** `total` stays null while an open decision can still change it; `range` then
+ * says between which numbers it will end up. */
+export function progressSummary(w: ExecutionWorkflow, s: Session): { completed: number; total: number | null; range: [number, number] } {
+  const range = pathRange(w, s.decisions);
+  return { completed: s.completedNodeIds.length, total: range[0] === range[1] ? range[0] : null, range };
 }
 
 export function canComplete(w: ExecutionWorkflow, s: Session, id: string): boolean {

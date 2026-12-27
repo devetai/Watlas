@@ -32,7 +32,7 @@ describe("guided execution", () => {
   it("completes the linear fixture", () => {
     const blog = fixture("technical-blog");
     const s = start(blog);
-    expect(progressSummary(blog, s)).toEqual({ completed: 0, total: 2 });
+    expect(progressSummary(blog, s)).toEqual({ completed: 0, total: 2, range: [2, 2] });
     const checked = transition(blog, s, { type: "toggle", nodeId: "outline", itemId: "outline", checked: true });
     const draft = transition(blog, checked, { type: "complete", nodeId: "outline" });
     const end = transition(blog, draft, { type: "complete", nodeId: "draft" });
@@ -40,10 +40,21 @@ describe("guided execution", () => {
     expect(restore(blog, end)).toEqual(end);
   });
   it("counts only selected actionable nodes", () => {
-    expect(progressSummary(w, decision)).toEqual({ completed: 1, total: null });
-    expect(progressSummary(w, choose(decision, "simple"))).toEqual({ completed: 2, total: 4 });
-    expect(progressSummary(w, done)).toEqual({ completed: 5, total: 5 });
+    expect(progressSummary(w, decision)).toEqual({ completed: 1, total: null, range: [4, 5] });
+    expect(progressSummary(w, choose(decision, "simple"))).toEqual({ completed: 2, total: 4, range: [4, 4] });
+    expect(progressSummary(w, done)).toEqual({ completed: 5, total: 5, range: [5, 5] });
     expect(selectedPath(w, { complexity: "simple" })).not.toContain("planning");
+  });
+  it("knows the total before a decision when every branch is equally long", () => {
+    const node = (id: string, type: string) => type === "decision"
+      ? { id, type, options: [{ id: "a" }, { id: "b" }] } : { id, type };
+    const even = {
+      ...w, id: "even", entryNode: "s",
+      nodes: [node("s", "start"), node("d", "decision"), node("x", "action"), node("y", "action"), node("e", "end")],
+      edges: [{ source: "s", target: "d" }, { source: "d", target: "x", option: "a" }, { source: "d", target: "y", option: "b" },
+        { source: "x", target: "e" }, { source: "y", target: "e" }],
+    } as unknown as ExecutionWorkflow;
+    expect(progressSummary(even, start(even))).toEqual({ completed: 0, total: 2, range: [2, 2] });
   });
   it("enforces active nodes and required gates", () => {
     expect(canComplete(w, first, "requirements")).toBe(false);
