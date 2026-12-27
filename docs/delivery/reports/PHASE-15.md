@@ -62,7 +62,7 @@ good. My Workflows with saved progress shifted by 0.16 to 0.31 before; a test no
 at 320, 390 and 1280 px.
 
 No size limit was raised. Closest to their limits: all search data, 26,329 of 26,624 bytes; CSS per
-page, 8,111 of 8,192; the catalogue, 12,557 of 12,800. In the lab with 300 workflows Explore HTML has only
+page, 8,097 of 8,192; the catalogue, 12,557 of 12,800. In the lab with 300 workflows Explore HTML has only
 7 bytes left of 9,728. New content or visual rules must first make room.
 
 ## Verification
@@ -86,6 +86,10 @@ Three automated reviewers, each checked by a second one: 19 findings confirmed,
 one refuted. All confirmed ones are fixed. The important ones: the 300-workflow lab did not know a new
 build file; a faulty release stayed "known-good" after a rollback; reverting a phase would have blocked
 the next release record; keyboard focus was lost when loading progress failed.
+
+A second round on those fixes found six more points, also fixed: among them, a revert could be blocked by
+the very release it removes, and the new message could cover the focused link. CI itself exposed an
+older fault from Phase 14: on a slow device the review of a backup file did not receive keyboard focus.
 
 ## Known limits
 

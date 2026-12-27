@@ -45,14 +45,15 @@ named, because it changes production. An agent prepares and verifies; it does no
    **immediately previous** production deployment can be chosen. For an older one, use the next section.
 3. Verify: run the `Production` workflow with `revision` set to the tag you went back to, or to the full
    SHA of 40 characters.
-4. Mark the broken release, if it has a tag. The daily check then expects the release before it, and
-   CI rehearses rollbacks to that one:
+4. Mark **every** release newer than the one you went back to, if it has a tag. The daily check and
+   the rehearsal in CI then use the version that is live:
 
    ```bash
    git tag withdrawn/v0.15.3 v0.15.3 && git push origin withdrawn/v0.15.3
    ```
 
-   Also open the release on GitHub and set it to **pre-release**, for people who look there.
+   `node scripts/release/version.mjs known-good` must now print the version you went back to.
+   Also open the marked release on GitHub and set it to **pre-release**, for people who look there.
 5. **New merges no longer go live now.** Vercel stops assigning the domain after a rollback, until
    you undo it.
 6. Fix with a pull request, or revert the broken merge. When its deployment is ready, open the
@@ -64,7 +65,10 @@ named, because it changes production. An agent prepares and verifies; it does no
 
 ### If Instant Rollback is not possible
 
-Revert on a branch, never by force-pushing `main`:
+First mark the broken release and every newer one, as in step 4 above. Otherwise CI rehearses a rollback
+to the broken version and may refuse the revert. If that has happened, mark them and re-run the failed job.
+
+Then revert on a branch, never by force-pushing `main`:
 
 ```bash
 git switch -c fix/revert-broken-release origin/main
@@ -74,8 +78,7 @@ git switch -c fix/revert-broken-release origin/main
 git revert --no-edit <broken squash commit>
 ```
 
-Open a pull request, wait for `verify`, merge. This takes about ten minutes. Then mark the broken
-release as in step 4 above. The revert also restores the old `version` in `package.json`; that is fine,
+Open a pull request, wait for `verify`, merge. This takes about ten minutes. The revert also restores the old `version` in `package.json`; that is fine,
 the next release still gets the next free number.
 
 ### Readers' data

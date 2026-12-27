@@ -15,6 +15,9 @@ const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 /** Release tags, newest version first. Other tags are not releases. */
 export const releaseTags = tags => tags.filter(parse).sort((a, b) => compare(parse(b), parse(a)));
 
+// Phase 14: checked in production by hand before releases were recorded.
+export const firstKnownGood = "46d272977447cc620e4907aa0f14506f98c9b892";
+
 /** Newest release first, without those that a tag such as withdrawn/v0.15.3 marks as bad. */
 export const knownGood = (candidates, tags) => releaseTags(candidates).filter(tag => !tags.includes(`withdrawn/${tag}`));
 
@@ -49,7 +52,7 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
     const before = /^--before=([A-Za-z0-9][\w./^~-]*)$/.exec(process.argv[3] ?? "")?.[1];
     if (process.argv.length > (before ? 4 : 3)) throw new Error("Usage: version.mjs known-good [--before=<revision>]");
     const [tag] = knownGood(lines(git("tag", ...(before ? ["--no-contains", before] : []))), lines(git("tag")));
-    if (tag) console.log(tag);
+    console.log(tag ?? firstKnownGood);
     process.exit();
   }
   const revision = git("rev-parse", "HEAD");

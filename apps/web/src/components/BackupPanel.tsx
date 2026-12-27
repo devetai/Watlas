@@ -1,4 +1,4 @@
-import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
+import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { applyImport, BackupError, createBackup, type ImportPlan, planImport } from "../lib/backup";
 import type { DashboardWorkflow } from "../lib/bookmarks";
 import { dataClient } from "../lib/data-client";
@@ -24,6 +24,7 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const review = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (plan) review.current?.focus(); }, [plan]);
   const titles = new Map(workflows.map(({ id, title }) => [id, title]));
 
   function download() {
@@ -56,7 +57,6 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
       if (next.added.length + next.conflicts.length + next.bookmarks.length) {
         setPlan(next);
         setMessage("");
-        requestAnimationFrame(() => review.current?.focus());
       } else {
         setMessage(unusable ? `Không có gì để nhập: ${unusable} mục trong tệp không dùng được với thư viện hiện tại.` : "Trình duyệt này đã có đủ dữ liệu trong tệp.");
       }

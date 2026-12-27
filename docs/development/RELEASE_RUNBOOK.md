@@ -59,7 +59,7 @@ holds the SHA-256 of every published file. Preview the notes with `pnpm release:
 A tag proves that all tests passed and that production served exactly this version. It cannot prove
 that the version has no fault. The last known-good release is therefore the newest one that nobody
 withdrew: `node scripts/release/version.mjs known-good` prints it. How to withdraw one is in
-[INCIDENT_RUNBOOK](INCIDENT_RUNBOOK.md#roll-back). Before the first tag, the known-good revision was
+[INCIDENT_RUNBOOK](INCIDENT_RUNBOOK.md#roll-back). If no such release exists, it prints
 `46d272977447cc620e4907aa0f14506f98c9b892` (Phase 14).
 
 A build can be repeated: the same revision gives the same bytes in another directory, time zone,

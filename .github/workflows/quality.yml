@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           known_good=$(node scripts/release/version.mjs known-good --before=HEAD)
-          pnpm release:rehearse-rollback "${known_good:-HEAD^1}"
+          pnpm release:rehearse-rollback "$known_good"
       - run: pnpm --dir experiments/phase-0 install --frozen-lockfile
       - run: pnpm --dir experiments/phase-0 typecheck
       - run: pnpm --dir experiments/phase-0 test

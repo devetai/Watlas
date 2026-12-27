@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { knownGood, nextVersion, releaseNotes, releaseTags } from "./version.mjs";
+import { firstKnownGood, knownGood, nextVersion, releaseNotes, releaseTags } from "./version.mjs";
 
 test("package.json names the line, tags decide the patch number", () => {
   assert.equal(nextVersion("0.15.0", []), "v0.15.0");
@@ -20,6 +20,8 @@ test("a withdrawn release is not known-good, but its number stays used", () => {
   assert.deepEqual(knownGood(tags, tags), ["v0.15.1", "v0.15.0"]);
   assert.deepEqual(knownGood(["v0.15.2", "v0.15.0"], tags), ["v0.15.0"]);
   assert.equal(nextVersion("0.15.0", tags), "v0.15.3");
+  assert.deepEqual(knownGood(["v0.15.0", "withdrawn/v0.15.0"], ["v0.15.0", "withdrawn/v0.15.0"]), []);
+  assert.match(firstKnownGood, /^[0-9a-f]{40}$/);
 });
 
 test("notes identify the exact release and list its changes", () => {
