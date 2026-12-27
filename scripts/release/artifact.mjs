@@ -15,6 +15,7 @@ const allowed = (name) => !name.includes("lab-workflow-") && (staticFiles.has(na
   /^vi\/explore\/(?:[a-z0-9-]+\/)?page\/(?:[2-9]|[1-9][0-9]{1,2})\/index\.html$/.test(name) ||
   /^vi\/data\/search\/terms-(?:0|[1-9][0-9]{0,2})\.json$/.test(name) ||
   /^vi\/data\/execution\/[a-z][a-z0-9-]{0,63}\.json$/.test(name) ||
+  /^social\/(?:watlas|ai|development|content-creation)\.png$/.test(name) ||
   /^_astro\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(name));
 const files = [];
 async function walk(dir) {

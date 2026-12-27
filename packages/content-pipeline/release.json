@@ -1,5 +1,5 @@
 {
-  "sourceRevision": "37e606acb2d0f8026478d64f4c4c4ebb7b179774",
+  "sourceRevision": "9495852621f6a55d148550843538dd7004c90f0a",
   "files": {
     "agent-or-fixed-workflow/vi/build-fixed.mdx": "b1e47e1c70b2c31fe7df8399c64e7c5c832d3c43640eb34445b5e72f56bb1526",
     "agent-or-fixed-workflow/vi/define-task.mdx": "76f57d1b6f0a0b24c3ba33ad6bee19bb106216af585633de6a57b957e30f390f",
@@ -315,7 +315,7 @@
     "debug-reproduction/vi/reproducible.mdx": "8099b25d3deee62e03f001e0f2610a52b5cc72ef8ac905e0627ef91a15fd6294",
     "debug-reproduction/vi/verify.mdx": "ea8ba7c99c5b6d86dd7d5d1a1a00de74f0c838fe022be0710606e6c1d5e41fb0",
     "debug-reproduction/workflow.json": "bb5a947e35816fd7cb23ce3388f92866c1141272ab1250545906eba7f727c34e",
-    "discovery.json": "adba04591dfac96b69e2a03127bf5e36d1b0db8a4be1918eff722bdc34695f6b",
+    "discovery.json": "956f0fc3b274ad3ba608b08a8eb00bb3453a423ddf336e76e6051ec521862671",
     "document-version-compare/vi/collect-versions.mdx": "7f2a61e19b59715a348e0a1d8b5d03cd98719267d14f9696b5169d5a249aab8c",
     "document-version-compare/vi/escalate-obligation.mdx": "35ae1e96c3b3ca282886adfd748a64d48a47b478927f186f1ba600d3776b6aab",
     "document-version-compare/vi/explain-with-ai.mdx": "a377353c7fdc8a093463e0eb585c38593f177f13935f7cafc2a02238cadfc922",

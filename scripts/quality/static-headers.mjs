@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 
+/** Exactly this tag marks data for search engines. Browsers never run it, so the CSP needs no hash. */
+export const structuredDataTag = '<script type="application/ld+json">';
+
 /** CSP hashes of the inline scripts or styles in trusted, already-validated Astro HTML. */
 export function inlineHashes(html, tag) {
   const hashes = new Set();
   for (const match of html.matchAll(new RegExp(`<${tag}\\b([^>]*?)>([\\s\\S]*?)</${tag}\\s*>`, "gi"))) {
-    if (/\bsrc\s*=/i.test(match[1]) || !match[2]) continue;
+    if (/\bsrc\s*=/i.test(match[1]) || !match[2] || match[0].startsWith(structuredDataTag)) continue;
     // HTML parsing normalizes CRLF and CR in the text.
     const normalized = match[2].replace(/\r\n?/g, "\n");
     hashes.add(`'sha256-${createHash("sha256").update(normalized).digest("base64")}'`);

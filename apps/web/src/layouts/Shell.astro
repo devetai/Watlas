@@ -2,11 +2,18 @@
 import "@watlas/design-system/tokens.css";
 import "@watlas/design-system/primitives.css";
 import "../site.css";
+import { serializeStructuredData } from "../lib/structured-data";
 import Theme from "../components/Theme";
-import { pageMetadata, readReleaseSettings } from "../release-site";
+import { pageMetadata, readReleaseSettings, socialImage } from "../release-site";
 
-interface Props { title: string; summary: string; errorPage?: boolean }
-const { title, summary, errorPage = false } = Astro.props;
+interface Props {
+  title: string; summary: string; errorPage?: boolean;
+  /** File name in public/social, without extension. */
+  image?: string;
+  /** JSON-LD for an indexed page, given its canonical address. */
+  structured?: (canonical: string) => object[];
+}
+const { title, summary, errorPage = false, image = "watlas", structured } = Astro.props;
 const navigation = [
   { href: "/vi/explore/", label: "Khám phá" },
   { href: "/vi/collections/", label: "Bộ sưu tập" },
@@ -15,7 +22,9 @@ const navigation = [
   { href: "/vi/about/", label: "Giới thiệu" }
 ];
 const path = Astro.url.pathname;
-const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/404/" : path);
+const settings = readReleaseSettings(process.env);
+const metadata = pageMetadata(settings, errorPage ? "/404/" : path);
+const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
 ---
 <!doctype html>
 <html lang="vi">
@@ -28,10 +37,12 @@ const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/40
     <title>{title} · Watlas</title>
     <meta property="og:title" content={`${title} · Watlas`} />
     <meta property="og:description" content={summary} />
-    <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="Watlas" />
+    <meta property="og:image" content={socialImage(settings, image)} />
+    <meta name="twitter:card" content="summary_large_image" />
     {metadata.canonical && <meta property="og:url" content={metadata.canonical} />}
+    {data.map(item => <script is:inline type="application/ld+json" set:html={serializeStructuredData(item)} />)}
     {/* Theme before the first paint. A script file that stays missing, for example after a
       * new release, leaves controls dead: say so. Comments inside the script would be sent. */}
     <script is:inline>

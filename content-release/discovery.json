@@ -3788,9 +3788,10 @@
   "collections": [
     {
       "id": "ai-powered-developer",
-      "title": "AI-Powered Developer",
+      "title": "Lập trình cùng AI coding agent",
       "summary": "Thiết lập môi trường trợ lý lập trình an toàn, triển khai tính năng có kiểm chứng và review mã nguồn trước khi bàn giao.",
       "aliases": [
+        "AI-Powered Developer",
         "AI developer",
         "lập trình với AI",
         "coding agent"
@@ -3803,9 +3804,10 @@
     },
     {
       "id": "ai-builder-essentials",
-      "title": "AI Builder Essentials",
+      "title": "Nền tảng xây ứng dụng AI",
       "summary": "Từ cách cải thiện prompt, thiết kế tự động hóa có kiểm soát đến đánh giá hệ thống RAG dựa trên dữ liệu.",
       "aliases": [
+        "AI Builder Essentials",
         "AI builder",
         "prompt engineering",
         "automation",
@@ -3819,9 +3821,10 @@
     },
     {
       "id": "tech-creator-toolkit",
-      "title": "Tech Creator Toolkit",
+      "title": "Làm nội dung kỹ thuật từ ý tưởng",
       "summary": "Nghiên cứu ý tưởng kỹ thuật, viết bài có dẫn chứng và chuyển tiến trình xây dựng thành video có giá trị cho người xem.",
       "aliases": [
+        "Tech Creator Toolkit",
         "technical writing",
         "content creation",
         "blog kỹ thuật",
@@ -3835,9 +3838,10 @@
     },
     {
       "id": "ai-quality-toolkit",
-      "title": "AI Quality Toolkit",
+      "title": "Đo và giữ chất lượng AI",
       "summary": "Lựa chọn mô hình, trích xuất có cấu trúc, xây bộ đánh giá hồi quy và theo dõi đầu ra sau phát hành.",
       "aliases": [
+        "AI Quality Toolkit",
         "ai quality",
         "LLM eval",
         "đánh giá mô hình"
@@ -3851,9 +3855,10 @@
     },
     {
       "id": "ai-safety-toolkit",
-      "title": "AI Safety Toolkit",
+      "title": "Dùng AI an toàn với dữ liệu",
       "summary": "Rà soát dữ liệu được phép dùng, ngân sách ngữ cảnh và ranh giới chỉ dẫn trước khi tích hợp AI.",
       "aliases": [
+        "AI Safety Toolkit",
         "ai safety",
         "privacy",
         "prompt injection"
@@ -3866,9 +3871,10 @@
     },
     {
       "id": "developer-quality-toolkit",
-      "title": "Developer Quality Toolkit",
+      "title": "Gỡ lỗi, thiết kế API và refactor",
       "summary": "Tái hiện lỗi, thiết kế hợp đồng API, lên kế hoạch kiểm thử và refactor có kiểm chứng.",
       "aliases": [
+        "Developer Quality Toolkit",
         "debugging",
         "api testing",
         "refactor"
@@ -3882,9 +3888,10 @@
     },
     {
       "id": "release-engineering-toolkit",
-      "title": "Release Engineering Toolkit",
+      "title": "CI, migration và phát hành",
       "summary": "Thiết lập CI, chuẩn bị migration và lập kế hoạch phát hành có điều kiện khôi phục.",
       "aliases": [
+        "Release Engineering Toolkit",
         "ci cd",
         "release engineering",
         "migration"
@@ -3897,9 +3904,10 @@
     },
     {
       "id": "technical-content-toolkit",
-      "title": "Technical Content Toolkit",
+      "title": "Viết và dựng nội dung kỹ thuật",
       "summary": "Soạn tutorial, viết case study có bằng chứng, biên soạn bản tin và dựng video kỹ thuật ngắn.",
       "aliases": [
+        "Technical Content Toolkit",
         "tutorial",
         "newsletter",
         "video editing"
@@ -3913,9 +3921,10 @@
     },
     {
       "id": "creator-distribution-toolkit",
-      "title": "Creator Distribution Toolkit",
+      "title": "Lên lịch và phân phối nội dung",
       "summary": "Lập lịch, chuẩn bị bộ nội dung ra mắt và tái sử dụng nội dung kỹ thuật cho nhiều kênh.",
       "aliases": [
+        "Creator Distribution Toolkit",
         "content strategy",
         "content calendar",
         "repurpose"
@@ -3945,6 +3954,71 @@
         "spreadsheet-cleaning-with-ai",
         "receipt-extraction-reconcile",
         "sql-report-with-ai"
+      ],
+      "sections": [
+        {
+          "title": "Việc trên bàn bạn thuộc loại nào?",
+          "paragraphs": [
+            "Chọn theo thứ bạn đang cầm trên tay. Tài liệu dài phải nắm trước cuộc họp: tóm tắt theo phần. Đối tác gửi bản mới và nói “chỉ sửa câu chữ”: so hai phiên bản. Vừa họp xong: rút quyết định và việc cần làm. Bảng khách hàng lẫn nhiều kiểu viết: làm sạch bảng. Xấp hóa đơn của kỳ: trích và đối soát. Có người hỏi một con số nằm trong cơ sở dữ liệu: viết SQL báo cáo.",
+            "Sáu việc này không phụ thuộc nhau và không có thứ tự. Bạn chỉ cần mở đúng quy trình của việc đang làm."
+          ],
+          "workflowIds": [
+            "long-document-summary",
+            "document-version-compare",
+            "meeting-notes-to-actions",
+            "receipt-extraction-reconcile"
+          ]
+        },
+        {
+          "title": "Khi nào cần thêm bộ ngữ cảnh hoặc bước kiểm chứng?",
+          "paragraphs": [
+            "Nếu bạn cứ phải sửa cùng một lỗi, như sai tên sản phẩm hay sai cách xưng hô, hãy soạn bộ ngữ cảnh dùng lại. Làm nó sau vài lần dùng AI thật, vì mỗi dòng trong đó phải chặn được một lỗi bạn đã gặp. Đưa hết tài liệu có sẵn vào thì quy tắc quan trọng dễ bị bỏ qua.",
+            "Nếu bạn sắp gửi đi một đoạn AI viết có số liệu, trích dẫn hoặc lời khuyên, hãy tách nó thành từng khẳng định và mở nguồn gốc. Còn khi bạn tóm tắt, so bản, làm biên bản hay xử lý bảng, phép đối chiếu với bản gốc đã nằm sẵn trong từng quy trình."
+          ],
+          "workflowIds": [
+            "reusable-ai-context-pack",
+            "ai-answer-fact-check"
+          ]
+        },
+        {
+          "title": "Giao cho AI phần nào, giữ lại phần nào?",
+          "paragraphs": [
+            "Đây là quyết định đáng nghĩ nhất trước khi dán gì vào AI. Công cụ so sánh tìm khác biệt giữa hai bản, AI giải thích ảnh hưởng. AI đề xuất quy tắc làm sạch, script áp lên bản sao. AI chép số trên hóa đơn, phép cộng và kiểm trùng quyết định dòng nào được nhận. AI viết truy vấn, đáp án tính tay trên vài đơn mẫu cho biết nó đúng hay sai.",
+            "Cách chia này có một lý do: kết quả của AI trông vẫn trơn tru khi bị thiếu. Một phụ lục không được nhắc tới, một dòng bị rơi hay một đơn bị cộng hai lần đều không báo lỗi. Vì thế hãy chuẩn bị thước đo trước khi mở AI: danh sách mục, số dòng, số chứng từ hoặc đáp án."
+          ],
+          "workflowIds": [
+            "document-version-compare",
+            "spreadsheet-cleaning-with-ai",
+            "receipt-extraction-reconcile",
+            "sql-report-with-ai"
+          ]
+        },
+        {
+          "title": "Đừng hỏi AI “đủ chưa”, đừng lấp ô trống, đừng dán cả bảng",
+          "paragraphs": [
+            "Nhờ chính AI xác nhận “đủ chưa, chắc không” thì nó có thể nói chắc hơn mà không thêm bằng chứng nào. Bảo nó sửa hóa đơn lệch “cho khớp” còn tệ hơn: có nhiều cách làm hai con số khớp nhau, và chỉ tờ giấy gốc cho biết cách nào đúng.",
+            "Ô trống được lấp cho đẹp sẽ thành thông tin sai. Lời nhờ “Lan xem giúp nhé” biến thành việc Lan đã nhận; ngày 03/04 bị đoán thành tháng 3 hoặc tháng 4. Hãy để lại “chưa có người nhận” hoặc “cần hỏi nguồn”, rồi hỏi đúng người.",
+            "Đừng dán bảng khách hàng hay bản ghi họp vào công cụ chưa được phép. Được phép rồi cũng chỉ đưa phần cần: dạng giá trị khi làm sạch bảng, cấu trúc bảng khi viết SQL, đoạn đã lọc khi làm biên bản."
+          ],
+          "workflowIds": [
+            "receipt-extraction-reconcile",
+            "meeting-notes-to-actions",
+            "spreadsheet-cleaning-with-ai",
+            "ai-data-privacy"
+          ]
+        },
+        {
+          "title": "Khi nào phải tự đọc, chuyển người khác hoặc đổi cách làm?",
+          "paragraphs": [
+            "Chuyển người khác khi kết luận thuộc thẩm quyền của họ. So hai bản thỏa thuận chỉ giúp bạn đặt đúng câu hỏi cho người được ký hoặc pháp chế. Đối soát hóa đơn chỉ cho biết số có khớp, còn hóa đơn có hợp lệ và hạch toán thế nào là việc của kế toán.",
+            "Khi một phần tài liệu ràng buộc trách nhiệm của bạn, hãy tự đọc phần đó dù đã có bản tóm tắt. Nếu bạn phải gắn nhãn hoặc viết lại hàng nghìn bản ghi bằng AI và cần chạy tiếp được sau khi bị ngắt, hãy dùng quy trình xử lý theo lô."
+          ],
+          "workflowIds": [
+            "document-version-compare",
+            "long-document-summary",
+            "llm-batch-processing"
+          ]
+        }
       ]
     },
     {
@@ -3982,6 +4056,67 @@
         "mcp-readonly-server",
         "ai-prompt-injection-review",
         "agent-trace-debugging"
+      ],
+      "sections": [
+        {
+          "title": "Tác vụ của bạn có thật sự cần agent không?",
+          "paragraphs": [
+            "Bộ này dành cho lúc bạn được giao “làm một con agent”, hoặc đã có một agent gọi sai công cụ mà chưa biết sửa ở đâu. Câu hỏi đầu tiên là ai chọn bước kế tiếp: mã của bạn hay mô hình. Đừng trả lời bằng cảm giác. Hãy tự tay xử lý vài yêu cầu cũ và ghi lại vì sao bạn mở từng nguồn dữ liệu.",
+            "Nếu bạn vẽ được đủ các nhánh trước khi thấy dữ liệu thì đó là quy trình cố định, kể cả khi có một bước AI gắn nhãn. Agent chỉ đáng thử khi kết quả giữa chừng mới cho biết phải xem gì tiếp và còn bao nhiêu bước. Bạn cũng phải chỉ ra được một ca cụ thể mà cách đơn giản hơn xử lý sai. Không có ca đó thì chọn cách đơn giản."
+          ],
+          "workflowIds": [
+            "agent-or-fixed-workflow"
+          ]
+        },
+        {
+          "title": "Mở quy trình nào trước, tùy bạn đang có gì",
+          "paragraphs": [
+            "Chưa viết dòng mã nào: bắt đầu từ việc chọn agent hay quy trình cố định. Nếu ra quy trình cố định và bạn đang có một prompt ôm nhiều việc, chuyển sang tách prompt thành chuỗi bước; phần còn lại của bộ có thể chưa cần tới. Nếu ra agent, thiết kế kỹ một công cụ trước khi nối thêm công cụ khác.",
+            "Cần cho ứng dụng AI tra ghi chú nội bộ: dựng MCP server chỉ đọc, và nên xem trước cách viết tên, mô tả và lỗi của công cụ. Trước khi bật công cụ thật, rà mọi nguồn văn bản không tin cậy đi vào mô hình.",
+            "Agent đã chạy và vừa trả lời sai: mở thẳng phần đọc trace. Bước sai đầu tiên cho biết phải sửa thứ công cụ trả về, hay sửa mô tả và giới hạn quanh lựa chọn của agent."
+          ],
+          "workflowIds": [
+            "split-overloaded-prompt",
+            "agent-tool-contract",
+            "mcp-readonly-server",
+            "agent-trace-debugging"
+          ]
+        },
+        {
+          "title": "Điều cấm nằm trong prompt hay trong mã?",
+          "paragraphs": [
+            "Đây là quyết định nặng nhất của cả bộ. Câu dặn “đừng sửa đơn” không ngăn được một lời gọi sai. Thứ ngăn được là tài khoản chỉ có quyền đọc, máy chủ tự kiểm tham số và chủ sở hữu, danh sách đích được phép gửi, trần số bước. Nhãn “chỉ đọc” gắn trên công cụ cũng chỉ là lời khai.",
+            "Với mỗi công cụ, hỏi: gọi thừa một lần thì có gì ngoài cuộc hội thoại bị đổi không? Nếu có, agent chỉ được đề nghị, còn người dùng bấm xác nhận trong giao diện. Câu “tôi đồng ý” trong khung chat không tính. Nếu không, việc cần làm là giới hạn trường trả về, số bản ghi và báo rõ khi kết quả bị cắt bớt."
+          ],
+          "workflowIds": [
+            "agent-tool-contract",
+            "ai-prompt-injection-review",
+            "mcp-readonly-server"
+          ]
+        },
+        {
+          "title": "Vì sao sửa mãi mà agent vẫn sai?",
+          "paragraphs": [
+            "Vì bạn sửa câu trả lời cuối, nơi lỗi dễ thấy nhất. Agent nói “đơn không tồn tại” có thể vì công cụ trả danh sách rỗng cho cả mã sai định dạng lẫn mã không có thật. Viết thêm chỉ dẫn không bù được thông tin mà công cụ giấu đi. Hãy để công cụ nói rõ sai gì và bước kế tiếp là hỏi lại, sửa hay dừng.",
+            "Vì bạn tin một lần chạy đẹp. Cùng một câu hỏi, lần sau agent có thể đi đường khác. Hãy chốt số lần phát lại trước khi xem kết quả, và thử cả ca lỗi gốc lẫn ca bình thường.",
+            "Vì bạn chỉ thử chỉ dẫn độc qua ô chat. Tài liệu tải về và kết quả công cụ cũng là đường vào, nên mỗi nguồn cần ít nhất một ca thử."
+          ],
+          "workflowIds": [
+            "agent-trace-debugging",
+            "ai-prompt-injection-review"
+          ]
+        },
+        {
+          "title": "Khi nào chưa cần tới agent, và bộ này dừng ở đâu?",
+          "paragraphs": [
+            "Một lời gọi AI đã đúng ở mọi ca bạn thử thì không cần thêm chuỗi bước hay công cụ. Nếu prompt chỉ sai độ dài, sửa một câu rẻ hơn tách thành nhiều bước. Khi đó hãy cải thiện prompt và so bản cũ với bản mới trên cùng bộ ca thử.",
+            "Bộ này cũng không đưa bạn tới một server dùng chung cho cả công ty. Nhánh qua mạng dừng ở bản thử trên một máy và liệt kê phần còn thiếu, như token riêng từng người và quyền đọc theo người. Năm ca chạy tay đủ để chọn hướng, chưa đủ để phát hành."
+          ],
+          "workflowIds": [
+            "prompt-improvement",
+            "mcp-readonly-server"
+          ]
+        }
       ]
     },
     {
@@ -4002,6 +4137,68 @@
         "support-question-to-doc",
         "support-reply-drafting",
         "chatbot-human-handoff"
+      ],
+      "sections": [
+        {
+          "title": "Bạn đang hỏng ở tài liệu, ở tìm kiếm hay ở câu trả lời?",
+          "paragraphs": [
+            "Bộ này phục vụ hai việc nối nhau: để máy tìm và trả lời từ tài liệu của bạn, và để khách nhận được câu trả lời có người chịu trách nhiệm. Khi hệ thống đáp sai, đừng vội đổ cho mô hình. Có thể trang quét trích ra trắng, hàng của bảng mất tiêu đề cột, câu hỏi dùng từ khác tài liệu, hoặc bản quy định cũ vẫn nằm trong chỉ mục.",
+            "Vì vậy hãy đi theo chiều dữ liệu. Văn bản phải đọc được thì tìm kiếm mới có nghĩa; đoạn đúng phải được tìm thấy thì prompt mới có gì để dựa vào. Lớp trước còn hỏng thì con số đo ở lớp sau chưa nói lên điều gì."
+          ],
+          "workflowIds": [
+            "pdf-to-clean-text",
+            "rag-failure-diagnosis"
+          ]
+        },
+        {
+          "title": "Bắt đầu từ PDF, từ ô tìm kiếm hay từ hàng đợi ticket?",
+          "paragraphs": [
+            "Tài liệu là PDF có trang quét, trang chia cột hoặc bảng số: làm sạch văn bản và giữ số trang trước. Tài liệu đã sạch nhưng gõ “dang ky” không ra “đăng ký”: dựng tìm kiếm từ khóa, có thể bạn dừng được ở đó. Cần câu trả lời viết thành lời, có dẫn nguồn và biết từ chối thì mới sang thiết kế RAG. Hệ thống hỏi đáp đang chạy mà bị báo sai: đi thẳng vào chẩn đoán, đừng thiết kế lại.",
+            "Nhóm hỗ trợ cứ phải giải thích lại cùng một lỗi: viết trang xử lý cho lỗi đó trước. Khi trang đã có người phụ trách duyệt, nó dùng được làm nguồn cho bản nháp trả lời ticket. Nếu bạn sắp cho bot nói chuyện với khách, chốt quy tắc chuyển sang nhân viên trước ngày mở; bot đang chạy thì đọc lại những cuộc khách đã bỏ đi."
+          ],
+          "workflowIds": [
+            "vietnamese-keyword-search",
+            "rag-design",
+            "support-question-to-doc",
+            "chatbot-human-handoff"
+          ]
+        },
+        {
+          "title": "Không có nguồn thì hệ thống được phép nói gì?",
+          "paragraphs": [
+            "Hãy quyết điều này trước khi viết prompt. Với hỏi đáp tài liệu, không đoạn nào trả lời được thì trả một thông báo cố định, không gọi mô hình. Với ticket, không có bài đã duyệt thì chỉ soạn câu hỏi làm rõ và ghi lại bài còn thiếu. Bài “gần giống” dễ gây nhầm nhất: nó cũng nói về tiền nhưng không nói khi nào hoàn, và AI có thể lấp chỗ trống bằng một lời hứa.",
+            "Với chatbot, xét hậu quả trước, điểm tự tin sau. Khách báo bị trừ tiền hai lần, sạc có mùi khét, tài khoản bị người lạ đăng nhập hay xin gặp người thì chuyển ngay, dù bot tìm được bài có vẻ khớp. Hỏi bao lâu nhận được tiền hoàn là việc của bot; báo chưa nhận được tiền hoàn là việc của người."
+          ],
+          "workflowIds": [
+            "rag-design",
+            "support-reply-drafting",
+            "chatbot-human-handoff"
+          ]
+        },
+        {
+          "title": "Sai lầm nào tốn công nhất?",
+          "paragraphs": [
+            "Tốn công nhất là sửa prompt khi chưa mở đoạn văn bản mà mô hình thực sự nhận được: câu trả lời đổi giọng nhưng vẫn sai. Kế đến là đổi cỡ đoạn, mô hình nhúng và số đoạn cùng lúc, để rồi điểm tăng mà không biết nhờ đâu. Mỗi vòng chỉ đổi một thứ, rồi chạy lại cả những câu đang đúng.",
+            "Đừng kết luận cần tìm kiếm vector chỉ từ một câu trượt. Câu đó có thể chỉ lệch dấu, lệch chữ đ, hoặc tài liệu vốn không có đáp án.",
+            "Ở phía khách, lỗi đắt là gửi thẳng bản nháp. Văn trơn tru nhưng quên điều kiện, chẳng hạn chỉ chủ tài khoản mới đổi được email nhận hóa đơn, thì khách sẽ đi tìm một nút họ không thấy."
+          ],
+          "workflowIds": [
+            "rag-failure-diagnosis",
+            "vietnamese-keyword-search",
+            "support-reply-drafting"
+          ]
+        },
+        {
+          "title": "Việc nào không nên giao cho tra cứu hay nháp AI?",
+          "paragraphs": [
+            "Bạn chỉ cần hiểu một tài liệu dài cho cuộc họp sắp tới: hãy tóm tắt và soát theo danh sách mục tự lập, không cần dựng hệ thống tra cứu. Câu trả lời chưa được viết ở đâu cả: không cách tìm kiếm nào sửa được, hãy hỏi người biết và bổ sung tài liệu trước.",
+            "Khiếu nại pháp lý, sự cố bảo mật và yêu cầu xóa dữ liệu không dùng nháp AI mà chuyển người phụ trách. Tranh chấp tiền thì AI chỉ soạn câu hỏi làm rõ, còn quyết định hoàn tiền thuộc về người phụ trách thanh toán."
+          ],
+          "workflowIds": [
+            "long-document-summary",
+            "support-reply-drafting"
+          ]
+        }
       ]
     },
     {
@@ -4041,6 +4238,68 @@
         "undo-shared-merge",
         "leaked-secret-response",
         "incident-postmortem"
+      ],
+      "sections": [
+        {
+          "title": "Sự cố đang diễn ra: mở quy trình nào ngay?",
+          "paragraphs": [
+            "Người dùng đang gặp lỗi: mở phần xử lý giờ đầu. Việc trước tiên là một nhật ký chung và một người duy nhất được đổi hệ thống. Khóa bí mật vừa bị đẩy lên Git: đi thẳng sang xử lý khóa lộ. Ở đó, thu hồi khóa luôn đi trước việc dọn lịch sử.",
+            "Một merge làm hỏng nhánh chung: nếu bản lỗi đang chạy trên production và triển khai lại phiên bản trước nhanh hơn thì làm việc đó trước, rồi mới hoàn tác trong Git. Hoàn tác merge chỉ chữa mã nguồn. Nó không đảo cơ sở dữ liệu đã chạy migration và không làm một khóa đã lộ hết hiệu lực."
+          ],
+          "workflowIds": [
+            "incident-first-hour",
+            "leaked-secret-response",
+            "undo-shared-merge"
+          ]
+        },
+        {
+          "title": "Hoàn tác, khoanh vùng hay dừng ghi?",
+          "paragraphs": [
+            "Đây là lựa chọn quan trọng nhất trong giờ đầu, và nó xoay quanh dữ liệu chứ không phải nguyên nhân gốc. Có thay đổi ngay trước giờ lỗi, đường quay lại đã dùng được và bản cũ đọc được dữ liệu bản mới ghi: hoàn tác. Không thấy thay đổi nào trùng giờ: tìm điểm chung của các yêu cầu hỏng rồi chọn biện pháp nhỏ nhất, như tắt riêng phần đó.",
+            "Nếu bản mới đã chạy migration, đổi định dạng ghi hoặc đang ghi sai, chạy tiếp hay quay lại đều có thể làm hỏng thêm. Khi đó dừng ghi và gọi người phụ trách dữ liệu. Chưa chắc thì cũng xử lý như trường hợp này. Đừng nạp bản sao lưu đè lên cơ sở dữ liệu đang dùng: bạn mất cả đơn mới lẫn dấu vết sự cố."
+          ],
+          "workflowIds": [
+            "incident-first-hour",
+            "backup-restore-drill"
+          ]
+        },
+        {
+          "title": "Chưa có sự cố: nên chuẩn bị phần nào trước?",
+          "paragraphs": [
+            "Chọn theo điều đang làm bạn lo. “Khách báo lỗi trước khi mình biết”: đặt chỉ số và cảnh báo. “Biết hỏng nhưng không lần ra dịch vụ nào”: nối log bằng một mã theo dõi. “Sao lưu báo thành công nhưng chưa ai thử nạp lại”: diễn tập khôi phục, vì chỉ lần khôi phục có đối chiếu mới chứng minh bản sao dùng được.",
+            "Ba phần này làm riêng được, không phần nào phải chờ phần nào. Khi sự cố đến, cảnh báo cho bạn biết sớm, log chỉ ra chặng hỏng đầu tiên, còn buổi diễn tập đã trả lời sẵn khôi phục mất bao lâu và mất bao nhiêu dữ liệu."
+          ],
+          "workflowIds": [
+            "service-slo-alerts",
+            "request-tracing-logs",
+            "backup-restore-drill"
+          ]
+        },
+        {
+          "title": "Việc nào trông đúng mà làm sự cố nặng hơn?",
+          "paragraphs": [
+            "Đọc mã tìm nguyên nhân trong khi có thể hoàn tác an toàn: số yêu cầu hỏng tăng theo từng phút. Nhiều người cùng đổi hệ thống: số liệu tốt lên mà không ai biết nhờ việc nào. Viết lại lịch sử Git trước khi thu hồi khóa: khóa vẫn mở được cửa. Force push nhánh chung để xóa một merge lỗi: commit của người khác mất theo.",
+            "Sau sự cố, lỗi thường gặp là báo cáo dừng ở “do bất cẩn”. Hãy nhìn thời gian từng chặng để biết sự cố bị phát hiện muộn, khắc phục chậm, hay xử lý nhanh nhưng dễ xảy ra lại. Câu trả lời đó chỉ ra phần cần bù, chẳng hạn cảnh báo tới đúng người trực hoặc quyền và hướng dẫn để họ tự xử lý."
+          ],
+          "workflowIds": [
+            "incident-first-hour",
+            "leaked-secret-response",
+            "undo-shared-merge",
+            "incident-postmortem"
+          ]
+        },
+        {
+          "title": "Khi nào đây không phải việc của người trực sự cố?",
+          "paragraphs": [
+            "Lỗi chỉ xảy ra trên máy bạn hoặc trong môi trường thử, chưa ảnh hưởng ai: bạn cần tái hiện và khoanh vùng lỗi, không cần điều phối sự cố. Commit của riêng bạn biến mất sau reset hay rebase cũng là việc khác, có quy trình khôi phục riêng.",
+            "Có dấu hiệu truy cập trái phép thì gọi người phụ trách bảo mật trước khi khởi động lại hay xóa máy. Với khóa bị lộ, các bước ở đây giúp bạn cắt quyền và giữ nhật ký. Nếu dữ liệu cá nhân có thể đã bị chạm tới, việc thông báo do người bảo mật và bộ phận pháp lý quyết định; bạn chỉ cung cấp dữ kiện."
+          ],
+          "workflowIds": [
+            "debug-reproduction",
+            "git-recover-commits",
+            "leaked-secret-response"
+          ]
+        }
       ]
     },
     {
@@ -4117,6 +4376,66 @@
         "range-estimate",
         "regression-test-plan",
         "split-large-pull-request"
+      ],
+      "sections": [
+        {
+          "title": "Hôm nay bạn đang kẹt ở đâu trong dự án mới?",
+          "paragraphs": [
+            "Chưa chạy được dự án thì bắt đầu từ README: tạo một bản clone mới, gõ đúng những gì tài liệu viết và ghi lại mọi chỗ phải đoán. Người chưa biết dự án chính là người thử README tốt nhất. Kết quả là một README người sau làm theo được, hoặc một issue nói rõ dự án dừng ở đâu và vì sao.",
+            "Dự án đã chạy và bạn được giao sửa một chỗ lạ thì vào thẳng phần đọc hiểu module. Nếu việc được giao là một báo cáo lỗi, hãy tái hiện lỗi trước. Một bên trả lời mã đang làm gì và nên sửa ở đâu. Bên kia trả lời điều kiện nào làm lỗi xuất hiện."
+          ],
+          "workflowIds": [
+            "readme-first-run",
+            "legacy-module-map",
+            "debug-reproduction"
+          ]
+        },
+        {
+          "title": "Kết quả bước trước dùng vào đâu ở bước sau?",
+          "paragraphs": [
+            "Đọc xong một module, bạn có một điểm sửa và bảng các ca kèm kết quả trước và sau khi sửa. Bảng đó là đầu vào sẵn có cho bộ kiểm thử hồi quy. Ca tái hiện tối thiểu của một lỗi cũng vậy: giữ nó lại, xác nhận nó đỏ trước bản vá và xanh sau bản vá.",
+            "Kiểm thử cũng phải có trước khi chia nhỏ một pull request. Nhánh gốc qua test rồi mới tách, và từng phần phải tự qua test khi đứng riêng. Tách một nhánh đang hỏng thì bạn không biết phần nào gây hỏng."
+          ],
+          "workflowIds": [
+            "legacy-module-map",
+            "debug-reproduction",
+            "regression-test-plan",
+            "split-large-pull-request"
+          ]
+        },
+        {
+          "title": "Bị hỏi bao giờ xong khi chưa hiểu mã, trả lời thế nào?",
+          "paragraphs": [
+            "Câu trả lời này đáng cân nhắc nhất, vì người khác sẽ dựa vào nó để quyết định. Một con số nói vội dễ bị chép vào kế hoạch thành hạn chót. Hãy hỏi người ta cần con số để quyết định việc gì, rồi gửi một khoảng kèm giả định và ngày cập nhật.",
+            "Muốn ước lượng, bạn phải biết phần mã sẽ sửa hoặc hỏi được người biết. Nếu module chưa chạy nổi để quan sát, dựng cách chạy là một phần việc riêng và làm khoảng thời gian thay đổi. Ghi nó thành một dòng trong bảng, đừng giấu vào số cao."
+          ],
+          "workflowIds": [
+            "range-estimate",
+            "legacy-module-map"
+          ]
+        },
+        {
+          "title": "Gặp nhánh mã lạ hoặc mất commit: điều gì không nên làm?",
+          "paragraphs": [
+            "Đừng xóa một nhánh mã trông thừa khi chưa tra lịch sử. Lý do thật có thể nằm trong một commit cũ, còn chú thích bên cạnh đã lỗi thời. Khi chú thích và kết quả chạy khác nhau, tin kết quả chạy.",
+            "Mất commit sau reset hoặc rebase thì đừng gõ thêm lệnh để dò. Phần đã commit thường vẫn tìm lại được, còn một lệnh reset hay checkout nữa có thể xóa nốt phần chưa lưu vào Git. Giữ nguyên cửa sổ soạn thảo, sao chép cả thư mục và đừng tìm trong bản clone mới. Hướng dẫn khôi phục không cần học trước; chỉ cần nhớ nó ở đây."
+          ],
+          "workflowIds": [
+            "legacy-module-map",
+            "git-recover-commits"
+          ]
+        },
+        {
+          "title": "Khi nào chưa cần lộ trình nhận dự án này?",
+          "paragraphs": [
+            "Production đang hỏng và người dùng đang bị ảnh hưởng thì đừng ngồi vẽ bản đồ module; hãy chuyển sang xử lý giờ đầu của sự cố. Thay đổi lỗi đã merge vào nhánh chung cũng khác với mất commit trên máy mình: nhiều người đã kéo nhánh đó về, nên phải hoàn tác mà không viết lại lịch sử.",
+            "Bạn cũng không cần đi đủ cả lộ trình. Thay đổi đã nhỏ và chỉ có một mục đích thì không có gì để tách. README dễ đọc và chạy trọn từ bản clone mới thì bỏ qua phần viết lại."
+          ],
+          "workflowIds": [
+            "incident-first-hour",
+            "undo-shared-merge"
+          ]
+        }
       ]
     },
     {
@@ -4136,6 +4455,66 @@
         "request-tracing-logs",
         "memory-leak-heap",
         "service-slo-alerts"
+      ],
+      "sections": [
+        {
+          "title": "API của bạn chưa có người dùng hay đã chạy thật?",
+          "paragraphs": [
+            "Chưa ai gọi API thì bắt đầu bằng hợp đồng: ai được đọc gì, lỗi trả về ra sao, gửi lại cùng một yêu cầu thì chuyện gì xảy ra. Nếu chỉ mô tả ca thành công, mỗi client sẽ tự đoán định dạng lỗi. API đã có bên gọi mà cần đổi thì vẫn mở phần này, nhưng đi theo nhánh tương thích.",
+            "API đã chạy mà chưa ai thử bằng tài khoản của người khác thì kiểm tra quyền trên dữ liệu trước. Việc này không phải chờ hợp đồng đầy đủ: bạn lập bảng kết quả mong đợi từ chính các endpoint đang có. Ô nào chỉ ghi được là chắc sẽ chặn thì hỏi người phụ trách nghiệp vụ trước khi gọi thử."
+          ],
+          "workflowIds": [
+            "api-contract-design",
+            "api-object-access-test"
+          ]
+        },
+        {
+          "title": "Điều gì trong hợp đồng quyết định các việc phía sau?",
+          "paragraphs": [
+            "Hai điều đáng dành thời gian nhất là chủ sở hữu dữ liệu và cách xử lý yêu cầu lặp. Điều thứ nhất cho biết tài khoản khác phải nhận phản hồi gì, tức là đáp án của phép thử truy cập chéo. Điều thứ hai cho biết client có được tự gửi lại một thao tác tạo mới hay không.",
+            "Với yêu cầu lặp, hãy hỏi hai yêu cầu giống hệt nhau có thể đều hợp lệ không. Không thể thì nghiệp vụ đã có sẵn khóa duy nhất. Có thể thì client phải gửi khóa cho từng ý định. Riêng thao tác gọi ra bên ngoài, như thu tiền, luôn cần trạng thái chờ và đối soát, vì rollback không kéo lại được việc đã xảy ra."
+          ],
+          "workflowIds": [
+            "api-contract-design",
+            "api-object-access-test",
+            "duplicate-request-safety"
+          ]
+        },
+        {
+          "title": "API chậm hoặc lỗi: mở hướng dẫn nào trước?",
+          "paragraphs": [
+            "Yêu cầu đi qua nhiều dịch vụ mà chưa biết hỏng hay chậm ở chặng nào thì nối log trước. Một mã theo dõi chung cho thấy bên gọi bỏ cuộc lúc nào và bên được gọi còn làm tiếp bao lâu. Chưa có bằng chứng này mà đã tối ưu truy vấn thì dễ sửa nhầm chỗ.",
+            "Đã có câu SQL chậm cùng tham số thật thì đọc kế hoạch thực thi; ví dụ ở đó dùng PostgreSQL. Dịch vụ Node.js tăng bộ nhớ dần thì chạy tải lặp để biết có rò rỉ thật không, rồi mới so heap snapshot. Bộ nhớ tăng rồi đi ngang không phải rò rỉ: việc cần làm là đặt trần cho cache hoặc tiến trình."
+          ],
+          "workflowIds": [
+            "request-tracing-logs",
+            "slow-sql-query",
+            "memory-leak-heap"
+          ]
+        },
+        {
+          "title": "Vì sao thử thấy đúng mà lên production vẫn sai?",
+          "paragraphs": [
+            "Kiểm tra quyền bằng một tài khoản duy nhất: mọi test đều xanh dù máy chủ không hề so chủ sở hữu. Đọc xem bản ghi đã có chưa rồi mới ghi: chạy tay luôn đúng, hai yêu cầu cùng lúc thì ra hai bản ghi. Đọc kế hoạch thực thi trên bảng vài trăm dòng: nó không nói gì về bảng lớn.",
+            "Với hai lỗi đầu, hãy làm cho phép thử đỏ ít nhất một lần: bỏ kiểm quyền ở một nhánh thử, hoặc chạy đồng thời đúng đoạn mã đọc rồi ghi. Với truy vấn, sinh dữ liệu giả đủ lớn và phân bố gần thật rồi mới kết luận."
+          ],
+          "workflowIds": [
+            "api-object-access-test",
+            "duplicate-request-safety",
+            "slow-sql-query"
+          ]
+        },
+        {
+          "title": "Khi nào chưa nên đặt mục tiêu độ tin cậy, hoặc nên dừng lại?",
+          "paragraphs": [
+            "Mục tiêu độ tin cậy nên để sau cùng, vì nó dựa trên số liệu bốn tuần và cần người phụ trách sản phẩm duyệt. Chưa có số liệu đáng tin thì đặt cảnh báo tạm có ngày hết hạn và bắt đầu đo. Đừng chọn một con số chỉ vì nghe chuyên nghiệp; hãy bắt đầu từ mức đang đạt.",
+            "Dịch vụ đang ngừng ngay lúc này thì chuyển sang xử lý giờ đầu của sự cố. Bộ này cũng không dành cho việc dò lỗ hổng trên hệ thống bạn không phụ trách: phép thử truy cập có sửa và xóa dữ liệu, nên chỉ làm ở môi trường thử, trong phạm vi được cho phép."
+          ],
+          "workflowIds": [
+            "service-slo-alerts",
+            "incident-first-hour"
+          ]
+        }
       ]
     },
     {
@@ -4156,6 +4535,69 @@
         "ai-call-failure-handling",
         "safe-ai-output-rendering",
         "ai-output-monitoring"
+      ],
+      "sections": [
+        {
+          "title": "Đã có bản thử chưa, và bạn nên vào từ đâu?",
+          "paragraphs": [
+            "Mới có ý tưởng thì tự tay xử lý vài yêu cầu cũ trước khi viết mã. Ghi chép đó cho biết một lời gọi có đủ không, hay cần chuỗi bước định sẵn hoặc agent. Có bản thử rồi thì đo token trên các yêu cầu đại diện để biết tính năng tốn bao nhiêu, trước khi xin ngân sách.",
+            "Bản thử đã chạy nhưng trả lời thất thường thì chọn theo mức bạn hiểu lỗi. Chưa biết lỗi nào đáng sửa: rút ngẫu nhiên một mẫu đầu ra, đọc hết rồi gom lỗi thành nhóm. Đã biết rõ, chẳng hạn sai định dạng hoặc nhầm nhãn: vào thẳng phần sửa prompt có kiểm thử."
+          ],
+          "workflowIds": [
+            "agent-or-fixed-workflow",
+            "ai-cost-estimate",
+            "ai-output-error-analysis",
+            "prompt-improvement"
+          ]
+        },
+        {
+          "title": "Có thật sự cần agent không?",
+          "paragraphs": [
+            "Chốt điều này trước khi dự toán, vì mỗi nấc tự chủ thêm độ trễ, chi phí và số kiểu hỏng. Nếu bạn vẽ được sơ đồ rẽ nhánh trước khi nhìn thấy dữ liệu, hãy để mã giữ đường đi và AI chỉ làm một vài bước trong đó.",
+            "Chỉ chọn agent khi chỉ ra được một ca cụ thể mà phương án đơn giản hơn làm hỏng. Khi đó, giới hạn số bước và ngân sách token phải nằm trong mã, còn công cụ chạy bằng tài khoản chỉ có quyền đọc. Lời dặn trong prompt không thay được những giới hạn này."
+          ],
+          "workflowIds": [
+            "agent-or-fixed-workflow",
+            "ai-cost-estimate"
+          ]
+        },
+        {
+          "title": "Đọc lỗi, sửa prompt và đánh giá hồi quy nối nhau ra sao?",
+          "paragraphs": [
+            "Đọc lỗi cho bạn đúng một việc sửa và cách đo lại. Nếu việc đó là sửa prompt, bạn sẽ có một phiên bản ứng viên. Đánh giá hồi quy cho biết ứng viên có làm hỏng những ca bản cũ đang làm đúng không. Mỗi lần đổi prompt hoặc mô hình về sau, bạn quay lại bước cuối này.",
+            "Hai bước sau dùng chung một kỷ luật: viết ngưỡng đạt trước khi chạy và không dùng ca giữ lại để chỉnh prompt. Lỡ sửa theo lỗi của tập giữ lại thì chuyển các ca đó sang tập phát triển và soạn ca mới. Điểm tổng tăng vẫn có thể che một nhóm ca đang kém đi."
+          ],
+          "workflowIds": [
+            "ai-output-error-analysis",
+            "prompt-improvement",
+            "ai-model-evaluation"
+          ]
+        },
+        {
+          "title": "Trước khi mở cho người dùng, còn thiếu gì?",
+          "paragraphs": [
+            "Trả lời đúng vẫn chưa đủ an toàn để đưa lên màn hình. Nếu AI đọc tài liệu do người ngoài gửi, một ảnh Markdown trong phản hồi có thể đưa dữ liệu sang máy chủ lạ mà không ai bấm gì. Hãy coi phản hồi như chữ của người lạ và thử bằng mẫu độc trong trình duyệt thật.",
+            "Lời gọi cũng sẽ có lúc quá giờ hoặc bị giới hạn. Hai tầng cùng thử lại thì số lần gọi nhân lên, và hệ số thử lại trong bảng dự toán không còn đúng. Chỉ giữ một tầng được thử lại.",
+            "Sau phát hành, mỗi cảnh báo chất lượng cần một người nhận và một việc đầu tiên phải làm. Biểu đồ không có dữ liệu không được tính là tốt."
+          ],
+          "workflowIds": [
+            "safe-ai-output-rendering",
+            "ai-call-failure-handling",
+            "ai-cost-estimate",
+            "ai-output-monitoring"
+          ]
+        },
+        {
+          "title": "Khi nào chưa cần mô hình, hoặc chưa được dùng dữ liệu thật?",
+          "paragraphs": [
+            "Quy tắc thường đã cho kết quả đúng thì dừng ở đó: tra một mã đơn rồi trả về câu mẫu không cần mô hình nào. Bạn chỉ dùng AI để viết mã hằng ngày cũng không cần lộ trình này, vì nó dành cho tính năng mà người khác sẽ dùng.",
+            "Chưa được phép xử lý dữ liệu người dùng thì chỉ làm với dữ liệu giả lập và ghi rõ phần chưa đo được. Nếu còn phân vân giữa nhiều mô hình, hoặc lo tài liệu đầu vào cài chỉ dẫn cho AI, hãy xem hướng dẫn riêng cho hai việc đó."
+          ],
+          "workflowIds": [
+            "ai-model-selection",
+            "ai-prompt-injection-review"
+          ]
+        }
       ]
     },
     {
@@ -4175,6 +4617,69 @@
         "search-snippet-rewrite",
         "article-performance-review",
         "stale-article-update"
+      ],
+      "sections": [
+        {
+          "title": "Bạn đang có gì trong tay: câu hỏi, phát hiện hay bản nháp?",
+          "paragraphs": [
+            "Vừa gỡ xong một lỗi lạ thì ghi lại ngay và viết bài đăng ngắn. Để tới tối, bạn dễ chỉ còn nhớ đáp án mà quên mình đã hiểu nhầm ở đâu. Có chủ đề nhưng chưa rõ ai cần nó thì nghiên cứu ý tưởng trước.",
+            "Đã có một câu hỏi hẹp và ví dụ nhỏ chạy lại được thì viết bài blog. Bản nháp đủ ý, đã kiểm về kỹ thuật mà người đọc vẫn phải đọc lại nhiều lần thì chuyển sang biên tập. Bài đã đăng thì xem mục về bài cũ bên dưới; bạn không cần quay lại từ đầu."
+          ],
+          "workflowIds": [
+            "technical-idea-research",
+            "technical-finding-post",
+            "technical-blog",
+            "edit-for-clarity"
+          ]
+        },
+        {
+          "title": "Khi nào một phát hiện đáng thành bài blog?",
+          "paragraphs": [
+            "Trước hết xem nó đã đứng vững ở dạng ngắn chưa. Ví dụ gọn, chạy lại ra cùng kết quả và nguyên nhân có trong tài liệu chính thức thì đăng như một phát hiện. Thiếu một trong các điều đó thì đăng dưới dạng câu hỏi, ghi rõ điều chưa biết.",
+            "Nhiều người cùng hỏi một điều dưới bài ngắn là dấu hiệu có thể viết dài hơn. Lúc đó bạn đã có ví dụ, giới hạn và câu hỏi thật của người đọc. Đừng suy từ một bình luận nhiều lượt thích ra nhu cầu của số đông."
+          ],
+          "workflowIds": [
+            "technical-finding-post",
+            "technical-idea-research",
+            "technical-blog"
+          ]
+        },
+        {
+          "title": "Bằng chứng của bạn cho phép nói rộng tới đâu?",
+          "paragraphs": [
+            "Câu hỏi này theo bạn từ lúc chọn đề tài tới lúc viết dòng mô tả cho trang kết quả tìm kiếm. Ví dụ chỉ xét mảng số thì kết luận cũng chỉ nói về mảng số. Trang chỉ có ví dụ Node.js thì tiêu đề không được hứa cho mọi ngôn ngữ.",
+            "Biên tập là lúc giới hạn dễ rơi mất: bỏ hai chữ chỉ khi, câu gọn hơn nhưng lại nói rộng hơn bằng chứng. Hãy chép các điều kiện và số liệu ra trước, sắp lại thứ tự các đoạn, rồi mới gọt câu. Trau chuốt một đoạn sắp bị cắt vừa phí công, vừa khiến bạn tiếc không dám cắt."
+          ],
+          "workflowIds": [
+            "technical-blog",
+            "edit-for-clarity",
+            "search-snippet-rewrite"
+          ]
+        },
+        {
+          "title": "Bài cũ ít người đọc hoặc đã sai: sửa gì trước?",
+          "paragraphs": [
+            "Có người báo lệnh trong bài không chạy thì xử lý như bài lỗi thời: chạy lại từng bước trên phiên bản hiện hành, rồi cập nhật, gắn cảnh báo hoặc chuyển hướng. Chưa sửa kịp thì vẫn phải có cảnh báo ở đầu bài ngay hôm đó. Chỉ đổi ngày đăng làm người đọc mất tin nhanh hơn.",
+            "Bài vẫn đúng nhưng ít người mở thì đọc số liệu trước khi chạm vào tiêu đề. Bài hiếm khi hiện ra, bài hiện ra mà ít ai bấm, và bài có người đọc nhưng kẹt giữa chừng cần ba cách sửa khác nhau. Trường hợp thứ hai mới là lúc viết lại phần người ta thấy trên trang kết quả tìm kiếm."
+          ],
+          "workflowIds": [
+            "stale-article-update",
+            "article-performance-review",
+            "search-snippet-rewrite"
+          ]
+        },
+        {
+          "title": "Khi nào nên để yên bài, hoặc không nên viết blog?",
+          "paragraphs": [
+            "Bài đăng chưa đủ bốn tuần thì chưa đủ số liệu để đánh giá; hẹn ngày quay lại. Số liệu chỉ dao động nhẹ và không có câu hỏi lặp lại thì để yên cũng là quyết định đúng, vì sửa một bài đang ổn làm mất mốc so sánh. Đổi tiêu đề, nội dung và nơi chia sẻ cùng lúc thì không biết điều gì có tác dụng.",
+            "Bộ này xoay quanh bài viết trả lời một câu hỏi kỹ thuật. Muốn dẫn người đọc làm từng bước tới một kết quả chạy được, hoặc cần quay video, thì hai hướng dẫn dưới đây sát việc hơn. Phát hiện liên quan tới lỗ hổng bảo mật chưa vá thì báo người phụ trách sản phẩm, đừng đăng."
+          ],
+          "workflowIds": [
+            "article-performance-review",
+            "technical-tutorial",
+            "screencast-tutorial"
+          ]
+        }
       ]
     }
   ],
@@ -4236,6 +4741,12 @@
             "Backend developer xây API: bạn chịu trách nhiệm một dịch vụ có người khác gọi vào và cần hợp đồng rõ ràng, kiểm soát quyền truy cập, chống tạo trùng và theo dõi được khi có lỗi.",
             "Developer đưa AI vào sản phẩm: bạn có một ý tưởng tính năng AI và cần biết chi phí, cách đánh giá, cách xử lý lỗi trước khi mở cho người dùng.",
             "Tech creator viết blog kỹ thuật: bạn muốn đi từ một phát hiện nhỏ tới bài viết được biên tập, tìm thấy được và còn đúng sau nhiều tháng."
+          ],
+          "collectionIds": [
+            "path-new-developer",
+            "path-backend-api",
+            "path-ai-feature-developer",
+            "path-tech-creator"
           ]
         },
         {

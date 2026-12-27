@@ -117,7 +117,7 @@ async function rehearse(size, scratch) {
   const catalogPath = join(platform, "generated/catalog.json");
   mkdirSync(dirname(catalogPath));
   writeFileSync(catalogPath, JSON.stringify(catalog));
-  for (const name of ["src", "package.json", "astro.config.mjs", "preload-islands.mjs", "tsconfig.json"]) cpSync(join(web, name), join(app, name), { recursive: true });
+  for (const name of ["src", "public", "package.json", "astro.config.mjs", "preload-islands.mjs", "tsconfig.json"]) cpSync(join(web, name), join(app, name), { recursive: true });
   symlinkSync(join(web, "node_modules"), join(app, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   const buildStart = performance.now();
   execFileSync(process.execPath, [packageBin(web, "astro", "astro"), "build"],

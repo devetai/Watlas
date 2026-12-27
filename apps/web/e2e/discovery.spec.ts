@@ -135,9 +135,9 @@ test("global search returns collection and guide, recovers from index failure", 
   await expect(results.getByRole("link", { name: /Cách sử dụng Watlas/ })).toHaveAttribute("href", "/vi/guides/using-watlas/");
   await search.fill("tech creator toolkit");
   await submit.click();
-  await expect(results.getByRole("link", { name: /Tech Creator Toolkit/ })).toHaveAttribute("href", "/vi/collections/tech-creator-toolkit/");
-  await results.getByRole("link", { name: /Tech Creator Toolkit/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tech Creator Toolkit");
+  await expect(results.getByRole("link", { name: /Làm nội dung kỹ thuật từ ý tưởng/ })).toHaveAttribute("href", "/vi/collections/tech-creator-toolkit/");
+  await results.getByRole("link", { name: /Làm nội dung kỹ thuật từ ý tưởng/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Làm nội dung kỹ thuật từ ý tưởng");
   await expect(page.getByRole("link", { name: blogTitle })).toHaveAttribute("href", blog);
 });
 

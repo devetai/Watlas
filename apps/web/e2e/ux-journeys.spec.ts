@@ -69,7 +69,7 @@ test("a learning path keeps its order and leads from one workflow to the next", 
   const [first = "", second = ""] = path.workflowIds;
   await page.goto(`/vi/collections/${path.id}/`);
   await expect(page.locator("ol.catalog > li")).toHaveCount(path.workflowIds.length);
-  await page.getByRole("link", { name: titleOf(first) }).click();
+  await page.locator("ol.catalog").getByRole("link", { name: titleOf(first) }).click();
   const places = page.locator(".path-places");
   await expect(places).toContainText(`Bước 1/${path.workflowIds.length}`);
   await expect(places.getByRole("link", { name: titleOf(second) })).toHaveAttribute("href", `/vi/workflows/${second}/`);

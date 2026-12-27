@@ -21,7 +21,7 @@ try {
   await mkdir(parent, { recursive: true });
   if (!(await lstat(parent)).isDirectory() || await exists(output)) throw new Error("Unsafe Vercel output target");
   await rename(prepared.output, output);
-  console.log(`Vercel Build Output API ready: ${prepared.files} static files, ${prepared.routes} routes; noindex.`);
+  console.log(`Vercel Build Output API ready: ${prepared.files} static files, ${prepared.routes} routes; ${prepared.indexing ? "INDEXED" : "noindex"}.`);
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

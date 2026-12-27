@@ -25,7 +25,6 @@ concurrency:
   cancel-in-progress: false
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
-  WATLAS_PUBLIC_INDEXING: "0"
   PRODUCTION_ORIGIN: https://watlas.devet.dev
 defaults:
   run:

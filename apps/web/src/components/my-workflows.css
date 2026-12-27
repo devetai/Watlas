@@ -43,7 +43,7 @@
 
 .saved-discover { margin-top: var(--space-4); }
 .saved-loading { display: block; padding-block: var(--space-5); color: var(--muted); }
-@media (scripting: none) { .saved-loading { display: none; } }
+@media (scripting: none) { .saved-loading, .bookmark { display: none; } }
 .saved-progress {
   display: block;
   width: min(100%, 16rem);

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { REDIRECTS } from "../../apps/web/src/redirects.ts";
 import { staticHeaders } from "../quality/static-headers.mjs";
 import { prepareVercelOutput } from "./vercel-output.mjs";
 
@@ -57,6 +58,10 @@ for (const [mode, expectedCache] of [[undefined, "private, no-store"], ["public-
         assert.equal(route(path).headers["Cache-Control"], expectedCache);
         const errorHtml = await readFile(join(output, "static/404.html"), "utf8");
         assert.equal(route(path).headers["Content-Security-Policy"], staticHeaders(errorHtml)["Content-Security-Policy"]);
+      }
+      for (const [from, to] of Object.entries(REDIRECTS)) for (const path of [from, from.slice(0, -1)]) {
+        assert.equal(route(path).status, 308);
+        assert.equal(route(path).headers.Location, to);
       }
       assert.equal(route("/", "POST").status, 405);
       assert.equal(route("/", "POST").headers.Allow, "GET, HEAD");

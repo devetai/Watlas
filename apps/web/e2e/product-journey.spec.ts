@@ -16,8 +16,8 @@ for (const mode of [
     const search = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
     await search.fill("tech creator toolkit");
     await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
-    await page.getByRole("region", { name: "Kết quả tìm kiếm" }).getByRole("link", { name: /Tech Creator Toolkit/ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Tech Creator Toolkit");
+    await page.getByRole("region", { name: "Kết quả tìm kiếm" }).getByRole("link", { name: /Làm nội dung kỹ thuật từ ý tưởng/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Làm nội dung kỹ thuật từ ý tưởng");
     await page.getByRole("link", { name: blogTitle }).click();
     const bookmark = page.getByRole("button", { name: `Lưu workflow: ${blogTitle}` });
     await bookmark.click();
