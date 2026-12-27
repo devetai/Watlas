@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { bookmarksChanged, bookmarksKey, type BookmarkRead, readBookmarks, setBookmark, unavailableBookmarks } from "../lib/bookmarks";
-import "./my-workflows.css";
+import "./bookmark.css";
 
 type Props = { workflowId: string; title?: string; onRemoved?: () => void };
 

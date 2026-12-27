@@ -35,7 +35,7 @@ export async function exportSources(target, revision) {
 
 function pnpm(cwd, args, env) {
   const result = spawnSync("pnpm", args, { cwd, encoding: "utf8", timeout: 300_000, maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", WATLAS_PUBLIC_INDEXING: "", WATLAS_SITE_URL: "", VERCEL_ENV: "", ...env } });
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", WATLAS_PUBLIC_INDEXING: "", WATLAS_SITE_URL: "", VERCEL: "", VERCEL_ENV: "production", ...env } });
   if (result.error || result.status !== 0) {
     throw new Error(`pnpm ${args.join(" ")} failed: ${result.error?.message ?? `${result.stdout}\n${result.stderr}`.slice(-4000)}`);
   }

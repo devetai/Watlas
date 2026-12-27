@@ -96,3 +96,13 @@ test("the copy button is styled on collections and hidden where it cannot work",
   }
   await plain.close();
 });
+
+test("a saved row on the dashboard does not repeat that it is saved", async ({ page }) => {
+  await page.goto("/vi/workflows/rag-design/");
+  await page.getByRole("button", { name: "Lưu workflow" }).click();
+  await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
+  await page.goto("/vi/my-workflows/");
+  await expect(page.getByRole("button", { name: /^Bỏ lưu workflow/ })).toBeVisible();
+  await expect(page.locator(".saved-row .bookmark-status")).toHaveText("Đã lưu");
+  await expect(page.locator(".saved-row .bookmark-status")).toBeHidden();
+});

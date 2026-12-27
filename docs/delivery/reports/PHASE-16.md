@@ -27,7 +27,7 @@ Documents: [architecture](../../architecture/SEO.md),
 
 | Check | Result |
 | --- | --- |
-| Unit tests; browser tests | 635 passed; 122 passed |
+| Unit tests; browser tests | 635 passed; 123 passed |
 | Indexed variant on synthetic `example.com`: build, contract, budgets, host output, smoke | Pass |
 | Page contract, noindex and indexed | 139 pages each |
 | Budgets, unchanged limits | Workflow scripts 180 of 200 KiB, CSS 8,087 of 8,192 bytes, search 26,388 of 26,624, catalog 12,582 of 12,800, files 275 of 290 |
@@ -49,6 +49,8 @@ copies. None would have merged the first version. Corrected:
   gate was run once in a copy with the switch open.
 - The copy button lacked its styles on collections, showed without JavaScript, and stayed silent when used
   twice.
+- Rebuilding an indexed release for the production check and the reproducibility check lacked the host setting
+  that indexing needs. Found by the gate run with the switch open.
 - One launch instruction promised too much about going back; one pillar page left out two links.
 
 ## Limits
