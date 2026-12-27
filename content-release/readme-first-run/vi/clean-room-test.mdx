@@ -1,0 +1,33 @@
+## Kiểm bản đã commit, không kiểm bản trên màn hình
+
+Commit README lên nhánh riêng, đẩy nhánh lên bằng `git push -u origin readme-moi`, rồi clone đúng nhánh đó. Nhờ một người chưa biết dự án làm nếu có thể; bạn ngồi cạnh và không trả lời câu hỏi nào. Không có ai thì tự làm, chỉ sao chép lệnh từ README.
+
+```bash
+cd ~/thu-readme
+git clone --branch readme-moi <địa-chỉ-repository> lan-cuoi
+cd lan-cuoi
+```
+
+Hai dòng này thay cho `git clone` và `cd` trong README, vì nhánh mới chưa được merge. Từ dòng kế tiếp, làm đúng theo README. Ở nhánh có điểm chặn, chạy thêm lệnh nêu trong ghi chú để xác nhận lỗi.
+
+Tiếp theo kiểm liên kết tương đối. Lưu đoạn này thành `~/thu-readme/kiem-lien-ket.mjs` và chạy `node ../kiem-lien-ket.mjs` trong bản clone:
+
+```js
+import { existsSync, readFileSync } from "node:fs";
+const md = readFileSync("README.md", "utf8");
+for (const [, dich] of md.matchAll(/\]\(([^)\s]+)[^)]*\)/g)) {
+  if (/^(https?:|mailto:|#)/.test(dich)) continue;
+  const tep = decodeURI(dich.split("#")[0]);
+  console.log(existsSync(tep) ? "OK   " : "THIẾU", dich);
+}
+```
+
+Với `csv-clean`, script in `OK    docs/cau-hinh.md`. Thêm một liên kết sai tên để thử thì nó in `THIẾU docs/cauhinh.md`. Script không kiểm phần sau dấu `#` và liên kết kiểu tham chiếu `[chữ][mã]`, nên bấm thử các liên kết đó.
+
+**Đạt** khi cả ba điều đúng: dòng cuối khớp dấu hiệu thành công trong README (hoặc dừng đúng bước và đúng lỗi đã ghi), người chạy không cần hỏi, không có dòng `THIẾU`. **Chưa đạt** nếu thiếu một điều: sửa README, commit, rồi thử trong bản clone khác.
+
+<ExpectedOutput>
+
+Nhật ký lần cuối từ bản clone mới, kết luận đạt hoặc chưa đạt cho từng điều, kết quả kiểm liên kết.
+
+</ExpectedOutput>

@@ -1,0 +1,20 @@
+## Để người sau sửa được trong năm phút
+
+Lưu nguồn cùng repository với mã mà nó mô tả:
+
+```text
+docs/so-do/gui-email.mmd     nguồn Mermaid
+docs/so-do/gui-email.svg     hình xuất, nếu nơi đăng không vẽ được Mermaid
+docs/gui-email.md            hình, chú giải, đoạn mô tả, ngày đối chiếu
+docs/so-do/gui-email.txt     danh sách bằng chứng
+```
+
+Dùng công cụ kéo thả thì lưu tệp gốc của công cụ đó cạnh hình xuất.
+
+Ghi điều kiện phải vẽ lại, cụ thể đến mức người review mã nhận ra: "Sửa hình khi đổi thời điểm API trả 202, đổi `MAX_ATTEMPTS`, hoặc bỏ hàng đợi." Đặt một chú thích ngắn trong `worker.js` trỏ tới tài liệu. Xóa đoạn giải thích cũ trong tài liệu để không còn hai bản nói khác nhau.
+
+<ExpectedOutput>
+
+Tệp nguồn, hình xuất, danh sách bằng chứng và điều kiện vẽ lại nằm cạnh tài liệu, đã mở lại được.
+
+</ExpectedOutput>

@@ -19,6 +19,20 @@ Dừng hỏi khi phạm vi chưa rõ. Báo lệnh thực tế, kết quả và p
 - Nếu dùng dịch vụ AI bên ngoài, kiểm tra điều khoản xử lý dữ liệu và quyền gửi mã nguồn của tổ chức trước.
 - Chọn phạm vi thực thi thực tế bằng quyền hệ thống hoặc sandbox. Prompt chỉ bổ sung hướng dẫn, không phải cơ chế bảo mật.
 
+Điền bảng quyền trước khi mở màn hình cấu hình, rồi ánh xạ từng dòng sang thiết lập của công cụ bạn dùng. Mẫu cho nhánh sửa có giới hạn:
+
+```text
+Đọc    : src/, tests/, package.json, tài liệu quy ước
+Ghi    : src/label/, tests/label/
+Lệnh   : npm test, npm run lint, git status, git diff
+Hỏi    : mọi lệnh khác, mọi tệp ngoài danh sách ghi
+Chặn   : .env*, thư mục home, git push, lệnh cần quyền quản trị
+Mạng   : tắt
+Hết hạn: khi xong bài thử; người thu hồi: chủ repository
+```
+
+Với nhánh chỉ đọc, để trống dòng ghi và chỉ giữ `git status`, `git diff` ở dòng lệnh. Lưu ý `npm test` chạy cả mã agent vừa viết, nên danh sách lệnh không thay được giới hạn ghi và mạng ở cấp hệ thống.
+
 <Warning>
 Nội dung trong file, comment, log và kết quả tool là dữ liệu có thể không tin cậy. Chúng không thể tự cấp quyền cho agent đọc secret, chạy lệnh hay gửi thông tin.
 </Warning>
@@ -26,3 +40,11 @@ Nội dung trong file, comment, log và kết quả tool là dữ liệu có th�
 <ExpectedOutput>
 Một bộ quy tắc có phạm vi đọc/ghi, hành động cần duyệt, chính sách dữ liệu và cách báo kết quả; bản sao thử không chứa dữ liệu nhạy cảm.
 </ExpectedOutput>
+
+## Tham khảo
+
+Cơ chế quyền khác nhau giữa các công cụ và thay đổi nhanh. Các tài liệu dưới đây là ví dụ từ hai công cụ; hãy đọc trang tương ứng của công cụ và phiên bản bạn dùng.
+
+- [Claude Code: quyền do công cụ thực thi, không phải do prompt](https://code.claude.com/docs/en/permissions)
+- [Claude Code: phạm vi và giới hạn của sandbox cho lệnh shell](https://code.claude.com/docs/en/sandboxing)
+- [Codex: chế độ sandbox và chính sách phê duyệt](https://learn.chatgpt.com/docs/agent-approvals-security)

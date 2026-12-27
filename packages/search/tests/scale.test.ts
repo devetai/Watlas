@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { buildDiscovery, normalize, relatedWorkflows, type DiscoveryWorkflow } from "../src/index";
 import { PartitionedSearch, SearchRevisionError } from "../src/partition";
 import { growDiscovery } from "./support/corpus";
-import { openBaseline, openPartitioned, toResult } from "./support/partitioned";
+import { openBaseline, openClient, openPartitioned, toResult } from "./support/partitioned";
 
 // Read the actual reviewed content, not generated artifacts (standalone tests
 // can run before content:build). Match the pipeline's sorted workflow ordering.
@@ -18,6 +18,8 @@ const real = buildDiscovery(catalog, metadata);
 const text = catalog.flatMap(({ id }) => readdirSync(new URL(`${id}/vi/`, root)).map(name =>
   readFileSync(new URL(`${id}/vi/${name}`, root), "utf8")));
 const scale = (count: number) => count === real.workflows.length ? real : growDiscovery(real, text, count);
+// The published library and the larger reviewed tiers.
+const sizes = [real.workflows.length, ...[100, 300].filter(count => count > real.workflows.length)];
 const gzip = (value: string) => gzipSync(value, { level: 9 }).length;
 
 const queries = [
@@ -63,10 +65,10 @@ function quantile(samples: number[], q: number) {
 
 // Force every layout: production defaults, sharded at the production size and
 // pathologically small shards (one or a few terms each).
-const layouts = { production: undefined, sharded: { inline: 0, shard: 8_192 }, tiny: { inline: 0, shard: 256 } };
+const layouts = { production: undefined, sharded: { inline: 0, shard: 4_096 }, tiny: { inline: 0, shard: 256 } };
 
 describe("partitioned search keeps Phase 11 results", () => {
-  test.each([30, 100, 300].flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
+  test.each(sizes.flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
     "%i workflows, %s layout: same results in the same order", (count, layout) => {
       const { documents } = scale(count);
       const baseline = openBaseline(documents);
@@ -88,27 +90,29 @@ describe("partitioned search keeps Phase 11 results", () => {
   test("each query is correct from a cold client, not only after other shards happen to be loaded", () => {
     const { documents } = scale(300);
     const baseline = openBaseline(documents);
-    for (const query of queries) expect(openPartitioned(documents, layouts.sharded).search(query), query).toEqual(baseline.search(query));
+    const { assets } = openPartitioned(documents, layouts.sharded);
+    for (const query of queries) expect(openClient(documents, assets).search(query), query).toEqual(baseline.search(query));
   });
 
   test("builds are deterministic and small corpora need no second request", () => {
-    const { documents } = scale(real.workflows.length);
-    const { assets } = openPartitioned(documents);
-    expect(openPartitioned(documents).assets).toEqual(assets);
+    const small = real.documents.slice(0, 40);
+    const { assets } = openPartitioned(small);
+    expect(openPartitioned(small).assets).toEqual(assets);
     expect(assets.shards).toEqual([]);
-    expect(gzip(assets.core)).toBeLessThan(gzip(openBaseline(documents).serialized));
+    expect(gzip(assets.core)).toBeLessThan(gzip(openBaseline(small).serialized));
+    expect(openPartitioned(real.documents).assets).toEqual(openPartitioned(real.documents).assets);
     expect(openPartitioned(scale(300).documents).assets.shards.length).toBeGreaterThan(1);
   });
 
   test("reports payload and latency evidence for each corpus", () => {
-    for (const count of [30, 100, 300]) {
+    for (const count of sizes) {
       const { documents } = scale(count);
       const baseline = gzip(openBaseline(documents).serialized);
       const { assets } = openPartitioned(documents);
       const transfers: number[] = [];
       const latencies: number[] = [];
       for (const query of queries) {
-        const client = openPartitioned(documents);
+        const client = openClient(documents, assets);
         const started = performance.now();
         client.search(query);
         latencies.push(performance.now() - started);
@@ -153,20 +157,21 @@ describe("partitioned search never returns partial or damaged results", () => {
   test("rejects malformed cores and shards without applying them", () => {
     const core = JSON.parse(assets.core);
     for (const change of [
-      { format: 2 }, { revision: "" }, { documentCount: 1 }, { terms: [] }, { terms: [...core.terms, core.terms[0]] },
-      { terms: core.terms.slice(1), bounds: ["zzz"] }, { bounds: [] }, { bounds: [...core.bounds].reverse() },
-      { fieldLength: core.fieldLength.slice(1) }, { averageFieldLength: [null] }, { postings: [] },
+      { format: 1 }, { revision: "" }, { documentCount: 1 }, { terms: "" }, { terms: [] }, { terms: `${core.terms} ` }, { terms: `${core.terms} ${core.terms.split(" ")[0]}` },
+      { terms: core.terms.split(" ").slice(1).join(" "), bounds: ["zzz"] }, { bounds: [] }, { bounds: [...core.bounds].reverse() },
+      { fieldLength: core.fieldLength.slice(1) }, { fieldLength: core.fieldLength.map((column: string, i: number) => i ? column : column.slice(column.indexOf(" ") + 1)) },
+      { fieldLength: core.fieldLength.map((column: string, i: number) => i ? column : column.replace(/\d+$/, "x")) }, { averageFieldLength: [null] }, { postings: "" },
     ]) expect(() => open({ ...core, ...change }), JSON.stringify(Object.keys(change))).toThrow(/Malformed search data/);
     for (const value of [null, [], "text", 3]) expect(() => open(value)).toThrow(/Malformed search data/);
 
     const engine = open();
     const [shard] = engine.missingShards("prompt");
     const valid = JSON.parse(assets.shards[shard]);
-    const posting = (value: unknown) => ({ ...valid, postings: [value, ...valid.postings.slice(1)] });
+    const posting = (value: unknown) => ({ ...valid, postings: [value, ...valid.postings.split(" ").slice(1)].join(" ") });
     for (const broken of [
-      null, {}, { ...valid, shard: shard + 1 }, { ...valid, postings: valid.postings.slice(1) }, { ...valid, postings: null },
-      posting(null), posting([]), posting([0]), posting([99, [0, 1]]), posting([0, [0]]), posting([0, [0, 0]]),
-      posting([0, [documents.length, 1]]), posting([0, [1, 1, 0, 1]]), posting([0, [-1, 1]]), posting([0, [0, 1], 0, [1, 1]]),
+      null, {}, { ...valid, shard: shard + 1 }, { ...valid, postings: valid.postings.split(" ").slice(1).join(" ") }, { ...valid, postings: null },
+      { ...valid, postings: valid.postings.split(" ") }, posting(""), posting("0"), posting("a"), posting("0i"), posting("0A"), posting("0a1"),
+      posting(`${documents.length}a`), posting(`${"9".repeat(30)}a`), posting("1a0a"), posting("-1a"), posting("0a|1a"),
     ]) {
       expect(() => engine.addShard(shard, broken)).toThrow(/Malformed search data/);
       expect(engine.missingShards("prompt")).toContain(shard);
@@ -177,7 +182,7 @@ describe("partitioned search never returns partial or damaged results", () => {
 });
 
 describe("related workflows at scale", () => {
-  test.each([30, 100, 300])("related ordering matches Phase 10 at %i workflows", count => {
+  test.each(sizes)("related ordering matches Phase 10 at %i workflows", count => {
     const { workflows } = scale(count);
     const sample = count === real.workflows.length ? workflows : workflows.filter((_w, i) => i % 13 === 0);
     for (const source of sample) {

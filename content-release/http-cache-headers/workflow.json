@@ -1,0 +1,242 @@
+{
+  "id": "http-cache-headers",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đặt cache HTTP đúng cho từng loại tài nguyên",
+  "summary": "Phân loại từng URL: nội dung có thể đổi không, có riêng tư không. Đặt Cache-Control tương ứng, rồi chứng minh bằng header thật ở lần tải hai và sau khi phát hành bản mới.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "HTTP cache",
+    "Cache-Control",
+    "ETag 304",
+    "người dùng thấy bản cũ",
+    "no-cache no-store",
+    "cache trình duyệt"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "log-current",
+      "type": "action",
+      "label": "Ghi header hiện tại của từng loại URL",
+      "contentFile": "log-current.mdx",
+      "checklist": [
+        {
+          "id": "types",
+          "label": "Mỗi loại tài nguyên có một URL đại diện",
+          "required": true
+        },
+        {
+          "id": "before",
+          "label": "Đã lưu header và dung lượng lần tải hai trước khi sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "can-change",
+      "type": "decision",
+      "label": "URL này đổi nội dung hay riêng tư?",
+      "contentFile": "can-change.mdx",
+      "options": [
+        {
+          "id": "hashed",
+          "label": "Không đổi, tên có mã băm"
+        },
+        {
+          "id": "mutable",
+          "label": "Có thể đổi, dùng chung"
+        },
+        {
+          "id": "personal",
+          "label": "Riêng tư hoặc nhạy cảm"
+        }
+      ]
+    },
+    {
+      "id": "store-long",
+      "type": "action",
+      "label": "Lưu dài hạn tệp có mã băm",
+      "contentFile": "store-long.mdx",
+      "checklist": [
+        {
+          "id": "hash-real",
+          "label": "Đổi nội dung thì tên tệp đổi theo",
+          "required": true
+        },
+        {
+          "id": "old-kept",
+          "label": "Tệp của bản trước vẫn còn sau phát hành",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "revalidate",
+      "type": "action",
+      "label": "Cho lưu nhưng hỏi lại bằng ETag",
+      "contentFile": "revalidate.mdx",
+      "checklist": [
+        {
+          "id": "etag",
+          "label": "URL có no-cache và ETag đổi theo nội dung",
+          "required": true
+        },
+        {
+          "id": "not-modified",
+          "label": "Gửi lại ETag nhận 304 không thân",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "keep-private",
+      "type": "action",
+      "label": "Chặn lưu phản hồi cá nhân",
+      "contentFile": "keep-private.mdx",
+      "checklist": [
+        {
+          "id": "directive",
+          "label": "Đã chọn no-store hoặc private kèm lý do",
+          "required": true
+        },
+        {
+          "id": "all-codes",
+          "label": "Phản hồi lỗi và chuyển hướng cũng có quy tắc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "apply-table",
+      "type": "action",
+      "label": "Gộp thành bảng quy tắc và áp dụng",
+      "contentFile": "apply-table.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Mọi loại URL có đúng một quy tắc",
+          "required": true
+        },
+        {
+          "id": "edge",
+          "label": "Đã kiểm tra lớp CDN hoặc proxy có ghi đè header",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "load-twice",
+      "type": "checkpoint",
+      "label": "Tải hai lần rồi phát hành bản mới",
+      "contentFile": "load-twice.mdx",
+      "checklist": [
+        {
+          "id": "second",
+          "label": "Lần tải hai đúng dự định cho mọi loại URL",
+          "required": true
+        },
+        {
+          "id": "fresh",
+          "label": "Sau phát hành, tải thường thấy ngay bản mới",
+          "required": true
+        },
+        {
+          "id": "private",
+          "label": "Phản hồi cá nhân không nằm trong cache dùng chung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "roll-out",
+      "type": "action",
+      "label": "Phát hành theo thứ tự lùi được",
+      "contentFile": "roll-out.mdx",
+      "checklist": [
+        {
+          "id": "log",
+          "label": "Đã lưu bảng quy tắc và log trước/sau",
+          "required": true
+        },
+        {
+          "id": "rollback",
+          "label": "Đã ghi cách xử lý khi đặt nhầm thời hạn dài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "log-current"
+    },
+    {
+      "id": "edge-2",
+      "source": "log-current",
+      "target": "can-change"
+    },
+    {
+      "id": "edge-3",
+      "source": "can-change",
+      "target": "store-long",
+      "option": "hashed"
+    },
+    {
+      "id": "edge-4",
+      "source": "can-change",
+      "target": "revalidate",
+      "option": "mutable"
+    },
+    {
+      "id": "edge-5",
+      "source": "can-change",
+      "target": "keep-private",
+      "option": "personal"
+    },
+    {
+      "id": "edge-6",
+      "source": "store-long",
+      "target": "apply-table"
+    },
+    {
+      "id": "edge-7",
+      "source": "revalidate",
+      "target": "apply-table"
+    },
+    {
+      "id": "edge-8",
+      "source": "keep-private",
+      "target": "apply-table"
+    },
+    {
+      "id": "edge-9",
+      "source": "apply-table",
+      "target": "load-twice"
+    },
+    {
+      "id": "edge-10",
+      "source": "load-twice",
+      "target": "roll-out"
+    },
+    {
+      "id": "edge-11",
+      "source": "roll-out",
+      "target": "end"
+    }
+  ]
+}

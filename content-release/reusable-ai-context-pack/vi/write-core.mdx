@@ -1,0 +1,36 @@
+## Viết thành quy tắc kiểm được
+
+Phần chính phải ngắn đến mức bạn chịu đọc lại nó. Mỗi dòng nêu một sự thật hoặc một cách làm, kèm ví dụ đúng khi dễ hiểu sai. "Viết thân thiện" không kiểm được; "gọi người đọc là bạn, câu dưới 20 từ" thì được.
+
+Bản của Sổ Chi Nhỏ, lưu thành `ngu-canh.md`:
+
+```markdown
+# Ngữ cảnh: Sổ Chi Nhỏ
+Cập nhật: 2027-01-08 · Người giữ: Hà · Xem lại: 2027-04-08
+
+## Sản phẩm
+- Tên viết đúng: "Sổ Chi Nhỏ". Không viết tắt, không dịch.
+- Ứng dụng ghi thu chi cho quán ăn, tiệm tạp hóa một chủ.
+- Chưa có: đồng bộ ngân hàng, xuất hóa đơn. Đừng hứa hai thứ này.
+
+## Người đọc
+- Chủ quán nhỏ, đọc trên điện thoại, giữa lúc bán hàng.
+- Không dùng "dashboard"; viết "trang tổng quan".
+
+## Cách viết
+- Gọi người đọc là "bạn", câu dưới 20 từ.
+- Tiền viết "1.250.000 đ".
+
+## Khi thiếu thông tin
+- Hỏi lại hoặc ghi [CẦN HỎI]. Không tự đặt giá, ngày, tính năng.
+```
+
+File này có 18 dòng, khoảng 120 từ. Đặt mốc dưới một trang, chừng 300 từ, rồi xóa bớt khi vượt.
+
+Ba chỗ đáng để ý. Dòng "Chưa có" chặn lời hứa sai mà danh sách tính năng không chặn được. Mục cuối cho AI một lối thoát, nên nó hỏi thay vì đoán. Lệnh cấm "dashboard" đi cùng từ thay thế, vì chỉ cấm sẽ sinh ra một từ lạ khác.
+
+<ExpectedOutput>
+
+Phần chính dưới một trang, có ngày cập nhật, người giữ và những quy tắc mà người khác nhìn vào có thể chấm đúng hay sai.
+
+</ExpectedOutput>

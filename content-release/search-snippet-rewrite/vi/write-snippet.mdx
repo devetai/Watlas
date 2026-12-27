@@ -1,0 +1,56 @@
+## Title nói bài về gì, mô tả nói bài giải quyết đến đâu
+
+Viết ba title rồi so, vì câu đầu tiên thường giống câu cũ:
+
+```text
+A. Tối ưu Docker toàn tập
+   → rộng hơn nội dung bài
+B. Giảm image Docker, giảm kích thước Docker image, tối ưu Docker
+   → lặp từ khóa, đọc không thành câu
+C. Giảm kích thước image Docker bằng multi-stage build
+   → nêu việc cần làm và cách làm; chọn
+```
+
+Đưa phần phân biệt lên đầu. Tên blog, nếu cần, để cuối. Title và tiêu đề chính trên trang nên cùng nói một điều, không nhất thiết giống từng chữ.
+
+Mô tả ghép ba mảnh: đối tượng, kết quả, giới hạn.
+
+```text
+Tách bước build khỏi image chạy cho ứng dụng Node.js. Ví dụ trong bài
+giảm từ 1,1 GB còn 180 MB; có Dockerfile trước và sau, và trường hợp
+không nên dùng.
+```
+
+Dò từng ý với danh sách của trang: Node.js ở mục 4, dung lượng ở mục 4, hai Dockerfile ở mục 2 và 3, giới hạn ở mục 5. Không tìm được chỗ thì xóa.
+
+Nếu bạn vừa bổ sung phần Python, title thành “Giảm kích thước image Docker cho Python bằng multi-stage build”, và mô tả chỉ nêu số đo của ví dụ Python sau khi bạn đã đo.
+
+Google không công bố giới hạn độ dài cho hai phần này; đoạn hiển thị bị cắt tùy bề rộng thiết bị. Vì vậy hãy để thông tin quan trọng ở đầu, thay vì đếm cho đủ 60 hay 160 ký tự.
+
+<PromptBlock title="Tìm chỗ hứa quá tay">
+
+```text
+Đây là title, mô tả và toàn văn trang.
+Với từng ý trong title và mô tả, trích câu trong trang chứng minh ý đó.
+Ý nào không có câu chứng minh, ghi "không thấy". Không viết lại hộ tôi.
+```
+
+</PromptBlock>
+
+Trước khi đăng, gửi title và mô tả, không kèm liên kết, cho một người chưa đọc bài. Hỏi: “Trang này giúp ai làm gì, và nó không giúp gì?” Đoán sai thì viết lại ngay.
+
+## Lỗi thường gặp
+
+- **Nhồi một từ khóa nhiều lần.** Dấu hiệu: đọc thành tiếng thấy vấp. Giữ một lần, dành chỗ cho điểm khác biệt.
+- **Tin rằng mô tả luôn được hiện nguyên văn.** Dấu hiệu: sửa đi sửa lại vì kết quả vẫn khác. Đoạn hiện ra chủ yếu lấy từ nội dung trang và đổi theo truy vấn.
+
+<ExpectedOutput>
+
+Ba phương án title có nhận xét, một title và một mô tả được chọn, mỗi ý đã dò với nội dung trang, kèm câu trả lời của người đoán.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google Search Central: tác động tới tiêu đề trong kết quả tìm kiếm](https://developers.google.com/search/docs/appearance/title-link)
+- [Google Search Central: đoạn mô tả và meta description](https://developers.google.com/search/docs/appearance/snippet)

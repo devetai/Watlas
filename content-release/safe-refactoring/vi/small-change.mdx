@@ -2,7 +2,39 @@
 
 Với logic lặp, tách hàm dùng chung có input/output rõ. Với hàm nhiều trách nhiệm, tách phần tính toán khỏi đọc/ghi thay vì thay toàn bộ kiến trúc.
 
-Giữ chữ ký, kiểu lỗi, điều kiện null và thứ tự side effect theo contract. Không đồng thời đổi thư viện, sửa bug nghiệp vụ hoặc đổi format hàng loạt. Chạy test sau mỗi thay đổi nhỏ để xác định chính xác commit gây lỗi.
+Trước khi sửa:
+
+```js
+export function listLabel(order) {
+  if (!order.status) return "Không rõ";
+  if (order.status === "paid") return "Đã thanh toán";
+  return order.status;
+}
+export function exportLabel(order) {
+  if (!order.status) return "";
+  if (order.status === "paid") return "Đã thanh toán";
+  return order.status;
+}
+```
+
+Sau khi tách phần chung, khác biệt giữa hai nơi trở thành tham số:
+
+```js
+function statusLabel(status, emptyLabel) {
+  if (!status) return emptyLabel;
+  return status === "paid" ? "Đã thanh toán" : status;
+}
+export function listLabel(order) {
+  return statusLabel(order.status, "Không rõ");
+}
+export function exportLabel(order) {
+  return statusLabel(order.status, "");
+}
+```
+
+Đi theo ba bước, mỗi bước chạy test rồi commit trên nhánh thử: thêm `statusLabel`; chuyển `listLabel`; chuyển `exportLabel`. Nếu test đỏ ở bước ba, bạn chỉ cần xem lại một diff vài dòng và hai bước trước vẫn giữ được.
+
+Giữ chữ ký, kiểu lỗi, điều kiện null và thứ tự side effect theo contract. Không đồng thời đổi thư viện, sửa bug nghiệp vụ hoặc đổi format hàng loạt.
 
 <ExpectedOutput>
 Diff giới hạn trong mục tiêu, danh sách lời gọi được chỉnh và kết quả test từng bước.

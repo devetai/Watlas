@@ -1,0 +1,28 @@
+## Cùng một tên sản phẩm, mỗi gói một cam kết
+
+Hỏi người đề nghị ba điều: dùng gói nào, đăng nhập bằng tài khoản cá nhân hay của tổ chức, và vào qua đâu (trang web, ứng dụng, API, tiện ích trình duyệt). Mỗi đường có thể thuộc một văn bản khác nhau.
+
+Các bước dưới đây xét **GhiHop**, một công cụ ghi chú cuộc họp hoàn toàn giả định. Một đồng nghiệp muốn cả nhóm dùng ngay, tài khoản cá nhân, Gói Miễn phí.
+
+Tách dữ liệu theo loại, vì kết luận sẽ theo loại:
+
+```text
+Công cụ: GhiHop   Gói đang xét: Miễn phí, tài khoản cá nhân
+D1  Hội thảo công khai, đã đăng lên mạng
+D2  Họp nội bộ: kế hoạch, số liệu chưa công bố
+D3  Họp với khách hàng: tên, giọng nói, yêu cầu của khách
+```
+
+Nhìn cả dữ liệu đi kèm mà người dùng ít để ý: danh bạ, lịch, tiêu đề cuộc họp.
+
+<Warning>
+
+Chưa có kết luận thì chưa đưa dữ liệu thật vào "thử xem sao". Bản ghi đã tải lên có thể không rút lại được.
+
+</Warning>
+
+<ExpectedOutput>
+
+Một phiếu mở đầu có tên gói, loại tài khoản, đường truy cập và danh sách loại dữ liệu D1–D3.
+
+</ExpectedOutput>

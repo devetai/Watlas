@@ -1,0 +1,22 @@
+## Viết cặp ví dụ đủ rõ để người khác chấm theo
+
+Chọn ba ticket trong mẫu, mỗi ticket viết một bản đạt và một bản không đạt chỉ khác nhau ở lỗi đang xét. Nếu bản không đạt còn dài hơn hoặc sai chính tả, người chấm sẽ học nhầm dấu hiệu.
+
+```text
+Ticket: Không nhận thông báo. Đã khởi động lại máy và cài lại app.
+
+ĐẠT        Mất thông báo; khách đã khởi động lại và cài lại app.
+KHÔNG ĐẠT  Mất thông báo; khách đã khởi động lại máy.
+Lý do      Thiếu bước cài lại, kỹ thuật viên sẽ yêu cầu làm lần nữa.
+
+RANH GIỚI  Mất thông báo; khởi động lại và cài mới không hết.
+Nhãn       ĐẠT, vì đủ hai thao tác dù đổi cách nói.
+```
+
+Từ các cặp này, viết câu hỏi chấm có hai đáp án: "Mọi thao tác khách đã thử và liên quan tới lỗi có mặt trong tóm tắt không?". Tránh thang 1–5 khi chưa ai mô tả được điểm 3 khác điểm 4 ở đâu. Nếu sau này giao mô hình chấm, giữ riêng một phần nhãn người để kiểm chính bộ chấm đó.
+
+<ExpectedOutput>
+
+Ít nhất ba cặp đạt/không đạt, một ca ranh giới, lý do cho từng nhãn và một câu hỏi chấm có/không.
+
+</ExpectedOutput>

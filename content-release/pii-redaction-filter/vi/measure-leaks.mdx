@@ -1,0 +1,53 @@
+## Một con số cho mỗi loại, không gộp
+
+Khóa mã bộ lọc rồi chạy `do_lot.py`. Mục bị lọt là mục còn ít nhất một từ trong câu được gửi:
+
+```python
+import re, sys
+from collections import Counter
+from loc_mau import bare, normalize
+from bo_loc import mask_all
+
+TAG = re.compile(r"\{(\w+):([^}]*)\}")
+words = lambda s: set(re.findall(r"\w+", normalize(s).lower()))
+total, leak, held = Counter(), Counter(), 0
+lines = open("cau.txt", encoding="utf-8").read().splitlines()
+lines = lines[40:] if "giu-lai" in sys.argv else lines[:40]
+for line in lines:
+    gold = TAG.findall(line)
+    total.update(kind for kind, _ in gold)
+    out, why = mask_all(TAG.sub(r"\2", line))
+    if why:                          # bị giữ, không gửi đi
+        held += 1
+        continue
+    for kind, value in gold:
+        if words(value) & words(bare(out)):
+            leak[kind] += 1
+            print("LỌT", kind, "|", out)
+print({k: f"{leak[k]}/{n}" for k, n in sorted(total.items())})
+print(f"giữ {held}/{len(lines)} câu")
+```
+
+Chạy `python3 do_lot.py`, sửa đến khi sạch, rồi mới chạy một lần `python3 do_lot.py giu-lai`. Tập phát triển: 0 lọt, giữ 10/40 câu. Tập giữ lại:
+
+```text
+{'DIA_CHI': '0/2', 'EMAIL': '0/2', 'MA_DON': '0/5', 'MA_KH': '0/1',
+ 'SDT': '0/4', 'TEN': '0/7'}
+giữ 5/20 câu
+```
+
+**Đạt** khi mọi loại bắt buộc có số lọt bằng 0 trên tập giữ lại. **Không đạt** nếu lọt dù chỉ một: chuyển câu đó sang tập phát triển, sửa luật, viết tập giữ lại mới rồi đo lại.
+
+Số 0 ở mẫu nhỏ chưa chứng minh nhiều: 0/7 tên vẫn tương thích với tỷ lệ lọt thật tới khoảng 35% (cận trên 95%, `1 - 0.05 ** (1/7)`); với 300 tên còn khoảng 1%. Mở rộng tập thử trước khi chạy khối lượng lớn.
+
+## Lỗi thường gặp
+
+- **Báo "độ chính xác 97%"** che mất mục bị lọt, vì đa số từ vốn không cần che. Báo số lọt trên tổng của từng loại.
+- **Giữ gần hết câu để đạt 0 lọt:** hàng chờ dồn lại rồi bộ lọc bị tắt. Báo cả số câu bị giữ.
+- **Sửa luật sau khi xem tập giữ lại rồi báo chính tập đó** cho con số đẹp giả; câu mới viết sẽ lọt ngay.
+
+<ExpectedOutput>
+
+Số lọt theo loại, số câu bị giữ và kết luận.
+
+</ExpectedOutput>

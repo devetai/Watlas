@@ -1,6 +1,39 @@
 ## Giảm thay đổi phá vỡ trong một lần
 
-Ví dụ đổi trường tên hiển thị sang định dạng mới. Lập kế hoạch bổ sung trường mới trước, triển khai phiên bản đọc/ghi tương thích, chuyển dữ liệu cũ theo lô có thể tiếp tục, rồi kiểm tra sai khác nếu phải đồng bộ hai trường.
+Ví dụ thay cột `full_name` bằng `display_name` đã cắt khoảng trắng thừa. Lập kế hoạch bổ sung trường mới trước, triển khai phiên bản đọc/ghi tương thích, chuyển dữ liệu cũ theo lô có thể tiếp tục, rồi kiểm tra sai khác nếu phải đồng bộ hai trường.
+
+```text
+Đợt  Thay đổi                          Điều kiện đi tiếp              Đường lùi
+1    thêm display_name, cho phép null  mã cũ vẫn đọc/ghi được         giữ cột, không dùng
+2    mã mới ghi cả hai, đọc full_name  mọi instance đã ghi kép        khôi phục mã cũ (*)
+3    backfill theo lô                  truy vấn đối chiếu bằng 0      dừng lô, sửa, chạy tiếp (*)
+4    chuyển đọc sang display_name,     hết thời gian theo dõi đã      chuyển đọc về
+     vẫn ghi cả hai                    chốt, không có sai lệch        full_name
+5    ngừng ghi full_name               không còn bên đọc cột cũ       bật lại ghi kép, bù
+6    xóa full_name (duyệt riêng)       có bản sao lưu đã thử          chỉ còn khôi phục
+```
+
+Chuyển đọc là một đợt riêng, và ghi kép phải kéo dài qua đợt đó: nếu ngừng ghi cột cũ ngay khi chuyển đọc, bạn không còn đường quay về mà không mất dữ liệu. Chỉ backfill sau khi mọi instance đã ghi kép; bắt đầu sớm hơn thì instance cũ vẫn có thể sửa `full_name` của dòng đã chuyển, và câu lệnh dưới không quay lại dòng đó vì `display_name` đã có giá trị.
+
+(*) Nếu phải đưa mã cũ trở lại ở đợt 2 hoặc 3, mã cũ chỉ sửa `full_name` nên các dòng đã có `display_name` sẽ lệch. Sau khi triển khai lại ghi kép trên mọi instance, chạy câu lệnh lô bên dưới với điều kiện `WHERE display_name IS DISTINCT FROM btrim(full_name)` thay cho điều kiện hiện có, tới khi `lech` bằng 0. Chỉ dùng cách này khi `full_name` vẫn là nguồn đúng, tức trước đợt 5.
+
+Mỗi lần chạy câu lệnh sau xử lý một lô và là một giao dịch ngắn. Chạy lặp tới khi báo `UPDATE 0`; nếu bị ngắt, chạy lại là tiếp tục từ phần còn thiếu.
+
+```sql
+WITH batch AS (
+  SELECT id FROM customers
+  WHERE display_name IS NULL AND full_name IS NOT NULL
+  ORDER BY id LIMIT 1000
+  FOR UPDATE SKIP LOCKED
+)
+UPDATE customers c SET display_name = btrim(c.full_name)
+FROM batch WHERE c.id = batch.id;
+
+SELECT count(*) AS lech FROM customers
+WHERE display_name IS DISTINCT FROM btrim(full_name);
+```
+
+Với bảng thử 2.500 dòng có một `full_name` rỗng (NULL), bốn lần chạy trên PostgreSQL 16 báo 1000, 1000, 499 rồi 0, và `lech` bằng 0. Sửa `full_name` của một dòng mà không ghi kép thì `lech` thành 1: đó là cách kiểm tra rằng truy vấn đối chiếu thực sự phát hiện sai lệch. Dòng đang bị khóa sẽ được bỏ qua, nên `UPDATE 0` chưa đủ để kết luận; phải xem thêm `lech`.
 
 Ghi điều kiện kiểm tra từng lô, xử lý bản ghi thay đổi trong lúc chuyển và cách dừng khi thấy sai lệch. Chỉ dự kiến gỡ cấu trúc cũ sau khi xác nhận không còn bên gọi cũ, dữ liệu đã đối chiếu và owner duyệt đợt riêng. Nếu không thể tương thích, lập kế hoạch thời gian bảo trì và phê duyệt thay vì chạy ngay.
 

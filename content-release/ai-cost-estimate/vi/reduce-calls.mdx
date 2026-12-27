@@ -1,0 +1,25 @@
+## Lượt rẻ nhất là lượt không gọi
+
+Lấy một ngày nhật ký và phân loại. Mẫu 200 lượt giả lập của ví dụ:
+
+```text
+bấm lại trong 5 giây, cùng nội dung     9
+tin chỉ có "cảm ơn", "ok"               7
+thử lại sau lỗi tạm thời               10
+lượt cần thiết                        174
+```
+
+Hai dòng đầu là 16/200, tức 8%, cắt được:
+
+- khóa nút trong lúc chờ và trả lại kết quả cũ của chính người đó khi nội dung y hệt;
+- dùng quy tắc thường để bỏ qua tin cảm ơn, không cần mô hình phân loại.
+
+Với thử lại, chỉ gọi lại khi lỗi tạm thời như quá tải hay mất kết nối, tối đa hai lần, khoảng chờ tăng dần.
+
+Bỏ 8% lượt thì kịch bản cơ sở còn 44,44 USD.
+
+<ExpectedOutput>
+
+Bảng phân loại lượt gọi, quy tắc lọc, trần thử lại và chi phí cơ sở sau khi bớt.
+
+</ExpectedOutput>

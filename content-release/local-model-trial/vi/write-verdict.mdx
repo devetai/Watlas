@@ -1,0 +1,23 @@
+## Kết luận chỉ có giá trị cho việc đã thử
+
+```text
+Tác vụ      xếp ghi chú khách vào 4 nhãn
+Mô hình     Qwen2.5-7B-Instruct Q4_K_M, commit bb5d59e
+Giấy phép   Apache 2.0, đã đọc ngày ____
+Bộ nhớ      ước 5,47 GiB, đo 8,6 GiB, trống 12, ngữ cảnh 2.048
+Tốc độ      7,0 token/s, chậm nhất 2,0 s/ca, 4 nhân CPU
+Điểm        9/10, sai c02 do định dạng nhãn
+Ngắt mạng   chạy đủ 10 ca
+Kết luận    dùng thử nội bộ trên máy A; người vẫn xem nhãn
+Thử lại     khi đổi tệp mô hình, thư viện hoặc loại ghi chú
+```
+
+Mười ca chỉ đủ để loại phương án kém. Trước khi để nhãn tự động đi tiếp mà không ai xem, chấm thêm vài chục ca, nhất là loại hiếm.
+
+Nếu ứng viên trượt, phiếu vẫn hoàn tất: ghi "không dùng" kèm ca sai, rồi thử bản khác hoặc chuyển sang nhánh dừng. Xóa tệp không dùng để lấy lại đĩa.
+
+<ExpectedOutput>
+
+Phiếu một trang mà đồng nghiệp chạy lại được.
+
+</ExpectedOutput>

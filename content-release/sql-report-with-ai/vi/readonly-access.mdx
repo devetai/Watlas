@@ -1,0 +1,35 @@
+## Để cơ sở dữ liệu từ chối thay bạn
+
+Dùng tài khoản chỉ đọc được đúng các bảng cần thiết.
+
+Nếu chưa có, nhờ người quản trị chạy đoạn dưới. Lệnh này **tạo vai trò và thay đổi quyền**:
+
+```sql
+CREATE ROLE report_ro LOGIN;
+GRANT USAGE ON SCHEMA public TO report_ro;
+GRANT SELECT ON orders, order_items TO report_ro;
+ALTER ROLE report_ro SET default_transaction_read_only = on;
+ALTER ROLE report_ro SET statement_timeout = '30s';
+```
+
+Cách đăng nhập (mật khẩu, chứng chỉ) do quản trị đặt riêng, không ghi vào tệp. Để hoàn tác, chạy `DROP OWNED BY report_ro;` rồi `DROP ROLE report_ro;` trong cùng cơ sở dữ liệu. Lệnh đầu xóa mọi đối tượng vai trò này sở hữu.
+
+Trên **môi trường thử**, đăng nhập bằng tài khoản mới và chạy `DELETE FROM orders WHERE id = 1;`. Hai lớp chặn trả về hai thông báo khác nhau:
+
+```text
+ERROR:  cannot execute DELETE in a read-only transaction
+ERROR:  permission denied for table orders
+```
+
+Dòng đầu là chế độ chỉ đọc mặc định, thứ người dùng tắt được bằng một lệnh `SET`. Tắt rồi sẽ gặp dòng thứ hai, vì vậy quyền `SELECT` mới là hàng rào chính.
+
+<ExpectedOutput>
+
+Một phiên kết nối bằng `report_ro`, bằng chứng lệnh ghi bị từ chối và `SHOW statement_timeout` trả về `30s`.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: GRANT và phạm vi từng quyền](https://www.postgresql.org/docs/current/sql-grant.html)
+- [PostgreSQL: lệnh nào bị cấm trong giao dịch READ ONLY](https://www.postgresql.org/docs/current/sql-set-transaction.html)

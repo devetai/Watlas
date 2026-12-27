@@ -1,0 +1,63 @@
+## Thử lại nhưng không vượt tổng thời hạn
+
+Vòng lặp dừng theo số lần gọi và một mốc kết thúc chung. Lưu `call-ai.mjs`:
+
+```js
+import { once } from "./once.mjs";
+const RETRY = new Set(["limit", "down", "network", "timeout"]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function waitMs(retryAfter, n) {
+  if (retryAfter) {
+    const asked = /^\d+$/.test(retryAfter)
+      ? Number(retryAfter) * 1000
+      : Date.parse(retryAfter) - Date.now();
+    if (asked >= 0) return asked + Math.random() * 500;
+  }
+  return Math.random() * Math.min(4000, 500 * 2 ** n);
+}
+
+export async function callAI(url, body, opt = {}) {
+  const { totalMs = 20000, tryMs = 8000, max = 3 } = opt;
+  const end = Date.now() + totalMs;
+  for (let n = 1; ; n++) {
+    const left = Math.max(1, end - Date.now());
+    const r = await once(url, body, Math.min(tryMs, left));
+    if (!RETRY.has(r.kind) || n >= max) return { ...r, tries: n };
+    const wait = waitMs(r.retryAfter, n);
+    if (Date.now() + wait >= end) return { ...r, tries: n };
+    await sleep(wait);
+  }
+}
+```
+
+- `Retry-After` có thể là số giây hoặc một thời điểm; hàm xử lý cả hai và không gọi sớm hơn.
+- Khi không có `Retry-After`, thời gian chờ là số ngẫu nhiên từ 0 đến trần tăng dần (1 rồi 2 giây) để các máy khách không quay lại cùng lúc.
+
+Nếu lời gọi có tác động, tạo một mã yêu cầu trước vòng lặp và gửi mã đó ở mọi lần; máy chủ phải thật sự kiểm tra mã.
+
+Khởi động lại `node fake-ai.mjs` trước **mỗi** lần chạy lệnh sau; lần đầu để `1500`, lần hai đổi thành `20000`:
+
+```bash
+node --input-type=module -e '
+import { callAI } from "./call-ai.mjs";
+console.log(await callAI("http://127.0.0.1:8787/limit",
+  { text: "x" }, { totalMs: 1500 }));'
+```
+
+<ExpectedOutput>
+
+Gọi `/limit` với `totalMs: 1500` in `kind: 'limit'` và `tries: 1`, vì chờ 2 giây là quá hạn; với `20000` in `kind: 'ok'` và `tries: 2`.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Hai tầng cùng thử lại.** Số lần gọi gấp nhiều lần số cú bấm. Đếm yêu cầu trên máy chủ giả.
+- **Gọi lại thao tác có tác động mà không có khóa chống lặp.** Khách nhận hai email sau một lần quá giờ. Dùng một mã cố định cho mọi lần thử.
+- **Âm thầm đổi sang mô hình dự phòng.** Câu trả lời đổi giọng, sai định dạng. Đánh giá mô hình đó trước và ghi tên nó vào kết quả.
+
+## Tham khảo
+
+- [RFC 9110: Retry-After và phương thức idempotent](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [AWS: timeout, thử lại và backoff có jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)

@@ -10,21 +10,25 @@ import type { DiscoveryDocument } from "./metadata";
 
 // Increase when the encoding, fields or term normalization change: an open page
 // keeps its old code and must reject data it would misread.
-export const SEARCH_DATA_FORMAT = 1;
+export const SEARCH_DATA_FORMAT = 2;
 
-// [fieldId, [documentDelta, frequency, ...], fieldId, [...]]
-export type Posting = (number | number[])[];
+// Lists travel as one delimited string: with short values, JSON punctuation
+// was most of the download (ADR-017). A posting reads "12aab3c": document 12 has
+// the term twice in field a and once in b; document 15 has it once in c.
+export const LIST_SEPARATOR = " ";
+const fieldLetter = (field: number) => String.fromCharCode(97 + field);
 export type SearchCore = {
   format: number;
   revision: string;
   documentCount: number;
   averageFieldLength: number[];
-  fieldLength: (number | null)[][];
+  // One string per field with a value per document; empty when it has no such text.
+  fieldLength: string[];
   // Original insertion order: it determines ordering between equal scores.
-  terms: string[];
+  terms: string;
   // First term (in code-unit order) of every shard. Empty: postings are inline.
   bounds: string[];
-  postings?: Posting[];
+  postings?: string;
 };
 export type FieldPostings = Record<string, Record<string, number>>;
 
@@ -39,45 +43,66 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-function decodePosting(value: unknown, documentCount: number): FieldPostings {
-  if (!Array.isArray(value) || !value.length || value.length % 2) malformed("posting");
-  const result: FieldPostings = {};
-  for (let i = 0; i < value.length; i += 2) {
-    const field: unknown = value[i];
-    const pairs: unknown = value[i + 1];
-    if (!isCount(field) || field >= fields.length || Object.hasOwn(result, field) ||
-        !Array.isArray(pairs) || !pairs.length || pairs.length % 2) malformed("posting field");
-    const documents: Record<string, number> = {};
-    let id = 0;
-    for (let j = 0; j < pairs.length; j += 2) {
-      const delta: unknown = pairs[j];
-      const frequency: unknown = pairs[j + 1];
-      if (!isCount(delta) || (j > 0 && delta === 0) || !isCount(frequency) || frequency === 0) malformed("posting pair");
-      id += delta;
-      if (id >= documentCount) malformed("posting document");
-      documents[id] = frequency;
+/** Build side of `decodePosting`. Field and document numbers ascend. */
+export function encodePosting(data: FieldPostings): string {
+  const byDocument = new Map<number, string>();
+  for (const [field, documents] of Object.entries(data)) {
+    for (const [id, frequency] of Object.entries(documents)) {
+      byDocument.set(Number(id), (byDocument.get(Number(id)) ?? "") + fieldLetter(Number(field)).repeat(frequency));
     }
-    result[field] = documents;
+  }
+  let previous = 0;
+  return [...byDocument].sort(([a], [b]) => a - b).map(([id, letters]) => {
+    const delta = id - previous;
+    previous = id;
+    return `${delta}${letters}`;
+  }).join("");
+}
+
+const postingPattern = new RegExp(`^(?:\\d+[a-${fieldLetter(fields.length - 1)}]+)+$`);
+
+function decodePosting(value: string, documentCount: number): FieldPostings {
+  if (!postingPattern.test(value)) malformed("posting");
+  const result: FieldPostings = {};
+  let id = 0;
+  for (const [index, [, delta, letters]] of [...value.matchAll(/(\d+)(\D+)/g)].entries()) {
+    if (index > 0 && Number(delta) === 0) malformed("posting pair");
+    id += Number(delta);
+    if (!isCount(id) || id >= documentCount) malformed("posting document");
+    for (const letter of letters) {
+      const field = letter.charCodeAt(0) - 97;
+      result[field] ??= {};
+      const documents = result[field];
+      documents[id] = (documents[id] ?? 0) + 1;
+    }
   }
   return result;
 }
 
-function parseCore(raw: unknown, documentCount: number, revision: string): SearchCore {
+type DecodedCore = Omit<SearchCore, "terms" | "fieldLength"> & { terms: string[]; fieldLength: (number | null)[][] };
+
+function parseCore(raw: unknown, documentCount: number, revision: string): DecodedCore {
   if (!isRecord(raw) || raw.format !== SEARCH_DATA_FORMAT || typeof raw.revision !== "string" || !raw.revision) malformed("core header");
   // Compare revisions first: different deployments may also differ in size.
   if (raw.revision !== revision) throw new SearchRevisionError();
   if (raw.documentCount !== documentCount) malformed("document count");
-  const { averageFieldLength, fieldLength, terms, bounds, postings } = raw;
+  const { averageFieldLength, fieldLength, bounds, postings } = raw;
   if (!Array.isArray(averageFieldLength) || averageFieldLength.length !== fields.length ||
       !averageFieldLength.every(value => typeof value === "number" && Number.isFinite(value))) malformed("average field length");
-  if (!Array.isArray(fieldLength) || fieldLength.length !== documentCount ||
-      !fieldLength.every(row => Array.isArray(row) && row.length === fields.length &&
-        row.every(value => value === null || isCount(value)))) malformed("field length");
-  if (!Array.isArray(terms) || !terms.length || !terms.every(term => typeof term === "string" && term) ||
-      new Set(terms).size !== terms.length) malformed("terms");
+  if (!Array.isArray(fieldLength) || fieldLength.length !== fields.length) malformed("field length");
+  const columns = fieldLength.map(column => {
+    const values = typeof column === "string" ? column.split(LIST_SEPARATOR) : [];
+    if (values.length !== documentCount || !values.every(value => /^\d{0,9}$/.test(value))) malformed("field length");
+    return values.map(value => value === "" ? null : Number(value));
+  });
+  const terms = typeof raw.terms === "string" ? raw.terms.split(LIST_SEPARATOR) : [];
+  if (!terms.length || !terms.every(Boolean) || new Set(terms).size !== terms.length) malformed("terms");
   if (!Array.isArray(bounds) || !bounds.every((bound, i) => typeof bound === "string" && (i === 0 || bounds[i - 1] < bound)) ||
-      (bounds.length === 0) !== Array.isArray(postings)) malformed("shard bounds");
-  return raw as SearchCore;
+      (bounds.length === 0) !== (typeof postings === "string")) malformed("shard bounds");
+  return {
+    ...raw as SearchCore, terms,
+    fieldLength: Array.from({ length: documentCount }, (_, id) => columns.map(column => column[id])),
+  };
 }
 
 /** Searches a corpus whose postings arrive in shards. `search` refuses to run
@@ -85,7 +110,7 @@ function parseCore(raw: unknown, documentCount: number, revision: string): Searc
  * observe a partial or wrongly ranked result. */
 export class PartitionedSearch {
   private readonly documents: readonly SearchDocumentResult[];
-  private readonly core: SearchCore;
+  private readonly core: DecodedCore;
   private readonly shardTerms: string[][];
   private readonly shardOf = new Map<string, number>();
   private readonly loaded = new Set<number>();
@@ -117,7 +142,7 @@ export class PartitionedSearch {
       },
     });
     this.vocabulary.addAll(terms.map((term, id) => ({ id, term })));
-    if (postings) this.store(0, postings);
+    if (postings !== undefined) this.store(0, postings);
   }
 
   /** Shards that must be added before `search(query)` can run. */
@@ -147,9 +172,10 @@ export class PartitionedSearch {
 
   private store(shard: number, postings: unknown) {
     const terms = this.shardTerms[shard];
-    if (!terms || !Array.isArray(postings) || postings.length !== terms.length) malformed("shard size");
+    const values = typeof postings === "string" ? postings.split(LIST_SEPARATOR) : [];
+    if (!terms || values.length !== terms.length) malformed("shard size");
     // Decode everything first: a malformed shard must not be half applied.
-    const decoded = postings.map(value => decodePosting(value, this.core.documentCount));
+    const decoded = values.map(value => decodePosting(value, this.core.documentCount));
     for (const [i, term] of terms.entries()) this.postings.set(term, decoded[i]);
     this.loaded.add(shard);
     this.engine = null;

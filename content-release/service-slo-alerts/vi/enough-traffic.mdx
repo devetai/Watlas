@@ -1,0 +1,13 @@
+## Tính xem một lỗi nặng bao nhiêu
+
+Lấy số request trong **giờ vắng nhất**, không lấy trung bình, rồi tính tỷ lệ lỗi khi đúng một request hỏng.
+
+- **Đủ lưu lượng:** giờ vắng nhất có trên khoảng 700 request, khi đó 10 lỗi vẫn chưa chạm ngưỡng gọi trực 1,44% ở nhánh này. API tìm kiếm có 3.000.000 request mỗi 30 ngày, trung bình 4.167 mỗi giờ, giả sử lúc 3 giờ sáng còn 900: một lỗi là 0,11%.
+- **Ít request:** một vài lỗi đã vượt ngưỡng. Trang quản trị nội bộ có 3.000 request mỗi 30 ngày, giờ vắng nhất chỉ 1 hoặc 2; một lỗi thành 50% trở lên.
+- **Chưa có số liệu đáng tin:** thiếu tổng request, mới đo vài ngày, hoặc đối chiếu sự cố không khớp.
+
+Dịch vụ đông ban ngày nhưng ban đêm dưới mức đó: vẫn dùng nhánh đầu, thêm điều kiện sau vào vế 1 giờ của quy tắc và giữ nguyên vế 6 giờ.
+
+```promql
+and sum(increase(http_requests_total{job="search"}[1h])) > 700
+```

@@ -5,4 +5,13 @@ Xem nguyên nhân chính trong bảng baseline thay vì thêm tất cả kỹ th
 - **Chuẩn hóa cấu trúc:** ưu tiên khi mô hình trả lời dài, sai định dạng, bỏ qua tập nhãn hoặc không biết xử lý thiếu dữ kiện.
 - **Bổ sung ví dụ:** ưu tiên khi định dạng đã ổn nhưng hay nhầm ranh giới giữa nhãn, chẳng hạn bug và câu hỏi.
 
-Nếu nhiều lỗi cùng xảy ra, chọn cấu trúc trước làm một thử nghiệm độc lập; sau khi đo mới xem xét thử kỹ thuật thứ hai. Đừng thử trên bộ giữ lại để quyết định đường đi.
+Đếm lỗi theo loại rồi chọn nhóm lớn nhất. Hai kết quả giả lập trên 10 ca phát triển:
+
+```text
+Bảng 1: 6 ca hỏng = 4 sai định dạng hai dòng, 2 nhầm nhãn
+        -> Chuẩn hóa cấu trúc
+Bảng 2: 4 ca hỏng = 0 sai định dạng, 3 nhầm bug/question,
+        1 nhầm feature/question -> Bổ sung ví dụ
+```
+
+Nếu hai nhóm bằng nhau, chọn cấu trúc trước, vì sai định dạng làm bạn khó chấm nhãn. Đo xong mới thử kỹ thuật thứ hai. Đừng thử trên tập giữ lại để quyết định đường đi.

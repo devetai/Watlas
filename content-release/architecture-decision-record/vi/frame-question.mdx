@@ -1,0 +1,29 @@
+## Một ADR trả lời một câu hỏi
+
+ADR (architecture decision record) giữ lại lý do của một lựa chọn khó đảo ngược, để sáu tháng sau không ai phải đoán. Quyết định đổi lại được trong một buổi chiều thì ghi trong PR là đủ. Nên viết khi lựa chọn kéo theo hạ tầng mới, định dạng dữ liệu hoặc ràng buộc cho nhóm khác.
+
+Đặt câu hỏi sao cho có từ hai câu trả lời hợp lý:
+
+- Chưa được: “Kiến trúc email”. Đó là chủ đề, sẽ biến thành bản thiết kế dài.
+- Chưa được: “Có nên dùng hàng đợi hiện đại không?”. Câu hỏi đã nghiêng sẵn.
+- Được: “Gửi email giao dịch bằng cách nào khi nhà cung cấp có lúc chậm hoặc lỗi?” Câu này nhận được cả ba phương án: giữ trong request, bảng trong PostgreSQL, message broker.
+
+Lấy một cửa hàng giả định gửi 2.000 email mỗi ngày. Email đang được gửi ngay trong request; nhà cung cấp chậm thì khách phải chờ trang.
+
+```text
+Số: 0012
+Câu hỏi: Gửi email giao dịch bằng cách nào khi nhà cung cấp
+  có lúc chậm hoặc lỗi?
+Trong phạm vi: email giao dịch của cửa hàng
+Ngoài phạm vi: email quảng cáo, thông báo đẩy
+Người quyết định: trưởng nhóm backend
+Bị ảnh hưởng: nhóm vận hành, chăm sóc khách hàng
+```
+
+Nếu bạn cần hai câu “và” để mô tả, tách thành hai ADR.
+
+<ExpectedOutput>
+
+Khung sáu dòng như trên, với một câu hỏi chưa cài sẵn đáp án.
+
+</ExpectedOutput>

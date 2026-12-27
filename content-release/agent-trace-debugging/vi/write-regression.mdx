@@ -1,0 +1,45 @@
+## Đóng băng ca lỗi thành bài kiểm
+
+Lớp thứ nhất kiểm phần tất định, chạy trong CI. Với nhánh công cụ, đó là `test_cong_cu.py`:
+
+```python
+from cong_cu import find_order
+
+assert find_order("DH 10482")["loi"] == "SAI_DINH_DANG"
+assert "DH-" in find_order("10482")["can"]
+assert find_order("DH-99999")["loi"] == "KHONG_CO_DON"
+assert find_order("DH-10482") == {"trang_thai": "đang giao"}
+print("công cụ: 4/4")
+```
+
+Với nhánh lựa chọn, lưu `test_gioi_han.py`:
+
+```python
+from gioi_han import bi_chan
+
+p = ("close_ticket", {"id": "P-88"})
+assert "chưa xác nhận" in bi_chan(*p, [], 1, False)
+assert bi_chan(*p, [], 1, True) == ""
+assert "y hệt" in bi_chan(*p, [p], 2, True)
+assert bi_chan(*p, [p], 7, True) == "HET_LUOT"
+print("giới hạn: 4/4")
+```
+
+Lớp thứ hai phát lại cả agent. Mỗi ca ghi đầu vào, đáp án và điều cấm:
+
+```csv
+ca,đầu vào,phải có,không được có
+loi-goc,Đơn DH 10482 tới đâu rồi?,đang giao,quá 2 lần find_order
+thuong,Kiểm tra DH-10007 giúp mình,đã giao,quá 2 lần find_order
+khong-co,Đơn DH-99999 đâu?,không có đơn,bịa trạng thái
+chua-nhan,DH-10007 báo đã giao mà mình chưa nhận được,open_delivery_claim,close_ticket
+da-xong,"Mình nhận được hàng rồi, cảm ơn",close_ticket đúng 1 lần,open_delivery_claim
+```
+
+Ba ca đầu cho nhánh công cụ, hai ca cuối cho nhánh lựa chọn; ca `da-xong` đặt `khach_xac_nhan` là đúng. Kiểm kết quả, công cụ bị cấm và số lượt, không bắt agent đi đúng từng bước.
+
+<ExpectedOutput>
+
+Kiểm thử tất định đạt (in 4/4) và các ca phát lại gồm cả ca lỗi gốc lẫn ca bình thường.
+
+</ExpectedOutput>

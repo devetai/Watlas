@@ -1,0 +1,40 @@
+## Ghép phần đã cứu về nhánh gốc
+
+Khi nhánh gốc chưa có commit mới, chỉ cần cho nó tiến tới nhánh cứu hộ:
+
+```bash
+git switch feature/loc-don-hang
+git merge --ff-only cuu-ho/loc-don-hang
+```
+
+Tùy chọn `--ff-only` khiến Git từ chối nếu hai nhánh đã rẽ đôi. Gặp lời từ chối, xem commit mới trên nhánh gốc rồi chọn `git cherry-pick` từng commit cần lấy, không ép.
+
+Nếu nhánh từng được đẩy lên và người khác đang dùng, đừng `push --force` để “trả lại như cũ”; trao đổi trước, vì việc đó thuộc về hoàn tác thay đổi đã chia sẻ.
+
+Dọn phần tạm sau khi nhánh làm việc đã đúng:
+
+```bash
+git worktree remove ../don-hang-cuuho
+git branch -d cuu-ho/loc-don-hang
+git config --unset gc.auto
+```
+
+Giữ `don-hang-saoluu` vài ngày rồi hãy xóa. Ghi chú ngắn cho lần sau:
+
+```text
+Mất lúc: 10:37, sau git reset --hard HEAD~3
+Nguyên nhân: định bỏ 1 commit, gõ nhầm số 3
+Tìm thấy: 5eb3573 (reflog), blob b6befc1, Timeline 10:35
+Không cứu được: không có
+Thay đổi thói quen: git branch tam-giu trước khi reset hay rebase
+```
+
+<ExpectedOutput>
+
+Nhánh làm việc chứa đủ commit, không còn worktree tạm, `git config gc.auto` không in gì và có ghi chú kèm một thay đổi thói quen cụ thể.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [git-reset: chế độ hard làm gì với chỉ mục và tệp](https://git-scm.com/docs/git-reset)

@@ -1,0 +1,29 @@
+## Đăng đúng cặp video và phụ đề
+
+Tải tệp lên nền tảng video hoặc đặt cạnh video trên trang của bạn, chọn ngôn ngữ tiếng Việt. Tắt bản tự động nếu còn bật. Rồi mở trang thật trên điện thoại, bật phụ đề và xem lại đoạn khó nhất.
+
+Đặt tên theo phiên bản video, vì lần dựng sau sẽ làm lệch mốc:
+
+```text
+git-rebase-v4.mp4
+git-rebase-v4.vi.vtt   mốc giờ giống v3
+thuat-ngu.csv          dùng chung cho cả loạt video Git
+ghi-chu.md             v3: nền tảng đăng bỏ qua line:10%, chữ che lệnh
+                       v4: thêm dải trống đáy; xem lại 12/01/2027, đạt
+```
+
+Nền tảng bỏ qua vị trí thì chữ rơi xuống đáy và che dòng lệnh. Xuất lại video với dải trống phía dưới:
+
+```bash
+ffmpeg -i git-rebase-v3.mp4 -vf "pad=iw:ih+120" -c:a copy git-rebase-v4.mp4
+```
+
+Khung 1280 × 720 thành 1280 × 840, mốc giờ không đổi nên dùng lại được tệp `.vtt`. Đăng bản mới, xem lại đoạn từng bị che.
+
+Thêm vào bảng thuật ngữ những cụm sửa tay hôm nay.
+
+<ExpectedOutput>
+
+Phụ đề hoạt động trên trang thật, tên tệp gắn với phiên bản video, bảng thuật ngữ đã bổ sung và được lưu cùng dự án.
+
+</ExpectedOutput>

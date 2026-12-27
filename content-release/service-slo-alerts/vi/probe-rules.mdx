@@ -1,0 +1,30 @@
+## Tự tạo tín hiệu đều đặn
+
+Mỗi phút, cho bộ kiểm tra bên ngoài đi luồng quan trọng bằng tài khoản thử: đăng nhập, mở danh sách, đọc một bản ghi mẫu.
+
+Đặt mục tiêu trên số lần kiểm tra: mỗi phút một lần là 43.200 lần trong 30 ngày. SLO 99,5% cho 216 lần hỏng, tương đương 3 giờ 36 phút. Với request thật, 99,9% trên 3.000 request chỉ cho 3 lỗi, nên dùng 99% (30 lỗi) hoặc tính theo quý.
+
+Đừng chép nguyên ngưỡng 14,4 lần sang đây: mỗi giờ chỉ có 60 lần kiểm tra, một lần hỏng đã đẩy tốc độ tiêu hao lên 3,3 và hai lần lên 6,7. Dựa vào số lần hỏng gần nhau:
+
+```yaml
+- alert: AdminProbeDown
+  expr: avg_over_time(probe_success{job="admin-probe"}[5m]) <= 0.5
+  labels: {severity: page}
+  annotations:
+    summary: "Trang quản trị hỏng ba lần kiểm tra gần nhau"
+    action: "Tự đăng nhập thử, rồi xem bản phát hành gần nhất"
+```
+
+Thử bằng promtool: hỏng một hoặc hai lần liền nhau thì im, tới lần thứ ba thì kêu, khi đã mất 1,4% ngân sách. Thêm một cảnh báo `absent(probe_success{job="admin-probe"})` với `for: 10m`, vì bộ kiểm tra chết thì quy tắc trên cũng im.
+
+Lỗi của người dùng thật thì xem mỗi tuần trên cửa sổ 30 ngày, không gọi trực. Kiểm tra giả lập chỉ thấy luồng nó đi qua: bản ghi mẫu vẫn mở được khi bản ghi khác hỏng.
+
+<Warning>
+
+Request giả lập không được tạo đơn, gửi email hay đổi dữ liệu thật.
+
+</Warning>
+
+<ExpectedOutput>
+Một luồng kiểm tra mỗi phút, mục tiêu tính theo số lần kiểm tra, quy tắc chịu được hai lần hỏng liền nhau và một báo cáo cửa sổ dài cho người dùng thật.
+</ExpectedOutput>

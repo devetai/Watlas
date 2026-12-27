@@ -1,0 +1,27 @@
+## Xác định bộ nhớ thuộc về ai
+
+Heap snapshot không chứa nội dung của Buffer, nhưng có ghi kích thước vùng nhớ ở mục `system / JSArrayBufferData`. Thêm `arrayBuffers` vào `/mem`, rồi đọc:
+
+- `arrayBuffers` tăng cùng `external`: mã JavaScript đang giữ Buffer. So hai snapshot theo cả **Size Delta** của mục trên lẫn số lượng `Buffer`, rồi lần theo Retainers. Khi thử giữ 2.000 Buffer 20 KB, riêng mục đó là khoảng 41 MB.
+- `external` tăng, `arrayBuffers` phẳng: nghi module gốc có khai báo bộ nhớ với V8.
+- Chỉ `rss` tăng: có thể là module gốc hoặc vùng nhớ bị phân mảnh. Tắt từng module trong phép tải, mỗi lần một module, để khoanh vùng; sau đó thử bản mới của module đó.
+
+Biến thể trong ví dụ giữ 1.000 Buffer 20 KB mỗi vòng, khoảng 19,5 MB, khớp mức tăng của external. Nơi giữ là một `Map` không giới hạn. Cách sửa tối thiểu:
+
+```js
+const LIMIT = 200;
+function remember(map, key, buf) {
+  map.set(key, buf);
+  if (map.size > LIMIT) map.delete(map.keys().next().value);
+}
+```
+
+Một lát cắt nhỏ từ `buf.subarray()` vẫn giữ cả vùng nhớ gốc. Cần giữ vài byte lâu dài thì sao chép bằng `Buffer.from(lát_cắt)`.
+
+<ExpectedOutput>
+Tên nơi giữ Buffer hoặc module gốc bị nghi, kèm một thay đổi có giới hạn để đưa vào phép tải lại.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: ý nghĩa các trường của process.memoryUsage](https://nodejs.org/api/process.html)

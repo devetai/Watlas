@@ -1,11 +1,25 @@
 ## Thu hẹp vấn đề khi thiếu bằng chứng
 
-Chuyển câu hỏi lớn thành giả thuyết nhỏ có thể kiểm tra bằng ví dụ cục bộ hoặc thảo luận có sự đồng ý. Ví dụ: thay vì khẳng định “đa số developer bỏ sót mảng rỗng”, viết “thử khảo sát các trường hợp đầu vào cần kiểm tra với hàm tính tổng”.
+Chuyển câu hỏi lớn thành giả thuyết nhỏ có thể kiểm tra bằng ví dụ cục bộ hoặc thảo luận có sự đồng ý. Ví dụ: thay vì khẳng định “đa số developer bỏ sót mảng rỗng”, viết “khi viết test cho hàm tính tổng, một số người mới có thể bỏ sót mảng rỗng; cần thử để biết”.
 
 - Ghi điều chưa biết và điều kiện nào sẽ làm thay đổi kết luận.
 - Thiết kế một thử nghiệm nhỏ có đầu vào, kết quả mong đợi, phép đo và giới hạn.
 - Nếu cần trao đổi với người khác, xin phép trước khi ghi hoặc sử dụng phản hồi.
 - Đặt mốc dừng. Nếu không thể kiểm chứng trong thời gian dự kiến, chọn nội dung dạng khám phá, nêu rõ giả thuyết, hoặc hoãn xuất bản.
+
+Kế hoạch trong phạm vi một buổi cho câu hỏi “người mới có hay bỏ sót mảng rỗng khi viết test không?”, hiện mới chỉ là phỏng đoán:
+
+```text
+Giả thuyết: người mới viết test cho hàm tính tổng có thể bỏ sót mảng rỗng
+Cách thử: nhờ 3 người mới học unit test đồng ý tham gia,
+  mỗi người viết test trong 10 phút
+Lưu ý: chưa nhắc tới mảng rỗng khi họ đang viết; nộp bài xong thì nói rõ
+  mục đích và hỏi lại họ có đồng ý cho dùng kết quả không
+Ghi lại: số người có ca mảng rỗng, không ghi tên
+Dừng khi: đủ 3 bài hoặc hết 60 phút
+Đổi hướng nếu: cả 3 bài đều có ca mảng rỗng, khi đó bỏ giả thuyết này
+Được kết luận: chỉ mô tả 3 bài này, không suy ra tỷ lệ chung
+```
 
 <ExpectedOutput>
 Một brief thăm dò nêu vấn đề, giả thuyết, cách kiểm chứng và điều kiện dừng; không khẳng định các dữ kiện chưa biết.

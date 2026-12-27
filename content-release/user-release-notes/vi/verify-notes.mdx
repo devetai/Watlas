@@ -1,0 +1,39 @@
+## Ba phép thử trên bản sắp phát hành
+
+**1. Không sót commit.** Lưu và chạy script này từ thư mục chứa kho `csv-clean` và bảng nối:
+
+```bash
+git -C csv-clean log --format='%h' v1.4.0..v2.0.0 | while read h; do
+  grep -Eq "^$h,[^,]+,[^,]+," bang-noi.csv || echo "THIẾU $h"
+done
+```
+
+Không in gì là đạt. Script bắt cả commit vắng mặt lẫn commit chưa có nhãn hoặc lý do. Khi thử xóa dòng của #42 và để trống lý do của #48, nó in:
+
+```text
+THIẾU cd75123
+THIẾU e5478de
+```
+
+Sau đó đọc cột thứ ba: dòng ghi chú được dẫn tới phải có thật, lý do bỏ qua phải thuyết phục.
+
+**2. Không hứa thừa.** Tìm từng cờ được nhắc trong mã của tag mới:
+
+```bash
+git -C csv-clean grep -n -e '--parallel' v2.0.0 -- csv_clean.py
+```
+
+Lệnh không in gì và trả mã 1, nghĩa là `--parallel` không được có mặt trong ghi chú. Làm tương tự với `--dry-run`, lần này phải thấy kết quả.
+
+**3. Nâng cấp thật.** Đưa cho đồng nghiệp một script đang chạy với 1.4.0 và bản nháp, không giải thích thêm. Họ phải chuyển được sang 2.0.0 và nói trước đầu ra sẽ khác gì.
+
+- **Đạt:** cả ba phép thử qua, người thử không phải hỏi bạn câu nào.
+- **Chưa đạt:** thiếu commit, có cờ không tồn tại, hoặc người thử kẹt. Sửa ghi chú rồi làm lại phép thử bị trượt.
+
+Bản không có việc phải làm thì phép thử thứ ba là chạy nguyên script cũ và so đầu ra với phần mô tả.
+
+<ExpectedOutput>
+
+Kết quả ba phép thử, có tên người thử và phiên bản đã dùng.
+
+</ExpectedOutput>

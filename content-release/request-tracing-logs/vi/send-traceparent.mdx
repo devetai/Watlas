@@ -1,0 +1,73 @@
+## Một mã chung, mỗi chặng một số riêng
+
+Header có bốn phần nối bằng gạch ngang: phiên bản, `trace_id`, mã chặng gửi, cờ. Tệp `trace.js` dùng ở cả hai dịch vụ:
+
+```js
+const { randomBytes } = require("node:crypto");
+const { AsyncLocalStorage } = require("node:async_hooks");
+const store = new AsyncLocalStorage();
+const hex = (n) => randomBytes(n).toString("hex");
+const VALID =
+  /^00-(?!0{32})([0-9a-f]{32})-(?!0{16})([0-9a-f]{16})-([0-9a-f]{2})$/;
+
+function start(header, service, work) {
+  const m = VALID.exec(header ?? "");
+  const ctx = { service, trace_id: m ? m[1] : hex(16),
+    parent_id: m ? m[2] : null, span_id: hex(8), flags: m ? m[3] : "01" };
+  return store.run(ctx, work);
+}
+function traceparent() {
+  const c = store.getStore();
+  return `00-${c.trace_id}-${c.span_id}-${c.flags}`;
+}
+function log(level, event, fields = {}) {
+  const { flags, ...ctx } = store.getStore();
+  console.log(JSON.stringify({ time: new Date().toISOString(), level,
+    event, ...ctx, ...fields }));
+}
+const current = () => store.getStore();
+module.exports = { start, traceparent, log, current };
+```
+
+`AsyncLocalStorage` giữ ngữ cảnh qua `await`, nên hàm bên trong không phải nhận thêm tham số. Phần xử lý của `web`:
+
+```js
+start(req.headers.traceparent, "web", async () => {
+  const t0 = performance.now();
+  res.setHeader("x-trace-id", current().trace_id);
+  res.on("finish", () => log("info", "order.request.end",
+    { status: res.statusCode, ms: Math.round(performance.now() - t0) }));
+  let reason = null;
+  try {
+    const r = await fetch(url, { headers: { traceparent: traceparent() },
+      signal: AbortSignal.timeout(300) });
+    if (!r.ok) reason = `http_${r.status}`;
+  } catch (error) {
+    reason = error.cause?.code ?? error.name;
+  }
+  if (reason) log("error", "stock.call.failed", { reason });
+  res.writeHead(reason ? 500 : 200).end();
+});
+```
+
+`fetch` không ném lỗi khi nhận 500, và chỉ báo `TypeError` khi không kết nối được; mã thật như `ECONNREFUSED` nằm ở `error.cause.code`. Header `x-trace-id` để người dùng báo lỗi kèm mã.
+
+Bên `stock` cũng bọc phần xử lý bằng `start(req.headers.traceparent, "stock", ...)`, ghi `stock.read.start` khi bắt đầu và `stock.read.end` kèm `status`, `ms` khi xong.
+
+Mã này chỉ nhận phiên bản `00` và không chuyển tiếp `tracestate`. Hệ thống đã dùng công cụ theo dõi thì để thư viện OpenTelemetry xử lý cả hai header.
+
+<Warning>
+
+Mã đến từ Internet là dữ liệu do người ngoài chọn. Chỉ dùng để tra log, không dùng để phân quyền hay chống gửi trùng. Ở cổng công khai, bạn có thể luôn tạo mã mới.
+
+</Warning>
+
+<ExpectedOutput>
+
+Hai dịch vụ ghi cùng `trace_id`; `parent_id` ở `stock` bằng `span_id` ở `web`; header `00-xyz` tạo mã mới mà request vẫn trả 200.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C Trace Context: định dạng traceparent, giá trị không hợp lệ và quyền riêng tư](https://www.w3.org/TR/trace-context/)

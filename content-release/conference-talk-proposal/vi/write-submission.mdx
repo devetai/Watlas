@@ -1,0 +1,52 @@
+## Viết hai văn bản cho hai người đọc khác nhau
+
+Người nghe đọc tóm tắt để chọn phòng; ban tổ chức đọc ghi chú để chấm bài, nên ghi chú phải nêu thẳng kết luận.
+
+```text
+TIÊU ĐỀ
+Chúng tôi bỏ một nửa số test end-to-end
+
+TÓM TẮT CÔNG KHAI
+Bộ test end-to-end của bạn chạy lâu đến mức không ai chờ nữa?
+Bài này kể cách một đội giảm từ 84 xuống 42 test, tiêu chí
+chọn test nào ở lại, và lần bỏ nhầm khiến lỗi lọt ra ngoài.
+Dành cho lập trình viên web đã viết test và đang ngại xóa chúng.
+Bạn mang về ba câu hỏi để xét từng test trong dự án của mình.
+
+GHI CHÚ CHO BAN TỔ CHỨC
+Kết luận: giữ test đi qua ranh giới hệ thống và test mà khi hỏng
+có người chịu thiệt; phần còn lại chuyển xuống tầng thấp hơn.
+Thời gian chạy từ 38 còn 17 phút. Số liệu của một dự án, đã được
+phép công bố. Dàn ý: 4 + 7 + 6 + 5 phút, 3 phút hỏi đáp.
+```
+
+Tiểu sử hai ba câu, ngôi thứ ba, chỉ nêu điều liên quan tới bài: "Lan là lập trình viên web, phụ trách bộ test của một hệ thống đặt hàng. Cô viết về kiểm thử và bảo trì phần mềm."
+
+Có thể nhờ mô hình ngôn ngữ soi lỗi:
+
+<PromptBlock title="Soi tóm tắt bài nói">
+
+```text
+Bạn là người chấm bài cho hội thảo lập trình web, chưa biết dự án.
+Chỉ dựa vào tóm tắt bên dưới, trả lời:
+1. Bài dành cho ai? Họ mang về điều gì?
+2. Câu nào có thể dán vào hàng chục bài khác mà vẫn đúng?
+3. Lời hứa nào chưa có bằng chứng trong tóm tắt?
+Không viết lại. Không khen.
+
+[dán tóm tắt đã bỏ số liệu chưa được phép công khai]
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+
+Tiêu đề, tóm tắt trong giới hạn ký tự, ghi chú có kết luận và dàn ý, tiểu sử ngắn; phần được chấm ẩn danh không chứa tên riêng.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Ghi chú không nêu kết luận**, chỉ viết "sẽ bật mí tại hội trường". Người chấm không biết bài có gì. Nêu kết luận ngay câu đầu.
+- **Gửi một tóm tắt cho mọi nơi.** Bài nói "người mới bắt đầu" còn trang mời ghi "kỹ sư nhiều năm". Mở lại phiếu ràng buộc và viết lại câu về người nghe cho từng nơi.
+- **Đưa số liệu nội bộ chưa được phép.** So từng con số với cột `duoc_noi` trước khi dán.

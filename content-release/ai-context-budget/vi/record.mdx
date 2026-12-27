@@ -2,7 +2,15 @@
 
 Lưu phiên bản quy tắc chọn đoạn hoặc tóm tắt, ngân sách các phần, dấu hiệu cấu hình không phù hợp và bộ ca hồi quy. Đo lại khi mô hình, schema, tài liệu hoặc cách tính token thay đổi.
 
-Nếu cách mới giảm token nhưng làm sai ca quan trọng, chưa thay thế cách cũ. Nếu không đủ nguồn cho cách cũ, giữ hành vi báo thiếu thay vì triển khai đầu ra thiếu kiểm soát.
+Nếu cách mới giảm token nhưng làm sai ca quan trọng, chưa thay thế cách cũ. Nếu cách cũ không còn vừa cửa sổ, hãy để hệ thống báo quá dài và yêu cầu thu hẹp câu hỏi, đừng cắt bớt rồi trả lời như bình thường.
+
+```text
+Cấu hình: loc-doan-v2 (refund-02 kéo theo refund-05)
+Ngân sách: chỉ dẫn 1000, động 12000, đầu ra 2000, dự phòng 1000
+Ca hồi quy: 3 ca nhánh tài liệu, đạt 3 sau khi sửa v1
+Quyết định: dùng v2 cho câu hỏi hoàn tiền
+Đo lại khi: đổi mô hình, thêm tài liệu, đổi schema
+```
 
 <ExpectedOutput>
 

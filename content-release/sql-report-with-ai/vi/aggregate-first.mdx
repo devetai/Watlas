@@ -1,0 +1,28 @@
+## Đưa mọi thứ về cùng một cấp
+
+Quy tắc: trước khi ghép, mỗi bảng con phải còn đúng một dòng cho mỗi đơn. Gộp `order_items` trong CTE riêng rồi mới nối. Đoạn này viết tiếp ngay sau dấu ngoặc cuối của `tiny.sql`:
+
+```sql
+, items AS (              -- một dòng = một đơn
+  SELECT order_id, SUM(qty) AS units
+  FROM order_items GROUP BY order_id
+)
+SELECT COUNT(*) AS orders, SUM(o.total) AS revenue,
+       COALESCE(SUM(i.units), 0) AS units
+FROM orders o LEFT JOIN items i ON i.order_id = o.id
+WHERE o.status = 'paid'
+  AND o.created_at >= timestamptz '2026-11-01 00:00+07'
+  AND o.created_at <  timestamptz '2026-12-01 00:00+07';
+```
+
+`LEFT JOIN` giữ lại đơn 6 vốn không có dòng hàng. Dùng `JOIN` thường, 60.000 đồng biến mất mà không báo lỗi. Mốc nửa mở có múi giờ lấy được 00:30 ngày 01/11 và loại 00:00 ngày 01/12.
+
+Đừng chữa bằng `SUM(DISTINCT o.total)`: hai đơn khác nhau cùng giá 100.000 sẽ bị tính thành một.
+
+Kiểm số dòng: `COUNT(*)` phải bằng số đơn đếm riêng từ `orders` với cùng điều kiện lọc.
+
+<ExpectedOutput>
+
+Truy vấn mà mỗi bảng con có chú thích "một dòng = một đơn", và số dòng sau ghép bằng số đơn đếm độc lập.
+
+</ExpectedOutput>

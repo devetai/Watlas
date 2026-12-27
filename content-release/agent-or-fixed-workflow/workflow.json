@@ -1,0 +1,217 @@
+{
+  "id": "agent-or-fixed-workflow",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chọn agent hay quy trình cố định cho một tác vụ",
+  "summary": "Chạy tay năm ca của một tác vụ để quyết định dùng một lời gọi AI, chuỗi bước định sẵn hay agent tự chọn công cụ, có bằng chứng và giới hạn dừng.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "AI agent hay workflow",
+    "khi nào cần agent",
+    "agentic workflow",
+    "kiến trúc agent",
+    "chuỗi bước LLM",
+    "giới hạn agent"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-task",
+      "type": "action",
+      "label": "Viết tác vụ thành phiếu năm dòng",
+      "contentFile": "define-task.mdx",
+      "checklist": [
+        {
+          "id": "card",
+          "label": "Phiếu có đầu vào, kết quả đúng và hành động bị cấm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-by-hand",
+      "type": "action",
+      "label": "Chạy tay năm ca và ghi từng bước",
+      "contentFile": "run-by-hand.mdx",
+      "checklist": [
+        {
+          "id": "five-cases",
+          "label": "Đủ năm ca, có ca thiếu dữ liệu và ca không tìm thấy",
+          "required": true
+        },
+        {
+          "id": "reasons",
+          "label": "Mỗi bước ghi rõ vì sao chọn bước đó",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rule-out-single-call",
+      "type": "action",
+      "label": "Xét một lời gọi AI trước",
+      "contentFile": "rule-out-single-call.mdx",
+      "checklist": [
+        {
+          "id": "baseline",
+          "label": "Đã ghi ca nào một lời gọi không làm được và vì sao",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "same-path",
+      "type": "decision",
+      "label": "Năm ca có đi cùng một chuỗi bước?",
+      "contentFile": "same-path.mdx",
+      "options": [
+        {
+          "id": "same",
+          "label": "Giống nhau: quy trình cố định"
+        },
+        {
+          "id": "varies",
+          "label": "Khác theo kết quả giữa chừng: thử agent"
+        }
+      ]
+    },
+    {
+      "id": "build-fixed",
+      "type": "action",
+      "label": "Viết quy trình cố định",
+      "contentFile": "build-fixed.mdx",
+      "checklist": [
+        {
+          "id": "code-path",
+          "label": "Thứ tự bước nằm trong mã, AI chỉ xử lý ngôn ngữ",
+          "required": true
+        },
+        {
+          "id": "exceptions",
+          "label": "Ca thiếu mã và không tìm thấy có lối ra riêng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "trial-agent",
+      "type": "action",
+      "label": "Thử agent chỉ đọc, có giới hạn",
+      "contentFile": "trial-agent.mdx",
+      "checklist": [
+        {
+          "id": "read-only",
+          "label": "Agent chỉ có công cụ đọc cần cho tác vụ",
+          "required": true
+        },
+        {
+          "id": "limits",
+          "label": "Đã thử số bước, ngân sách và công cụ lạ đều dừng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-five-cases",
+      "type": "checkpoint",
+      "label": "Chạy lại năm ca trên bản thử",
+      "contentFile": "test-five-cases.mdx",
+      "checklist": [
+        {
+          "id": "all-pass",
+          "label": "Cả năm ca đạt kết quả đã ghi trước",
+          "required": true
+        },
+        {
+          "id": "simpler-fails",
+          "label": "Đã ghi ca nấc thấp hơn hỏng, hoặc không có nấc thấp hơn",
+          "required": true
+        },
+        {
+          "id": "stops",
+          "label": "Ca vượt giới hạn hoặc vượt quyền đều dừng đúng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-decision",
+      "type": "action",
+      "label": "Ghi phiếu quyết định một trang",
+      "contentFile": "record-decision.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Phiếu có lý do, giới hạn dừng và điều kiện xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-task"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-task",
+      "target": "run-by-hand"
+    },
+    {
+      "id": "edge-3",
+      "source": "run-by-hand",
+      "target": "rule-out-single-call"
+    },
+    {
+      "id": "edge-4",
+      "source": "rule-out-single-call",
+      "target": "same-path"
+    },
+    {
+      "id": "edge-5",
+      "source": "same-path",
+      "target": "build-fixed",
+      "option": "same"
+    },
+    {
+      "id": "edge-6",
+      "source": "same-path",
+      "target": "trial-agent",
+      "option": "varies"
+    },
+    {
+      "id": "edge-7",
+      "source": "build-fixed",
+      "target": "test-five-cases"
+    },
+    {
+      "id": "edge-8",
+      "source": "trial-agent",
+      "target": "test-five-cases"
+    },
+    {
+      "id": "edge-9",
+      "source": "test-five-cases",
+      "target": "record-decision"
+    },
+    {
+      "id": "edge-10",
+      "source": "record-decision",
+      "target": "end"
+    }
+  ]
+}

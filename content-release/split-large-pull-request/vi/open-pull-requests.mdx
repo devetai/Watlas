@@ -1,0 +1,24 @@
+## Viết cho người chỉ đọc một phần
+
+Đẩy các nhánh lên trước: `git push -u origin split/1-rename split/2-note split/3-filter` (đi song song thì bỏ nhánh chưa tạo). Cần quyền đẩy nhánh vào kho đích; làm từ bản fork thì mở lần lượt từng PR vào `main`, phần sau đợi phần trước vào.
+
+PR xếp chồng trỏ vào nhánh ngay trước nó: `split/2-note` vào `split/1-rename`, `split/3-filter` vào `split/2-note`. Trỏ nhầm vào `main` thì PR 3 lại hiện đủ 1.356 dòng. PR song song đều trỏ vào `main`.
+
+```text
+[2/3] Thêm cột ghi chú cho đơn hàng
+Chuỗi: #41 đổi tên -> PR này -> #43 màn hình lọc
+Mục đích: lưu ghi chú để màn hình lọc hiển thị
+Nên đọc kỹ: migration 007, giá trị rỗng khi đơn cũ thiếu note
+Không nằm ở đây: giao diện (PR #43)
+Test: 2 đạt. Tổng ba phần khớp nhánh gốc, diff rỗng.
+```
+
+Với phần cơ học, chỉ cách kiểm thay vì mời đọc từng dòng: “Tạo bằng lệnh đổi tên ghi trong commit. `git grep -w getData` không còn kết quả.”
+
+Mở trước PR đầu tiên và báo cả chuỗi cho người review. Đóng PR lớn cũ kèm liên kết tới các PR mới, giữ lại những góp ý chưa xử lý.
+
+<ExpectedOutput>
+
+Các PR đã mở với đúng nhánh đích; phần thay đổi hiện trên trang bằng số dòng đã đo cho từng bậc.
+
+</ExpectedOutput>

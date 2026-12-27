@@ -1,0 +1,26 @@
+## Kiểm tra nội dung trước khi ghép
+
+Quay về thư mục gốc và chạy bốn phép thử:
+
+```bash
+cd ../don-hang
+git log --oneline main..cuu-ho/loc-don-hang
+git diff --stat main cuu-ho/loc-don-hang
+git rev-parse feature/loc-don-hang
+git status -sb
+```
+
+Tiêu chí đạt:
+
+- Số commit và tiêu đề khớp danh sách kiểm kê. Ví dụ, khi đã gom đủ cả ba nguồn: 5 commit, 4 tệp (`export.js`, `filter.js`, `filter.test.js`, `orders.js`), 5 dòng thêm.
+- Mở từng tệp khôi phục, đọc hết nội dung. Đúng tên tệp chưa đủ, vì blob có thể là một bản cũ hơn.
+- Trong worktree cứu hộ, dự án cài đặt và test chạy được như trước khi mất.
+- `feature/loc-don-hang` vẫn ở mã đã ghi ở bước đầu, ví dụ `79c2101`, và `git status` không có thay đổi lạ.
+
+Không đạt nếu thiếu một mục trong danh sách mà chưa có lý do. Khi đó quay lại bước phân loại cho đúng mục ấy; bản `don-hang-saoluu` vẫn còn để thử lại. Nhánh gốc đã di chuyển nghĩa là có ai đó hoặc công cụ nào đó đang thao tác song song: tìm ra trước khi ghép.
+
+<ExpectedOutput>
+
+Từng mục kiểm kê được đánh dấu đã cứu, cứu một phần hoặc không cứu được, kèm mã commit.
+
+</ExpectedOutput>

@@ -13,6 +13,22 @@ expected_chunk: policy-draft-01
 relevant_in_top_k: yes
 ```
 
+Với tiếng Việt, chuẩn hóa Unicode về cùng một dạng cho cả tài liệu và truy vấn; chữ "giữ" dạng dựng sẵn và dạng tổ hợp là hai chuỗi khác nhau. Nếu người dùng hay gõ không dấu, lập thêm một trường đã bỏ dấu:
+
+```python
+import unicodedata
+
+def fold(text):
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return text.replace("đ", "d")
+
+print(fold("Thời hạn giữ bản nháp được duyệt"))
+# thoi han giu ban nhap duoc duyet
+```
+
+Dòng thay "đ" là cần thiết vì chữ này không tách thành "d" cộng dấu. Giữ cả trường có dấu và ưu tiên khớp ở đó, vì "bản", "bán" và "bàn" đều thành "ban".
+
 Kiểm tra từng đoạn thực sự trả về, chỉ giữ phần có liên quan. Nếu nguồn mâu thuẫn, ưu tiên tài liệu có hiệu lực được xác nhận; đánh dấu thiếu bằng chứng nếu không rõ phiên bản nào đúng. Không xem điểm tương đồng cao là bảo đảm đúng.
 
 <ExpectedOutput>

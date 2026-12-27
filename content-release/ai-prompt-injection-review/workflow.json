@@ -1,7 +1,7 @@
 {
   "id": "ai-prompt-injection-review",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Review ranh giới chỉ dẫn cho ứng dụng AI",
   "summary": "Xác định nguồn văn bản không tin cậy và kiểm thử phòng thủ trước khi cho mô hình truy cập công cụ hoặc trả kết quả.",

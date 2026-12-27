@@ -1,13 +1,17 @@
 ---
-import { readDiscovery } from "../catalog-discovery";
+import { isLearningPath, readDiscovery } from "../catalog-discovery";
 import Shell from "../layouts/Shell.astro";
 import DiscoveryList from "../components/DiscoveryList";
 import GlobalSearch from "../components/GlobalSearch";
+import CollectionList from "../components/CollectionList.astro";
 import DomainLinks from "../components/DomainLinks.astro";
 
 const { workflows, collections, guides } = readDiscovery();
 const featuredIds = ["prompt-improvement", "ai-model-evaluation", "structured-data-extraction", "ai-assisted-development", "debug-reproduction", "ci-pipeline-design", "technical-blog", "technical-tutorial", "build-in-public-video"];
 const featured = featuredIds.flatMap(id => workflows.filter(workflow => workflow.id === id));
+const paths = collections.filter(isLearningPath);
+const featuredCollections = ["ai-for-daily-work", "ai-powered-developer", "agent-building", "incident-response-toolkit", "codebase-maintenance", "technical-content-toolkit"]
+  .flatMap(id => collections.filter(collection => collection.id === id));
 const summary = "Khám phá cách developer và tech creator lên kế hoạch, triển khai và kiểm tra kết quả từng bước.";
 ---
 <Shell title="Thư viện workflow" summary={summary}>
@@ -27,20 +31,21 @@ const summary = "Khám phá cách developer và tech creator lên kế hoạch, 
     <DomainLinks />
     <DiscoveryList workflows={featured} />
   </section>
+  {paths.length > 0 && (
+    <section class="discovery-section" aria-labelledby="home-paths">
+      <div class="section-heading">
+        <h2 id="home-paths">Lộ trình học</h2>
+        <a href="/vi/guides/choose-learning-path/">Chọn lộ trình</a>
+      </div>
+      <CollectionList collections={paths} />
+    </section>
+  )}
   <section class="discovery-section" aria-labelledby="home-collections">
     <div class="section-heading">
       <h2 id="home-collections">Bộ sưu tập</h2>
-      <a href="/vi/collections/">Xem toàn bộ</a>
+      <a href="/vi/collections/">Xem toàn bộ {collections.length} bộ</a>
     </div>
-    <ul class="editorial-grid">
-      {collections.map(collection => (
-        <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
-          <h3>{collection.title}</h3>
-          <p>{collection.summary}</p>
-          <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
-        </a></li>
-      ))}
-    </ul>
+    <CollectionList collections={featuredCollections} />
   </section>
   <section class="discovery-section" aria-labelledby="home-guides">
     <div class="section-heading">

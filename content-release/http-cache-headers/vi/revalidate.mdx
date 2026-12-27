@@ -1,0 +1,44 @@
+## Lưu bản sao, nhưng hỏi trước khi dùng
+
+`no-cache` cho phép lưu và bắt buộc xác thực lại với máy chủ. Đi cùng `ETag`, lần hỏi lại chỉ tốn phần header nếu nội dung còn nguyên.
+
+```http
+Cache-Control: no-cache
+ETag: "e97c7b03c5b6"
+```
+
+Lấy ETag từ nội dung để mọi máy chủ cho cùng một giá trị. Đoạn xử lý trong máy chủ thử:
+
+```js
+const { createHash } = require("node:crypto");
+function sendWithEtag(req, res, body) {
+  const hash = createHash("sha256").update(body).digest("hex");
+  const tag = `"${hash.slice(0, 12)}"`;
+  res.setHeader("ETag", tag);
+  const seen = (req.headers["if-none-match"] ?? "")
+    .split(",").map((t) => t.trim().replace(/^W\//, ""));
+  if (seen.includes(tag)) {
+    res.statusCode = 304;
+    return res.end();
+  }
+  res.end(body);
+}
+```
+
+Phần lớn máy chủ web và framework đã có sẵn ETag; bật tính năng đó trước khi tự viết.
+
+Với `logo.png`, xác thực lại tiết kiệm 12.420 byte nhưng vẫn mất một lượt đi về. Nếu chấp nhận ảnh cũ thêm một giờ, `max-age=3600` bỏ được lượt đó. Còn `index.html` là nơi trỏ tới mọi tệp mới, nên giữ `no-cache`.
+
+## Lỗi thường gặp
+
+- **Hiểu `no-cache` là không lưu:** đặt nó cho `/me` rồi yên tâm, trong khi bản sao vẫn nằm trên đĩa. Muốn không lưu thì dùng `no-store`.
+- **Cho `index.html` thời hạn một năm:** phát hành xong người dùng vẫn mở trang cũ và gọi tệp cũ. Tài liệu HTML luôn cần được hỏi lại.
+- **ETag khác nhau giữa các máy chủ:** cùng nội dung nhưng luôn nhận 200. Tính từ nội dung, đừng lấy thời gian ghi tệp hay mã máy.
+
+<ExpectedOutput>
+Gửi lại đúng ETag nhận `304` với 0 byte; đổi một ký tự trong tệp thì nhận `200` và ETag mới.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: xác thực lại và các mẫu cache HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)

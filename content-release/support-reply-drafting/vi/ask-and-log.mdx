@@ -1,0 +1,47 @@
+## Không đoán: hỏi đúng thứ cần, rồi vá lỗ hổng
+
+Thiếu bài không có nghĩa là im lặng. Bạn vẫn gửi được một câu trả lời hữu ích: xác nhận đã hiểu vấn đề, hỏi thông tin giúp xử lý, nói rõ ai sẽ xem tiếp nếu điều đó đã được quy định.
+
+<PromptBlock title="Soạn câu hỏi làm rõ">
+
+```text
+Soạn NHÁP hỏi thêm thông tin cho ticket dưới đây.
+Hiện không có bài hướng dẫn, vì vậy:
+- Không đưa nguyên nhân, cách sửa, thời hạn hay lời hứa hoàn tiền.
+- Nhắc lại vấn đề của khách trong một câu, giọng bình tĩnh.
+- Hỏi tối đa ba điều. Mỗi câu hỏi phải giúp phân loại vấn đề.
+- Không hỏi mật khẩu, mã xác thực hoặc số thẻ đầy đủ.
+Tối đa 70 từ.
+
+TICKET: [DÁN TICKET ĐÃ CHE]
+```
+
+</PromptBlock>
+
+Hai bản nháp minh họa:
+
+```text
+T4  Chào bạn, chúng tôi hiểu bạn thấy hai lần trừ tiền trong tháng.
+    Bạn cho biết giúp: ngày và số tiền của từng lần, và mã hóa đơn
+    nếu có? Vui lòng không gửi số thẻ.
+
+T5  Chào bạn, rất tiếc vì ứng dụng tự thoát khi bạn đang dùng.
+    Bạn cho biết: điện thoại và hệ điều hành, phiên bản ứng dụng,
+    và thao tác ngay trước khi ứng dụng thoát?
+```
+
+T4 không nói "sẽ hoàn tiền", chỉ thu thập đủ dữ kiện để chuyển người phụ trách thanh toán. Tiếp theo, ghi lỗ hổng vào danh sách bài còn thiếu:
+
+```csv
+loại câu hỏi,số ticket 2 tuần,ai biết đáp án,hạn viết
+bị trừ tiền hai lần,4,phụ trách thanh toán,2027-01-08
+ứng dụng tự thoát,7,nhóm di động,2027-01-05
+```
+
+Số ticket cho biết bài nào nên viết trước. Khi bài được duyệt, thêm mã vào bảng nối; từ đó loại câu hỏi này đi nhánh "Có".
+
+<ExpectedOutput>
+
+Nháp hỏi làm rõ cho T4, T5, mỗi bản tối đa ba câu hỏi và không chứa lời giải, cùng hai dòng mới trong danh sách bài còn thiếu.
+
+</ExpectedOutput>

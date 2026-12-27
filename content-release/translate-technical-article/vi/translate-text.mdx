@@ -1,0 +1,59 @@
+## Giữ nghĩa trước, làm mượt sau
+
+Dịch từng đoạn theo cặp, giữ số đoạn và thứ tự như bản gốc để còn đối chiếu. Đây là phần trích của bài mẫu, tệp `goc.md`:
+
+````markdown
+The store is eventually consistent. A read may return an older
+value for up to 30 seconds after a successful write. Clients must
+not assume that two reads return the same value.
+
+Set `read_mode` to `strong` only when the caller cannot tolerate
+stale data. If the leader is down, the call fails with
+`ERR_NO_LEADER`.
+
+```js
+await store.get("cart:42", { read_mode: "strong" });
+```
+````
+
+Bản dịch, tệp `dich.md`:
+
+````markdown
+Kho dữ liệu này có tính nhất quán cuối cùng (eventual consistency).
+Trong tối đa 30 giây sau khi ghi thành công, một lượt đọc có thể trả
+về giá trị cũ. Client không được giả định rằng hai lượt đọc trả về
+cùng một giá trị.
+
+Chỉ đặt `read_mode` thành `strong` khi bên gọi không chấp nhận được
+dữ liệu cũ. Nếu leader ngừng hoạt động, lời gọi thất bại với lỗi
+`ERR_NO_LEADER`.
+
+```js
+await store.get("cart:42", { read_mode: "strong" });
+```
+````
+
+“Chỉ… khi” phải đứng cùng nhau. Viết “đặt `strong` khi không chấp nhận dữ liệu cũ” là đã mất chữ “only”.
+
+Dịch nháp bằng mô hình ngôn ngữ vẫn phải đối chiếu từng câu.
+
+<PromptBlock title="Dịch nháp một đoạn">
+
+```text
+Dịch đoạn dưới sang tiếng Việt cho lập trình viên.
+Dùng đúng bảng thuật ngữ. Giữ nguyên mã, khóa cấu hình, lỗi, số, liên kết.
+Không thêm, bớt hay giải thích. May = có thể; must not = không được.
+Sau bản dịch, liệt kê câu bạn không chắc và lý do.
+[bảng thuật ngữ]
+[một đoạn gốc]
+```
+
+</PromptBlock>
+
+Bản gốc sai thì vẫn dịch đúng câu đó, thêm ghi chú ngay sau đoạn và báo tác giả. Ví dụ: “Ghi chú của người dịch: bản gốc ghi 30 giây ở đoạn này nhưng 60 giây ở phần cấu hình; tôi đã báo tác giả.” Script ở bước đối chiếu sẽ báo số đoạn lệch (tăng một) và thừa hai con số; ghi lý do vào `khac-ban-goc.md`.
+
+<ExpectedOutput>
+
+Bản dịch đủ đoạn, cùng danh sách khác biệt: hình 1 vẽ lại, một ghi chú của người dịch.
+
+</ExpectedOutput>

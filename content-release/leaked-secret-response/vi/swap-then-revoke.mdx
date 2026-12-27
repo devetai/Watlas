@@ -1,0 +1,27 @@
+## Hai khóa cùng sống trong một khoảng có hạn
+
+Đặt giờ chót trước, ghi vào biên bản và giao một người canh. Tới giờ là thu hồi, kể cả còn một nơi chưa chuyển.
+
+```text
+10:20  Cấp khóa b81e: chỉ đọc và ghi kho ảnh, không liệt kê
+10:25  Dịch vụ ảnh nhận b81e qua biến STORAGE_KEY, khởi động lại
+10:32  Tác vụ nhập tệp chuyển xong, chạy tay một lần thành công
+10:35  Nhật ký: từ 10:32 không còn lượt gọi bằng 7f3a
+10:50  Thu hồi 7f3a (hạn chót: 11:20)
+```
+
+Nhật ký còn lượt gọi bằng khóa cũ thì lần theo địa chỉ và loại lệnh để tìm nơi bị quên, thường là tác vụ định kỳ hoặc môi trường thử.
+
+<Warning>
+
+Thu hồi `7f3a` sẽ làm hỏng nơi chưa chuyển. Chuẩn bị sẵn cách nạp `b81e` cho nơi đó; không bật lại khóa cũ để chữa cháy.
+
+</Warning>
+
+Nhà cung cấp chỉ cho một khóa mỗi tài khoản thì tạo tài khoản dịch vụ thứ hai, hoặc báo trước một lần gián đoạn ngắn. Thấy dấu hiệu lạ trong lúc chờ thì thu hồi ngay, bỏ qua thời hạn.
+
+<ExpectedOutput>
+
+Mốc giờ cấp, chuyển từng nơi và thu hồi; bằng chứng khóa cũ hết lượt gọi hợp lệ trước khi tắt.
+
+</ExpectedOutput>

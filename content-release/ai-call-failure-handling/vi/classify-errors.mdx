@@ -1,0 +1,57 @@
+## Gọi một lần, có hạn giờ và gọi tên được lỗi
+
+Gom hàng chục mã HTTP thành vài loại lỗi. Lưu `once.mjs`:
+
+```js
+const KIND = {
+  400: "input", 413: "input", 422: "input",
+  401: "config", 403: "config", 404: "config",
+  429: "limit", 500: "down", 502: "down", 503: "down", 504: "down",
+};
+export async function once(url, body, ms) {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(ms),
+    });
+    const text = await res.text(); // vẫn nằm trong hạn ms
+    if (res.ok) return { kind: "ok", text };
+    return {
+      kind: KIND[res.status] ?? "unknown",
+      retryAfter: res.headers.get("retry-after"),
+    };
+  } catch (e) {
+    return { kind: e.name === "TimeoutError" ? "timeout" : "network" };
+  }
+}
+```
+
+`AbortSignal.timeout` hủy cả lúc chờ phản hồi lẫn lúc đọc nội dung. Streaming cần thêm hạn cho khoảng lặng giữa hai mẩu dữ liệu.
+
+Bảng đi kèm:
+
+```csv
+loại,dấu hiệu,hành động
+limit,429,chờ theo Retry-After rồi thử lại
+down,"500, 502, 503, 504",chờ tăng dần rồi thử lại
+network,đứt kết nối,chờ tăng dần rồi thử lại
+timeout,quá 8 giây,thử lại nếu còn thời hạn
+input,"400, 413, 422","dừng, gợi ý rút ngắn"
+config,"401, 403, 404",dừng và báo nhóm vận hành
+unknown,mã khác,dừng và báo nhóm để bổ sung bảng
+```
+
+Đối chiếu với tài liệu dịch vụ trước khi chốt. Hai chỗ nên tách tiếp theo mã lỗi trong nội dung phản hồi: 400 hoặc 422 do mã của bạn gửi sai tham số thì chuyển sang `config`; 429 do hết ngân sách thì chờ vài giây vô ích, không để trong `limit`.
+
+<ExpectedOutput>
+
+File `once.mjs` luôn trả về một `kind`, không ném lỗi mạng ra ngoài; bảng đã đối chiếu tài liệu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: AbortSignal.timeout](https://nodejs.org/api/globals.html)
+- [RFC 6585: mã 429 và Retry-After](https://www.rfc-editor.org/rfc/rfc6585)

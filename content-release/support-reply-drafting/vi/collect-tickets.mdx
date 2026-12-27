@@ -1,0 +1,27 @@
+## Bắt đầu từ câu khách thật sự hỏi
+
+Mở hàng đợi hai tuần gần nhất, tìm những câu bạn đã trả lời hơn một lần và chọn năm ticket. Lấy ít nhất một ticket mà bạn *không* chắc có tài liệu; bộ toàn câu dễ sẽ không cho thấy AI làm gì khi thiếu nguồn.
+
+Trước khi dán bất cứ gì vào công cụ AI, thay thông tin nhận diện bằng nhãn. Năm ticket giả lập dùng trong workflow này:
+
+```text
+T1  Tôi đặt lại mật khẩu nhưng không nhận được email. [EMAIL]
+T2  Đổi email nhận hóa đơn ở đâu? Bên kế toán mới là [EMAIL].
+T3  Làm sao tải toàn bộ công việc của nhóm ra file CSV?
+T4  Tháng này tôi bị trừ tiền hai lần, hoàn lại giúp tôi.
+T5  App cứ văng ra, sửa gấp!!! Mã tài khoản [MÃ].
+```
+
+Các thứ cần che: tên, email, số điện thoại, mã tài khoản, số thẻ, địa chỉ, ảnh chụp màn hình có dữ liệu. Giữ lại điều ảnh hưởng tới câu trả lời, ví dụ gói dịch vụ hay hệ điều hành.
+
+<Warning>
+
+Nếu khách gửi mật khẩu hoặc số thẻ trong ticket, đừng sao chép đi đâu cả. Xử lý theo quy định bảo mật của tổ chức và nhắc khách không gửi lại những thông tin đó.
+
+</Warning>
+
+<ExpectedOutput>
+
+Năm ticket đã che thông tin, mỗi ticket có mã và một cụm từ tóm tắt loại câu hỏi. Đọc lại, bạn không thể biết khách là ai.
+
+</ExpectedOutput>

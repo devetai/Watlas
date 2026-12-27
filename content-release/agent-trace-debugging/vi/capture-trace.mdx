@@ -1,0 +1,33 @@
+## Ghi lại từng bước, không chỉ câu trả lời cuối
+
+Vết chạy (trace) là bản ghi mọi bước agent đã làm trong một lần chạy. Chọn một lần sai mà bạn biết đáp án đúng, bật ghi vết chạy sao cho mỗi bước có một dòng: thứ tự, loại bước, tên công cụ, tham số gửi đi, dữ liệu trả về. Đã dùng OpenTelemetry thì xuất các span ra cùng dạng.
+
+Ví dụ xuyên suốt: khách hỏi đơn DH 10482, agent đáp “không tồn tại” dù đơn đang giao. Dữ liệu giả lập, lưu thành `vet.jsonl`:
+
+```json
+{"b":1,"loai":"nguoi","ra":"Đơn DH 10482 tới đâu rồi?"}
+{"b":2,"loai":"cong_cu","ten":"find_order","vao":{"code":"DH 10482"},"ra":[]}
+{"b":3,"loai":"cong_cu","ten":"find_order","vao":{"code":"10482"},"ra":[]}
+{"b":4,"loai":"cong_cu","ten":"find_order","vao":{"code":"dh10482"},"ra":[]}
+{"b":5,"loai":"cong_cu","ten":"find_order","vao":{"code":"DH 10482"},"ra":[]}
+{"b":6,"loai":"tra_loi","ra":"Đơn hàng của bạn không tồn tại."}
+```
+
+Ghi thêm một phiếu đầu vào: phiên bản chỉ dẫn, tên mô hình, danh sách công cụ, nhiệt độ.
+
+<Warning>
+
+Vết chạy chứa mọi thứ agent đọc được. Che tên, số điện thoại, địa chỉ và khóa **trước khi ghi xuống đĩa**, kể cả trong phần chữ tự do. Đặt hạn xóa.
+
+</Warning>
+
+<ExpectedOutput>
+
+Một file vết chạy có đủ bước từ câu hỏi đến câu trả lời, không còn dữ liệu cá nhân, kèm phiếu phiên bản.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OpenTelemetry: trace và span](https://opentelemetry.io/docs/concepts/signals/traces/)
+- [OWASP: AI Agent Security, phần ghi log và che dữ liệu](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html)

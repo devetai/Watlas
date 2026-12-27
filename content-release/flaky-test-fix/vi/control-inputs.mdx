@@ -1,0 +1,45 @@
+## Test phải tự quyết định bây giờ là mấy giờ
+
+Thay giờ thật bằng giờ giả. `node:test` có sẵn chức năng này; công cụ khác thường gọi là fake timers. Ngôn ngữ không hỗ trợ thì cho hàm nhận tham số `now`.
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createCoupon, isExpired } from "./coupon.js";
+
+test("phiếu hết hạn đúng ở mốc 100 ms", (t) => {
+  const start = Date.parse("2026-01-31T16:59:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: start });
+  createCoupon("TET", 100);
+  t.mock.timers.tick(99);
+  assert.equal(isExpired("TET"), false);
+  t.mock.timers.tick(1);
+  assert.equal(isExpired("TET"), true);
+});
+```
+
+Bản mới chặt hơn bản cũ: kiểm cả 99 ms lẫn 100 ms, và không phải chờ thật.
+
+Các nguồn bất định khác:
+
+- **Việc chạy nền:** đợi đúng điều kiện, có giới hạn. Ví dụ đợi thư được gửi: `await t.waitFor(() => assert.equal(sent.length, 1), { interval: 20, timeout: 2000 })`.
+- **Số ngẫu nhiên:** truyền seed cố định và in seed khi hỏng.
+- **Mạng:** thay dịch vụ ngoài bằng máy chủ giả chạy trong test.
+- **Thứ tự không cam kết:** sắp xếp trước khi so sánh, hoặc sửa truy vấn nếu người dùng cần thứ tự đó.
+
+## Lỗi thường gặp
+
+- **Tăng `sleep(100)` lên `sleep(500)`:** tỷ lệ hỏng giảm, test chậm đi, rồi đỏ lại khi CI tải nặng. Đợi điều kiện hoặc dùng giờ giả.
+- **Bật tự động chạy lại rồi để đó:** CI xanh nhưng lỗi thật cũng được cho qua. Chỉ dùng tạm, có người nhận và hạn gỡ.
+- **Báo đã sửa sau mười lần đạt:** với tỷ lệ 4%, bài chưa sửa vẫn có 66% cơ hội đạt đủ mười lần. Tính số lần chạy trước.
+
+<ExpectedOutput>
+
+Bản sửa không còn đọc giờ thật hay ngủ cố định, có assertion ở cả hai phía của mốc.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: giả lập Date và bộ hẹn giờ, t.waitFor trong node:test](https://nodejs.org/api/test.html)
+- [Martin Fowler: chờ bất đồng bộ và bọc đồng hồ hệ thống trong test](https://martinfowler.com/articles/nonDeterminism.html)

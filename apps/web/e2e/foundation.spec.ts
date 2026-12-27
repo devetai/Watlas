@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { library, titleOf } from "./library";
+
+const blogTitle = titleOf("technical-blog");
 
 test("static catalog and branch labels work without JavaScript", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
@@ -6,7 +9,7 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện workflow");
   await expect(page.locator(".entry")).toHaveCount(9);
-  await expect(page.getByRole("link", { name: "Xem toàn bộ 30 workflow" })).toHaveAttribute("href", "/vi/explore/");
+  await expect(page.getByRole("link", { name: `Xem toàn bộ ${library.length} workflow` })).toHaveAttribute("href", "/vi/explore/");
   await expect(page.locator(".entry[href='/vi/workflows/debug-reproduction/']")).toBeVisible();
   await page.locator(".entry[href='/vi/workflows/ai-assisted-development/']").click();
   await expect(page.locator("noscript p")).toBeVisible();
@@ -14,7 +17,8 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   await expect(page.getByText("Đơn giản → Triển khai")).toBeVisible();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
   await page.getByRole("link", { name: /Thư viện workflow/ }).click();
-  await page.getByRole("link", { name: /Technical Blog/ }).click();
+  await page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^Content Creation/ }).click();
+  await page.getByRole("link", { name: blogTitle }).click();
   await expect(page.getByText("Viết bản nháp", { exact: true })).toBeVisible();
   await page.close();
 });

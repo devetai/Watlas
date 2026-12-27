@@ -1,0 +1,51 @@
+## Trộn các nguồn về một múi giờ
+
+Log thường ghi UTC, tin nhắn ghi giờ địa phương. Đưa mọi mốc vào một tệp CSV và giữ độ lệch giờ gốc:
+
+```csv
+time,source,event
+2026-03-14T07:00:04Z,log-gateway,Lỗi TLS đầu tiên
+2026-03-14T14:31:00+07:00,phieu-ho-tro,Khách đầu tiên báo lỗi
+2026-03-14T14:33:00+07:00,chat-truc,Người trực nhận việc
+2026-03-14T14:38:00+07:00,chat-truc,Xác định do chứng chỉ hết hạn
+2026-03-14T07:46:10Z,log-trien-khai,Nạp chứng chỉ mới vào gateway
+2026-03-14T07:47:00Z,log-gateway,Phút đầu tiên không còn lỗi TLS
+```
+
+Lưu thành `events.csv`, rồi để Python 3.11 trở lên đổi giờ và sắp xếp:
+
+```python
+import csv
+from datetime import datetime, timedelta, timezone
+
+VN = timezone(timedelta(hours=7))
+rows = []
+for r in csv.DictReader(open("events.csv", encoding="utf-8")):
+    at = datetime.fromisoformat(r["time"]).astimezone(VN)
+    rows.append((at, r["source"], r["event"]))
+rows.sort()
+previous = rows[0][0]
+for at, source, event in rows:
+    gap = round((at - previous).total_seconds() / 60)
+    print(f"{at:%H:%M:%S} +{gap:>2}p [{source}] {event}")
+    previous = at
+```
+
+```text
+14:00:04 + 0p [log-gateway] Lỗi TLS đầu tiên
+14:31:00 +31p [phieu-ho-tro] Khách đầu tiên báo lỗi
+14:33:00 + 2p [chat-truc] Người trực nhận việc
+14:38:00 + 5p [chat-truc] Xác định do chứng chỉ hết hạn
+14:46:10 + 8p [log-trien-khai] Nạp chứng chỉ mới vào gateway
+14:47:00 + 1p [log-gateway] Phút đầu tiên không còn lỗi TLS
+```
+
+Thêm cả những việc xảy ra trước sự cố nếu có bằng chứng: ba thư nhắc còn 30, 14 và 7 ngày đã gửi tới một hòm thư chung, chưa thư nào được mở.
+
+Mốc chỉ có trong trí nhớ thì ghi nguồn “lời kể, chưa đối chiếu”.
+
+<ExpectedOutput>
+
+Dòng thời gian xếp đúng thứ tự, một múi giờ, mốc nào cũng có nguồn hoặc dấu chưa đối chiếu.
+
+</ExpectedOutput>

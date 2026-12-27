@@ -1,0 +1,49 @@
+## Đếm bản ghi, đừng chỉ nhìn phản hồi
+
+Chạy trên cơ sở dữ liệu thử, bảng `orders` trống. Với nhánh khóa yêu cầu:
+
+```js
+const key = randomUUID();
+const buy = { sku: 'SACH-01', qty: 1 };
+const send = (body) => createOrder(pool, 'KH-7', key, body);
+const all = await Promise.all(Array.from({ length: 20 }, () => send(buy)));
+const { rows: [{ n }] } = await pool.query(
+  'select count(*)::int as n from orders');
+assert.equal(n, 1);
+assert.equal(new Set(all.map((r) => r.body.orderId)).size, 1);
+assert.equal((await send({ ...buy, qty: 2 })).status, 422);
+
+const key2 = randomUUID();
+const crash = async () => { throw new Error('giả lỗi'); };
+await assert.rejects(createOrder(pool, 'KH-7', key2, buy, crash));
+assert.equal((await createOrder(pool, 'KH-7', key2, buy)).status, 201);
+
+const other = await createOrder(pool, 'KH-8', key, buy);
+assert.notEqual(other.body.orderId, all[0].body.orderId);
+const { rows: [{ total }] } = await pool.query(
+  'select count(*)::int as total from orders');
+assert.equal(total, 3); // key, key2 và đơn của KH-8
+```
+
+Tiêu chí đạt cho mọi nhánh:
+
+- 20 yêu cầu đồng thời để lại một bản ghi, một mã; nhánh gọi ngoài đếm cả số lần cổng thực thi.
+- Cùng khóa khác nội dung nhận 422 (khóa yêu cầu) hoặc 409 (hai nhánh kia), không thêm bản ghi.
+- Lỗi giữa chừng rồi gửi lại: thành công, một bản ghi; `pending` được đối soát.
+- Khách khác dùng cùng khóa không nhận được kết quả của khách đầu.
+
+Thử cả bài test, ở máy thử:
+
+- **Khóa yêu cầu:** bỏ khóa chính, test phải đỏ.
+- **Khóa nghiệp vụ:** bỏ chỉ mục thì `on conflict (cart_id)` lỗi 42P10 ngay, chưa chứng minh gì. Hãy chạy thêm đoạn mã đọc rồi ghi ở bước đầu và xác nhận có hơn một đơn.
+
+## Lỗi thường gặp
+
+- **Kiểm tra rồi ghi, thiếu ràng buộc:** chạy tay luôn đúng, tải cao thì trùng. Để cơ sở dữ liệu từ chối.
+- **Sinh khóa mới trong hàm gửi lại:** log đầy khóa khác nhau cho cùng nội dung. Tạo khóa bên ngoài.
+
+<ExpectedOutput>
+
+Kết quả cả bốn tiêu chí và một lần test đỏ có chủ ý.
+
+</ExpectedOutput>

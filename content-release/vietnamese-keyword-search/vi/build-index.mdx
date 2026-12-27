@@ -1,0 +1,79 @@
+## Dựng chỉ mục trong một file SQLite
+
+FTS5 là phần tìm kiếm toàn văn của SQLite, có sẵn trong hầu hết bản Python. Kiểm tra máy bạn:
+
+```bash
+python3 -c "import sqlite3 as s; s.connect(':memory:').execute(
+'CREATE VIRTUAL TABLE t USING fts5(x)'); print('có FTS5')"
+```
+
+Lưu `tim.py` cạnh hai file CSV:
+
+```python
+import csv, re, sqlite3, sys, unicodedata
+
+BO_DAU = "--bo-dau" in sys.argv
+DONG_NGHIA = {"laptop": "máy tính xách tay", "hư": "hỏng", "bệnh": "ốm"}
+if "--dn" not in sys.argv:
+    DONG_NGHIA = {}
+
+def chuan(s):
+    if not BO_DAU:
+        return s
+    s = unicodedata.normalize("NFD", s.lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return s.replace("đ", "d")
+
+DONG_NGHIA = {chuan(k): v for k, v in DONG_NGHIA.items()}
+
+def doc(ten):
+    with open(ten, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+db = sqlite3.connect("tai-lieu.db")
+db.execute("DROP TABLE IF EXISTS doan")
+db.execute("""CREATE VIRTUAL TABLE doan USING fts5(
+  ma UNINDEXED, goc UNINDEXED, tim,
+  tokenize = 'unicode61 remove_diacritics 2')""")
+db.executemany("INSERT INTO doan VALUES (?, ?, ?)",
+  [(d["ma"], d["noi_dung"], chuan(d["noi_dung"])) for d in doc("doan.csv")])
+db.commit()
+
+def tim(cau, k=3):
+    cau = unicodedata.normalize("NFC", cau.lower())
+    tu = re.findall(r"\w+", cau)
+    tu += [DONG_NGHIA[chuan(t)] for t in tu if chuan(t) in DONG_NGHIA]
+    tu = chuan(" ".join(tu)).split()
+    if not tu:  # câu chỉ có ký hiệu, ví dụ "???"
+        return []
+    lenh = " OR ".join(f'"{t}"' for t in tu)
+    return [r[0] for r in db.execute("SELECT ma FROM doan WHERE doan "
+        "MATCH ? ORDER BY bm25(doan) LIMIT ?", (lenh, k))]
+
+for nhom in ("do", "giu"):
+    ca = [t for t in doc("truy-van.csv") if t["nhom"] == nhom and t["dung"]]
+    truot = [(t["cau"], tim(t["cau"])) for t in ca
+             if t["dung"] not in tim(t["cau"])]
+    print(f"{nhom}: {len(ca) - len(truot)}/{len(ca)} trúng top 3")
+    for cau, ra in truot:
+        print("  trượt:", cau, "->", ra)
+```
+
+Cột `goc` giữ nguyên văn để hiển thị, cột `tim` chứa văn bản để khớp. Hai cờ `--bo-dau` và `--dn` (đồng nghĩa) đang tắt, để lượt đầu là mốc so sánh trung thực. Các từ được nối bằng `OR` rồi xếp hạng bằng `bm25`, nên câu dài không trượt chỉ vì thừa một từ.
+
+<Warning>
+
+Mỗi lần chạy, script xóa và tạo lại bảng `doan` trong `tai-lieu.db`. Dùng thư mục mới, đừng trỏ tên file này vào cơ sở dữ liệu đang có.
+
+</Warning>
+
+<ExpectedOutput>
+
+Chạy `python3 tim.py` tạo ra `tai-lieu.db` và in hai dòng tỷ lệ cho nhóm `do` và `giu`.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [SQLite: FTS5, tokenizer unicode61 và bm25](https://www.sqlite.org/fts5.html)
+- [Python: mô-đun sqlite3](https://docs.python.org/3/library/sqlite3.html)

@@ -1,0 +1,27 @@
+## Để trình duyệt khỏi hỏi lại
+
+Áp dụng cho tệp có mã băm:
+
+```http
+Cache-Control: public, max-age=31536000, immutable
+```
+
+`max-age` tính bằng giây, ở đây là 365 ngày. `immutable` báo rằng trong thời hạn đó không cần hỏi lại, kể cả khi người dùng bấm tải lại; nơi nào không hiểu chỉ thị này thì vẫn theo `max-age`.
+
+Kiểm tra mã băm có thật trước khi bật. Với trang thử, sửa mã rồi build lại sinh ra `app.b71e0.js`, còn `index.html` trỏ sang tên mới. Hai tệp cùng tên mà khác nội dung là dấu hiệu phải dừng.
+
+Giữ tệp của bản trước ít nhất vài ngày sau phát hành. Người đang mở trang cũ vẫn có thể gọi tới tệp cũ; xóa ngay thì họ nhận 404 và trang vỡ giữa chừng. Phản hồi 404 cho các URL này nên có `no-store`, tránh lưu nhầm lỗi tạm thời.
+
+<Warning>
+
+Thời hạn một năm không thu hồi được từ máy chủ: trình duyệt không hỏi thì bạn không có dịp trả lời khác. Đừng mở rộng mẫu khớp sang tệp tên cố định.
+
+</Warning>
+
+<ExpectedOutput>
+Mẫu khớp chỉ bắt tên có mã băm; build hai lần với nội dung khác nhau cho hai tên khác nhau; bản cũ còn tải được.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 8246: chỉ thị immutable](https://www.rfc-editor.org/rfc/rfc8246.html)

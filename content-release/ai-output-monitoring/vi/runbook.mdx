@@ -2,6 +2,18 @@
 
 Lưu chỉ số, quy tắc cảnh báo, người xử lý, đường chuyển cấp, quyền truy cập, thời hạn lưu và cách kiểm tra lại sau khi đổi phiên bản. Ghi công cụ chưa được cấp phép hoặc kiểm thử chưa đạt là điều kiện chặn.
 
+Một mục runbook dùng được ngay có dạng:
+
+```text
+Cảnh báo: sai schema trên 10% ở 2 cửa sổ liên tiếp
+Người nhận: trực nền tảng; sau 30 phút chuyển chủ sản phẩm
+Xem trước: phiên bản prompt, mô hình, parser đổi trong 24 giờ
+Hành động: quay về cấu hình đã kiểm chứng gần nhất
+Nếu không có thay đổi: chuyển đầu ra lỗi sang xử lý thủ công
+Đóng khi: 2 cửa sổ đủ mẫu dưới 10%, fixture từ 27/30
+          và không còn ca hỏng lặp lại
+```
+
 Định kỳ xem lại cảnh báo sai nhưng không hạ ngưỡng chỉ để bớt thông báo. Khi thay rubric, định nghĩa chỉ số hoặc nhóm tác vụ, tạo baseline mới có phiên bản.
 
 <ExpectedOutput>

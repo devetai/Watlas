@@ -1,0 +1,22 @@
+## Tìm mọi nơi đang tự gọi lại
+
+Chọn đúng một lời gọi AI, ví dụ nút “Tóm tắt” trong màn hình ghi chú. Trả lời ba câu:
+
+- **Người dùng chờ được bao lâu?** Ví dụ xuyên suốt đặt tổng thời hạn 20 giây, mỗi lần gọi tối đa 8 giây. Chọn số của bạn từ thời gian phản hồi trong log.
+- **Tầng nào đang thử lại?** Xem cấu hình SDK, gateway, hàng đợi và mã giao diện. SDK gọi tối đa 3 lần, ứng dụng bọc thêm 3 lần thì một cú bấm thành tối đa 9 lần gọi.
+- **Lời gọi có gây tác động không?** Sinh văn bản thì gọi lại chỉ tốn tiền; gửi email hay tạo đơn thì có thể bị lặp.
+
+Chỉ giữ một tầng, ở đây là mã ứng dụng, và tắt thử lại của SDK.
+
+```text
+Lời gọi: POST tóm tắt ghi chú
+Tổng thời hạn: 20 giây | mỗi lần: 8 giây | tối đa: 3 lần
+Tầng thử lại: chỉ callAI (SDK: tắt, hàng đợi: không có)
+Tác động ngoài sinh chữ: không
+```
+
+<ExpectedOutput>
+
+Phiếu bốn dòng như trên, trong đó chỉ một tầng được phép thử lại.
+
+</ExpectedOutput>

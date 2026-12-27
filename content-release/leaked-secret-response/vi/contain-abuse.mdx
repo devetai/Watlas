@@ -1,0 +1,23 @@
+## Cắt đường vào, giữ dấu vết
+
+1. **Thu hồi khóa ngay**, báo kênh vận hành rằng dịch vụ ảnh sẽ lỗi cho tới khi có khóa mới.
+2. **Cắt những gì sinh ra từ khóa:** phiên đăng nhập, khóa con, tài khoản, liên kết chia sẻ, webhook. Tắt một khóa không luôn làm các thứ này mất hiệu lực.
+3. **Lưu nhật ký** của cả thời gian lộ ra nơi chỉ ít người đọc được.
+4. **Báo người phụ trách bảo mật.** Nếu có thể đã chạm dữ liệu cá nhân, họ và bộ phận pháp lý quyết định việc thông báo; bạn chỉ cung cấp dữ kiện.
+5. Cấp khóa mới với quyền hẹp hơn để khôi phục dịch vụ.
+
+Giả sử địa chỉ lạ đã tải 40 tệp, chỉ viết đúng mức biết được:
+
+```text
+Biết: 198.51.100.77 gọi LIST 1 lần, GET 40 lần, 03/03 23:52-23:58
+Chưa biết: người thực hiện; có tệp nào chứa dữ liệu khách không
+Việc kế: Hà đối chiếu 40 tên tệp, trước 14:00
+```
+
+Không truy cập ngược vào địa chỉ lạ và không xóa tệp họ để lại; chuyển cả hai cho người phụ trách bảo mật.
+
+<ExpectedOutput>
+
+Giờ cắt khóa, những thứ phát sinh đã vô hiệu hóa, bản lưu nhật ký và người bảo mật đã nhận việc.
+
+</ExpectedOutput>

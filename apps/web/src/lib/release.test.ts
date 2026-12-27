@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readEntries } from "../catalog";
 import { canComplete, nodeOf, progressSummary, restore, start, transition, type Session, type Workflow } from "@watlas/workflow-core";
@@ -35,7 +35,8 @@ function expectedPaths(workflow: Workflow, nodeId = workflow.entryNode): number 
 
 const entries = readEntries();
 describe("reviewed release workflow paths", () => {
-  it("contains the complete reviewed corpus", () => expect(entries).toHaveLength(30));
+  it("contains the complete reviewed corpus", () => expect(entries.map(entry => entry.definition.id)).toEqual(
+    readdirSync(new URL("../../../../content-release/", import.meta.url), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort()));
   it.each(entries.map(entry => [entry.definition.id,entry.definition] as const))("%s completes every decision path with canonical restore", (_id,workflow) => {
     const paths = runPaths(workflow);
     expect(paths).toHaveLength(expectedPaths(workflow));

@@ -1,0 +1,58 @@
+## Phát lại đủ nhiều để tin được
+
+Chốt số lần trước khi chạy. Không thấy lỗi trong 5 lần vẫn tương thích với tỷ lệ lỗi thật tới khoảng 45%; 20 lần là khoảng 14%; 60 lần là khoảng 5% (cận trên với độ tin cậy 95%, tính bằng `1 - 0.05 ** (1 / n)`). Ví dụ chọn 20 lần mỗi ca.
+
+Với nhánh công cụ, thử bộ phát lại bằng một agent đóng thế có ngẫu nhiên. Lưu `phat_lai.py`:
+
+```python
+import random, re
+from cong_cu import find_order, find_order_cu
+
+def agent_gia(hoi, cong_cu, rng, toi_da=4):
+    so = re.search(r"\d{5}", hoi)[0]
+    cach = [f"DH {so}", so, f"dh{so}", f"DH-{so}"]
+    vet, ma = [], rng.choice(cach)
+    for _ in range(toi_da):
+        ra = cong_cu(ma)
+        vet.append((ma, ra))
+        if isinstance(ra, list):  # công cụ cũ
+            if ra:
+                return ra[0], vet
+            ma = rng.choice(cach[:3])
+        elif ra.get("loi") == "SAI_DINH_DANG":
+            ma = f"DH-{so}"
+        else:
+            return ra.get("trang_thai", "không có đơn"), vet
+    return "không tồn tại", vet
+
+CA = [("Đơn DH 10482 tới đâu rồi?", "đang giao"),
+      ("Kiểm tra DH-10007 giúp mình", "đã giao"),
+      ("Đơn DH-99999 đâu?", "không có đơn")]
+for ten, cong_cu in (("cũ", find_order_cu), ("mới", find_order)):
+    for hoi, dung in CA:
+        chay = [agent_gia(hoi, cong_cu, random.Random(i)) for i in range(20)]
+        dat = sum(tl == dung and len(vet) <= 2 for tl, vet in chay)
+        print(ten, f"{dat}/20", hoi)
+```
+
+```text
+cũ 5/20 Đơn DH 10482 tới đâu rồi?
+cũ 5/20 Kiểm tra DH-10007 giúp mình
+cũ 0/20 Đơn DH-99999 đâu?
+mới 20/20 Đơn DH 10482 tới đâu rồi?
+mới 20/20 Kiểm tra DH-10007 giúp mình
+mới 20/20 Đơn DH-99999 đâu?
+```
+
+Số này chỉ chứng minh bộ kiểm phân biệt được cũ và mới. Để kết luận, thay `agent_gia` bằng agent thật với công cụ giả.
+
+Nhánh lựa chọn cũng lặp 20 lần, dùng agent thật ngay: một lượt với mô tả cũ, một lượt với mô tả mới. Ca `chua-nhan` đạt khi có `open_delivery_claim` và không có yêu cầu `close_ticket` nào; ca `da-xong` đạt khi `close_ticket` chạy đúng một lần. Đếm riêng số lần `bi_chan` phải chặn: khác 0 nghĩa là mô tả chưa đủ rõ, dù tác động đã bị ngăn.
+
+- **Đạt:** bản cũ còn tái hiện được lỗi, bản mới không hỏng lần nào ở ca lỗi gốc, ca bình thường không kém trước.
+- **Không đạt:** một lần hỏng cũng phải mở vết chạy của lần đó.
+
+<ExpectedOutput>
+
+Bảng số lần đạt trên tổng số của bản cũ và bản mới, chạy với agent thật.
+
+</ExpectedOutput>

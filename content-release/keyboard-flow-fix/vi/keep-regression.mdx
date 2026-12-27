@@ -1,0 +1,21 @@
+## Lưu bảng kiểm cùng thay đổi
+
+Dán bảng trước và sau vào PR. Người review có thể tự chạy lại, chỉ cần biết phím nào phải dẫn tới đâu:
+
+```text
+Luồng: xóa dự án. Trình duyệt đã thử: ghi tên và phiên bản
+2.1.1  Nút xóa          div        -> button           đạt
+2.4.3  Hộp xác nhận     focus nền  -> dialog gốc       đạt
+2.4.7  Viền focus       bị tắt     -> focus-visible    đạt
+Còn lại: menu tài khoản chưa kiểm, tạo ticket riêng
+```
+
+Nếu dự án có test trình duyệt tự động, thêm một ca dùng đúng các phím trên và kiểm ba điểm: focus vào “Hủy” khi mở, về nút mở sau Esc, tới tiêu đề sau khi xóa. Công cụ quét tự động không thay được ca này.
+
+Nút giả thường đến từ một thành phần dùng chung; thay ở đó có ích cho mọi màn hình. Chặn `outline: none` bằng quy tắc lint.
+
+<ExpectedOutput>
+
+PR có bảng trước/sau, danh sách phần chưa kiểm và một ca test hoặc lịch thử lại cho luồng này.
+
+</ExpectedOutput>

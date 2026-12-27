@@ -1,0 +1,22 @@
+## Để số liệu của khoảng quan sát quyết định
+
+Không nới ngưỡng đã chốt. Chạy lại lệnh đếm cho 10:29–10:43, đủ 15 phút:
+
+- Tỷ lệ 5xx của `/checkout` là 0,2% ở mọi phút, dưới ngưỡng 0,5%.
+- Số yêu cầu giữ quanh 500 mỗi phút.
+- Đi hết một luồng thật bằng tài khoản thử: tạo đơn, thanh toán, thấy đơn trong lịch sử.
+- Hàng đợi và cảnh báo liên quan không tăng trở lại.
+
+**Đạt vì ổn định:** đủ cả bốn mục. Phần tắt có chủ đích, như ví X, thì xét các cách thanh toán còn lại và ghi “ổn định, có hạn chế: chưa dùng được ví X”.
+
+**Đạt vì đã khóa an toàn (nhánh dừng ghi):** chưa gọi là ổn định. Đạt khi hai lần đếm bản ghi cách nhau 15 phút giống hệt, chức năng khác giữ mức lỗi thường, và Hà đã xác nhận bằng chữ hướng xử lý cùng giờ hẹn. Đếm riêng mã 503 của trang bảo trì.
+
+**Đạt vì đã bàn giao:** chưa ổn nhưng có người mới giữ vai điều phối. Người nhận nhắc lại ảnh hưởng, việc kế tiếp và viết “Tôi nhận điều phối từ 10:50”. Chưa có câu trả lời thì bạn vẫn giữ sự cố.
+
+**Chưa đạt:** một phút vượt ngưỡng thì tính lại khoảng quan sát từ đầu; vượt hai lần thì quay về câu hỏi hoàn tác và gọi thêm người. Ở nhánh dừng ghi, số bản ghi còn tăng thì tìm tiếp luồng đang ghi, đừng hoàn tác.
+
+<ExpectedOutput>
+
+Một dòng kết luận, chẳng hạn “10:44 ổn định: 15/15 phút đạt, đơn thử thành công”, hoặc lời xác nhận của người nhận bàn giao.
+
+</ExpectedOutput>

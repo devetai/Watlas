@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { CatalogData } from "@watlas/search";
 
 // A loadable JSON file whose entries are unusable: exercises the failure after
 // download, which must neither show partial hits nor stay cached.
@@ -9,9 +8,9 @@ async function malformCatalog(page: Page) {
     seen.requests++;
     if (!seen.malformed) return route.continue();
     const response = await route.fetch();
-    const catalog = await response.json() as CatalogData;
-    const [first, ...rest] = catalog.workflows;
-    return route.fulfill({ response, json: { ...catalog, workflows: [{ ...first, title: undefined }, ...rest] } });
+    const catalog = await response.json();
+    catalog.workflows.title[0] = null;
+    return route.fulfill({ response, json: catalog });
   });
   return seen;
 }

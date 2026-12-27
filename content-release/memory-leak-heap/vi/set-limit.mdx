@@ -1,0 +1,14 @@
+## Cho cache một mức trần, đừng đi săn lỗi
+
+Không có rò rỉ để sửa. Việc còn lại là làm cho mức dùng đó vừa với máy chạy.
+
+Lấy ba số: mức đi ngang của heap (15,3 MB ở biến thể có cache), đỉnh trong lúc tải, và giới hạn bộ nhớ của container. Chọn một trong hai hướng:
+
+- **Giảm cache:** cache 2.500 mục đang tốn khoảng 10 MB so với heap 5,3 MB lúc không giữ gì, tức gần 4 KB mỗi mục. Mục của bạn nặng 200 KB thì cùng số lượng đó cần gần 500 MB. Đặt trần theo dung lượng khi kích thước mục chênh nhau nhiều.
+- **Nâng giới hạn:** `--max-old-space-size` tính bằng MB và chỉ áp dụng cho vùng old space của V8. Chừa phần cho Buffer và module gốc, đừng đặt bằng giới hạn container.
+
+Ví dụ với số giả định: container 256 MB, đỉnh rss khi tải là 110 MB với cache 2.500 mục. Muốn chừa 80 MB dự phòng thì cache được thêm tối đa 256 − 110 − 80 = 66 MB, khoảng 16.000 mục ở mức 4 KB mỗi mục. Trần mới tối đa khoảng 18.000 mục; chỉ nâng khi tỷ lệ trúng tăng theo, không thì giữ 2.500. Tỷ lệ trúng thấp thì giảm mục là cách rẻ nhất.
+
+<ExpectedOutput>
+Mức trần mới cho cache hoặc tiến trình, phép tính dẫn tới con số đó và phần dư còn lại của container.
+</ExpectedOutput>

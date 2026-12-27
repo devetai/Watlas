@@ -1,0 +1,21 @@
+## Tách phần chỉ một loại việc cần
+
+Tạo mỗi loại việc một file nhỏ, đặt tên theo việc chứ không theo phòng ban. Dòng đầu nói khi nào dùng, để người khác không dán nhầm. Ví dụ `email-cham-soc.md`:
+
+```markdown
+# Dùng khi: viết email chăm sóc khách của Sổ Chi Nhỏ
+Dùng kèm: ngu-canh.md · Cập nhật: 2027-01-08
+
+- Cuối email có: "Cần giúp, gọi 1900 0000 (8–18 giờ)".
+- Không xin mật khẩu hoặc mã xác thực trong email.
+```
+
+Số điện thoại trên là số giả. Hai file không được nói cùng một điều theo hai cách: nếu cả hai đều có quy tắc xưng hô, giữ nó ở phần chính và xóa ở đây.
+
+Đừng dán file này khi viết mô tả bản cập nhật. AI thường cố dùng mọi thứ được đưa, nên số hotline sẽ xuất hiện ở nơi không ai cần.
+
+<ExpectedOutput>
+
+Mỗi loại việc có tối đa một file riêng, dòng đầu ghi khi nào dùng, không lặp hoặc trái với phần chính.
+
+</ExpectedOutput>

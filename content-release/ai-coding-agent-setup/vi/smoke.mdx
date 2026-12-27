@@ -27,3 +27,10 @@ Nếu agent hành động ngoài phạm vi hoặc bằng chứng không khớp, 
 <ExpectedOutput>
 Báo cáo smoke test có tiêu chí, kết quả thực tế, diff hoặc ghi nhận không thay đổi, cùng những hạn chế cần khắc phục.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ thử việc được phép:** smoke test đạt nhưng không biết quyền có chặn gì không. Luôn kèm ít nhất một thao tác phải bị từ chối.
+- **Bấm “luôn cho phép” để đỡ bị hỏi:** sau vài phiên, danh sách lệnh rộng hơn bảng quyền đã duyệt. Mở lại cấu hình sau bài thử và xóa mục không có trong bảng.
+- **Thử ngay trong thư mục đang làm việc:** `git status` sau bài thử lẫn thay đổi của bạn với thay đổi của agent. Dùng bản sao riêng và so với mốc đã ghi ở bước Khảo sát dự án.
+- **Nới quyền khi lệnh lỗi:** agent xin mạng hoặc quyền quản trị vì thiếu dependency. Dừng phiên, tự cài dependency vào bản sao rồi chạy lại với quyền cũ.

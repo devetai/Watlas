@@ -8,16 +8,48 @@ Ví dụ hợp đồng đầu vào giả lập:
 {
   "run_id": "week-2026-51",
   "items": [
-    {"id": "r01", "text": "Nút Xuất không phản hồi"},
-    {"id": "r02", "text": "Cần thêm bộ lọc ngày"}
+    {"id": "r01", "text": "Nút Xuất không phản hồi",
+     "link": "/feedback/r01"},
+    {"id": "r02", "text": "Cần thêm bộ lọc ngày",
+     "link": "/feedback/r02"}
   ]
 }
 ```
 
-Đặt khóa chống trùng theo nguồn và kỳ tổng hợp. Quy định mỗi đầu vào chỉ thuộc một lần xử lý thành công; nếu thử lại, kiểm tra khóa trước khi sinh bản nháp thứ hai. Đặt timeout hữu hạn, tối đa hai lần thử lại cho lỗi tạm thời. Dữ liệu sai kiểu hoặc thiếu trường bắt buộc được giữ riêng để người phụ trách xử lý.
+Trường `link` không cần đưa vào prompt. Mô hình chỉ trả ID, còn mã của bạn ghép liên kết theo ID nên không có đường dẫn bịa.
+
+Đặt khóa chống trùng theo nguồn và kỳ tổng hợp. Đừng kiểm tra khóa rồi mới ghi: hai lần chạy cùng lúc có thể đều thấy khóa chưa tồn tại. Hãy giành khóa bằng một thao tác nguyên tử trước khi xử lý, ví dụ với SQLite hoặc PostgreSQL:
+
+```sql
+CREATE TABLE runs (
+  run_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL,
+  started_at TEXT NOT NULL
+);
+
+INSERT INTO runs (run_id, state, started_at)
+VALUES ('week-2026-51', 'processing', CURRENT_TIMESTAMP)
+ON CONFLICT (run_id) DO NOTHING;
+```
+
+Lần chạy nào chèn được 1 dòng thì xử lý tiếp; lần nhận 0 dòng phải dừng. Commit ngay sau khi giành khóa, trước khi gọi AI. Khi xong, đổi `state` thành `done`; khi hết lần thử lại, đổi thành `failed`. Mở lại một lần chạy hỏng cũng phải nguyên tử, và chỉ tiếp tục nếu lệnh cập nhật đúng 1 dòng:
+
+```sql
+UPDATE runs
+SET state = 'processing', started_at = CURRENT_TIMESTAMP
+WHERE run_id = 'week-2026-51' AND state = 'failed';
+```
+
+Cột `started_at` giúp nhận ra dòng treo ở `processing`. Người phụ trách xác nhận tiến trình cũ đã dừng rồi mới đổi dòng đó sang `failed`.
+
+Đặt timeout hữu hạn, tối đa hai lần thử lại cho lỗi tạm thời ở bước đọc và bước AI. Dữ liệu sai kiểu hoặc thiếu trường bắt buộc được giữ riêng để người phụ trách xử lý.
 
 <ExpectedOutput>
 
 Bản đồ trigger, từng bước, dữ liệu đầu ra từng bước, khóa chống trùng, timeout và đường đi khi lỗi.
 
 </ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: INSERT và mệnh đề ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html)

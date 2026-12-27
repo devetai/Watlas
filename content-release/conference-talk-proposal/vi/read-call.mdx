@@ -1,0 +1,31 @@
+## Biến trang mời gửi bài thành danh sách ràng buộc
+
+Sau khoảng 75 phút làm việc, bạn có một hồ sơ đủ các ô, chỉ còn chờ phép công bố số liệu nếu cần. Trước hết, đọc kỹ trang mời gửi bài (call for proposals, CFP): nó quyết định bài dài bao nhiêu và nói với ai.
+
+Chép ra các mục sau, kèm đúng con số trên trang:
+
+- hạn nộp và múi giờ, hình thức nộp, có cho sửa sau khi nộp không;
+- các loại bài và thời lượng, thời lượng đó đã gồm hỏi đáp chưa;
+- người nghe: vai trò, trình độ, chủ đề ban tổ chức đang cần;
+- giới hạn ký tự từng ô, và ô nào sẽ được công khai;
+- có chấm ẩn danh không, có yêu cầu bản ghi các buổi nói trước không.
+
+Ví dụ dùng suốt workflow là một hội thảo giả lập:
+
+```text
+Hạn nộp:    20/03, 23:59 giờ Việt Nam; sửa được tới hạn
+Thời lượng: 25 phút, đã gồm hỏi đáp; hoặc bài ngắn 5 phút
+Người nghe: lập trình viên web, 1-5 năm kinh nghiệm
+Tóm tắt:    tối đa 600 ký tự, công khai
+Ghi chú:    chỉ ban tổ chức đọc, không giới hạn
+Chấm bài:   ẩn danh vòng đầu
+Chưa rõ:    có cáp HDMI và micro cài áo không?
+```
+
+Dòng "ẩn danh" kéo theo một việc: tên bạn và tên công ty không được nằm trong tóm tắt hay ghi chú, chỉ nằm ở ô tiểu sử.
+
+<ExpectedOutput>
+
+Một phiếu ràng buộc bảy dòng như trên, mục chưa rõ ghi thành câu hỏi để gửi ban tổ chức ngay hôm nay.
+
+</ExpectedOutput>

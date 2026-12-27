@@ -1,0 +1,22 @@
+## Khách nhìn thấy gì trong lúc chờ
+
+Viết trước câu cho từng trạng thái:
+
+```csv
+trạng thái,câu hiển thị
+trong giờ,Đã chuyển nhóm thanh toán. Hôm nay thường trả lời trong [X] phút.
+quá thời gian,Vẫn chưa có người nhận. Bạn chờ tiếp hay để lại email?
+ngoài giờ,Nhóm làm việc 8:00-17:00. Yêu cầu P-88 đã lưu. Bạn sẽ có trả lời qua email.
+ngoài giờ và an toàn,Hãy ngừng dùng sản phẩm. Gọi đường dây trực [số].
+nhân viên vào,Lan đã xem nội dung và đang trả lời bạn.
+```
+
+Giá trị `[X]` lấy từ số liệu thật của nhóm. Không có số liệu thì nói khung giờ làm việc, đừng bịa số phút. Báo trừ tiền lúc 22 giờ: khách nhận mã P-88 và biết nơi nhận trả lời.
+
+Đặt giới hạn cho hàng chờ, chẳng hạn 10 phút không ai nhận thì báo trưởng ca. Khách nhắn thêm trong lúc chờ thì nội dung vào cùng phiếu.
+
+<ExpectedOutput>
+
+Câu hiển thị cho năm trạng thái, có người chịu trách nhiệm khi hàng chờ quá hạn.
+
+</ExpectedOutput>

@@ -1,0 +1,51 @@
+## Phát thật, tắt tiếng, xem từ đầu đến cuối
+
+Tạo `xem.html` cạnh video và phụ đề, thay `v.mp4` bằng tên tệp của bạn:
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<video controls width="640" src="v.mp4">
+  <track kind="captions" srclang="vi" label="Tiếng Việt"
+    src="phu-de.vtt" default>
+</video>
+<script>
+  const t = document.querySelector("track");
+  t.onload = () => console.log("đã tải", t.track.cues.length, "cue");
+  t.onerror = () => console.log("lỗi tải phụ đề");
+</script>
+```
+
+Mở thẳng tệp bằng `file://` thì Chromium chặn phụ đề, nên cần máy chủ cục bộ có hỗ trợ tua:
+
+```bash
+npx serve -l tcp://127.0.0.1:8124 .
+```
+
+Ghi rõ 127.0.0.1 để máy khác cùng mạng không mở được video chưa đăng. Xem xong thì bấm Ctrl+C.
+
+Vào `http://localhost:8124/xem.html`, mở Console. Sáu cue mẫu cho dòng "đã tải 6 cue"; tệp SRT chỉ đổi đuôi cho "lỗi tải phụ đề".
+
+Tắt tiếng, xem một mạch, ghi mốc của mọi chỗ vấp. **Đạt** khi đủ các ý:
+
+- kể lại được các bước và biết lúc nào có chuông báo lỗi mà không cần nghe;
+- không cue nào che lệnh, thông báo hay nút đang được nói tới;
+- không phải tua lại vì chữ biến mất quá nhanh.
+
+Sau đó bật tiếng nghe lại ba đoạn ở đầu, giữa, cuối để bắt câu bị thiếu hoặc sai nghĩa. Còn chỗ vấp thì sửa cue đó, tải lại trang, xem lại từ trước đó mười giây.
+
+<ExpectedOutput>
+
+Số cue đã tải, danh sách chỗ vấp đã sửa và kết luận đạt sau một lượt xem trọn vẹn.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Đổi đuôi `.srt` thành `.vtt`.** Trình phát im lặng, không có chữ, chỉ sự kiện lỗi của thẻ `track` cho biết. Chuyển bằng công cụ và đọc Console.
+- **Lược lời cho gọn.** Tiếng còn nói mà chữ đã hết ý; người chỉ đọc phụ đề mất hẳn một bước. Tách thành nhiều cue thay vì cắt ý.
+- **Chỉ đọc tệp chữ, không phát cùng video.** Chính tả đúng hết nhưng chữ che dòng lệnh hoặc lệch nửa câu.
+
+## Tham khảo
+
+- [WCAG 2.2: phụ đề phải có hiệu ứng âm thanh quan trọng và không che thông tin](https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html)

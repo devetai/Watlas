@@ -1,0 +1,41 @@
+## Không cho mã nguồn lấy hóa đơn mà thiếu chủ sở hữu
+
+Trong API mẫu, hàm xem có dòng so `owner`, còn ba hàm kia viết sau nên quên. Thêm ba dòng `if` sẽ hết lỗi hôm nay và hở lại ở endpoint thứ năm. Gom việc tìm và kiểm quyền vào một chỗ:
+
+```js
+function findOwned(id, user) {
+  const invoice = invoices.get(id);
+  return invoice?.owner === user ? invoice : undefined;
+}
+
+// mọi thao tác đọc, xuất, sửa, xóa đều bắt đầu như nhau
+const invoice = findOwned(id, user);
+if (!invoice) return send(404, { error: "not found" });
+```
+
+Với cơ sở dữ liệu, đặt chủ sở hữu ngay trong điều kiện của cả lệnh ghi, rồi coi 0 dòng bị ảnh hưởng là không tìm thấy:
+
+```sql
+UPDATE invoices SET note = $1
+WHERE id = $2 AND owner_id = $3;
+```
+
+`$3` lấy từ phiên đăng nhập đã xác thực, không lấy từ body, query hay header do người gọi tự điền. Quyền được chia sẻ hoặc theo công ty thì mở rộng điều kiện này, đừng viết ngoại lệ ở từng endpoint.
+
+Rà lỗi cùng mẫu bằng cách tìm những chỗ lấy đối tượng chỉ theo ID:
+
+```bash
+grep -rnE 'invoices\.get\(|findById\(|WHERE id = ' src/
+```
+
+Lệnh chỉ gợi ý chỗ cần đọc, không chứng minh đã hết lỗi. Trên bản mẫu đã sửa, ba ô hở của B thành 404.
+
+<ExpectedOutput>
+
+Một điểm kiểm quyền dùng chung, danh sách nơi đã rà và ba ô từng hở nay bị từ chối.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OWASP API1:2023: kiểm quyền trên đối tượng ở mọi hàm dùng ID từ người gọi](https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/)

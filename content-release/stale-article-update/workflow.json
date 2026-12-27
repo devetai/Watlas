@@ -1,0 +1,232 @@
+{
+  "id": "stale-article-update",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xử lý một bài kỹ thuật cũ đã lỗi thời",
+  "summary": "Chạy lại một bài kỹ thuật cũ trên phiên bản hiện hành, rồi chọn cập nhật tại chỗ, gắn cảnh báo phạm vi hoặc chuyển hướng, và kiểm URL cũ như một người đọc thật.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "cập nhật bài cũ",
+    "bài viết lỗi thời",
+    "stale content",
+    "content refresh",
+    "chuyển hướng 301",
+    "outdated tutorial"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "snapshot-article",
+      "type": "action",
+      "label": "Lưu hiện trạng của bài",
+      "contentFile": "snapshot-article.mdx",
+      "checklist": [
+        {
+          "id": "backup",
+          "label": "Đã lưu bản gốc và đường dẫn hiện tại",
+          "required": true
+        },
+        {
+          "id": "claims",
+          "label": "Đã liệt kê lệnh, phiên bản và khẳng định cần thử lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rerun-examples",
+      "type": "action",
+      "label": "Chạy lại ví dụ như người mới",
+      "contentFile": "rerun-examples.mdx",
+      "checklist": [
+        {
+          "id": "clean-run",
+          "label": "Đã chạy từng ví dụ trong thư mục sạch",
+          "required": true
+        },
+        {
+          "id": "results",
+          "label": "Mỗi mục có kết quả: còn đúng, hỏng hoặc sai âm thầm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "still-needed",
+      "type": "decision",
+      "label": "Người đọc còn cần bài này không?",
+      "contentFile": "still-needed.mdx",
+      "options": [
+        {
+          "id": "fix-now",
+          "label": "Còn cần, sửa được trong phiên này"
+        },
+        {
+          "id": "old-version-only",
+          "label": "Chỉ còn cho người dùng bản cũ"
+        },
+        {
+          "id": "better-page",
+          "label": "Đã có bài khác trả lời tốt hơn"
+        }
+      ]
+    },
+    {
+      "id": "update-in-place",
+      "type": "action",
+      "label": "Cập nhật tại URL cũ",
+      "contentFile": "update-in-place.mdx",
+      "checklist": [
+        {
+          "id": "retested",
+          "label": "Mọi ví dụ trong bản mới đã chạy lại",
+          "required": true
+        },
+        {
+          "id": "same-url",
+          "label": "Đường dẫn và các neo tiêu đề vẫn giữ nguyên",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-scope-banner",
+      "type": "action",
+      "label": "Gắn cảnh báo phạm vi ở đầu bài",
+      "contentFile": "add-scope-banner.mdx",
+      "checklist": [
+        {
+          "id": "banner",
+          "label": "Cảnh báo nêu phiên bản, rủi ro và lối đi mới",
+          "required": true
+        },
+        {
+          "id": "old-run",
+          "label": "Lệnh giữ lại đã chạy trên phiên bản cũ, hoặc ghi rõ là hỏng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "merge-and-redirect",
+      "type": "action",
+      "label": "Gộp phần có ích rồi chuyển hướng",
+      "contentFile": "merge-and-redirect.mdx",
+      "checklist": [
+        {
+          "id": "merged",
+          "label": "Phần còn giá trị đã nằm trong bài đích",
+          "required": true
+        },
+        {
+          "id": "rule",
+          "label": "Đã đặt chuyển hướng vĩnh viễn tới bài cùng chủ đề",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "open-old-url",
+      "type": "checkpoint",
+      "label": "Mở URL cũ như người đọc",
+      "contentFile": "open-old-url.mdx",
+      "checklist": [
+        {
+          "id": "response",
+          "label": "URL cũ cho thấy bản sửa, cảnh báo hoặc dẫn tới bài thay thế",
+          "required": true
+        },
+        {
+          "id": "commands",
+          "label": "Mọi lệnh được giữ đã chạy đúng, hoặc ghi rõ là hỏng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "log-and-notify",
+      "type": "action",
+      "label": "Ghi lại và hẹn lần kiểm tới",
+      "contentFile": "log-and-notify.mdx",
+      "checklist": [
+        {
+          "id": "log",
+          "label": "Đã ghi ngày kiểm, thay đổi và điều kiện xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "snapshot-article"
+    },
+    {
+      "id": "edge-2",
+      "source": "snapshot-article",
+      "target": "rerun-examples"
+    },
+    {
+      "id": "edge-3",
+      "source": "rerun-examples",
+      "target": "still-needed"
+    },
+    {
+      "id": "edge-4",
+      "source": "still-needed",
+      "target": "update-in-place",
+      "option": "fix-now"
+    },
+    {
+      "id": "edge-5",
+      "source": "still-needed",
+      "target": "add-scope-banner",
+      "option": "old-version-only"
+    },
+    {
+      "id": "edge-6",
+      "source": "still-needed",
+      "target": "merge-and-redirect",
+      "option": "better-page"
+    },
+    {
+      "id": "edge-7",
+      "source": "update-in-place",
+      "target": "open-old-url"
+    },
+    {
+      "id": "edge-8",
+      "source": "add-scope-banner",
+      "target": "open-old-url"
+    },
+    {
+      "id": "edge-9",
+      "source": "merge-and-redirect",
+      "target": "open-old-url"
+    },
+    {
+      "id": "edge-10",
+      "source": "open-old-url",
+      "target": "log-and-notify"
+    },
+    {
+      "id": "edge-11",
+      "source": "log-and-notify",
+      "target": "end"
+    }
+  ]
+}

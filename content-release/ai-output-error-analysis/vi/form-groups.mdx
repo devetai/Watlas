@@ -1,0 +1,47 @@
+## Để nhóm mọc lên từ ghi chú
+
+Sao chép 28 ghi chú sang trang riêng, xếp những dòng có cùng **cách sửa khả dĩ** cạnh nhau rồi mới đặt tên.
+
+Với mỗi nhóm, viết một định nghĩa có hai vế: khi nào tính, khi nào không tính.
+
+```text
+BO  Bỏ sót bước đã thử: ticket nêu một thao tác khách đã làm, tóm tắt
+    không nhắc. Không tính lời chào hay thao tác không liên quan lỗi.
+PB  Bịa phiên bản: tóm tắt có số phiên bản không xuất hiện trong
+    ticket. Không tính cách viết khác của cùng số (v5.2 và 5.2).
+UT  Sai mức ưu tiên: mức ghi ra trái với dấu hiệu nêu trong ticket.
+TT  Đảo trình tự: nguyên nhân và hậu quả bị đổi chỗ.
+DA  Quá dài: hơn 80 từ, vượt giới hạn hiển thị.
+```
+
+Năm nhóm phủ hết 28 lỗi. Nếu bạn có trên bảy nhóm, gộp những nhóm chung cách sửa.
+
+Công cụ AI có thể giúp gợi ý cách gom **sau khi** ghi chú đã xong:
+
+<PromptBlock title="Đề xuất cách gom ghi chú lỗi">
+
+```text
+Dưới đây là các ghi chú lỗi do người đọc viết, mỗi dòng một mã.
+Đề xuất 4–7 nhóm theo cách sửa khả dĩ, không theo từ ngữ giống nhau.
+Mỗi nhóm: tên, khi nào tính, khi nào không tính, danh sách mã.
+Mỗi mã thuộc đúng một nhóm. Liệt kê riêng mã bạn không chắc.
+Không thêm lỗi không có trong ghi chú.
+
+[DÁN GHI CHÚ ĐÃ CHE DỮ LIỆU CÁ NHÂN]
+```
+
+</PromptBlock>
+
+Kiểm lại đủ 28 mã và không mã nào xuất hiện hai lần, rồi tự quyết định tên nhóm.
+
+## Lỗi thường gặp
+
+- **Đặt nhóm trước khi đọc:** bảng chỉ có những lỗi nhóm đã nghi sẵn, còn loại mới bị ép vào "khác". Viết ghi chú tự do trước.
+- **Gom hết vào "sai nội dung":** nhóm rất to nhưng không ai biết sửa gì. Tách theo thứ cần đối chiếu trong đầu vào.
+- **Chỉ xếp theo số lượng:** lỗi gây khó chịu được sửa trước lỗi gây quyết định sai. Gán mức hậu quả trước khi nhìn số đếm.
+
+<ExpectedOutput>
+
+Từ 4 đến 7 nhóm, mỗi nhóm có mã ngắn, định nghĩa hai vế và hai ghi chú làm ví dụ.
+
+</ExpectedOutput>

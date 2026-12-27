@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { firstPage, library } from "./library";
 
 const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" })
   .filter(path => path.endsWith("index.html"))
@@ -188,7 +189,7 @@ test("static browsing stays usable without JavaScript; hydration placeholders do
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await page.goto("/vi/explore/");
   await expect(page.locator(".discovery-filters")).toBeHidden();
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(library.length));
   await page.goto("/vi/workflows/ai-assisted-development/");
   await expect(page.locator(".workspace-loading")).toBeHidden();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();

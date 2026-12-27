@@ -1,0 +1,31 @@
+## Tách thay đổi thật khỏi dao động thường
+
+Ước lượng nhanh: lấy số lượt nhấp cộng trừ hai lần căn bậc hai của nó. Cách này coi các lượt nhấp là độc lập, chỉ giúp tránh kết luận vội. Vùng này mô tả một kỳ; muốn so hai kỳ thì dùng công thức ở bước viết phiếu.
+
+```python
+import csv, math
+for r in csv.DictReader(open("bai.csv", encoding="utf-8")):
+    v, c = int(r["hien_thi"]), int(r["nhap"])
+    d = 2 * math.sqrt(c)
+    vung = f"{c-d:.0f}–{c+d:.0f}" if c >= 10 else "quá ít"
+    print(r["bai"], r["ky"], f"{c/v:.2%}", vung)
+```
+
+Kết quả chạy trên tệp mẫu:
+
+```text
+A truoc 1.10% 30–56
+A nay 1.00% 27–53
+B nay 5.00% quá ít
+C nay 5.00% 181–239
+```
+
+Bài A gần như không đổi giữa hai kỳ. Tỷ lệ 5% của B chỉ dựa trên ba lượt nhấp, chưa nói lên điều gì.
+
+Thay vì tìm “CTR chuẩn” trên mạng, hãy so với bài khác trên chính trang của bạn, có vị trí và loại truy vấn gần giống. Ở đây truy vấn chính của C đứng ở vị trí 6,1, sát với 6,8 của A.
+
+<ExpectedOutput>
+
+Tỷ lệ nhấp và vùng dao động cho từng bài, kèm câu “số liệu này không cho biết…”. Với A: không biết người tìm thấy tiêu đề nào trên màn hình.
+
+</ExpectedOutput>

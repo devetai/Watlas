@@ -10,10 +10,14 @@ git diff --name-status BASE_SHA...HEAD_SHA
 git diff BASE_SHA...HEAD_SHA
 ```
 
-Thay hai tên minh họa bằng SHA thật tương ứng base và head. Phép so sánh ba dấu chấm đối chiếu head với merge base của hai commit, phù hợp để xem tập thay đổi trên nhánh. Xác nhận cách chọn base của dự án trước khi diễn giải kết quả.
+Thay `BASE_SHA` và `HEAD_SHA` bằng SHA thật. Ba dấu chấm so head với điểm rẽ nhánh (merge base), nên bạn chỉ thấy thay đổi của nhánh, không lẫn commit mới trên base. Cách viết tương đương: `git diff $(git merge-base BASE_SHA HEAD_SHA) HEAD_SHA`. Xác nhận cách chọn base của dự án trước khi diễn giải kết quả.
 
 Chỉ gửi phần mã đã được phép chia sẻ, không gửi token, cấu hình thật, dữ liệu khách hàng hoặc log chứa thông tin cá nhân. Không tự tải branch hoặc chạy script chưa được tin cậy.
 
 <ExpectedOutput>
 Bản ghi phạm vi gồm base/head, mục tiêu thay đổi, đường dẫn được review và các tiêu chí nghiệm thu. Nếu head thay đổi, review lại phần chênh lệch trước khi kết luận.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [Tài liệu git diff: các dạng so sánh hai commit và merge base](https://git-scm.com/docs/git-diff)

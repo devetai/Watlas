@@ -1,0 +1,53 @@
+## Việc phải làm trước, tính năng mới sau
+
+Dùng một khung cố định để người đọc quen chỗ tìm. Mục nào trống thì bỏ hẳn tiêu đề. Đi từ nhánh “phải làm” tới đây, các thay đổi `khác đi` vẫn cần đủ ba ý: trước đây thế nào, giờ thế nào, giữ như cũ bằng cách nào hoặc nói rõ là không có cách.
+
+Mục chuyển đổi đã viết nằm ngay sau câu mở đầu, trước mọi nhóm khác:
+
+```markdown
+# csv-clean 2.0.0 (2026-03-10)
+
+Bản này đổi tên cờ `--sep`. Xem "Bạn cần làm trước khi
+nâng cấp".
+
+## Bạn cần làm trước khi nâng cấp
+`--sep` đổi thành `--delimiter`. (#41)
+[dán nguyên phần còn lại của mục chuyển đổi vào đây]
+
+## Thay đổi
+- Dòng trống bị bỏ theo mặc định, trước đây được giữ thành dòng chỉ
+  có dấu phẩy. Muốn giữ như cũ, thêm `--keep-empty`. (#43)
+- Đầu ra kết thúc dòng bằng LF, trước đây là CRLF. Không có cờ đổi
+  lại; công cụ cần CRLF phải tự chuyển đổi sau khi chạy. (#46)
+
+## Mới
+- `--dry-run` in số dòng mà không xuất dữ liệu. (#45)
+
+## Đã sửa
+- Tên cột đầu không còn dính ký tự BOM của Excel. (#42)
+- `--help` có mô tả cho đối số `file`. (#48)
+
+## Lỗi đã biết
+- `--dry-run` đếm cả dòng trống sẽ bị bỏ, nên có thể lớn hơn
+  số dòng xuất ra.
+```
+
+Lỗi cuối lộ ra khi chạy thử: `--dry-run` báo 4 dòng, lệnh thật xuất 3. Ghi lại giúp người dùng khỏi mất buổi chiều đi tìm nguyên nhân.
+
+Ngày viết theo dạng năm-tháng-ngày để không ai đọc nhầm.
+
+## Lỗi thường gặp
+
+- **Dán nguyên danh sách commit.** Dấu hiệu: có dòng “ghim phiên bản action”. Viết lại theo điều người dùng thấy, bỏ dòng nội bộ.
+- **Giấu thay đổi phá vỡ sau tính năng mới.** Dấu hiệu: câu hỏi hỗ trợ đầu tiên là “sao --sep mất rồi?”. Đặt lên đầu và nhắc ngay ở câu mở.
+- **Viết theo kế hoạch.** Dấu hiệu: ghi chú có `--parallel`. Chỉ viết từ khoảng commit và bản đã chạy thử.
+
+<ExpectedOutput>
+
+Bản nháp hoàn chỉnh có phiên bản, ngày, việc phải làm, các nhóm thay đổi và lỗi đã biết.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Keep a Changelog: nhóm thay đổi và cách ghi ngày](https://keepachangelog.com/en/1.1.0/)

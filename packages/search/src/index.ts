@@ -2,7 +2,7 @@ import { tidyQuery } from "./engine";
 import { TAXONOMY, type DiscoveryWorkflow } from "./metadata";
 export { TAXONOMY, buildDiscovery, type DiscoveryWorkflow, type DiscoveryDocument, type Collection, type Guide, type DiscoveryData } from "./metadata";
 export { normalize, type SearchDocumentResult } from "./engine";
-export { catalogDocuments, CATALOG_FORMAT, parseCatalog, type CatalogData } from "./catalog";
+export { catalogDocuments, CATALOG_FORMAT, packCatalog, parseCatalog, type CatalogData } from "./catalog";
 type Item = { id: string; label: string };
 
 export type Filters = {

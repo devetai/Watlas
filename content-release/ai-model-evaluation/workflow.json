@@ -1,7 +1,7 @@
 {
   "id": "ai-model-evaluation",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Xây bộ đánh giá hồi quy cho AI",
   "summary": "Đo chất lượng đầu ra theo bộ dữ liệu cố định, phát hiện hồi quy giữa các phiên bản và đặt cổng quyết định triển khai.",

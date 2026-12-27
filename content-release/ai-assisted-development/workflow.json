@@ -1,7 +1,7 @@
 {
   "id": "ai-assisted-development",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Phát triển tính năng với AI Coding Agent",
   "summary": "Phân tích yêu cầu, chọn cách triển khai phù hợp và kiểm thử tính năng trước khi bàn giao.",

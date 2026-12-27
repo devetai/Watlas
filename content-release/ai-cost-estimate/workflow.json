@@ -1,0 +1,265 @@
+{
+  "id": "ai-cost-estimate",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dự toán chi phí gọi AI cho một tính năng",
+  "summary": "Đo token trên vài yêu cầu thật, nhân theo lưu lượng, thử lại và ba kịch bản để có khoảng chi phí tháng, phần đáng cắt trước và mức chặn khi vượt.",
+  "domain": "ai",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "chi phí API AI",
+    "tính token",
+    "LLM cost estimate",
+    "dự toán chi phí AI",
+    "giá gọi mô hình",
+    "token pricing"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "map-calls",
+      "type": "action",
+      "label": "Kê mọi lượt gọi của một thao tác",
+      "contentFile": "map-calls.mdx",
+      "checklist": [
+        {
+          "id": "calls",
+          "label": "Đã kê đủ lượt gọi, kể cả gọi ẩn và thử lại",
+          "required": true
+        },
+        {
+          "id": "prices",
+          "label": "Đơn giá có đường dẫn và ngày tra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-tokens",
+      "type": "action",
+      "label": "Đo token trên yêu cầu thật",
+      "contentFile": "measure-tokens.mdx",
+      "checklist": [
+        {
+          "id": "sample",
+          "label": "Đã đo ít nhất năm yêu cầu, có ca ngắn và ca dài",
+          "required": true
+        },
+        {
+          "id": "split",
+          "label": "Đã tách phần đầu vào cố định và phần thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-scenarios",
+      "type": "action",
+      "label": "Tính ba kịch bản chi phí tháng",
+      "contentFile": "build-scenarios.mdx",
+      "checklist": [
+        {
+          "id": "three",
+          "label": "Có ba kịch bản với giả định khác nhau rõ ràng",
+          "required": true
+        },
+        {
+          "id": "units",
+          "label": "Đã kiểm đơn vị triệu token và tiền tệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "find-driver",
+      "type": "decision",
+      "label": "Phần nào đáng cắt nhất?",
+      "contentFile": "find-driver.mdx",
+      "options": [
+        {
+          "id": "repeated-input",
+          "label": "Đầu vào lặp lại"
+        },
+        {
+          "id": "long-output",
+          "label": "Đầu ra dài"
+        },
+        {
+          "id": "call-count",
+          "label": "Số lượt gọi"
+        }
+      ]
+    },
+    {
+      "id": "trim-input",
+      "type": "action",
+      "label": "Rút gọn đầu vào lặp lại",
+      "contentFile": "trim-input.mdx",
+      "checklist": [
+        {
+          "id": "shorter",
+          "label": "Đã cắt hoặc cache phần cố định và đo lại token",
+          "required": true
+        },
+        {
+          "id": "quality",
+          "label": "Đã thử lại các ca cũ, không thêm lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "cap-output",
+      "type": "action",
+      "label": "Giới hạn độ dài và dạng đầu ra",
+      "contentFile": "cap-output.mdx",
+      "checklist": [
+        {
+          "id": "format",
+          "label": "Đã quy định dạng và độ dài mong muốn",
+          "required": true
+        },
+        {
+          "id": "truncate",
+          "label": "Đã xử lý trường hợp câu trả lời bị cắt ngang",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reduce-calls",
+      "type": "action",
+      "label": "Bớt lượt gọi thừa",
+      "contentFile": "reduce-calls.mdx",
+      "checklist": [
+        {
+          "id": "log-count",
+          "label": "Đã đếm từng loại lượt thừa từ nhật ký",
+          "required": true
+        },
+        {
+          "id": "retry-cap",
+          "label": "Thử lại có trần và chỉ cho lỗi tạm thời",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-usage",
+      "type": "checkpoint",
+      "label": "So ước tính với 20 lượt thật",
+      "contentFile": "compare-usage.mdx",
+      "checklist": [
+        {
+          "id": "threshold",
+          "label": "Mức lệch chấp nhận được đặt trước khi chạy",
+          "required": true
+        },
+        {
+          "id": "within",
+          "label": "Tổng chi phí thực nằm trong mức đã đặt",
+          "required": true
+        },
+        {
+          "id": "outliers",
+          "label": "Đã giải thích từng lượt vượt xa ước tính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-limits",
+      "type": "action",
+      "label": "Đặt mức chặn và trình ngân sách",
+      "contentFile": "set-limits.mdx",
+      "checklist": [
+        {
+          "id": "limits",
+          "label": "Có mức cảnh báo, mức dừng và người nhận báo",
+          "required": true
+        },
+        {
+          "id": "fallback",
+          "label": "Đã định tính năng làm gì khi bị chặn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "map-calls"
+    },
+    {
+      "id": "edge-2",
+      "source": "map-calls",
+      "target": "measure-tokens"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-tokens",
+      "target": "build-scenarios"
+    },
+    {
+      "id": "edge-4",
+      "source": "build-scenarios",
+      "target": "find-driver"
+    },
+    {
+      "id": "edge-5",
+      "source": "find-driver",
+      "target": "trim-input",
+      "option": "repeated-input"
+    },
+    {
+      "id": "edge-6",
+      "source": "find-driver",
+      "target": "cap-output",
+      "option": "long-output"
+    },
+    {
+      "id": "edge-7",
+      "source": "find-driver",
+      "target": "reduce-calls",
+      "option": "call-count"
+    },
+    {
+      "id": "edge-8",
+      "source": "trim-input",
+      "target": "compare-usage"
+    },
+    {
+      "id": "edge-9",
+      "source": "cap-output",
+      "target": "compare-usage"
+    },
+    {
+      "id": "edge-10",
+      "source": "reduce-calls",
+      "target": "compare-usage"
+    },
+    {
+      "id": "edge-11",
+      "source": "compare-usage",
+      "target": "set-limits"
+    },
+    {
+      "id": "edge-12",
+      "source": "set-limits",
+      "target": "end"
+    }
+  ]
+}

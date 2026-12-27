@@ -1,0 +1,35 @@
+## Ngữ cảnh đi cùng thông điệp
+
+Đặt `traceparent` vào phần header hoặc thuộc tính của thông điệp, tách khỏi nội dung nghiệp vụ. Bên nhận mở ngữ cảnh trước khi làm việc. Đoạn thử dưới đây dùng một mảng thay cho hàng đợi, và dùng lại tệp `trace.js` ở bước **Truyền traceparent qua HTTP**:
+
+```js
+const { start, traceparent, log } = require("./trace");
+const queue = [];
+
+function publish(body) {
+  queue.push({ headers: { traceparent: traceparent() }, body });
+  log("info", "stock.reserve.queued", { sku: body.sku });
+}
+function consume(message, attempt) {
+  start(message.headers.traceparent, "stock-worker", () => {
+    log("info", "stock.reserve.done", { sku: message.body.sku, attempt });
+  });
+}
+start(undefined, "web", () => publish({ sku: "A1" }));
+setTimeout(() => consume(queue.shift(), 1), 50);
+```
+
+Chạy thử, hai dòng log có cùng `trace_id` và cách nhau 51 ms. Khoảng đó là thời gian chờ trong hàng đợi, thứ mà log của riêng từng bên không cho thấy.
+
+Hai trường hợp cần quyết định trước:
+
+- **Xử lý lại:** dùng nguyên `traceparent` trong thông điệp và tăng `attempt`. Mỗi lần thử có `span_id` mới, nên vẫn phân biệt được.
+- **Gộp nhiều thông điệp thành một lô:** lô không thuộc request nào. Tạo mã mới cho lô và ghi danh sách `trace_id` nguồn trong một sự kiện.
+
+Thông điệp cũ còn trong hàng đợi lúc triển khai sẽ thiếu header. `start` tạo mã mới cho chúng thay vì ném lỗi; hãy thử ca này trước khi phát hành.
+
+<ExpectedOutput>
+
+Log của bên gửi và bên nhận chung `trace_id`, có thời gian chờ, số lần thử và một ca thông điệp cũ không có header.
+
+</ExpectedOutput>

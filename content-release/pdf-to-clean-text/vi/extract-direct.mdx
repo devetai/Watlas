@@ -1,0 +1,33 @@
+## Lấy đúng những chữ đã nằm trong file
+
+`pdftotext` có hai cách sắp chữ. Mặc định, nó cố suy ra thứ tự đọc. Với `-layout`, nó giữ vị trí trên trang nên bảng còn thẳng hàng. Thử cả hai trên trang chia cột:
+
+```bash
+pdftotext -f 4 -l 4 quy-che.pdf -
+pdftotext -layout -f 4 -l 4 quy-che.pdf -
+```
+
+Ở file ví dụ, cách mặc định trộn hai cột (đã lược dòng trống):
+
+```text
+Điều 5. Phương tiện đi lại
+Điều 6. Chỗ ở
+Nhân viên ưu tiên đi tàu
+Tiền phòng thanh toán theo
+cho quãng đường dưới
+hóa đơn, không vượt mức
+```
+
+Cách `-layout` đặt hai cột cạnh nhau trên cùng dòng: người nhìn thì hiểu, máy đọc theo dòng thì vẫn trộn. Vì vậy trang chia cột phải cắt theo vùng, phần việc của bước ghép trang; còn trang thường và trang có bảng thì dùng `-layout`.
+
+Sao file sang tên mà bước sau dùng:
+
+```bash
+cp quy-che.pdf quy-che-co-chu.pdf
+```
+
+<ExpectedOutput>
+
+File `quy-che-co-chu.pdf` có chữ trên mọi trang, cùng danh sách trang chia cột cần cắt vùng. Ví dụ với chương 1–9: chỉ trang 4.
+
+</ExpectedOutput>

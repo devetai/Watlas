@@ -1,0 +1,26 @@
+## Đăng cả gói, không đăng mỗi video
+
+Người xem quay lại chủ yếu để chép lệnh, nên đặt lệnh thành chữ ngay dưới video, cùng ghi chú môi trường:
+
+```text
+Làm được gì:  lấy lại một commit vừa mất sau git reset --hard
+Đã thử với:   Git 2.43.0 trên Linux, kho thử, 12/01/2027
+Tệp kèm:      chuan-bi.sh, lenh.md
+Mốc:          1:15 làm mất commit, 2:00 tìm bằng reflog, 3:15 lấy lại
+Không áp dụng: thay đổi chưa commit; kho vừa được clone ở máy khác
+Đã cắt:       hai lần gõ sai, không cắt thời gian chờ
+```
+
+Tải video lên ở chế độ riêng tư trước. Làm phụ đề từ kịch bản lời vừa viết, vì bản tự động thường sai đúng các tên lệnh; bật thử trên trang rồi mới chuyển sang công khai.
+
+Cất hình gốc từng cảnh, tệp lời và `chuan-bi.sh` cùng một thư mục. Sau khi công khai, mở trang bằng tài khoản khác, phát thử mười giây và chép thử một lệnh từ phần mô tả.
+
+<ExpectedOutput>
+
+Trang có video kèm phụ đề (chưa có thì vẫn để riêng tư), lệnh sao chép được, môi trường đã dùng và mốc thời gian; nguồn từng cảnh được lưu để sửa sau.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WAI: tính phụ đề và mô tả ngay khi lên kế hoạch video](https://www.w3.org/WAI/media/av/planning/)

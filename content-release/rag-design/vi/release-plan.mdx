@@ -2,7 +2,21 @@
 
 Ghi phiên bản corpus, thời điểm cập nhật tài liệu, phương pháp chia đoạn, cấu hình truy xuất, prompt, quyền và báo cáo đánh giá. Quy định quy trình bỏ tài liệu hết hiệu lực và làm mới chỉ mục; sau mỗi đổi corpus hoặc mô hình, chạy lại các ca kiểm thử quan trọng.
 
-Chỉ thử nghiệm giới hạn khi toàn bộ tiêu chí an toàn đạt và người sở hữu dữ liệu đã cho phép. Nếu chưa đạt, lưu bản thiết kế ở trạng thái không triển khai. Khi nguồn thay đổi chưa kịp cập nhật, chuyển về tìm tài liệu thủ công hoặc từ chối, không tiếp tục dùng chỉ mục cũ cho câu trả lời nhạy cảm.
+Chỉ thử nghiệm giới hạn khi toàn bộ tiêu chí an toàn đạt và người sở hữu dữ liệu đã cho phép. Nếu chưa đạt, lưu bản thiết kế ở trạng thái không triển khai. Khi một tài liệu đã đổi mà chỉ mục chưa cập nhật, tắt các đoạn của tài liệu đó và trả thông báo thiếu nguồn cho tới khi lập chỉ mục lại.
+
+Phiếu phiên bản của ví dụ:
+
+```text
+Phiên bản: rag-camnang-v1
+Corpus: 8 tài liệu, 41 đoạn, chốt ngày 2026-12-14
+Truy xuất: từ khóa, top 3, lọc access_group trong truy vấn
+Prompt: answer-v2
+Kết quả: hit 8/10, từ chối 4/5, quyền đạt
+Trạng thái: không triển khai; sửa lỗi ở q23 rồi
+            đánh giá lại trên tập giữ lại mới
+Cập nhật chỉ mục: trong 1 ngày khi tài liệu đổi phiên bản
+Ngừng phục vụ: trả liên kết tới cẩm nang gốc
+```
 
 <ExpectedOutput>
 

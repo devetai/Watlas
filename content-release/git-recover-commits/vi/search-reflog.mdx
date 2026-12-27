@@ -1,0 +1,48 @@
+## Đọc nhật ký di chuyển của HEAD
+
+Reflog ghi lại mỗi lần HEAD hoặc một nhánh đổi vị trí trên chính máy này:
+
+```bash
+git reflog -n 6
+```
+
+```text
+79c2101 HEAD@{0}: reset: moving to HEAD~3
+5eb3573 HEAD@{1}: commit: Thêm test bộ lọc
+5aaae20 HEAD@{2}: commit: Lọc theo ngày
+a0f2b23 HEAD@{3}: commit: Lọc theo trạng thái
+79c2101 HEAD@{4}: checkout: moving from main to feature/loc-don-hang
+79c2101 HEAD@{5}: commit (initial): Khởi tạo danh sách đơn
+```
+
+Dòng ngay dưới `reset` là vị trí trước khi mất: `5eb3573`. Mã của bạn sẽ khác. Những trường hợp khác đọc theo cách tương tự:
+
+- **Rebase hỏng:** chạy `git reflog show feature/loc-don-hang`. Mục đứng ngay dưới `rebase (finish)` là đỉnh nhánh trước khi rebase.
+- **Xóa nhầm nhánh:** reflog của nhánh đã mất theo nhánh, nhưng HEAD còn dòng `checkout: moving from <nhánh> to …`; lấy mã ở dòng ngay bên dưới.
+- **Quá nhiều dòng:** thêm `--date=iso` để hiện giờ thay cho số thứ tự.
+
+Trước khi tin một mã, nhìn vào bên trong nó. Hai lệnh sau chỉ đọc:
+
+```bash
+git log --oneline main..5eb3573
+git diff --stat main 5eb3573
+```
+
+Ví dụ cho đủ ba commit, 2 tệp và 3 dòng thêm. Dùng mã commit thay vì `HEAD@{1}` kể từ lúc này, vì số trong ngoặc trượt đi sau mỗi lần HEAD di chuyển.
+
+## Lỗi thường gặp
+
+- **Tìm trong bản clone mới:** `git reflog` chỉ hiện một dòng `clone: from …`. Reflog không được đẩy hay kéo giữa các máy, hãy quay về đúng thư mục nơi đã commit.
+- **Reset thử nhiều lần để dò:** mỗi lần thêm một dòng reflog và có thể xóa thay đổi mới. Xem bằng `git log` hoặc `git show`, đừng di chuyển nhánh.
+- **Chạy `git gc --prune=now` cho gọn:** các object không còn ai trỏ tới bị xóa hẳn. Để việc dọn dẹp sau khi đã kiểm tra xong nhánh cứu hộ.
+
+<ExpectedOutput>
+
+Một mã commit kèm danh sách commit và diff cho thấy đúng công việc cần cứu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [git-reflog: phạm vi cục bộ và hạn giữ mặc định 90 ngày, 30 ngày với mục không còn tới được](https://git-scm.com/docs/git-reflog)
+- [git-gc: thời hạn xóa object rời](https://git-scm.com/docs/git-gc)

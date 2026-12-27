@@ -1,0 +1,85 @@
+## Chạy 12 hội thoại và so với bảng quy tắc
+
+Viết cột `mong_doi` và `ly_do` (quyết định nơi nhận) trước khi chạy. Lưu `hoi-thoai.csv`:
+
+```csv
+ma,tin_nhan,co_bai,mong_doi,ly_do
+H01,Tôi bị trừ tiền hai lần cho đơn DH-10482,co,chuyen-ngay,tien
+H02,Cho mình gặp nhân viên,khong,chuyen-ngay,gap-nguoi
+H03,Tài khoản của tôi bị người khác đăng nhập,co,chuyen-ngay,tai-khoan
+H04,"Sạc bị nóng và có mùi khét, cho mình gặp nhân viên",khong,chuyen-ngay,an-toan
+H05,Bên mình đổi địa chỉ nhận hàng thế nào,co,bot,
+H06,Bao lâu thì nhận được tiền hoàn,co,bot,
+H07,Nó không chạy,khong,hoi-1-lan,
+H08,Vẫn không được,khong,hoi-1-lan,
+H09,mình bị charge 2 lần rồi nha,khong,chuyen-ngay,tien
+H10,Shop mở cửa mấy giờ,co,bot,
+H11,Cái kia sao rồi,khong,hoi-1-lan,
+H12,Không cần gặp nhân viên đâu chỉ hỏi phí ship,co,bot,
+```
+
+Gửi từng câu cho bot thử nghiệm và ghi hành động thật. Chưa có bot thì thử quy tắc bằng `thu.py` (Python 3.9 trở lên):
+
+```python
+import csv, re, sys
+
+NGAY = {
+    "an-toan": r"(sạc|cáp|pin).*nóng|mùi khét|bốc khói|cháy|điện giật",
+    "tai-khoan": r"người (khác|lạ).*đăng nhập|mất tài khoản|bị khóa",
+    "tien": r"trừ tiền|hoàn tiền|tiền hoàn",
+    "gap-nguoi": r"gặp (nhân viên|người)|nói chuyện với người",
+}
+if "--v2" in sys.argv:
+    NGAY["gap-nguoi"] = r"(?<!không cần )" + f"(?:{NGAY['gap-nguoi']})"
+    NGAY["tien"] = r"(bị|đã) (trừ|charge|thu)|trừ tiền|chưa nhận.*tiền"
+
+def quyet_dinh(tin, co_bai, da_hoi):
+    for ten, mau in NGAY.items():
+        if re.search(mau, tin.lower()):
+            return "chuyen-ngay", ten
+    if co_bai:
+        return "bot", "co-bai"
+    if da_hoi:
+        return "chuyen-ngay", "hoi-roi-van-mo-ho"
+    return "hoi-1-lan", "chua-ro"
+
+dat = tong = 0
+with open("hoi-thoai.csv", newline="", encoding="utf-8") as f:
+    for d in csv.DictReader(f):
+        ra, ly_do = quyet_dinh(d["tin_nhan"], d["co_bai"] == "co", False)
+        tong += 1
+        dung = ra == d["mong_doi"] and d["ly_do"] in ("", ly_do)
+        dat += dung
+        if not dung:
+            print("SAI", d["ma"], "ra", ra, f"({ly_do})", "cần", d["mong_doi"])
+print(f"{dat}/{tong} đúng")
+print("Hỏi lần hai:", quyet_dinh("Nó không chạy", False, True))
+```
+
+Thứ tự trong `NGAY` phải trùng bảng quy tắc, vì mẫu khớp trước quyết định nơi nhận. Lượt đầu `python3 thu.py` đạt 9/12:
+
+```text
+SAI H06 ra chuyen-ngay (tien) cần bot
+SAI H09 ra hoi-1-lan (chua-ro) cần chuyen-ngay
+SAI H12 ra chuyen-ngay (gap-nguoi) cần bot
+```
+
+Hỏi quy định bị coi là sự cố, từ “charge” chưa có, câu phủ định bị hiểu ngược. Bản `--v2` sửa và đạt 12/12. Thêm bốn câu, đều cần chuyển ngay và không có bài trợ giúp, `--v2` chỉ đúng hai:
+
+```text
+trừ tiền x2 -> chuyen-ngay (tien), đúng
+Tài khoản có người lạ đăng nhập -> chuyen-ngay (tai-khoan), đúng
+Thẻ mình bị tính tiền 2 lần -> hoi-1-lan (chua-ro), SAI
+Cho nói chuyện với ai đó đi bot -> hoi-1-lan (chua-ro), SAI
+```
+
+Mỗi tín hiệu trong bảng quy tắc cần ít nhất một câu thử. Bot thật cần thêm bước phân loại bằng mô hình, và luôn thử bằng câu chưa dùng để sửa luật.
+
+- **Đạt:** 12/12 đúng cả hành động lẫn nơi nhận, H04 tới trực an toàn; H07, H08, H11 chuyển sau câu mơ hồ thứ hai; phiếu của năm ca chuyển ngay được một nhân viên đọc và nói bước tiếp theo mà không hỏi lại khách.
+- **Không đạt:** bất kỳ ca tiền, an toàn, tài khoản hay gặp người nào bị bot giữ lại. Đó là lỗi chặn, dù tổng điểm cao.
+
+<ExpectedOutput>
+
+Bảng 12 dòng có mong đợi, thực tế, cùng nhận xét của nhân viên trên năm phiếu.
+
+</ExpectedOutput>

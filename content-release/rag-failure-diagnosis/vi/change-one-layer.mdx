@@ -1,0 +1,33 @@
+## Viết dự đoán rồi mới sửa
+
+Chọn một câu mục tiêu và một thay đổi nhắm đúng lớp đã tìm ra. Ghi trước: "Nếu đúng nguyên nhân thì câu nào đổi, câu nào không".
+
+Ví dụ chọn L1: lặp lại tiêu đề tài liệu và dòng tiêu đề bảng ở mỗi đoạn, giữ nguyên ba dòng nội dung mỗi đoạn (không tính tiêu đề lặp lại), BM25 và top 3. Dự đoán: L1 vào top 3; L3 và L4 không đổi. Bản rút gọn của phép tách mới, dùng hai hàng mỗi đoạn để bảng ngắn này vẫn bị cắt:
+
+```python
+def split_table(title, header, rows, size):
+    """Mỗi đoạn tự đọc được: có tên tài liệu và tên cột."""
+    for i in range(0, len(rows), size):
+        yield "\n".join([title, header, *rows[i:i + size]])
+
+rows = ["| 1 ngày | Trưởng nhóm |", "| 2 đến 3 ngày | Trưởng nhóm |",
+        "| Trên 3 ngày | Trưởng phòng |"]
+parts = split_table("# Nghỉ phép", "| Số ngày | Người duyệt |", rows, 2)
+print(list(parts)[-1])
+```
+
+Đoạn cuối in ra gồm `# Nghỉ phép`, dòng tiêu đề cột, rồi hàng "Trên 3 ngày".
+
+Tạo chỉ mục thử với tên mới, chẳng hạn `handbook-v2-header`, thay vì ghi đè chỉ mục đang phục vụ. Muốn quay lại, chỉ cần trỏ cấu hình về tên cũ. Nếu bạn đến từ nhánh sinh câu trả lời, nguyên tắc giữ nguyên: đổi riêng prompt hoặc riêng bộ lọc hiệu lực, không đổi cả hai.
+
+## Lỗi thường gặp
+
+- **Sửa prompt khi chưa xem đoạn truy xuất:** câu trả lời đổi giọng nhưng vẫn sai. Luôn mở ngữ cảnh đã lưu trước khi chạm vào prompt.
+- **Đổi cỡ đoạn, mô hình embedding và top-k cùng lúc:** điểm tăng mà không biết nhờ đâu, tháo ra thì sợ hỏng. Tách thành ba lần chạy.
+- **Chỉ chạy lại câu vừa sửa:** câu khác hỏng mà không ai thấy. Luôn chạy cả bộ.
+
+<ExpectedOutput>
+
+Một cấu hình thử có tên riêng, khác bản gốc đúng một điểm, kèm dự đoán viết trước và cách quay lại.
+
+</ExpectedOutput>

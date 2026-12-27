@@ -1,0 +1,212 @@
+{
+  "id": "vietnamese-keyword-search",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dựng tìm kiếm từ khóa tiếng Việt trước khi dùng vector",
+  "summary": "Dựng chỉ mục toàn văn SQLite cho tài liệu tiếng Việt, xử lý dấu và chữ đ, rồi đo trên 15 truy vấn để biết có cần tìm kiếm vector không.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "tìm kiếm không dấu",
+    "full text search tiếng Việt",
+    "FTS5",
+    "SQLite search",
+    "bỏ dấu tiếng Việt",
+    "keyword search baseline"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-queries",
+      "type": "action",
+      "label": "Gom đoạn tài liệu và 15 truy vấn",
+      "contentFile": "collect-queries.mdx",
+      "checklist": [
+        {
+          "id": "answers",
+          "label": "Mỗi truy vấn có mã đoạn đúng hoặc ghi rõ không có",
+          "required": true
+        },
+        {
+          "id": "no-accent",
+          "label": "Có truy vấn không dấu chứa chữ đ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-index",
+      "type": "action",
+      "label": "Dựng chỉ mục FTS5 và script tìm",
+      "contentFile": "build-index.mdx",
+      "checklist": [
+        {
+          "id": "index-runs",
+          "label": "Script tạo được chỉ mục và in tỷ lệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-baseline",
+      "type": "action",
+      "label": "Đo mốc ban đầu",
+      "contentFile": "measure-baseline.mdx",
+      "checklist": [
+        {
+          "id": "baseline-saved",
+          "label": "Đã lưu kết quả trước khi sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "why-miss",
+      "type": "decision",
+      "label": "Truy vấn trượt vì đâu?",
+      "contentFile": "why-miss.mdx",
+      "options": [
+        {
+          "id": "typing",
+          "label": "Lệch cách gõ: dấu, chữ đ"
+        },
+        {
+          "id": "synonym",
+          "label": "Khác từ cùng nghĩa"
+        }
+      ]
+    },
+    {
+      "id": "normalize-text",
+      "type": "action",
+      "label": "Chuẩn hóa dấu và chữ đ hai phía",
+      "contentFile": "normalize-text.mdx",
+      "checklist": [
+        {
+          "id": "both-sides",
+          "label": "Một hàm dùng cho cả chỉ mục và truy vấn",
+          "required": true
+        },
+        {
+          "id": "no-loss",
+          "label": "Câu đã trúng trước đó không bị mất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "expand-synonyms",
+      "type": "action",
+      "label": "Thêm từ đồng nghĩa, cân nhắc vector",
+      "contentFile": "expand-synonyms.mdx",
+      "checklist": [
+        {
+          "id": "pair-reason",
+          "label": "Mỗi cặp đồng nghĩa có câu trượt làm lý do",
+          "required": true
+        },
+        {
+          "id": "holdout",
+          "label": "Không chỉnh theo nhóm truy vấn giữ lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-both",
+      "type": "checkpoint",
+      "label": "Kiểm có dấu và không dấu",
+      "contentFile": "verify-both.mdx",
+      "checklist": [
+        {
+          "id": "pairs-equal",
+          "label": "Các cặp có dấu và không dấu cho cùng kết quả",
+          "required": true
+        },
+        {
+          "id": "hit-rate",
+          "label": "Đã ghi tỷ lệ trúng top 3 của từng nhóm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "decide-vector",
+      "type": "action",
+      "label": "Ghi quyết định về vector",
+      "contentFile": "decide-vector.mdx",
+      "checklist": [
+        {
+          "id": "condition",
+          "label": "Có điều kiện đo được để thử vector",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-queries"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-queries",
+      "target": "build-index"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-index",
+      "target": "measure-baseline"
+    },
+    {
+      "id": "edge-4",
+      "source": "measure-baseline",
+      "target": "why-miss"
+    },
+    {
+      "id": "edge-5",
+      "source": "why-miss",
+      "target": "normalize-text",
+      "option": "typing"
+    },
+    {
+      "id": "edge-6",
+      "source": "why-miss",
+      "target": "expand-synonyms",
+      "option": "synonym"
+    },
+    {
+      "id": "edge-7",
+      "source": "normalize-text",
+      "target": "verify-both"
+    },
+    {
+      "id": "edge-8",
+      "source": "expand-synonyms",
+      "target": "verify-both"
+    },
+    {
+      "id": "edge-9",
+      "source": "verify-both",
+      "target": "decide-vector"
+    },
+    {
+      "id": "edge-10",
+      "source": "decide-vector",
+      "target": "end"
+    }
+  ]
+}

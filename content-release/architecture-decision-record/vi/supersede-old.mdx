@@ -1,0 +1,34 @@
+## Không viết đè lên lịch sử
+
+Sửa ADR cũ để khớp hiện tại sẽ xóa mất lý do khiến mã cũ có hình dạng đó. Tạo tệp mới với số mới và chỉ sửa dòng trạng thái của bản cũ.
+
+Trong ví dụ, sang năm thứ ba cửa hàng gộp thêm hai hệ thống, đỉnh lên 60 email mỗi giây, vượt ngưỡng xem lại:
+
+```md
+<!-- docs/adr/0021-dung-broker-cho-thong-bao.md -->
+- Trạng thái: Đã chấp nhận
+- Ngày: 2029-03-05
+- Người duyệt: trưởng nhóm backend
+- Thay thế: ADR 0012
+
+<!-- docs/adr/0012-email-trong-postgresql.md -->
+- Trạng thái: Bị thay thế bởi ADR 0021 (2029-03-05)
+```
+
+Để cả hai thay đổi trong một PR và giữ bản mới ở trạng thái “Đề xuất” cho tới khi người có quyền duyệt xác nhận. ADR cũ chỉ đổi trạng thái khi PR đó được merge.
+
+Phần bối cảnh của bản mới phải trả lời “điều gì đã thay đổi?”: ở đây là đỉnh tăng từ 0,22 lên 60 email mỗi giây và có hai hệ thống cùng đọc.
+
+Ghi thêm phần nào của quyết định cũ còn hiệu lực và ai lo chuyển đổi. Kiểm tra thay đổi trước khi commit:
+
+```bash
+git diff docs/adr/0012-email-trong-postgresql.md
+```
+
+Dưới phần đầu của diff chỉ được thấy một dòng `-` và một dòng `+`, đều là dòng Trạng thái.
+
+<ExpectedOutput>
+
+ADR mới có ngày, người duyệt, mục “Thay thế” và lý do bối cảnh đổi; ADR cũ chỉ đổi dòng trạng thái và trỏ sang bản mới.
+
+</ExpectedOutput>

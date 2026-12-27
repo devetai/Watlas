@@ -1,0 +1,28 @@
+## Đặt các lần hỏi cạnh nhau
+
+Mục tiêu của buổi này là một trang mà người gặp lỗi tìm ra bằng chính thông báo lỗi, tự sửa được và biết mình đã sửa xong.
+
+Tìm trong kênh hỗ trợ và issue bằng đoạn lỗi ngắn nhất, đặc trưng nhất. Ví dụ xuyên suốt là một dự án mẫu giả lập, chạy server Node.js cục bộ ở cổng 3000:
+
+```text
+Ngày    Lỗi nguyên văn                                  Máy      Đã thử
+03/12   EADDRINUSE: address already in use :::3000      macOS    khởi động lại máy
+11/12   EADDRINUSE: address already in use 0.0.0.0:3000 Linux    chạy lại lệnh
+19/12   EADDRINUSE: address already in use :::3000      Windows  xóa node_modules
+```
+
+Phần `:::3000` và `0.0.0.0:3000` khác nhau, nên chuỗi để tìm kiếm phải là `EADDRINUSE: address already in use`. Lỗi có trên cả ba hệ điều hành, và cả ba người đều chạy thẳng `node server.mjs`. Một người đã xóa thư mục vô ích, nên trang phải nêu việc không cần làm.
+
+Chỉ gộp các lần hỏi cùng triệu chứng quan sát được.
+
+<Warning>
+
+Trước khi chép vào hồ sơ, bỏ tên người hỏi, tên máy, đường dẫn chứa tên đăng nhập, token trong log. Hồ sơ này sẽ là nguồn cho một trang công khai.
+
+</Warning>
+
+<ExpectedOutput>
+
+Hồ sơ có ít nhất ba lần hỏi: lỗi nguyên văn, môi trường, việc đã thử, không còn dữ liệu cá nhân.
+
+</ExpectedOutput>

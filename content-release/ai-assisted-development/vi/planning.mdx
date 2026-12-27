@@ -5,10 +5,11 @@ Xác định module, dependency, rủi ro và test plan. Yêu cầu agent khảo
 <PromptBlock title="Prompt lập kế hoạch">
 
 ```text
-Analyze the requirements and propose an implementation plan. Do not modify files yet.
-List affected files and existing abstractions, assumptions and risks,
-minimal changes, acceptance tests and rollback strategy. Distinguish
-observed repository evidence from proposals. Ask before expanding scope.
+Phân tích yêu cầu và đề xuất kế hoạch triển khai. Chưa sửa tệp nào.
+Liệt kê tệp bị ảnh hưởng, thành phần sẵn có nên tái sử dụng, giả định,
+rủi ro, thay đổi tối thiểu, test nghiệm thu và cách hoàn tác.
+Tách điều đã thấy trong repository (kèm đường dẫn) khỏi điều bạn đề xuất.
+Hỏi trước khi mở rộng phạm vi.
 ```
 
 </PromptBlock>
@@ -18,6 +19,19 @@ observed repository evidence from proposals. Ask before expanding scope.
 - Liệt kê từng thay đổi có thể review độc lập cùng test tương ứng.
 - Xác định điều cần hỏi owner, ví dụ hành vi lọc khi đang phân trang.
 - Chốt cách hoàn tác phần thay đổi do tác vụ này tạo ra, không xoá các chỉnh sửa khác của người dùng.
+
+Kế hoạch mẫu khi bộ lọc phải chạy ở server. Yêu cầu ban đầu không cho đổi API, nên owner phải duyệt mở rộng phạm vi trước:
+
+```text
+Mục 1    : API danh sách nhận status=doing|done, bỏ trống là tất cả
+           test: từng trạng thái; giá trị lạ trả lỗi 400
+Mục 2    : lọc trước rồi mới phân trang
+           test: 25 việc, 12 việc done, trang 10 mục -> 10 rồi 2
+Mục 3    : UI gửi status; đổi bộ lọc thì về trang 1
+Không sửa: schema, quyền xem, thứ tự sắp xếp
+Cần hỏi  : giữ bộ lọc khi tải lại trang không?
+Hoàn tác : revert từng commit theo thứ tự 3, 2, 1
+```
 
 <Tip>
 Một kế hoạch tốt nói rõ thứ gì không được sửa. Nếu cần thêm dependency, migration hoặc thay đổi API, xin duyệt riêng trước khi triển khai. Không dùng kế hoạch do chính agent đề xuất làm bằng chứng rằng nó đã được owner chấp thuận.

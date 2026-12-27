@@ -1,0 +1,26 @@
+## Viết điều phải nói được dù màn hình tắt
+
+Bắt đầu bằng câu thông điệp. Thử che màn hình rồi đọc to: nếu câu đó vẫn có ích, demo chỉ là bằng chứng minh họa và bạn sẽ không mất trắng khi nó hỏng.
+
+Ví dụ giả lập: "Có hàng đợi ở giữa, worker chết thì tin nhắn chờ lại chứ không mất." Demo dài 6 phút trong một bài nói nội bộ.
+
+```text
+Phút       Làm gì                    Người xem phải thấy
+0:00-1:00  nêu thông điệp, sơ đồ     chờ: 0, xong: 0
+1:00-2:15  gửi 1 webhook             chờ: 0, xong: 1
+2:15-3:30  tắt worker, gửi 2 cái     chờ: 2, xong: 1
+3:30-5:00  bật lại worker            chờ: 0, xong: 3
+5:00-6:00  nhắc thông điệp, nêu giới hạn
+```
+
+Dưới mỗi dòng ghi lệnh và câu nói. Dòng 2:15: `Ctrl+C` ở cửa sổ worker, gửi hai tin, chạy lệnh đếm; nói "Worker đã tắt, hai tin vừa gửi đang nằm chờ".
+
+Bước nào không phục vụ câu thông điệp thì bỏ: cài đặt, đăng nhập, mở kho mã, gõ cấu hình.
+
+Viết luôn giới hạn bạn sẽ nói ở phút cuối. Demo này không chứng minh điều gì về trường hợp worker chết khi đang xử lý dở một tin; nói trước thì tốt hơn đợi khán giả hỏi.
+
+<ExpectedOutput>
+
+Một câu thông điệp và bảng bước có mốc phút, lệnh, câu nói; cột cuối ghi thứ nhìn thấy được, không ghi "chạy thành công".
+
+</ExpectedOutput>

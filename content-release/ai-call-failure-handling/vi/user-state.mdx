@@ -1,0 +1,32 @@
+## Mỗi loại lỗi dẫn tới một trạng thái trên màn hình
+
+Người dùng cần biết dữ liệu còn không và nên làm gì tiếp. Lưu `state.mjs`:
+
+```js
+const busy = "Dịch vụ tóm tắt đang bận. Văn bản của bạn vẫn còn đây.";
+const ours = "Tính năng tóm tắt tạm ngừng do lỗi phía chúng tôi.";
+const refused = "Dịch vụ không nhận văn bản này. Nếu văn bản dài, " +
+  "hãy cắt bớt; nếu vẫn lỗi, báo cho chúng tôi.";
+export const STATE = {
+  ok: { text: "", retry: false },
+  limit: { text: busy, retry: true },
+  down: { text: busy, retry: true },
+  network: { text: busy, retry: true },
+  timeout: { text: busy, retry: true },
+  input: { text: refused, retry: false },
+  config: { text: ours, retry: false },
+  unknown: { text: ours, retry: false },
+};
+```
+
+Chỉ khi `guard` trả `over` mới khẳng định “Văn bản dài quá 3.000 ký tự”, vì mã 400 còn nhiều nguyên nhân khác.
+
+Trong lúc chờ, hiện “Đang tóm tắt…” ngay khi bấm và nút Hủy sau khoảng 3 giây. Khóa nút Tóm tắt khi đang chạy.
+
+Phương án dự phòng an toàn nhất là giữ nội dung gốc và cho thử lại; kế đó là hiện kết quả cũ kèm thời điểm tạo.
+
+<ExpectedOutput>
+
+Tám loại kết quả đều có trạng thái; nút thử lại chỉ hiện với bốn lỗi tạm thời.
+
+</ExpectedOutput>

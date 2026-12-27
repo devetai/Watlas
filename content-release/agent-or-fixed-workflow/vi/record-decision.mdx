@@ -1,0 +1,36 @@
+## Một trang cho người sẽ hỏi “sao không làm agent?”
+
+Với tác vụ A:
+
+```text
+TÁC VỤ: trả lời "đơn của tôi đang ở đâu?"      12/01/2027, Hà
+CHỌN:   quy trình cố định hai bước (đọc mã, tra đơn)
+VÌ:     5/5 ca chạy tay đi cùng một đường; bản thử đúng 5/5
+LOẠI:   một lời gọi, vì hỏng A1, A2, A4, A5 (không có dữ liệu đơn)
+        agent, vì không ca nào cần tự chọn bước
+DỪNG:   không có mã > hỏi lại một lần; không thấy > nhân viên
+XEM LẠI: khi trên 10% (số ví dụ) tin nhắn tháng phải chuyển nhân viên
+```
+
+Phiếu của tác vụ B khác ở lý do:
+
+```text
+CHỌN:   agent chỉ đọc
+VÌ:     B4 phải lần theo bản ghi, không biết trước số bước;
+        vòng hai đúng 15/15 lượt
+LOẠI:   AI gắn nhãn rồi mã rẽ, vì hỏng B4
+```
+
+Thêm danh sách công cụ chỉ đọc, giới hạn sáu bước và 8.000 token, tên người nhận khi agent dừng giữa chừng. Muốn cấp quyền ghi thì lập phiếu mới, có bước người duyệt.
+
+## Lỗi thường gặp
+
+- **Chọn agent vì công nghệ.** Phiếu ghi “linh hoạt hơn” mà không dẫn ca nào. Không điền được số hiệu ca ở dòng “LOẠI” thì chọn nấc thấp hơn.
+- **Không đặt trần số bước và ngân sách.** Agent gọi mãi một công cụ cho đến khi có hóa đơn. Đặt trần trong mã, rồi thử bằng một mô hình giả luôn gọi lại cùng một công cụ.
+- **Chỉ thử ca thuận lợi.** Bản trình diễn trơn tru rồi hỏng ở tin nhắn không có mã đơn. Luôn giữ ca thiếu dữ liệu trong bộ thử.
+
+<ExpectedOutput>
+
+Phiếu có phương án được chọn, ca làm căn cứ, giới hạn dừng và điều kiện xem lại, lưu cạnh mã nguồn.
+
+</ExpectedOutput>

@@ -1,0 +1,219 @@
+{
+  "id": "request-tracing-logs",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Bổ sung log để lần theo một request qua hai dịch vụ",
+  "summary": "Nối log của hai dịch vụ bằng một mã theo dõi: thống nhất trường, truyền ngữ cảnh qua HTTP hoặc hàng đợi, rồi tra trọn một request lỗi mà không lộ dữ liệu nhạy cảm.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "traceparent",
+    "distributed tracing",
+    "structured logging",
+    "correlation id",
+    "request id",
+    "log có cấu trúc"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "follow-one-request",
+      "type": "action",
+      "label": "Thử lần theo một request lỗi",
+      "contentFile": "follow-one-request.mdx",
+      "checklist": [
+        {
+          "id": "gap",
+          "label": "Đã chỉ ra dịch vụ hoặc lời gọi nơi dấu vết bị đứt",
+          "required": true
+        },
+        {
+          "id": "questions",
+          "label": "Đã viết các câu hỏi mà log phải trả lời",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "log-contract",
+      "type": "action",
+      "label": "Thống nhất trường log",
+      "contentFile": "log-contract.mdx",
+      "checklist": [
+        {
+          "id": "fields",
+          "label": "Đã chốt tên trường chung cho mọi dịch vụ",
+          "required": true
+        },
+        {
+          "id": "forbidden",
+          "label": "Đã liệt kê dữ liệu không được ghi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "current-context",
+      "type": "decision",
+      "label": "Mã theo dõi đang đi tới đâu?",
+      "contentFile": "current-context.mdx",
+      "options": [
+        {
+          "id": "has-id",
+          "label": "Đã có mã, bị đứt giữa chừng"
+        },
+        {
+          "id": "no-id",
+          "label": "Chưa có mã chung, gọi qua HTTP"
+        },
+        {
+          "id": "has-queue",
+          "label": "Có hàng đợi nằm giữa"
+        }
+      ]
+    },
+    {
+      "id": "repair-existing",
+      "type": "action",
+      "label": "Nối lại mã đang dùng",
+      "contentFile": "repair-existing.mdx",
+      "checklist": [
+        {
+          "id": "forwarded",
+          "label": "Mọi lời gọi ra đều chuyển tiếp mã đang có",
+          "required": true
+        },
+        {
+          "id": "validated",
+          "label": "Mã nhận vào được kiểm định dạng và độ dài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-traceparent",
+      "type": "action",
+      "label": "Truyền traceparent qua HTTP",
+      "contentFile": "send-traceparent.mdx",
+      "checklist": [
+        {
+          "id": "propagated",
+          "label": "Dịch vụ sau dùng lại trace_id của dịch vụ trước",
+          "required": true
+        },
+        {
+          "id": "invalid",
+          "label": "Header sai định dạng tạo mã mới, không gây lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "message-context",
+      "type": "action",
+      "label": "Gắn ngữ cảnh vào thông điệp",
+      "contentFile": "message-context.mdx",
+      "checklist": [
+        {
+          "id": "metadata",
+          "label": "Ngữ cảnh nằm ở metadata, không nằm trong nội dung nghiệp vụ",
+          "required": true
+        },
+        {
+          "id": "retry",
+          "label": "Lần xử lý lại giữ mã cũ và ghi số lần thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "trace-end-to-end",
+      "type": "checkpoint",
+      "label": "Tra một mã từ đầu đến cuối",
+      "contentFile": "trace-end-to-end.mdx",
+      "checklist": [
+        {
+          "id": "success",
+          "label": "Ca thành công đủ log của các dịch vụ",
+          "required": true
+        },
+        {
+          "id": "failure",
+          "label": "Ca lỗi chỉ ra đúng nơi hỏng và thời gian",
+          "required": true
+        },
+        {
+          "id": "clean",
+          "label": "Tìm dữ liệu nhạy cảm trong log cho 0 dòng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "follow-one-request"
+    },
+    {
+      "id": "edge-2",
+      "source": "follow-one-request",
+      "target": "log-contract"
+    },
+    {
+      "id": "edge-3",
+      "source": "log-contract",
+      "target": "current-context"
+    },
+    {
+      "id": "edge-4",
+      "source": "current-context",
+      "target": "repair-existing",
+      "option": "has-id"
+    },
+    {
+      "id": "edge-5",
+      "source": "current-context",
+      "target": "send-traceparent",
+      "option": "no-id"
+    },
+    {
+      "id": "edge-6",
+      "source": "current-context",
+      "target": "message-context",
+      "option": "has-queue"
+    },
+    {
+      "id": "edge-7",
+      "source": "repair-existing",
+      "target": "trace-end-to-end"
+    },
+    {
+      "id": "edge-8",
+      "source": "send-traceparent",
+      "target": "trace-end-to-end"
+    },
+    {
+      "id": "edge-9",
+      "source": "message-context",
+      "target": "trace-end-to-end"
+    },
+    {
+      "id": "edge-10",
+      "source": "trace-end-to-end",
+      "target": "end"
+    }
+  ]
+}

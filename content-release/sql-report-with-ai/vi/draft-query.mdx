@@ -1,0 +1,48 @@
+## Đưa schema và định nghĩa, giữ dữ liệu lại
+
+Mô hình cần tên cột, kiểu, khóa và quan hệ, không cần dòng dữ liệu nào của khách. Nếu giá trị của một cột quan trọng, liệt kê tập giá trị (`paid`, `cancelled`, NULL) thay vì dán bản ghi.
+
+<PromptBlock title="Soạn truy vấn báo cáo chỉ đọc">
+
+```text
+Viết MỘT câu SELECT cho PostgreSQL. Không dùng lệnh ghi hay DDL.
+
+Schema:
+orders(id bigint PK, status text NULL, total bigint,
+       created_at timestamptz)
+order_items(order_id bigint FK -> orders.id, product text, qty int)
+Một đơn có 0, 1 hoặc nhiều order_items.
+status nhận: 'paid', 'cancelled', NULL.
+
+Định nghĩa: [DÁN ĐỊNH NGHĨA ĐÃ CHỐT]
+
+Yêu cầu:
+- Dùng tên bảng không kèm schema để tôi thử bằng CTE.
+- Trước câu lệnh, nêu mỗi bước cho ra một dòng ứng với cái gì.
+- Liệt kê giả định bạn phải tự đặt. Không giấu chúng trong SQL.
+```
+
+</PromptBlock>
+
+Một câu trả lời thường gặp, chạy trơn tru và sai:
+
+```sql
+SELECT SUM(o.total) AS revenue, SUM(i.qty) AS units
+FROM orders o JOIN order_items i ON i.order_id = o.id
+WHERE o.status = 'paid'
+  AND o.created_at BETWEEN '2026-11-01' AND '2026-11-30';
+```
+
+Đọc lần lượt `FROM`, `JOIN`, `WHERE`, `SELECT` và nói thành lời một dòng ở mỗi chặng đại diện cho cái gì. Ở đây, sau `JOIN` một dòng là *một dòng hàng*, nhưng `SUM(o.total)` lại cộng như thể nó là *một đơn*.
+
+## Lỗi thường gặp
+
+- **Tin vì chạy không lỗi:** SQL sai nghĩa vẫn trả về con số. Đợi khớp đáp án tính tay.
+- **Dán dữ liệu khách để "AI hiểu hơn":** dữ liệu rời hệ thống mà truy vấn không tốt hơn. Chỉ đưa schema.
+- **Thử bằng tài khoản có quyền ghi:** một lệnh lạ trong đoạn dán đủ gây hại. Mở phiên bằng tài khoản chỉ đọc trước.
+
+<ExpectedOutput>
+
+Một câu SELECT, danh sách giả định của mô hình và ghi chú của bạn về ý nghĩa một dòng sau mỗi chặng.
+
+</ExpectedOutput>

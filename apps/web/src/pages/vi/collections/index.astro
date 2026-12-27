@@ -1,7 +1,9 @@
 ---
+import CollectionList from "../../../components/CollectionList.astro";
 import Shell from "../../../layouts/Shell.astro";
-import { readDiscovery } from "../../../catalog-discovery";
+import { isLearningPath, readDiscovery } from "../../../catalog-discovery";
 const { collections } = readDiscovery();
+const paths = collections.filter(isLearningPath);
 const summary = "Các workflow được chọn theo nhóm mục tiêu để bạn dễ tìm tài liệu phù hợp.";
 ---
 <Shell title="Bộ sưu tập" summary={summary}>
@@ -9,13 +11,17 @@ const summary = "Các workflow được chọn theo nhóm mục tiêu để bạ
     <h1>Bộ sưu tập</h1>
     <p>{summary}</p>
   </section>
-  <ul class="editorial-grid">
-    {collections.map(collection => (
-      <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
-        <h2>{collection.title}</h2>
-        <p>{collection.summary}</p>
-        <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
-      </a></li>
-    ))}
-  </ul>
+  {paths.length > 0 && (
+    <section aria-labelledby="collection-paths">
+      <div class="section-heading">
+        <h2 id="collection-paths">Lộ trình theo thứ tự</h2>
+        <a href="/vi/guides/choose-learning-path/">Chọn lộ trình</a>
+      </div>
+      <CollectionList collections={paths} />
+    </section>
+  )}
+  <section class="discovery-section" aria-labelledby="collection-goals">
+    <div class="section-heading"><h2 id="collection-goals">Theo mục tiêu công việc</h2></div>
+    <CollectionList collections={collections.filter(collection => !isLearningPath(collection))} />
+  </section>
 </Shell>

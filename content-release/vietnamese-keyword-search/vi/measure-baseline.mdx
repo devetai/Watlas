@@ -1,0 +1,24 @@
+## Đọc kết quả của lượt đầu
+
+Chỉ số dùng ở đây là tỷ lệ trúng trong ba kết quả đầu: số câu có đoạn đúng nằm trong top 3, chia cho số câu có đáp án. Lượt đầu cho:
+
+```text
+do: 6/11 trúng top 3
+  trượt: doi dia chi -> ['cong-03', 'luong-02', 'van-01']
+  trượt: dang ky -> ['van-02', 'van-03', 'phong-03']
+  trượt: dong phuc -> ['bep-02', 'bep-01', 'may-04']
+  trượt: laptop hư -> []
+  trượt: xin nghỉ bệnh -> ['nghi-04', 'nghi-01', 'nghi-03']
+giu: 2/3 trúng top 3
+  trượt: notebook không lên nguồn -> ['nghi-04']
+```
+
+“duyet nghi phep” vẫn trúng vì `remove_diacritics 2` bỏ được dấu của `duyệt`, `nghỉ`, `phép`. Hãy dùng số 2: ở mức mặc định là 1, thử nghiệm với SQLite 3.55 cho thấy `duyet` không khớp `duyệt`, vì ký tự `ệ` mang hai dấu cùng lúc.
+
+Lưu nguyên văn đầu ra vào `ket-qua-1.txt` trước khi sửa gì. Không có mốc này, bạn sẽ không biết vector sau này giúp được bao nhiêu.
+
+<ExpectedOutput>
+
+File `ket-qua-1.txt` có tỷ lệ của hai nhóm và danh sách từng câu trượt kèm ba đoạn đã trả về.
+
+</ExpectedOutput>

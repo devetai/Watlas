@@ -1,0 +1,22 @@
+## Câu báo lỗi đã chỉ sẵn hướng
+
+Trước tiên: bạn, hoặc nhóm bạn liên hệ được, có sửa được API không? Không thì chọn “Máy chủ của mình, vì không sửa được API” và bỏ qua phần còn lại.
+
+Sửa được thì so với các dấu hiệu sau:
+
+- **Phản hồi cho OPTIONS preflight:** Console có cụm `Response to preflight request`, hoặc nói phương thức hay header không được phép trong `preflight response`. Request chính chưa hề chạy.
+- **Phản hồi của request chính:** Console không nhắc tới preflight. Dòng `OPTIONS` đạt 2xx, hoặc không có vì đây là yêu cầu đơn giản. Máy chủ **đã xử lý** request, trình duyệt chỉ không cho trang đọc kết quả.
+
+Ví dụ đang có câu `Response to preflight request` và mã 405, nên đi nhánh preflight.
+
+Giả sử một đồng nghiệp đã sửa `OPTIONS` nhưng để phản hồi của `PUT` trả dấu sao. Console đổi thành:
+
+```text
+The value of the 'Access-Control-Allow-Origin' header in the
+response must not be the wildcard '*' when the request's
+credentials mode is 'include'.
+```
+
+Lúc đó đi nhánh request chính. Trong lần chạy thử, API đã ghi tên mới vào log dù trang báo lỗi. Vì vậy đừng cho người dùng bấm gửi lại nhiều lần khi đang chẩn đoán.
+
+Nếu Network cho thấy tên miền không phân giải được, hết giờ chờ hoặc lỗi chứng chỉ, đó không phải CORS. Xử lý kết nối trước.

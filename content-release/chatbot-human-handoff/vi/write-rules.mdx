@@ -1,0 +1,31 @@
+## Viết bảng quy tắc mà ai đọc cũng áp dụng giống nhau
+
+Mỗi dòng gồm tín hiệu quan sát được, hành động, nơi nhận. Sắp theo mức hậu quả, dòng trên thắng dòng dưới:
+
+```csv
+thứ tự,tín hiệu,hành động,nơi nhận
+1,"an toàn: nóng, mùi khét, bốc khói, cháy, điện giật",chuyển ngay,trực an toàn
+2,"tài khoản: bị khóa, người lạ đăng nhập",chuyển ngay,nhóm tài khoản
+3,"tiền: bị trừ hai lần, chưa nhận tiền hoàn",chuyển ngay,nhóm thanh toán
+4,khách yêu cầu gặp người,chuyển ngay,hỗ trợ chung
+5,câu hỏi có bài trợ giúp phù hợp,bot trả lời,
+6,"mơ hồ, hoặc không có bài phù hợp",hỏi một lần,hỗ trợ chung nếu vẫn chưa rõ
+```
+
+Hai ranh giới cần viết thành chữ. Hỏi **quy định** (“bao lâu thì nhận được tiền hoàn”) là việc của bot; báo **sự cố** (“tôi chưa nhận được tiền hoàn”) là việc của người.
+
+Điểm tự tin của mô hình có thể là tín hiệu phụ cho dòng 6, không được dùng để bỏ qua dòng 1 đến 4: bot có thể rất tự tin đọc sai chính sách cho người vừa mất tiền.
+
+Để người trực từng nhóm xác nhận họ nhận loại đó và khung giờ.
+
+<ExpectedOutput>
+
+Bảng quy tắc có thứ tự ưu tiên, mỗi dòng chuyển có một nơi nhận đã đồng ý.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ dựa vào điểm tự tin.** Bot trả lời trôi chảy cho ca mất tiền nên không bao giờ chuyển. Đặt quy tắc theo hậu quả lên trước.
+- **Quên trường hợp ngoài giờ làm việc.** 22 giờ khách được báo “đang kết nối” và chờ đến sáng. Viết sẵn trạng thái cho từng khung giờ.
+- **Giấu lựa chọn gặp người.** Khách bỏ đi hoặc gọi tổng đài. Luôn hiện lối này.

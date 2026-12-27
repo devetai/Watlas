@@ -1,0 +1,44 @@
+## Tăng tần suất, hoặc giữ lại từng thay đổi
+
+RPO vài giờ và cơ sở dữ liệu nhỏ: chạy `pg_dump` dày hơn là đủ. Với RPO 1 giờ, giữ một bản sao mức tệp cộng với WAL (nhật ký mọi thay đổi) để dựng lại tới thời điểm bất kỳ.
+
+Cấu hình máy chủ nguồn thử:
+
+```ini
+archive_mode = on
+archive_timeout = 300
+archive_command = 'test ! -f /backup/wal/%f && cp %p /backup/wal/%f'
+```
+
+<Warning>
+
+Bật `archive_mode` cần khởi động lại PostgreSQL. Nếu `archive_command` lỗi kéo dài, WAL có thể làm đầy đĩa: theo dõi `pg_stat_archiver`. Nơi lưu phải khác máy chủ nguồn.
+
+</Warning>
+
+Tạo bản nền bằng `pg_basebackup -D /backup/base`. Trước khi khôi phục, chạy `SELECT pg_switch_wal();` trên máy nguồn thử và xem `last_archived_wal` trong `pg_stat_archiver`. Đoạn WAL chứa mốc dừng chưa được lưu thì PostgreSQL báo `recovery ended before configured recovery target was reached`.
+
+Chép bản nền sang máy thử, thêm cấu hình vào cuối `postgresql.conf`, tạo tệp rỗng `recovery.signal` rồi khởi động:
+
+```ini
+archive_mode = off
+restore_command = 'cp /backup/wal/%f %p'
+recovery_target_time = '2026-03-10 13:59:50+07'
+recovery_target_action = 'promote'
+```
+
+`archive_mode = off` là bắt buộc. Bản nền mang cấu hình máy nguồn; thiếu dòng này, máy thử ghi WAL của nó vào chính kho `/backup/wal`, và lần khôi phục thật sau đó có thể đi theo lịch sử của buổi diễn tập. Chỉ cấp cho máy thử quyền đọc kho.
+
+Bản thử tới ngay trước lệnh `DROP TABLE` có đủ 1.000.719 đơn, đơn cuối lúc 13:59, và bảng `payments` còn nguyên. Khoảng mất từ 12 giờ còn dưới một phút. Nếu hỏng cả máy nguồn, bạn mất phần WAL chưa kịp chép, khoảng năm phút theo `archive_timeout`.
+
+Mốc dừng phải trước lệnh xóa nhầm. Bản `pg_dump` không ghép được với WAL.
+
+<ExpectedOutput>
+
+Khoảng mất đo được và một lần khôi phục thành công tới mốc trước sự cố.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: lưu WAL liên tục và khôi phục tới một thời điểm](https://www.postgresql.org/docs/current/continuous-archiving.html)

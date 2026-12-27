@@ -1,0 +1,40 @@
+## Một trang để họp, một danh sách để mở bản gốc
+
+Sắp lại theo thứ tự người họp cần, không theo thứ tự chương. Bản của ví dụ:
+
+```text
+HỒ SƠ THẦU BẢO TRÌ HỆ THỐNG ĐẶT PHÒNG HỌP (giả lập)
+Cần quyết: có dự thầu không, họp 15:00
+
+CÓ THỂ BỊ LOẠI
+- Thiếu bảo lãnh dự thầu 9 triệu đồng là bị loại [mục C, tr. 38]
+
+PHẠM VI VÀ CON SỐ CHÍNH
+- Bảo trì hệ thống đặt phòng họp [mục 1, tr. 3]
+- Nộp trước 16:00 ngày 20/03/2026 [mục 2, tr. 8]
+- Trần 480 triệu đồng, trả 4 kỳ [mục 4, tr. 22]
+- Phạt chậm 0,1%/ngày trên phần việc chậm, tối đa 8% [mục 4, tr. 24]
+- Phản hồi sự cố mức cao 30 phút, trừ ngày lễ [mục 3, tr. 15]
+- Chấm điểm: kỹ thuật 60, giá 40 [mục 5, tr. 27]
+
+TỰ ĐỌC TRƯỚC KHI KÝ
+- Phụ lục C, tr. 38-40: toàn bộ điều kiện loại
+- Mục 4, tr. 24-26: các trường hợp được miễn phạt
+
+ĐÃ BỎ
+- [mục A] mẫu đơn trống
+- [mục B] bảng giá trống, chỉ điền khi đã quyết dự thầu
+Người soát, ngày: ...
+```
+
+Sắp lại cũng có thể làm rơi mục hoặc sai số. Lưu bản này thành `ban-hop.md`, chạy lại `python3 soat.py ban-hop.md` và so từng con số với bản gốc. Bản trên không thiếu mục, không có số lạ.
+
+Đưa một phần vào danh sách tự đọc khi nó ràng buộc trách nhiệm, khi mô hình tóm hai lần ra hai ý khác nhau, hoặc khi câu gốc có hơn hai điều kiện lồng nhau. Ba tới năm phần là vừa; danh sách mười phần nghĩa là tài liệu này cần được đọc thật. Điều khoản pháp lý, tài chính thì gửi đúng trang gốc cho người phụ trách, đừng gửi bản tóm.
+
+Cuối cùng, thử với một người chưa đọc hồ sơ: đưa họ trang này trong hai phút rồi hỏi "Ta có thể bị loại vì điều gì?". Họ phải trả lời được ngay. Nếu họ hỏi lại bạn, dòng quan trọng đang nằm quá sâu.
+
+<ExpectedOutput>
+
+Bản tóm một trang có mã mục và số trang, đã qua `soat.py` lần nữa, kèm danh sách phần tự đọc, phần đã bỏ và tên người soát.
+
+</ExpectedOutput>

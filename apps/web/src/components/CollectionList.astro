@@ -1,0 +1,14 @@
+---
+import type { Collection } from "@watlas/search";
+interface Props { collections: Collection[] }
+const { collections } = Astro.props;
+---
+<ul class="editorial-grid">
+  {collections.map(collection => (
+    <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
+      <h3>{collection.title}</h3>
+      <p>{collection.summary}</p>
+      <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
+    </a></li>
+  ))}
+</ul>

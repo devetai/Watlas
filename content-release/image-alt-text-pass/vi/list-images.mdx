@@ -1,0 +1,32 @@
+## Lấy danh sách ảnh từ trang đã dựng
+
+Sau khoảng nửa giờ, mọi ảnh trong bài sẽ có vai trò rõ ràng và văn bản thay thế đúng với vai trò đó. Hãy lấy danh sách từ bản xem trước trong trình duyệt thay vì từ tệp Markdown, vì mẫu trang có thể tự chèn ảnh bìa hoặc tự điền alt.
+
+Mở bản xem trước, mở DevTools, dán vào Console:
+
+```js
+document.querySelectorAll("img").forEach((anh, i) => {
+  const alt = anh.getAttribute("alt");
+  console.log(i + 1, anh.getAttribute("src"),
+    alt === null ? "THIẾU ALT" : JSON.stringify(alt));
+});
+```
+
+Bài mẫu xuyên suốt là một bài giả lập về hàng đợi, có bốn ảnh. Kết quả:
+
+```text
+1 cover-final2.png THIẾU ALT
+2 terminal.png "ảnh chụp màn hình"
+3 so-do.png "so-do.png"
+4 do-tre.png ""
+```
+
+Bốn ảnh, bốn kiểu sai khác nhau, kể cả ảnh số 4: alt rỗng hợp lệ về cú pháp nhưng biểu đồ này có thông tin. Chép kết quả vào bảng kê với các cột `số, tệp, vị trí, alt cũ, vai trò, alt mới, mô tả dài`.
+
+Bài có nút, logo hoặc biểu tượng nằm trong liên kết thì ghi thêm "có liên kết". Ảnh nền đặt bằng CSS và sơ đồ SVG nhúng thẳng không hiện trong lệnh này; cuộn trang một lượt để bổ sung bằng tay.
+
+<ExpectedOutput>
+
+Bảng kê mỗi ảnh một dòng, có vị trí và alt hiện tại, phân biệt "thiếu alt" với "alt rỗng".
+
+</ExpectedOutput>

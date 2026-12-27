@@ -1,0 +1,33 @@
+## Người thứ hai làm được mới tính
+
+Sửa hướng dẫn theo các lệnh đã chạy thật: thêm bước nạp `globals.sql`, và bước `pg_restore -j` hoặc WAL nếu đã đổi. Sau đó đưa cho đồng nghiệp chưa tham gia. Họ khôi phục, đối chiếu và tự ghi giờ; mỗi câu họ phải hỏi là một dòng còn thiếu.
+
+Biên bản của ví dụ:
+
+```yaml
+nguon: shop.dump 02:00, PostgreSQL 16
+nap_du_lieu: 4,6 giây
+tong_thoi_gian: 80 phút (giả định), mục tiêu 2 giờ, ĐẠT
+mat_du_lieu: 12 giờ (719 đơn), mục tiêu 1 giờ, KHÔNG ĐẠT
+sau_khi_luu_wal: khoảng 5 phút nếu hỏng máy nguồn, ĐẠT trên môi trường thử
+phat_hien: hướng dẫn cũ thiếu bước nạp vai trò shop_app
+viec_tiep: bật lưu WAL ở production, có người và ngày
+```
+
+Đạt khi người thứ hai khôi phục xong trong RTO và mọi truy vấn khớp. Bản khôi phục tới một thời điểm không khớp `before.csv` lúc 02:00, nên kiểm ba điều khác: đơn cuối nằm sát trước mốc dừng (13:59), bảng `payments` đủ 1.000.000 dòng, và số đơn tạo trước 02:00 bằng số trong `before.csv`.
+
+Mục chưa đạt phải có việc, người và hạn; đạt ở môi trường thử chưa phải đạt.
+
+Cuối buổi, xóa cơ sở dữ liệu thử, tệp dump tải về và bản nền đã chép sang máy thử (nếu đi nhánh WAL) sau khi kiểm tra đúng máy. Không xóa kho WAL và bản nền gốc. Việc xóa không hoàn tác được, nên lưu biên bản trước.
+
+## Lỗi thường gặp
+
+- **Tin thông báo “backup thành công”:** tới sự cố mới biết tệp thiếu bảng. Bằng chứng là lần khôi phục có đối chiếu.
+- **Khôi phục đè lên cơ sở dữ liệu đang dùng:** mất cả đơn mới lẫn dấu vết sự cố. Luôn nạp sang máy riêng trước.
+- **Quên vai trò và phần mở rộng:** lệnh nạp báo lỗi. Sao lưu kèm `globals.sql` và cài sẵn gói như `pg_trgm`.
+
+<ExpectedOutput>
+
+Biên bản có số đo của hai người, việc còn lại và xác nhận đã xóa bản thử.
+
+</ExpectedOutput>

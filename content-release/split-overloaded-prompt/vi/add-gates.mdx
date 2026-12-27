@@ -1,0 +1,67 @@
+## Cổng phải biết nói "dừng"
+
+Ba kết quả, ba đường đi: **qua** thì sang bước sau; **hỏi lại** thì đi tiếp, mang theo danh sách thiếu; **lỗi** thì chạy lại bước trước một lần, vẫn lỗi thì chuyển người. Cổng của ví dụ, lưu là `cong.mjs`:
+
+```javascript
+import { readFileSync } from "node:fs";
+
+const doc = (f) => JSON.parse(readFileSync(f, "utf8"));
+const nguon = doc("nguon.json");
+const ds = doc(process.argv[2] ?? "trich.json");
+const loi = [], hoiLai = [];
+
+for (const id of Object.keys(nguon))
+  if (ds.filter((d) => d.id === id).length !== 1)
+    loi.push(`${id}: phải có đúng một dòng`);
+
+for (const d of ds)
+  for (const truong of ["gia", "vat", "ngay_giao"]) {
+    const cau = d.bang_chung?.[truong];
+    if (d[truong] == null) hoiLai.push(`${d.id}: thiếu ${truong}`);
+    else if (!cau || !nguon[d.id]?.includes(cau))
+      loi.push(`${d.id}: ${truong} không có bằng chứng trong nguồn`);
+    else if (truong !== "vat") {
+      const so = (cau.match(/\d[\d.]*/g) ?? [])
+        .map((s) => Number(s.replaceAll(".", "")));
+      if (!so.includes(d[truong])) loi.push(`${d.id}: ${truong} khác bằng chứng`);
+    } else if (!(["đã gồm", "chưa gồm"].includes(d.vat) && cau.includes(d.vat)))
+      loi.push(`${d.id}: vat khác bằng chứng`);
+  }
+
+console.log({ loi, hoiLai });
+process.exitCode = loi.length ? 1 : 0;
+```
+
+Với bản trích đúng, `node cong.mjs` in `hoiLai: [ 'C: thiếu vat' ]` và thoát với mã 0. Bằng chứng dài như "Tổng giá 44.000.000 đ, chưa gồm VAT" cũng qua. Sau đó làm hỏng: đảo hai chữ số giá của B, gán "đã gồm" cho C. Cổng bắt cả hai:
+
+```text
+loi: [
+  'B: gia khác bằng chứng',
+  'C: vat không có bằng chứng trong nguồn'
+]
+```
+
+Qua cổng rồi mới xếp giá, cũng bằng mã (`so-gia.mjs`). Thuế suất do bạn đặt:
+
+```javascript
+import { readFileSync, writeFileSync } from "node:fs";
+
+const VAT = 0.10; // ví dụ; hỏi kế toán mức áp dụng
+const ds = JSON.parse(readFileSync("trich.json", "utf8"));
+const du = ds.filter((d) => d.gia != null && d.vat && d.ngay_giao != null);
+for (const d of du) d.gia_sau_thue =
+  d.vat === "đã gồm" ? d.gia : Math.round(d.gia * (1 + VAT));
+du.sort((a, b) => a.gia_sau_thue - b.gia_sau_thue)
+  .forEach((d, i) => { d.thu_tu = i + 1; });
+writeFileSync("bang.json", JSON.stringify(ds, null, 1));
+```
+
+Ở ví dụ: B 45.900.000 đ hạng 1, A 48.400.000 đ hạng 2, C không có hạng.
+
+Nhánh song song: cổng là phần kiểm trong mã gộp, thử bằng hai ca hỏng ở bước đó.
+
+<ExpectedOutput>
+
+Bản trích đúng đi qua cổng, bản làm hỏng bị chặn với lý do cụ thể. Nhánh nối tiếp có thêm `bang.json` đã xếp giá.
+
+</ExpectedOutput>

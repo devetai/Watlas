@@ -1,0 +1,32 @@
+## Thay ảnh bằng chính văn bản của nó
+
+Trong bản xem trước đã cập nhật, dán vào Console. Lệnh này chỉ đổi trang đang mở, tải lại là ảnh trở về:
+
+```js
+document.querySelectorAll("img").forEach(anh => {
+  const alt = anh.getAttribute("alt");
+  anh.replaceWith(alt === null ? "[THIẾU ALT]" : alt);
+});
+```
+
+Đọc lại từ đầu, tốt nhất là nhờ người chưa xem bài. Với bài mẫu, hỏi:
+
+1. Khi hàng đợi đầy, người dùng thấy lỗi gì? `QUEUE_FULL`, giới hạn 1000.
+2. Job thất bại ba lần đi đâu? Sang hàng đợi lỗi.
+3. Độ trễ cao nhất lúc nào, bao nhiêu? 11 giờ, 480 ms.
+
+Trên bản cũ, cùng lệnh này để lại `[THIẾU ALT]`, "ảnh chụp màn hình", "so-do.png" và một chỗ trống: không câu nào trả lời được.
+
+**Đạt** khi cả ba câu có đáp án đúng mà không mở ảnh, không còn chữ `[THIẾU ALT]`, không có câu nào bị đọc lặp hai lần liền nhau, và không còn chỗ như "xem hình trên" mà thiếu nội dung. **Chưa đạt** ở câu nào thì tìm ảnh tương ứng trong bảng kê và xét lại vai trò của nó.
+
+Có trình đọc màn hình thì nghe thử một lượt phần có ảnh, ví dụ VoiceOver trên macOS hoặc NVDA trên Windows. Công cụ quét tự động chỉ báo thiếu thuộc tính, không biết alt có đúng nghĩa hay không.
+
+<ExpectedOutput>
+
+Đáp án cho từng câu hỏi khi không có ảnh, số ảnh thiếu alt bằng 0, kết luận đạt hoặc danh sách ảnh cần sửa.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C: hiểu tiêu chí 1.1.1 về nội dung không phải văn bản](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)

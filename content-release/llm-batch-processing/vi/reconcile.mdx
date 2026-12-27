@@ -1,0 +1,36 @@
+## Kiểm trước khi giao
+
+Lưu `soat.py`, so với bản chụp lúc ngắt:
+
+```python
+from bang import open_db
+
+db = open_db()
+db.execute("ATTACH 'truoc.db' AS truoc")
+print("xong trước khi ngắt | bị gọi lại:", *db.execute("""
+    SELECT count(*), sum(a.tries <> b.tries)
+    FROM job a JOIN truoc.job b USING (record_id, prompt_version)
+    WHERE b.status = 'done'""").fetchone())
+```
+
+```text
+xong trước khi ngắt | bị gọi lại: 705 0
+```
+
+Rồi cộng số đếm cuối: 1.977 `done` + 18 `failed` + 5 `skipped` = 2.000 dòng trong CSV, chi 4.206 trên trần 5.000.
+
+**Đạt** khi tổng khớp, số bị gọi lại bằng 0 và chi phí dưới trần. Nhánh theo lô thay `soat.py` bằng việc nhập tệp hai lần, số đếm không đổi: 1.989 + 6 + 5 = 2.000. **Không đạt** nếu còn `pending`, `running`, hoặc hóa đơn lệch xa `sum(tries)`.
+
+Rồi chấm ngẫu nhiên 50 dòng `done` chưa từng xem theo ngưỡng 96%.
+
+## Lỗi thường gặp
+
+- **Chạy cả đợt trước khi đọc 50 dòng đầu:** một lỗi prompt nhân lên 2.000 lần. Thử nhỏ, kể cả với `v2`.
+- **Ghép kết quả theo thứ tự:** thiếu một dòng là mọi nhãn phía sau lệch. Ghép theo ID.
+- **Đổi prompt nhưng giữ tên phiên bản:** bảng lẫn luật cũ với luật mới. Đổi prompt, mô hình hay tập nhãn thì đổi phiên bản.
+
+<ExpectedOutput>
+
+Phép cộng, số dòng gọi lại, chi phí, điểm soát mẫu.
+
+</ExpectedOutput>

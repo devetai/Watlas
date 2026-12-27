@@ -5,3 +5,18 @@ Tạo baseline từ phiên bản ổn định, ghi phạm vi, điều kiện t�
 Ví dụ minh họa: khi có ít nhất 50 lượt đã kiểm tra trong một cửa sổ, cảnh báo nếu trên 10% đầu ra sai schema ở hai cửa sổ liên tiếp. Lỗi chặn về quyền hoặc dữ liệu có thể cần xử lý ngay theo quy trình sự cố dù chỉ một ca.
 
 Đặt ngưỡng theo tác vụ, có số mẫu tối thiểu; nhóm ít lượt cần báo cáo chưa đủ dữ liệu, không kết luận tốt.
+
+<ExpectedOutput>
+
+Phiếu ngưỡng cho từng chỉ số, ví dụ:
+
+```text
+chỉ số: tỷ lệ sai schema, tác vụ phân loại
+phạm vi: lưu lượng vận hành, cửa sổ 1 giờ
+baseline: 2% trên 600 lượt fixture (phòng thử nghiệm)
+mẫu tối thiểu: 50 lượt mỗi cửa sổ
+cảnh báo: trên 10% ở 2 cửa sổ liên tiếp đủ mẫu
+dưới 50 lượt: ghi "chưa đủ dữ liệu", không ghi "bình thường"
+```
+
+</ExpectedOutput>

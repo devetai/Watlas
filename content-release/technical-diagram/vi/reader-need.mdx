@@ -1,0 +1,17 @@
+## Để động từ trong câu hỏi chọn loại hình
+
+- **Có những phần nào, nối ra sao:** câu hỏi có "gồm", "nằm ở đâu", "phụ thuộc vào". Đáp án là danh sách khối và liên kết. Ví dụ: "Dịch vụ nào cần kết nối tới hàng đợi?"
+- **Việc gì trước, ai gọi ai:** câu hỏi có "trước", "sau", "đợi", "ai gọi". Đáp án thay đổi nếu đảo hai bước. Ví dụ: "Email được gửi trước hay sau khi API trả lời?"
+- **Khi nào đổi trạng thái:** câu hỏi xoay quanh một đối tượng và chữ "khi nào", "còn ... được không". Ví dụ: "Khi nào một job bị bỏ hẳn?"
+
+Câu hỏi của ví dụ hỏi thứ tự, nên chọn nhánh thứ hai. Câu hỏi khớp hai loại nghĩa là cần hai hình; làm trước hình được hỏi nhiều hơn.
+
+Cả ba nhánh dùng mã Mermaid. Để thấy hình, đặt mã trong khối có nhãn `mermaid` của một tệp Markdown trên GitHub, hoặc dán vào trang mermaid.live rồi xuất SVG, PNG ở mục Actions. Sơ đồ có tên máy chủ hay dịch vụ nội bộ thì dựng trên máy mình; lần đầu, lệnh này tải gói và có thể tải thêm trình duyệt:
+
+```bash
+npx -p @mermaid-js/mermaid-cli mmdc -i gui-email.mmd -o gui-email.svg
+```
+
+## Tham khảo
+
+- [GitHub Docs: tạo sơ đồ Mermaid trong Markdown](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)

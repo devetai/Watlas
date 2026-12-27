@@ -1,0 +1,39 @@
+## Quay về v41, từng việc một
+
+<Warning>
+
+Lệnh này đổi hệ thống đang phục vụ người dùng. Dùng đúng quy trình phát hành và ghi lại phiên bản hiện tại để còn đưa trở lại.
+
+</Warning>
+
+1. Khóa đường phát hành: tạm dừng tự động deploy để bản mới không đè lên.
+2. Nam báo trong kênh “bắt đầu hoàn tác v42 về v41” rồi mới chạy.
+3. Theo dõi tới khi mọi máy chủ chạy bản cũ, đừng chỉ tin lệnh báo thành công.
+4. Đo lại bằng đúng lệnh và đúng chỉ số ở bước ảnh hưởng.
+
+```text
+10:24 Nam bắt đầu hoàn tác, 10:27 toàn bộ lưu lượng ở v41
+
+10:26 /checkout 500 18.0%
+10:27 /checkout 500 3.8%
+10:28 /checkout 500 0.8%
+10:29 /checkout 500 0.2%
+```
+
+Lỗi về mức cũ, số yêu cầu không tụt: hoàn tác có tác dụng. Từ đây chỉ quan sát. Nếu sau thời hạn mà tỷ lệ không đổi, ghi “hoàn tác chưa có tác dụng, chưa loại trừ v42”: hàng đợi hoặc cấu hình nó để lại có thể vẫn gây lỗi. Giữ v41, rồi khoanh vùng theo điểm chung của các yêu cầu hỏng.
+
+## Lỗi thường gặp
+
+- **Đào nguyên nhân gốc khi có thể hoàn tác ngay:** mỗi phút đọc diff là thêm 90 yêu cầu hỏng. Hoàn tác trước, giữ log để phân tích sau.
+- **Nhiều người cùng đổi hệ thống:** số liệu tốt lên mà không ai biết nhờ việc nào. Một người thao tác, mỗi lần một thay đổi.
+- **Kết luận từ một lần tải trang:** với tỷ lệ lỗi 18%, phần lớn lần thử vẫn thành công. Nhìn cả khoảng đã chọn.
+
+<ExpectedOutput>
+
+Mốc hoàn tác, phiên bản đang chạy, tỷ lệ lỗi từng phút trước và sau.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Workbook: biện pháp giảm thiểu chung, như hoàn tác, trước khi hiểu hết nguyên nhân](https://sre.google/workbook/incident-response/)

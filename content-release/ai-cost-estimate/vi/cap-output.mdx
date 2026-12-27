@@ -1,0 +1,27 @@
+## Yêu cầu ngắn bằng cấu trúc, chặn dài bằng tham số
+
+Thay "trả lời ngắn gọn" bằng cấu trúc đếm được:
+
+<PromptBlock title="Khuôn đầu ra gọn">
+
+```text
+Viết câu trả lời nháp cho nhân viên hỗ trợ.
+- Tối đa 4 câu, không chào hỏi, không nhắc lại câu hỏi.
+- Câu 1 trả lời thẳng. Các câu sau: bước khách cần làm.
+- Thiếu thông tin thì chỉ viết một câu hỏi lại.
+Không giải thích cách bạn chọn câu trả lời.
+```
+
+</PromptBlock>
+
+Đặt thêm giới hạn token đầu ra trong tham số gọi, cao hơn mức dài nhất hợp lệ một khoảng. Chạm trần thì câu bị cắt giữa chừng. Mã của bạn phải kiểm lý do dừng mà API trả về và không hiển thị câu cụt.
+
+Mô hình có suy luận ẩn cần thử riêng: phần này có thể dùng hết trần, để lại câu trả lời rỗng.
+
+Ở ví dụ, từ 400 còn 250 token ra: 48,30 − 6,30 = 42,00 USD.
+
+<ExpectedOutput>
+
+Khuôn đầu ra và trần token, độ dài trung bình mới đo được, cách xử lý câu bị cắt.
+
+</ExpectedOutput>

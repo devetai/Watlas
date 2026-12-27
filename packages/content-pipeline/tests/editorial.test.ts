@@ -1,0 +1,162 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { checkReviews, contentDigest, dueReviews, duplicateKeys, lintContent, loadDraft, type Reviews } from "../src/editorial";
+import { releaseRoot } from "../src/index";
+import { scaffoldWorkflow } from "../src/scaffold";
+import reviews from "../reviews.json" with { type: "json" };
+
+const recorded = reviews as Reviews;
+const temporary: string[] = [];
+afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+function copy() {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "watlas-editorial-"));
+  temporary.push(dir);
+  cpSync(releaseRoot, dir, { recursive: true });
+  const edit = (file: string, change: (source: string) => string) => writeFileSync(join(dir, file), change(readFileSync(join(dir, file), "utf8")));
+  const lint = () => lintContent(loadDraft(dir), recorded);
+  return { dir, edit, lint };
+}
+const sample = "safe-refactoring";
+const step = `${sample}/vi/scope.mdx`;
+const ruleOf = (issues: { workflow: string; rule: string }[], id = sample) => issues.filter(issue => issue.workflow === id).map(issue => issue.rule);
+
+describe("published content", () => {
+  const draft = loadDraft(releaseRoot);
+  it("meets the editorial standard", () => expect(lintContent(draft, recorded)).toEqual([]));
+  it("has a recorded review of exactly its current content", () =>
+    expect(checkReviews(draft.files, draft.workflows.map(entry => entry.definition.id), recorded)).toEqual([]));
+  it("grants exceptions only to workflows published before the standard", () =>
+    expect(Object.keys(recorded).filter(id => recorded[id]?.exceptions)).toEqual(["ai-assisted-development", "technical-blog"]));
+});
+
+describe("editorial checks", () => {
+  it.each<[string, string, (source: string) => string]>([
+    ["placeholder", step, source => `${source}\nTODO viết tiếp\n`],
+    ["placeholder", step, source => `${source}\nDòng một\\\nTODO viết tiếp\n`],
+    ["placeholder", `${sample}/workflow.json`, source => source.replace(/("aliases": \[\s*)"/, '$1"TODO ')],
+    ["placeholder", step, source => `${source}\n- Commit\n- TODO viết tiếp\n`],
+    ["placeholder", step, source => `${source}\n<Tip>\n\nMục tiêu\n\nTODO viết tiếp\n\n</Tip>\n`],
+    ["placeholder", step, source => `${source}\n<Tip title="TODO">\n\nMục tiêu\n\n</Tip>\n`],
+    ["link", step, source => `${source}\n[xem](/vi/workflows/missing/)\n`],
+    ["link", step, source => `${source}\n[xem](http://example.org/)\n`],
+    ["mdx", step, source => `${source}\n<script>alert(1)</script>\n`],
+    ["expected-output", step, source => source.replace(/<\/?ExpectedOutput>/g, "")],
+    ["substance", step, () => "Quá ngắn.\n\n<ExpectedOutput>\n\nx\n\n</ExpectedOutput>\n"],
+    ["heading", step, source => `# Tiêu đề trang\n\n${source}`],
+    ["code-language", step, source => `${source}\n\`\`\`\nmã\n\`\`\`\n`],
+    ["references", step, source => `${source}\n## Tham khảo\n\nKhông có liên kết.\n`],
+    ["graph", `${sample}/workflow.json`, source => source.replace('"target": "end"', '"target": "missing"')],
+    ["graph", `${sample}/workflow.json`, source => source.replace('"id": "safe-refactoring"', '"id": "other"')],
+    ["duration", `${sample}/workflow.json`, source => source.replace(/"estimatedMinutes": \d+/, '"estimatedMinutes": 500')],
+    ["duplicate-title", `${sample}/workflow.json`, source => source.replace(/"title": "[^"]+"/, '"title": "review mã nguồn với AI"')],
+  ])("reports %s in %s", (rule, file, change) => {
+    const { edit, lint } = copy();
+    edit(file, change);
+    expect(ruleOf(lint())).toContain(rule);
+  });
+
+  it.each(["prerequisites", "outputs", "paragraphs"])("reports a placeholder in %s of discovery.json", field => {
+    const { edit, lint } = copy();
+    edit("discovery.json", source => source.replace(new RegExp(`("${field}": \\[\\s*)"`), '$1"TODO: viết sau '));
+    expect(lint().map(issue => issue.rule)).toEqual(["placeholder"]);
+  });
+
+  it("does not treat code as placeholder text", () => {
+    const { edit, lint } = copy();
+    edit(step, source => `${source}\n\`\`\`text\nTODO trong mã mẫu\n\`\`\`\n`);
+    expect(lint()).toEqual([]);
+  });
+
+  it("reports missing and orphan step files, copied text and unlisted workflows", () => {
+    const { dir, edit, lint } = copy();
+    const definition = JSON.parse(readFileSync(join(dir, `${sample}/workflow.json`), "utf8"));
+    cpSync(join(dir, sample), join(dir, "copied-workflow"), { recursive: true });
+    writeFileSync(join(dir, "copied-workflow/workflow.json"), JSON.stringify({ ...definition, id: "copied-workflow", title: "Bản sao" }));
+    edit("discovery.json", source => {
+      const data = JSON.parse(source);
+      data.workflows["copied-workflow"] = data.workflows[sample];
+      return JSON.stringify(data);
+    });
+    writeFileSync(join(dir, `${sample}/vi/orphan.mdx`), "Thừa");
+    rmSync(join(dir, "rag-design/vi/evaluate.mdx"));
+    const issues = lint();
+    expect(ruleOf(issues)).toContain("mdx");
+    expect(ruleOf(issues, "rag-design")).toContain("mdx");
+    expect(ruleOf(issues, "copied-workflow")).toContain("collection");
+    expect(issues.map(issue => issue.rule)).toContain("duplicate-text");
+  });
+
+  it("reports unknown taxonomy and duplicate IDs that JSON.parse would hide", () => {
+    const first = copy();
+    first.edit("discovery.json", source => source.replace('"topic": "refactoring"', '"topic": "unknown"'));
+    expect(ruleOf(first.lint(), "discovery.json")).toEqual(["taxonomy"]);
+    const second = copy();
+    second.edit("discovery.json", source => source.replace('"workflows": {', `"workflows": {"${sample}": {},`));
+    expect(second.lint().map(issue => issue.message)).toContain(`Duplicate JSON keys: ${sample}`);
+    expect(duplicateKeys('{"a":{"b":"a","c":["a","a"]},"b":1}')).toEqual([]);
+    expect(duplicateKeys('{"a":1,"x":{"a":1,"\\u0061":2}}')).toEqual(["a"]);
+  });
+
+  it("ignores exceptions for rules that protect readers", () => {
+    const { dir, edit } = copy();
+    edit(step, source => `${source}\nTODO\n`);
+    const review = recorded[sample];
+    if (!review) throw new Error("Missing review");
+    expect(ruleOf(lintContent(loadDraft(dir), { ...recorded, [sample]: { ...review, exceptions: ["placeholder"] } }))).toContain("placeholder");
+  });
+});
+
+describe("review records", () => {
+  const { files, workflows } = loadDraft(releaseRoot);
+  const ids = workflows.map(entry => entry.definition.id);
+  it("invalidates a review when a step, the graph or the metadata changes", () => {
+    const base = contentDigest(files, sample);
+    expect(contentDigest(new Map(files).set(step, "khác"), sample)).not.toBe(base);
+    const metadata = JSON.parse(files.get("discovery.json") ?? "");
+    metadata.workflows[sample].difficulty = "beginner";
+    const changed = new Map(files).set("discovery.json", JSON.stringify(metadata));
+    expect(contentDigest(changed, sample)).not.toBe(base);
+    expect(contentDigest(changed, "rag-design")).toBe(contentDigest(files, "rag-design"));
+    expect(checkReviews(changed, ids, recorded).map(issue => issue.workflow)).toEqual([sample]);
+  });
+  it("rejects missing, unknown and malformed reviews", () => {
+    const { [sample]: review, ...others } = recorded;
+    if (!review) throw new Error("Missing review");
+    expect(checkReviews(files, ids, others)).toHaveLength(1);
+    expect(checkReviews(files, ids, { ...recorded, unknown: review })).toHaveLength(1);
+    for (const change of [{ technicalReview: "2026-02-31" }, { reviewBy: review.technicalReview }, { editorialReview: review.reviewBy }, { batch: "" }, { exceptions: ["link"] }]) {
+      expect(checkReviews(files, ids, { ...recorded, [sample]: { ...review, ...change } }), JSON.stringify(change)).toHaveLength(1);
+    }
+  });
+  it("lists due reviews, oldest first", () => {
+    const review = { batch: "b", digest: "", technicalReview: "2026-01-01", editorialReview: "2026-01-01", freshnessRisk: "low" as const };
+    const due = { a: { ...review, reviewBy: "2026-06-02" }, b: { ...review, reviewBy: "2026-06-01" }, c: { ...review, reviewBy: "2026-06-03" } };
+    expect(dueReviews(due, "2026-06-02")).toEqual(["b (2026-06-01)", "a (2026-06-02)"]);
+  });
+});
+
+it("scaffolds a valid graph that cannot pass the checks until it is written", () => {
+  const { dir, lint } = copy();
+  for (const [name, data] of scaffoldWorkflow("new-draft", "development", "Bản nháp mới")) {
+    mkdirSync(dirname(join(dir, "new-draft", name)), { recursive: true });
+    writeFileSync(join(dir, "new-draft", name), data);
+  }
+  const rules = ruleOf(lint(), "new-draft");
+  expect(rules).toContain("placeholder");
+  expect(rules).not.toContain("graph");
+  expect(rules).not.toContain("mdx");
+  expect(() => scaffoldWorkflow("Bad ID", "development", "x")).toThrow(/Schema/);
+  expect(() => scaffoldWorkflow("ok", "unknown", "x")).toThrow(/Schema/);
+});
+
+it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint", "--content="], ["due", "2026-01-01"], ["due", "--date=01/03/2027"]])(
+  "the command line rejects %s %s instead of checking the published content", (...args) => {
+    const script = join(releaseRoot, "../scripts/content/author.ts");
+    const result = spawnSync(process.execPath, ["--import", "tsx", script, ...args], { encoding: "utf8", cwd: join(releaseRoot, "..") });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toMatch(/Unknown or empty option|Unexpected argument|must be YYYY-MM-DD/);
+  });

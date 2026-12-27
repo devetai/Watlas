@@ -1,0 +1,59 @@
+## Bước sau chỉ được thấy thứ bước trước đã kiểm
+
+Bước 1 chỉ trích, kèm bằng chứng nguyên văn:
+
+<PromptBlock title="Bước 1: trích trường">
+
+```text
+Trích từ mỗi báo giá: gia (số nguyên, đồng), vat ("đã gồm" hoặc
+"chưa gồm"), ngay_giao (số ngày).
+Với mỗi trường, chép vào bang_chung cụm chữ nguyên văn chứa nó.
+Báo giá không nói thì trường và bằng chứng đều là null.
+Không suy đoán, không so sánh, không nhận xét.
+Trả về mảng JSON: id, gia, vat, ngay_giao, bang_chung.
+
+[dán báo giá, mỗi báo giá có mã A, B, C]
+```
+
+</PromptBlock>
+
+Đầu ra đúng cho báo giá C:
+
+```json
+{"id": "C", "gia": 43000000, "vat": null, "ngay_giao": 14,
+ "bang_chung": {"gia": "43.000.000 đ", "vat": null,
+                "ngay_giao": "14 ngày"}}
+```
+
+Bước 2 là mã kiểm và xếp giá, làm ở phần cổng kiểm. Bước 3 viết nhận xét:
+
+<PromptBlock title="Bước 3: viết nhận xét">
+
+```text
+Viết nhận xét tối đa 5 câu cho trưởng phòng, chỉ từ BẢNG và
+DANH SÁCH HỎI LẠI dưới đây. Mỗi câu nêu mã báo giá.
+Báo giá trong danh sách hỏi lại: chỉ nói cần hỏi gì.
+Dùng đúng thứ tự trong cột thu_tu, không tự tính hay so lại
+giá. Nêu mức thuế đã dùng.
+
+THUẾ: [mức VAT]    BẢNG: [bang.json]
+DANH SÁCH HỎI LẠI: [hoiLai từ cổng]
+```
+
+</PromptBlock>
+
+Kết quả mong đợi (minh họa, thuế 10%):
+
+```text
+B rẻ nhất trong hai báo giá đủ thông tin: 45.900.000 đ, đã gồm VAT,
+giao trong 7 ngày. A là 48.400.000 đ sau thuế 10%, giao trong
+10 ngày. Chưa xếp hạng C: cần hỏi 43.000.000 đ đã gồm VAT chưa.
+```
+
+Đừng gửi báo giá gốc cho bước 3: mô hình sẽ đọc lại và vượt qua cổng.
+
+<ExpectedOutput>
+
+Hai prompt cho bước 1 và bước 3, dạng dữ liệu cố định ở giữa.
+
+</ExpectedOutput>

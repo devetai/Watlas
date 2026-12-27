@@ -1,0 +1,242 @@
+{
+  "id": "cors-error-diagnosis",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chẩn đoán lỗi CORS khi gọi API từ trình duyệt",
+  "summary": "Tìm đúng request bị trình duyệt chặn, đọc header còn thiếu rồi sửa ở máy chủ với danh sách nguồn cụ thể. Kiểm lại bằng cả nguồn được phép lẫn nguồn lạ, không mở cho tất cả.",
+  "domain": "development",
+  "estimatedMinutes": 35,
+  "aliases": [
+    "lỗi CORS",
+    "CORS policy blocked",
+    "Access-Control-Allow-Origin",
+    "preflight OPTIONS",
+    "curl chạy nhưng trình duyệt lỗi",
+    "Failed to fetch"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capture-request",
+      "type": "action",
+      "label": "Ghi lại request hỏng trong trình duyệt",
+      "contentFile": "capture-request.mdx",
+      "checklist": [
+        {
+          "id": "message",
+          "label": "Đã chép nguyên câu báo lỗi trong Console",
+          "required": true
+        },
+        {
+          "id": "facts",
+          "label": "Đã ghi nguồn của trang, URL API, phương thức và cookie",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "replay-preflight",
+      "type": "action",
+      "label": "Gửi lại preflight bằng curl",
+      "contentFile": "replay-preflight.mdx",
+      "checklist": [
+        {
+          "id": "headers",
+          "label": "Đã ghi mã trả về và các header Access-Control của OPTIONS",
+          "required": true
+        },
+        {
+          "id": "server",
+          "label": "Đã biết phản hồi đến từ API hay từ lớp phía trước",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "which-request-failed",
+      "type": "decision",
+      "label": "Cần sửa ở đâu?",
+      "contentFile": "which-request-failed.mdx",
+      "options": [
+        {
+          "id": "preflight",
+          "label": "Phản hồi cho OPTIONS preflight"
+        },
+        {
+          "id": "actual",
+          "label": "Phản hồi của request chính"
+        },
+        {
+          "id": "not-yours",
+          "label": "Máy chủ của mình, vì không sửa được API"
+        }
+      ]
+    },
+    {
+      "id": "fix-preflight",
+      "type": "action",
+      "label": "Sửa phản hồi cho OPTIONS",
+      "contentFile": "fix-preflight.mdx",
+      "checklist": [
+        {
+          "id": "answered",
+          "label": "OPTIONS trả 2xx trước bước đăng nhập",
+          "required": true
+        },
+        {
+          "id": "listed",
+          "label": "Phương thức và header được khai đúng như request cần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-actual-response",
+      "type": "action",
+      "label": "Sửa header của phản hồi chính",
+      "contentFile": "fix-actual-response.mdx",
+      "checklist": [
+        {
+          "id": "origin",
+          "label": "Phản hồi chính trả đúng một nguồn cụ thể",
+          "required": true
+        },
+        {
+          "id": "errors",
+          "label": "Phản hồi lỗi cũng có header CORS",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "call-through-own-server",
+      "type": "action",
+      "label": "Gọi API qua máy chủ của mình",
+      "contentFile": "call-through-own-server.mdx",
+      "checklist": [
+        {
+          "id": "route",
+          "label": "Đường dẫn trung gian chỉ gọi một địa chỉ cố định",
+          "required": true
+        },
+        {
+          "id": "key",
+          "label": "Khóa API không xuất hiện trong trình duyệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-both-origins",
+      "type": "checkpoint",
+      "label": "Thử nguồn được phép, nguồn lạ và lỗi thật",
+      "contentFile": "test-both-origins.mdx",
+      "checklist": [
+        {
+          "id": "allowed",
+          "label": "Trang của bạn đọc được dữ liệu",
+          "required": true
+        },
+        {
+          "id": "denied",
+          "label": "Nguồn lạ không đọc được phản hồi",
+          "required": true
+        },
+        {
+          "id": "real-error",
+          "label": "Lỗi thật của API hiện đúng mã và nội dung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "save-diagnosis",
+      "type": "action",
+      "label": "Lưu ghi chú và danh sách nguồn",
+      "contentFile": "save-diagnosis.mdx",
+      "checklist": [
+        {
+          "id": "note",
+          "label": "Ghi chú có header trước và sau",
+          "required": true
+        },
+        {
+          "id": "config",
+          "label": "Danh sách nguồn, hoặc địa chỉ đối tác cố định, nằm trong cấu hình có review",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capture-request"
+    },
+    {
+      "id": "edge-2",
+      "source": "capture-request",
+      "target": "replay-preflight"
+    },
+    {
+      "id": "edge-3",
+      "source": "replay-preflight",
+      "target": "which-request-failed"
+    },
+    {
+      "id": "edge-4",
+      "source": "which-request-failed",
+      "target": "fix-preflight",
+      "option": "preflight"
+    },
+    {
+      "id": "edge-5",
+      "source": "which-request-failed",
+      "target": "fix-actual-response",
+      "option": "actual"
+    },
+    {
+      "id": "edge-6",
+      "source": "which-request-failed",
+      "target": "call-through-own-server",
+      "option": "not-yours"
+    },
+    {
+      "id": "edge-7",
+      "source": "fix-preflight",
+      "target": "test-both-origins"
+    },
+    {
+      "id": "edge-8",
+      "source": "fix-actual-response",
+      "target": "test-both-origins"
+    },
+    {
+      "id": "edge-9",
+      "source": "call-through-own-server",
+      "target": "test-both-origins"
+    },
+    {
+      "id": "edge-10",
+      "source": "test-both-origins",
+      "target": "save-diagnosis"
+    },
+    {
+      "id": "edge-11",
+      "source": "save-diagnosis",
+      "target": "end"
+    }
+  ]
+}

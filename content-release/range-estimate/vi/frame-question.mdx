@@ -1,0 +1,19 @@
+## Hỏi lại một câu trước khi tính
+
+“Bao giờ xong?” có thể là ba câu khác nhau. Khách cần ngày để ký hợp đồng, quản lý đang chọn giữa hai tính năng, hoặc đội bán hàng chỉ muốn biết là tuần hay tháng. Nhắn lại: “Anh/chị cần con số này để quyết định việc gì, và khi nào phải quyết?”
+
+Trong bài này, quản lý một cửa hàng trực tuyến giả định hỏi về nút **xuất danh sách đơn hàng ra CSV**. Câu trả lời của họ: cần biết có kịp đưa vào bản phát hành cuối tháng không, trả lời trong hôm nay. Như vậy khoảng tính bằng ngày là đủ, không cần tới từng giờ.
+
+Tiếp theo viết một câu mô tả “xong”, nhìn từ phía người dùng:
+
+```text
+Nhân viên có quyền xem đơn bấm Xuất CSV trên trang danh sách,
+nhận tệp đúng bộ lọc đang chọn, mở được tiếng Việt trong bảng tính.
+Đã chạy trên production, tối đa 200.000 dòng.
+```
+
+Câu này đã loại nhiều thứ: chưa có lịch gửi tự động, chưa có tệp Excel. Ghi những thứ bị loại bên dưới để lúc gửi nói lại.
+
+<ExpectedOutput>
+Mục đích của con số, hạn trả lời, một câu mô tả “xong” và danh sách những gì không gồm trong đó.
+</ExpectedOutput>

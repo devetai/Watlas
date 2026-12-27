@@ -1,0 +1,36 @@
+## Một khoảng có giả định hơn một con số đẹp
+
+Phép nhẩm trước để có mốc: 10.000 lượt × 3.000 token vào là 30 triệu; × 400 token ra là 4 triệu. Với giá giả định, chưa tính thử lại, là 30 + 16 = 46 USD. Máy tính ra số lệch xa mốc này thì kiểm lại đơn vị.
+
+```python
+GIA_VAO, GIA_RA = 1.00, 4.00   # USD / 1 triệu token, giả định
+KB = {                         # lượt, token vào, token ra, hệ số gọi
+  "thấp": (6_000, 2_600, 300, 1.02),
+  "cơ sở": (10_000, 3_000, 400, 1.05),
+  "cao": (20_000, 4_500, 600, 1.15),
+}
+for ten, (luot, vao, ra, goi) in KB.items():
+    v = luot * goi * vao / 1e6
+    r = luot * goi * ra / 1e6
+    tv, tr = v * GIA_VAO, r * GIA_RA
+    print(f"{ten}: vào {v:.2f}M, ra {r:.2f}M, "
+          f"{tv:.2f} + {tr:.2f} = {tv + tr:.2f} USD")
+```
+
+Kết quả khi chạy:
+
+```text
+thấp: vào 15.91M, ra 1.84M, 15.91 + 7.34 = 23.26 USD
+cơ sở: vào 31.50M, ra 4.20M, 31.50 + 16.80 = 48.30 USD
+cao: vào 103.50M, ra 13.80M, 103.50 + 55.20 = 158.70 USD
+```
+
+"Hệ số gọi" 1,05 nghĩa là cứ 100 lượt có thêm 5 lượt thử lại bị tính tiền. Lượt hết giờ chờ phía bạn có thể vẫn bị tính phí.
+
+Kịch bản cao: số lượt gấp đôi vì mở thêm một ca trực, tin nhắn và tài liệu dài hơn.
+
+<ExpectedOutput>
+
+Bảng ba kịch bản, ở ví dụ là 23, 48 và 159 USD mỗi tháng, mỗi giả định có một dòng giải thích.
+
+</ExpectedOutput>

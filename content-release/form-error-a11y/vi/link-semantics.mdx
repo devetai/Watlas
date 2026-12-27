@@ -1,0 +1,52 @@
+## Để máy đọc ghép được nhãn, gợi ý và lỗi
+
+Nhãn dùng `label for`, gợi ý định dạng đặt trước ô. Chừa sẵn chỗ cho lỗi ngay sau ô:
+
+```html
+<form id="f" novalidate>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <p id="email-err"></p>
+
+  <label for="dob">Ngày sinh</label>
+  <p id="dob-hint">Ngày/tháng/năm, ví dụ 05/09/1998</p>
+  <input id="dob" name="dob" autocomplete="bday"
+    aria-describedby="dob-hint">
+  <p id="dob-err"></p>
+  <button>Đăng ký</button>
+</form>
+```
+
+`novalidate` tắt bong bóng lỗi mặc định của trình duyệt. Hàm sau bật và gỡ trạng thái sai cho một ô:
+
+```js
+function show(input) {
+  const text = rules[input.id](input.value);
+  const err = document.getElementById(`${input.id}-err`);
+  err.textContent = text && `Lỗi: ${text}`;
+  const hint = document.getElementById(`${input.id}-hint`);
+  const ids = [text && err.id, hint?.id].filter(Boolean).join(" ");
+  if (text) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  if (ids) input.setAttribute("aria-describedby", ids);
+  else input.removeAttribute("aria-describedby");
+  return text;
+}
+```
+
+Gọi `show()` với `31/02/1998`, rồi chọn ô trong DevTools và mở mục Accessibility. Trên Chromium, tên ô là “Ngày sinh”, mô tả là “Lỗi: Ngày sinh chưa đúng, tháng 2/1998 không có ngày 31. Ngày/tháng/năm, ví dụ 05/09/1998”.
+
+## Lỗi thường gặp
+
+- **Placeholder thay nhãn:** gõ ký tự đầu là mất hướng dẫn. Luôn có `label` hiển thị.
+- **Đánh dấu sai ngay từ đầu:** trình đọc nói “không hợp lệ” ở ô chưa ai nhập. Chỉ đặt `aria-invalid` sau khi kiểm tra.
+- **Chỉ tô đỏ:** ảnh chụp đen trắng không cho biết ô nào sai. Viền đỏ phải có chữ đi kèm.
+
+<ExpectedOutput>
+Mục Accessibility của mỗi ô cho đúng tên; ô sai có trạng thái không hợp lệ và mô tả bắt đầu bằng lời báo lỗi.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WCAG 2.2: nhận diện lỗi bằng văn bản](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)
+- [Kỹ thuật ARIA21: dùng aria-invalid](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)

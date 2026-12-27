@@ -4,6 +4,18 @@ Ghi commit, phiên bản, artifact/build ID và môi trường dự kiến. Đ�
 
 Xác định người duyệt, người vận hành và kênh báo lỗi trong phạm vi được phép. Ghi phiên bản đang chạy và trạng thái tốt gần nhất; không đọc hoặc chép secret vào bản kế hoạch.
 
+Ví dụ xuyên suốt là một ứng dụng ghi chú giả định:
+
+```text
+Đang chạy    : 2.3.2, build 812, trạng thái tốt gần nhất
+Candidate    : 2.4.0, build 827, commit và digest artifact đã ghi
+Thay đổi     : thêm nhãn cho ghi chú; cột labels cho phép null
+Gate         : lint, test, build đạt trên đúng commit của build 827
+Vận hành     : người deploy, người trực, chủ dữ liệu (ghi tên thật ở đây)
+```
+
+Artifact đưa lên production phải là chính build 827 đã thử, không phải bản build lại từ cùng commit.
+
 <ExpectedOutput>
 Bảng release candidate, thay đổi, gate đã chạy, quyền vận hành và phiên bản tham chiếu để khôi phục.
 </ExpectedOutput>

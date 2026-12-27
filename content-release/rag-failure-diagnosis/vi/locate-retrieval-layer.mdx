@@ -1,0 +1,23 @@
+## Đi từ tài liệu tới top-k, dừng ở chỗ gãy đầu tiên
+
+Kiểm theo thứ tự dưới đây. Lớp trước hỏng thì số liệu của lớp sau vô nghĩa.
+
+- **Tài liệu:** tìm cụm đáp án trong văn bản đã trích, không tìm trong PDF gốc. L3 không có ở đâu cả vì nội quy ra vào là bản scan, trích ra trang trắng. Cần OCR hoặc bản gốc, không cần chỉnh truy vấn.
+- **Tách đoạn:** in nguyên đoạn chứa đáp án và đọc riêng nó. L1 gãy ở đây.
+- **Truy vấn:** thay câu hỏi bằng đúng từ trong tài liệu. Với L4, đổi "WFH" thành "Làm việc từ xa" đưa đoạn đúng từ hạng 8 lên hạng 1, vậy lỗi là lệch từ vựng.
+- **Xếp hạng:** đoạn đủ nghĩa, từ vựng khớp mà vẫn nằm ngay ngoài top-k thì mới xét xếp hạng lại hoặc tăng k.
+
+Hạng 5 của L1 trông giống lỗi xếp hạng. In đoạn ra sẽ thấy nguyên nhân thật:
+
+```text
+| Trên 3 ngày | Trưởng phòng | 7 ngày |
+Nhân viên thử việc chỉ được nghỉ không lương.
+```
+
+Đoạn này không chứa "duyệt", cũng không cho biết "Trưởng phòng" là cột gì. Tiêu đề bảng nằm lại ở đoạn trước.
+
+<ExpectedOutput>
+
+Một lớp lỗi cho từng câu kèm bằng chứng nhìn thấy được. Ở ví dụ: L3 là tài liệu, L1 là tách đoạn, L4 là truy vấn.
+
+</ExpectedOutput>

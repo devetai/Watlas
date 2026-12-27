@@ -1,0 +1,21 @@
+## Phát hành theo thứ tự máy chủ trước
+
+Thêm bảng, cho máy chủ nhận khóa tùy chọn, rồi client gửi khóa. Chỉ bắt buộc (400 nếu thiếu) khi gần như mọi yêu cầu đã có. Lùi lại: tắt phần đọc khóa, giữ bảng.
+
+Ghi vào tài liệu API: tên header, phạm vi theo khách hàng, giữ 7 ngày, ý nghĩa của 201 khi trả lại kết quả cũ và của 422. Theo dõi ba số:
+
+- **Tỷ lệ yêu cầu nhận lại kết quả cũ:** tăng vọt thường do máy chủ chậm, mạng lỗi hoặc client gửi quá dày.
+- **Số 422:** có client dùng lại khóa cho ý định khác.
+- **Bản ghi `pending` quá 15 phút** (ngưỡng ví dụ): đối soát hỏng hoặc đối tác gặp sự cố.
+
+Dọn khóa hết hạn hằng ngày. Lệnh xóa không hoàn tác được; đếm trước với cùng điều kiện:
+
+```sql
+delete from request_keys where created_at < now() - interval '7 days';
+```
+
+<ExpectedOutput>
+
+Tài liệu API, thứ tự phát hành, cách lùi lại và người theo dõi.
+
+</ExpectedOutput>

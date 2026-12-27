@@ -2,7 +2,19 @@
 
 Ghi schema trước/sau, phiên bản cũ/mới có thể đọc và ghi gì, tác động lên job nền và sự kiện bên ngoài. Ưu tiên thay đổi tương thích theo nhiều đợt khi khả thi.
 
-Xác nhận với owner dữ liệu kế hoạch sao lưu, phục hồi thử, giới hạn mất dữ liệu và thời gian phục hồi chấp nhận được. Kiểm tra hai phiên bản trên bộ dữ liệu giả trong môi trường riêng; nếu rollback mã làm hỏng dữ liệu mới, chọn phương án tiến tới bản sửa hoặc quy trình phục hồi đã được duyệt.
+Xác nhận với owner dữ liệu kế hoạch sao lưu, phục hồi thử, giới hạn mất dữ liệu và thời gian phục hồi chấp nhận được. Kiểm tra hai phiên bản trên bộ dữ liệu giả trong môi trường riêng; nếu rollback mã làm hỏng dữ liệu mới, chọn fix forward (phát hành bản sửa mới thay vì quay về bản cũ) hoặc quy trình phục hồi đã được duyệt.
+
+Với bản 2.4.0, viết ma trận theo từng cặp mã và dữ liệu:
+
+```text
+Mã     Ghi chú chưa có nhãn   Ghi chú đã có nhãn
+2.3.2  đọc/ghi bình thường    phải thử: lưu lại có xóa mất nhãn không?
+2.4.0  hiển thị "chưa nhãn"   đọc/ghi bình thường
+```
+
+Ô “phải thử” là nơi quyết định. Nếu 2.3.2 ghi đè cả bản ghi và làm mất nhãn, khôi phục mã sẽ âm thầm mất dữ liệu. Khi đó, hãy phát hành trước một bản 2.3.3 biết giữ nguyên nhãn, hoặc chọn fix forward: không quay về 2.3.2 mà phát hành nhanh bản sửa 2.4.1.
+
+Kiểm tra cả tab đang mở, CDN và service worker còn giữ giao diện 2.4.0: API sau khi khôi phục phải bỏ qua hoặc từ chối rõ ràng trường nhãn, không lỗi 500.
 
 <Warning>
 Không chạy migration, restore hoặc thao tác xóa trên production trong bước chuẩn bị. Không mô tả việc có backup là bảo đảm có thể phục hồi nếu chưa thử.

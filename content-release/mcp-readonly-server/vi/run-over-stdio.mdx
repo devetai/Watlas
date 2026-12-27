@@ -1,0 +1,38 @@
+## Giữ stdout sạch
+
+Nhiều client nhận cấu hình dạng dưới đây, với đường dẫn tuyệt đối:
+
+```json
+{
+  "mcpServers": {
+    "ghi-chu": {
+      "command": "sudo",
+      "args": ["-n", "-u", "mcpdoc", "env",
+        "NOTES_DIR=/srv/mcp-thu/notes",
+        "/srv/mcp-thu/venv/bin/python", "/srv/mcp-thu/server.py"]
+    }
+  }
+}
+```
+
+`-n` không cho `sudo` chờ mật khẩu, nên cần một luật cho phép đúng lệnh này. Mở bằng `sudo visudo -f /etc/sudoers.d/mcp-thu` để được kiểm cú pháp trước khi lưu, thay `ten-ban` bằng tên đăng nhập:
+
+```text
+ten-ban ALL=(mcpdoc) NOPASSWD: /usr/bin/env \
+  NOTES_DIR\=/srv/mcp-thu/notes \
+  /srv/mcp-thu/venv/bin/python /srv/mcp-thu/server.py
+```
+
+Hoàn tác bằng `sudo rm /etc/sudoers.d/mcp-thu`.
+
+Bỏ mọi `print` còn sót trong server.
+
+<ExpectedOutput>
+
+Ứng dụng AI liệt kê `search_notes` và trả lời câu hỏi về sao lưu kèm nguồn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MCP stdio 2026-07-28: quy định về stdout và stderr](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)

@@ -1,0 +1,40 @@
+## Mở DevTools trước, sửa mã sau
+
+Trong JavaScript bạn chỉ thấy `TypeError: Failed to fetch`. Trình duyệt cố ý không cho mã trang biết lý do; lý do nằm ở Console.
+
+1. Mở DevTools, vào Network, bật giữ log, tải lại trang và làm lại thao tác bị lỗi.
+2. Chép nguyên câu báo lỗi trong Console.
+3. Trong Network, tìm mọi dòng tới URL đó, kể cả dòng `OPTIONS` hoặc `preflight`. Trình duyệt có thể xếp chúng cách nhau.
+
+Ví dụ đi suốt workflow chạy trên máy của bạn: trang ở `http://localhost:5173`, API ở `http://localhost:8080`. Khác cổng là khác nguồn (origin), vì nguồn gồm giao thức, tên máy và cổng.
+
+```js
+await fetch("http://localhost:8080/profile", {
+  method: "PUT",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Lan" }),
+});
+```
+
+Chromium báo (đã ngắt dòng):
+
+```text
+Access to fetch at 'http://localhost:8080/profile' from origin
+'http://localhost:5173' has been blocked by CORS policy: Response
+to preflight request doesn't pass access control check: No
+'Access-Control-Allow-Origin' header is present on the requested
+resource.
+```
+
+Ghi bốn dữ kiện: nguồn của trang, URL, phương thức, có gửi cookie không.
+
+<ExpectedOutput>
+
+Câu báo lỗi nguyên văn và bốn dữ kiện: `http://localhost:5173`, `/profile`, `PUT` kèm JSON, có cookie.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: vì sao JavaScript không thấy lý do lỗi CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)

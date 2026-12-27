@@ -1,0 +1,11 @@
+## Kiểm bằng danh sách tệp và mục “Cần”
+
+Xét theo thứ tự này:
+
+1. **Các phần không cần nhau để build và test?** Chọn “Độc lập với nhau” và tạo nhánh song song, kể cả khi chúng sửa những đoạn cách xa nhau trong cùng một tệp; bước sau có cách chọn đoạn. Các PR được review cùng lúc và vào theo thứ tự nào cũng được.
+2. **Có phần cần phần khác, và có tệp chứa thay đổi của hai phần?** Chọn “Cần nhau và chung tệp”: tách đoạn rồi xếp chồng. Kiểm một tệp bằng `git diff $BASE goc/order-filter -- src/orders.js`.
+3. **Có phần cần phần khác, nhưng mỗi tệp chỉ thuộc một phần?** Chọn “Cần nhau, không chung tệp” và xếp chồng luôn.
+
+Trong ví dụ, phần 3 cần cả hai phần trước, còn `src/orders.js` có hai đoạn thay đổi: đổi tên hàm ở đầu tệp, thêm `note` ở cuối tệp. Vì thế ta tách đoạn rồi xếp chồng.
+
+Một tình huống khác của cùng kho: cột ghi chú phải lên gấp trong hôm nay. Phần 1 và 2 không cần nhau, nên phần 2 có thể thành một PR song song từ nhánh chính, còn phần 3 chờ cả hai.

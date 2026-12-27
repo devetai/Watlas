@@ -1,0 +1,28 @@
+## ID không chỉ nằm trên đường dẫn
+
+Dù ma trận sạch ngay từ đầu hay vừa được sửa, nó mới chứng minh cửa chính đã khóa. Dùng B thử tiếp những lối này, mỗi lối ít nhất một lời gọi:
+
+- **Danh sách và bộ lọc:** `GET /invoices?ownerId=<A>` không được trả dòng nào của A. Kiểm cả tổng số và phân trang.
+- **ID trong body:** `POST /payments` của B với `invoiceId` thuộc về A.
+- **Hàng loạt:** gửi một mã của B lẫn một mã của A.
+- **Đối tượng con:** ghép hóa đơn của B với tệp đính kèm của A, `/invoices/<B>/files/<tệp A>`.
+- **Đổi chủ:** B gửi `PATCH` hóa đơn của mình kèm `ownerId` của A; trường này phải bị bỏ qua hoặc từ chối.
+- **Liên kết đã phát:** đường dẫn tải tệp có ký của A phải hết hiệu lực đúng hạn, và đổi mã tệp trong đó phải bị từ chối. Còn mở được sau khi A đăng xuất có thể là đúng thiết kế, miễn thời hạn ngắn và ghi rõ.
+
+Ca hàng loạt dễ sót nhất. Ví dụ minh họa, API mẫu không có endpoint này:
+
+```text
+POST /invoices/batch-export   {"ids": ["<của B>", "<của A>"]}
+Đúng: từ chối cả lô, hoặc chỉ trả phần của B
+Sai:  trả cả hai vì chỉ kiểm quyền trên mã đầu tiên
+```
+
+Chốt trước cách xử lý lô lẫn lộn và ghi vào hợp đồng API. Thử cả vai trò thấp hơn cùng công ty nếu hệ thống có nhiều vai trò.
+
+Thấy một lối hở thì đưa chủ sở hữu vào chính điều kiện lấy hoặc ghi dữ liệu (`id` và `owner_id` cùng khớp), rồi thử lại lối đó trước khi đi tiếp.
+
+<ExpectedOutput>
+
+Danh sách lối gián tiếp có lời gọi, kết quả mong đợi, kết quả thật; lối không tồn tại được ghi “không có”.
+
+</ExpectedOutput>

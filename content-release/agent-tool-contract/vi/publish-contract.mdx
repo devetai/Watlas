@@ -1,0 +1,20 @@
+## Coi mô tả công cụ như mã nguồn
+
+Đổi một câu mô tả có thể đổi hành vi agent, nên nó cần review và lịch sử. Đặt cùng thư mục:
+
+```text
+tools/find_order/
+  definition.json   tên, mô tả, schema
+  errors.md         bảng lỗi và bước tiếp theo
+  prompts.csv       10 câu thử, kỳ vọng, kết quả gần nhất
+```
+
+Chạy lại mười câu khi sửa mô tả, thêm công cụ mới có chức năng gần giống, hoặc đổi mô hình.
+
+Sau khi phát hành, theo dõi từ log: tỷ lệ `BAD_ORDER_CODE`, tỷ lệ `NOT_FOUND`, số lần gọi lặp cùng tham số. `NOT_FOUND` tăng đột ngột có thể do mô hình đoán hoặc có người dò mã.
+
+<ExpectedOutput>
+
+Thư mục định nghĩa công cụ đã được review, danh sách số liệu theo dõi và phiên bản trước để khôi phục.
+
+</ExpectedOutput>

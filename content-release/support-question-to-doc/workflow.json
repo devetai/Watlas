@@ -1,0 +1,245 @@
+{
+  "id": "support-question-to-doc",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Biến câu hỏi hỗ trợ lặp lại thành trang xử lý",
+  "summary": "Gom các lần hỏi cùng một sự cố thành một trang mà người gặp lỗi tự tìm bằng thông báo lỗi, tự phân biệt nguyên nhân, tự sửa và tự xác nhận.",
+  "domain": "content-creation",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "trang xử lý sự cố",
+    "troubleshooting",
+    "câu hỏi thường gặp",
+    "FAQ kỹ thuật",
+    "viết tài liệu hỗ trợ",
+    "knowledge base"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-cases",
+      "type": "action",
+      "label": "Gom các lần hỏi thành một hồ sơ",
+      "contentFile": "collect-cases.mdx",
+      "checklist": [
+        {
+          "id": "cases",
+          "label": "Có ít nhất ba lần hỏi kèm lỗi nguyên văn và môi trường",
+          "required": true
+        },
+        {
+          "id": "privacy",
+          "label": "Đã bỏ tên người, đường dẫn riêng và khóa truy cập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reproduce",
+      "type": "action",
+      "label": "Tái hiện từ thông tin đã có",
+      "contentFile": "reproduce.mdx",
+      "checklist": [
+        {
+          "id": "attempt",
+          "label": "Đã ghi lệnh, môi trường và kết quả của mỗi lần thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reproducible",
+      "type": "decision",
+      "label": "Bạn có tái hiện được sự cố không?",
+      "contentFile": "reproducible.mdx",
+      "options": [
+        {
+          "id": "usage",
+          "label": "Có, do cấu hình hoặc cách dùng"
+        },
+        {
+          "id": "product-bug",
+          "label": "Có, do lỗi sản phẩm"
+        },
+        {
+          "id": "not-reproduced",
+          "label": "Không tái hiện được"
+        }
+      ]
+    },
+    {
+      "id": "write-fix-page",
+      "type": "action",
+      "label": "Viết trang hướng dẫn xử lý",
+      "contentFile": "write-fix-page.mdx",
+      "checklist": [
+        {
+          "id": "diagnose",
+          "label": "Có bước xác định nguyên nhân trước mọi lệnh thay đổi",
+          "required": true
+        },
+        {
+          "id": "confirm",
+          "label": "Có bước xác nhận với kết quả cụ thể",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-workaround",
+      "type": "action",
+      "label": "Mở issue và viết cách khắc phục tạm",
+      "contentFile": "write-workaround.mdx",
+      "checklist": [
+        {
+          "id": "issue",
+          "label": "Issue có cách tái hiện và phiên bản",
+          "required": true
+        },
+        {
+          "id": "expiry",
+          "label": "Cách khắc phục tạm có điều kiện gỡ bỏ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ask-minimum-info",
+      "type": "action",
+      "label": "Soạn bộ câu hỏi xin thông tin",
+      "contentFile": "ask-minimum-info.mdx",
+      "checklist": [
+        {
+          "id": "questions",
+          "label": "Mỗi câu hỏi loại được ít nhất một khả năng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "make-findable",
+      "type": "action",
+      "label": "Đặt tiêu đề và viết câu trả lời ngắn",
+      "contentFile": "make-findable.mdx",
+      "checklist": [
+        {
+          "id": "title",
+          "label": "Tiêu đề dùng triệu chứng, lỗi nguyên văn ở dạng chữ",
+          "required": true
+        },
+        {
+          "id": "reply",
+          "label": "Có câu trả lời ngắn để dán vào kênh hỗ trợ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-page",
+      "type": "checkpoint",
+      "label": "Tạo lại lỗi rồi chỉ làm theo trang",
+      "contentFile": "test-page.mdx",
+      "checklist": [
+        {
+          "id": "fixed",
+          "label": "Trang hoặc bộ câu hỏi đạt tiêu chí của nhánh đã chọn",
+          "required": true
+        },
+        {
+          "id": "search",
+          "label": "Tìm bằng lỗi nguyên văn thì thấy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-page",
+      "type": "action",
+      "label": "Đăng trang và nối về các lần hỏi",
+      "contentFile": "publish-page.mdx",
+      "checklist": [
+        {
+          "id": "linked",
+          "label": "Đã có người giữ trang và cách đếm lần hỏi mới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-cases"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-cases",
+      "target": "reproduce"
+    },
+    {
+      "id": "edge-3",
+      "source": "reproduce",
+      "target": "reproducible"
+    },
+    {
+      "id": "edge-4",
+      "source": "reproducible",
+      "target": "write-fix-page",
+      "option": "usage"
+    },
+    {
+      "id": "edge-5",
+      "source": "reproducible",
+      "target": "write-workaround",
+      "option": "product-bug"
+    },
+    {
+      "id": "edge-6",
+      "source": "reproducible",
+      "target": "ask-minimum-info",
+      "option": "not-reproduced"
+    },
+    {
+      "id": "edge-7",
+      "source": "write-fix-page",
+      "target": "make-findable"
+    },
+    {
+      "id": "edge-8",
+      "source": "write-workaround",
+      "target": "make-findable"
+    },
+    {
+      "id": "edge-9",
+      "source": "ask-minimum-info",
+      "target": "make-findable"
+    },
+    {
+      "id": "edge-10",
+      "source": "make-findable",
+      "target": "test-page"
+    },
+    {
+      "id": "edge-11",
+      "source": "test-page",
+      "target": "publish-page"
+    },
+    {
+      "id": "edge-12",
+      "source": "publish-page",
+      "target": "end"
+    }
+  ]
+}

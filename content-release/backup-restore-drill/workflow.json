@@ -1,0 +1,275 @@
+{
+  "id": "backup-restore-drill",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Diễn tập khôi phục cơ sở dữ liệu từ bản sao lưu",
+  "summary": "Khôi phục bản sao lưu PostgreSQL vào nơi tách biệt, đối chiếu dữ liệu, đo thời gian và phần bị mất, rồi sửa quy trình để đạt mức nhóm chấp nhận được.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "diễn tập khôi phục",
+    "backup restore",
+    "pg_restore",
+    "RTO RPO",
+    "disaster recovery drill",
+    "khôi phục PostgreSQL"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-targets",
+      "type": "action",
+      "label": "Chốt mục tiêu và tình huống",
+      "contentFile": "set-targets.mdx",
+      "checklist": [
+        {
+          "id": "targets",
+          "label": "Đã có mức thời gian và mức mất dữ liệu được duyệt",
+          "required": true
+        },
+        {
+          "id": "scenario",
+          "label": "Đã ghi giờ sự cố giả lập và bản sao lưu sẽ dùng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "isolate-target",
+      "type": "action",
+      "label": "Chuẩn bị nơi khôi phục tách biệt",
+      "contentFile": "isolate-target.mdx",
+      "checklist": [
+        {
+          "id": "separate",
+          "label": "Đích khôi phục không phải máy chủ đang dùng",
+          "required": true
+        },
+        {
+          "id": "dump",
+          "label": "Đã kiểm tra tệp sao lưu và phiên bản công cụ",
+          "required": true
+        },
+        {
+          "id": "access",
+          "label": "Đã giới hạn người truy cập bản dữ liệu khôi phục",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "timed-restore",
+      "type": "action",
+      "label": "Khôi phục và bấm giờ",
+      "contentFile": "timed-restore.mdx",
+      "checklist": [
+        {
+          "id": "globals",
+          "label": "Vai trò đã được tạo trước khi nạp dữ liệu",
+          "required": true
+        },
+        {
+          "id": "timing",
+          "label": "Đã ghi giờ của từng chặng, gồm cả thời gian tìm và chờ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-data",
+      "type": "checkpoint",
+      "label": "Đối chiếu dữ liệu và thử ứng dụng",
+      "contentFile": "check-data.mdx",
+      "checklist": [
+        {
+          "id": "queries",
+          "label": "Truy vấn đối chiếu khớp thời điểm sao lưu",
+          "required": true
+        },
+        {
+          "id": "app",
+          "label": "Ứng dụng thử đọc và ghi được bằng vai trò của nó",
+          "required": true
+        },
+        {
+          "id": "loss",
+          "label": "Đã tính khoảng dữ liệu bị mất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "targets-met",
+      "type": "decision",
+      "label": "Có đạt cả hai mục tiêu không?",
+      "contentFile": "targets-met.mdx",
+      "options": [
+        {
+          "id": "met",
+          "label": "Đạt cả hai"
+        },
+        {
+          "id": "too-slow",
+          "label": "Khôi phục quá lâu"
+        },
+        {
+          "id": "too-much-loss",
+          "label": "Mất dữ liệu quá nhiều"
+        }
+      ]
+    },
+    {
+      "id": "keep-runbook",
+      "type": "action",
+      "label": "Chốt hướng dẫn và lịch lần sau",
+      "contentFile": "keep-runbook.mdx",
+      "checklist": [
+        {
+          "id": "runbook",
+          "label": "Hướng dẫn đã sửa theo đúng những gì vừa làm",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Đã đặt ngày và người chạy lần sau",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "shorten-restore",
+      "type": "action",
+      "label": "Rút ngắn thời gian khôi phục",
+      "contentFile": "shorten-restore.mdx",
+      "checklist": [
+        {
+          "id": "bottleneck",
+          "label": "Đã xác định chặng chiếm nhiều thời gian nhất",
+          "required": true
+        },
+        {
+          "id": "remeasured",
+          "label": "Đã đo lại sau đúng một thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reduce-loss",
+      "type": "action",
+      "label": "Thu hẹp khoảng mất dữ liệu",
+      "contentFile": "reduce-loss.mdx",
+      "checklist": [
+        {
+          "id": "method",
+          "label": "Đã chọn tăng tần suất hoặc lưu WAL liên tục",
+          "required": true
+        },
+        {
+          "id": "point",
+          "label": "Đã khôi phục thử tới một thời điểm trước sự cố",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "confirm-drill",
+      "type": "checkpoint",
+      "label": "Để người khác làm lại từ hướng dẫn",
+      "contentFile": "confirm-drill.mdx",
+      "checklist": [
+        {
+          "id": "repeat",
+          "label": "Người không viết hướng dẫn đã khôi phục được",
+          "required": true
+        },
+        {
+          "id": "record",
+          "label": "Biên bản có số đo, thiếu sót và việc tiếp theo",
+          "required": true
+        },
+        {
+          "id": "cleanup",
+          "label": "Bản dữ liệu thử đã được xóa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-targets"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-targets",
+      "target": "isolate-target"
+    },
+    {
+      "id": "edge-3",
+      "source": "isolate-target",
+      "target": "timed-restore"
+    },
+    {
+      "id": "edge-4",
+      "source": "timed-restore",
+      "target": "check-data"
+    },
+    {
+      "id": "edge-5",
+      "source": "check-data",
+      "target": "targets-met"
+    },
+    {
+      "id": "edge-6",
+      "source": "targets-met",
+      "target": "keep-runbook",
+      "option": "met"
+    },
+    {
+      "id": "edge-7",
+      "source": "targets-met",
+      "target": "shorten-restore",
+      "option": "too-slow"
+    },
+    {
+      "id": "edge-8",
+      "source": "targets-met",
+      "target": "reduce-loss",
+      "option": "too-much-loss"
+    },
+    {
+      "id": "edge-9",
+      "source": "keep-runbook",
+      "target": "confirm-drill"
+    },
+    {
+      "id": "edge-10",
+      "source": "shorten-restore",
+      "target": "confirm-drill"
+    },
+    {
+      "id": "edge-11",
+      "source": "reduce-loss",
+      "target": "confirm-drill"
+    },
+    {
+      "id": "edge-12",
+      "source": "confirm-drill",
+      "target": "end"
+    }
+  ]
+}

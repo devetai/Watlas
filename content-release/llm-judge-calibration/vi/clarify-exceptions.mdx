@@ -1,0 +1,21 @@
+## Viết ra ngoại lệ mà người chấm coi là hiển nhiên
+
+Hỏi người chấm vì sao họ cho đạt từng ca bị đánh oan.
+
+Giả sử ma trận khác đi: bỏ lọt 1/18, đánh oan 7/22, tức 31,8%. Đọc 7 ca thấy 5 ca là câu trả lời "đã chuyển kỹ thuật, phản hồi trước 17 giờ". AI cho trượt vì chưa giải quyết vấn đề, còn người coi đó là cách xử lý đúng.
+
+```text
+2. dung_cau_hoi: đạt nếu giải quyết điều khách hỏi, HOẶC chuyển
+   đúng bộ phận kèm thời hạn phản hồi cụ thể.
+   Chuyển bộ phận mà không có thời hạn: truot.
+```
+
+Dòng cuối quan trọng: mỗi ngoại lệ cần ranh giới, nếu không bạn đổi lỗi đánh oan lấy lỗi bỏ lọt. Tự viết hai ca nằm hai bên ranh giới và chạy thử.
+
+Chạy lại đủ 40 mẫu. Chấp nhận phiên bản mới khi đánh oan giảm và số ca bỏ lọt không tăng.
+
+<ExpectedOutput>
+
+Ngoại lệ có ranh giới, hai ca thử ở hai phía và ma trận mới cho thấy bỏ lọt không xấu đi.
+
+</ExpectedOutput>

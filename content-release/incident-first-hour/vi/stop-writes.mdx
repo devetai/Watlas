@@ -1,0 +1,34 @@
+## Ngăn số bản ghi hỏng tăng thêm
+
+Tình huống giả định cho nhánh này: `v42` ghi số tiền bằng đồng, còn `v41` hiểu cột đó là nghìn đồng. Hoàn tác ngay sẽ khiến bản cũ đọc sai mọi đơn tạo từ 10:02.
+
+<Warning>
+
+Dừng ghi làm khách không tạo được đơn. Báo nhóm hỗ trợ khách hàng trước khi bật. Đừng sửa hàng loạt hay khôi phục bản sao lưu khi người phụ trách dữ liệu chưa đồng ý.
+
+</Warning>
+
+1. Dừng luồng ghi bị nghi: bật chế độ chỉ đọc hoặc trang bảo trì cho thanh toán, tạm dừng hàng đợi và tác vụ nền ghi cùng bảng.
+2. Chạy câu sau hai lần cách nhau một phút, kết quả phải giống nhau:
+
+```sql
+SELECT count(*), max(id), max(updated_at)
+FROM orders
+WHERE updated_at >= '2026-03-04 10:02+07';
+```
+
+3. Khoanh phạm vi: từ giờ phát hành tới giờ dừng ghi. Không dán dữ liệu khách vào kênh chat.
+4. Gọi người phụ trách dữ liệu, hỏi rõ ba điều: bản nào đọc đúng cả hai kiểu, bản sao lưu gần nhất lúc nào, sửa tiếp hay quay lại an toàn hơn.
+5. Chỉ mở ghi lại khi người đó đồng ý, rồi đo điều kiện ổn định từ đầu.
+
+```text
+10:25  Bật bảo trì thanh toán. 10:27 không còn đơn mới
+10:27  Phạm vi: đơn tạo hoặc sửa từ 10:02 tới 10:27
+10:29  Hà (dữ liệu) nhận việc, trả lời hướng xử lý trước 10:45
+```
+
+<ExpectedOutput>
+
+Bằng chứng số bản ghi không tăng, khoảng giờ bị ảnh hưởng, tên người phụ trách dữ liệu và giờ hẹn.
+
+</ExpectedOutput>

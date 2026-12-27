@@ -1,0 +1,31 @@
+## Tăng dần và viết trước điều kiện quay lại
+
+Mỗi mức giữ đủ lâu để đi qua một ngày cao điểm và một lần chạy tác vụ đêm:
+
+```text
+10%  từ 10/3   100%  từ 17/3 nếu mức 10% đạt
+Quay lại nếu một điều đúng:
+  có 3 lỗi phân tích trong tối đa 200 phản hồi gần nhất
+  p95 vượt 4 giây, tính trên 200 phản hồi gần nhất
+  tỷ lệ nhân viên sửa nhãn cao hơn nhóm bản cũ từ 10 điểm
+    phần trăm, khi mỗi nhóm có ít nhất 100 ticket
+Chưa đủ mẫu: giữ nguyên mức, không tăng.
+```
+
+Giả sử có 2.000 ticket mỗi ngày thì mức 10% là khoảng 200. Ba lỗi phân tích có thể lộ ra sau vài phút, còn tỷ lệ sửa nhãn phải chờ gần hết ngày.
+
+Các ngưỡng này là số minh họa; đặt ngưỡng của bạn từ số đo của bản cũ trong tuần trước đó. So hai nhóm trong **cùng khoảng thời gian**.
+
+Tách nhật ký theo mã mô hình do API trả về. Tác vụ đêm và script như `backfill.js` không đi theo phần trăm: chuyển riêng, thử 20 bản ghi rồi mới chạy hết.
+
+## Lỗi thường gặp
+
+- **Đổi cấu hình chính, quên tác vụ nền:** web chạy tốt, rồi tác vụ đêm lỗi đúng ngày bản cũ ngừng. So lại danh sách nơi gọi với thống kê sử dụng sau mỗi mức.
+- **Giữ bộ nhớ đệm và ngưỡng cũ:** số liệu bản mới đẹp bất thường vì một phần câu trả lời vẫn của bản cũ. Đưa mã mô hình vào khóa.
+- **Coi bản đã ngừng là đường lui:** bật công tắc thì mọi lời gọi báo lỗi. Ghi ngày hết khả năng quay lại lên lịch của nhóm.
+
+<ExpectedOutput>
+
+Bảng từng mức có ngày, số đo của hai bản, quyết định tăng, giữ hoặc quay lại và người quyết định.
+
+</ExpectedOutput>

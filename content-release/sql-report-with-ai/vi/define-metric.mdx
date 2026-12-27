@@ -1,0 +1,25 @@
+## Hỏi cho ra định nghĩa trước khi hỏi AI
+
+"Doanh thu tháng 11 bao nhiêu?" nghe rõ ràng nhưng có thể tính theo lúc tạo đơn hay lúc trả tiền, trước hay sau hoàn tiền; mỗi cách cho một số khác. Viết lại câu hỏi thành định nghĩa, gửi cho người cần số và chờ họ đồng ý.
+
+Ví dụ giả lập xuyên suốt là cửa hàng có hai bảng `orders` và `order_items`:
+
+```text
+Câu hỏi     Doanh thu và số sản phẩm bán ra trong tháng 11/2026
+Doanh thu   Tổng orders.total của đơn có status = 'paid'
+Sản phẩm    Tổng order_items.qty của chính các đơn đó
+Tháng 11    Từ 00:00 ngày 01/11 đến trước 00:00 ngày 01/12, giờ Việt Nam
+Thời điểm   orders.created_at (lúc tạo đơn, không phải lúc trả tiền)
+Loại trừ    Đơn hủy; đơn có status NULL được báo riêng
+Đơn vị      Đồng, chưa trừ hoàn tiền
+```
+
+Đơn tạo ngày 30/11, trả tiền ngày 01/12 thuộc tháng nào? Người yêu cầu phải chọn.
+
+Số dùng để nộp thuế hoặc khóa sổ phải theo định nghĩa của kế toán.
+
+<ExpectedOutput>
+
+Một định nghĩa sáu, bảy dòng đã được người yêu cầu xác nhận.
+
+</ExpectedOutput>

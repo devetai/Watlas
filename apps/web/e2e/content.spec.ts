@@ -1,24 +1,21 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import type { Workflow } from "@watlas/contracts";
-import type { Collection } from "@watlas/search";
+import { inDomain, library, metadata } from "./library";
 
-const release = new URL("../../../content-release/", import.meta.url);
-const metadata = JSON.parse(readFileSync(new URL("discovery.json", release), "utf8")) as {
-  workflows: Record<string, unknown>; collections: Collection[];
-};
-const entries = Object.keys(metadata.workflows).map(id =>
-  JSON.parse(readFileSync(new URL(`${id}/workflow.json`, release), "utf8")) as Workflow
-);
-
-for (const domain of ["ai", "development", "content-creation"]) {
-  test(`all 10 ${domain} workflows display prerequisites, outputs and start at 320px`, async ({page}) => {
+// Small groups keep each test short and let the browser workers share the library.
+const groupSize = 10;
+const groups = ["ai", "development", "content-creation"].flatMap(domain => {
+  const workflows = inDomain(domain);
+  return Array.from({ length: Math.ceil(workflows.length / groupSize) }, (_, i) => ({ domain, number: i + 1, workflows: workflows.slice(i * groupSize, (i + 1) * groupSize) }));
+});
+test("the groups below cover the whole library", () => {
+  expect(groups.flatMap(group => group.workflows.map(workflow => workflow.id)).sort()).toEqual(library.map(workflow => workflow.id).sort());
+});
+for (const { domain, number, workflows } of groups) {
+  test(`${domain} workflows, group ${number}: prerequisites, outputs and start at 320px`, async ({page}) => {
     test.setTimeout(90_000);
     await page.setViewportSize({width:320,height:680});
     const errors: string[] = [];
     page.on("pageerror",e => errors.push(e.message));
-    const workflows = entries.filter(entry => entry.domain === domain);
-    expect(workflows).toHaveLength(10);
     for (const {id} of workflows) {
       await page.goto(`/vi/workflows/${id}/`);
       await expect(page.getByRole("region",{name:"Chuẩn bị"}).locator("li").first()).toBeVisible();
@@ -31,9 +28,8 @@ for (const domain of ["ai", "development", "content-creation"]) {
   });
 }
 
-test("all nine collections contain their reviewed, unique and reachable workflow links",async ({page}) => {
+test("all collections contain their reviewed, unique and reachable workflow links",async ({page}) => {
   test.setTimeout(90_000);
-  expect(metadata.collections).toHaveLength(9);
   for (const collection of metadata.collections) {
     await page.goto(`/vi/collections/${collection.id}/`);
     await expect(page.locator(".entry")).toHaveCount(collection.workflowIds.length);
@@ -41,7 +37,7 @@ test("all nine collections contain their reviewed, unique and reachable workflow
     expect(hrefs).toEqual(collection.workflowIds.map(id => `/vi/workflows/${id}/`));
     expect(new Set(hrefs).size).toBe(hrefs.length);
     for (const href of hrefs) {
-      expect(entries.some(workflow => href === `/vi/workflows/${workflow.id}/`)).toBe(true);
+      expect(library.some(workflow => href === `/vi/workflows/${workflow.id}/`)).toBe(true);
       expect((await page.request.get(href ?? "")).ok()).toBe(true);
     }
   }

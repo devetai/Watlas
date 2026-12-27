@@ -1,0 +1,30 @@
+## Mỗi câu trong trang phải chỉ được về bản gốc
+
+Với từng loại dữ liệu, ghi số điều khoản và ý chính bằng lời của bạn. Biến thể giả lập: công ty có “Quy định phân loại dữ liệu”, phiên bản 3.
+
+```text
+LOẠI DỮ LIỆU     MỨC NHÁP  BẢN GỐC                         KẾT LUẬN
+Email khách      không     4.2: cấm đưa ra dịch vụ ngoài   KHÔNG
+Hợp đồng         không     4.3: chỉ phòng pháp chế duyệt   KHÔNG
+Tài liệu nội bộ  hỏi       4.1: được, nếu dịch vụ đã có    ĐƯỢC với công cụ
+                           thỏa thuận xử lý dữ liệu        đã duyệt
+Mã nguồn         hỏi       không nhắc tới                  HỎI, đã gửi câu hỏi
+```
+
+Đối chiếu cả công cụ đang dùng với danh mục dịch vụ công ty đã duyệt; chưa có trong đó thì chưa đưa vào danh sách của nhóm.
+
+Khi hai bên lệch nhau:
+
+- Bản gốc chặt hơn: theo bản gốc.
+- Bản gốc thoáng hơn: được nới theo, nhưng phải chép đủ điều kiện đi kèm.
+- Bản gốc im lặng: giữ mức “hỏi” và gửi một câu hỏi cho chủ quản văn bản. Đừng tự điền.
+
+Trong biến thể này T5 đổi từ HỎI thành ĐƯỢC với công cụ đã duyệt; cập nhật đáp án trước khi cho người khác đọc thử.
+
+Cuối trang ghi: “Trang này diễn giải Quy định phân loại dữ liệu, phiên bản 3. Khi khác nhau, bản gốc đúng.” Nhờ chủ quản xác nhận bằng văn bản phần diễn giải và câu “báo sớm không bị phạt”.
+
+<ExpectedOutput>
+
+Bảng đối chiếu mà mỗi mức có số điều khoản hoặc dấu “đã gửi câu hỏi”, cùng xác nhận của chủ quản văn bản.
+
+</ExpectedOutput>

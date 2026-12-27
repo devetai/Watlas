@@ -1,7 +1,7 @@
 {
   "id": "ai-output-monitoring",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Theo dõi chất lượng AI sau phát hành",
   "summary": "Thiết kế chỉ số an toàn và chất lượng từ mẫu được phép, phát hiện suy giảm và lập quy trình xử lý khi có cảnh báo.",

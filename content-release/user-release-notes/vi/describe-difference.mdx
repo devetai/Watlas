@@ -1,0 +1,23 @@
+## Nói bằng việc người dùng làm, không bằng tên hàm
+
+Mỗi thay đổi cần ba ý: trước đây thế nào, giờ thế nào, muốn giữ như cũ thì làm sao. So hai cách viết cho #43:
+
+```text
+Chưa ổn: Refactor bộ lọc hàng, thêm keep_empty vào parser.
+
+Dùng được: Dòng trống bị bỏ khỏi kết quả theo mặc định. Trước đây
+           chúng được giữ thành dòng chỉ có dấu phẩy. Muốn giữ như
+           cũ, thêm --keep-empty.
+```
+
+Câu thứ hai trả lời được “sao tệp của tôi ít dòng hơn?”. Chạy thử lối giữ hành vi cũ trước khi hứa: với `gia.csv`, thêm `--keep-empty` in lại đủ bốn dòng.
+
+Không có cách giữ thì nói thẳng. Đầu ra dùng LF ở #46 không có cờ đổi lại, nên ghi: “Công cụ nào cần CRLF phải chuyển đổi sau khi chạy.”
+
+Bỏ các câu như “cải thiện hiệu năng” nếu không có số đo và điều kiện đo.
+
+<ExpectedOutput>
+
+Mỗi thay đổi hành vi có một đoạn hai đến ba câu, kèm cách giữ như cũ đã được chạy thử.
+
+</ExpectedOutput>

@@ -1,0 +1,24 @@
+## Dành mười phút tìm nguồn lạ
+
+Phần rà kỹ làm sau. Mở nhật ký truy cập của dịch vụ mà khóa mở được, lọc theo mã nhận dạng khóa và gom theo địa chỉ cùng hành động. Với tệp CSV xuất ra:
+
+```bash
+awk -F, 'NR > 1 && $2 == "7f3a" { n[$3" "$4]++ }
+  END { for (k in n) print k, n[k] }' usage.csv | sort
+```
+
+```text
+198.51.100.77 LIST 1
+203.0.113.10 GET 1
+203.0.113.10 PUT 2
+```
+
+Đối chiếu với nguồn hợp lệ đã biết. Ở đây `203.0.113.10` là địa chỉ ra của dịch vụ ảnh; `198.51.100.77` chưa ai nhận. Hỏi nhóm xem có phải máy của đồng nghiệp hay CI không.
+
+Ba dấu hiệu cần coi là lạm dụng cho tới khi có lời giải thích: nguồn không ai nhận, hành động dịch vụ chưa từng làm (liệt kê, tạo khóa, đổi quyền), lượng tải tăng bất thường. Nhật ký trống hoặc chưa bật thì ghi “không biết”, đừng ghi “không có”.
+
+<ExpectedOutput>
+
+Danh sách nguồn và hành động, ghi rõ hợp lệ, đáng ngờ hay chưa rõ.
+
+</ExpectedOutput>

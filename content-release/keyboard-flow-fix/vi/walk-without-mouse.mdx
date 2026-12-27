@@ -1,0 +1,44 @@
+## Cất chuột và ghi từng lần nhấn
+
+Tải lại trang, bấm Tab từ đầu và ghi sau mỗi phím: focus ở đâu, bạn có nhìn thấy không, phím có tác dụng không. Khi không thấy focus, dán đoạn sau vào Console để biết nó thực sự đang ở đâu:
+
+```js
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  console.log(el.tagName, (el.textContent || '').trim().slice(0, 30),
+    'outline:', getComputedStyle(el).outlineStyle);
+});
+```
+
+Bản đầu của trang dự án in ra:
+
+```text
+A Trang chủ outline: none
+A Danh sách outline: none
+A Giới thiệu outline: none
+```
+
+Nút “Xóa dự án” nằm giữa hai liên kết cuối nhưng không xuất hiện: nó là thẻ `div`. Bấm chuột để đi tiếp (và ghi rõ đã phải dùng chuột), hộp xác nhận mở ra nhưng Tab vẫn chạy ở trang phía sau. Bảng kiểm lúc này:
+
+```text
+Bước            Thực tế                        Tiêu chí WCAG 2.2
+Tới nút xóa     Tab nhảy qua, không bấm được   2.1.1 Bàn phím
+Hủy, Xóa        Là div, Tab không tới được     2.1.1 Bàn phím
+Vào hộp thoại   Focus ở lại trang nền          2.4.3 Thứ tự focus
+Đóng bằng Esc   Không có tác dụng              mẫu hộp thoại APG
+Cả luồng        Không thấy focus ở đâu         2.4.7 Focus nhìn thấy
+```
+
+Esc không phải tiêu chí WCAG riêng; nó đến từ mẫu hộp thoại của W3C. Nếu bạn vào được một thành phần mà Tab, phím mũi tên hay Esc đều không đưa ra được, đó là bẫy bàn phím, tiêu chí 2.1.2, và cần sửa trước tiên.
+
+<ExpectedOutput>
+
+Bảng các bước đã đi, trong đó mỗi chỗ tắc có hành vi thực tế và tiêu chí liên quan.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C: Hiểu tiêu chí 2.1.1 Bàn phím](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)
+- [W3C: Hiểu tiêu chí 2.1.2 Không bẫy bàn phím](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)
+- [W3C: Tiêu chí 2.4.3 Thứ tự focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)

@@ -1,0 +1,227 @@
+{
+  "id": "video-caption-file",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Sửa phụ đề tự động thành tệp WebVTT dùng được",
+  "summary": "Biến phụ đề tự động còn lỗi thành tệp WebVTT đúng lời, đúng thuật ngữ, khớp thời gian, có âm thanh quan trọng và đã xem thử trong trình phát khi tắt tiếng.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "phụ đề video",
+    "WebVTT",
+    "caption",
+    "sửa phụ đề tự động",
+    "SRT sang VTT",
+    "closed captions"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "prepare-files",
+      "type": "action",
+      "label": "Chuẩn bị video và tệp phụ đề nháp",
+      "contentFile": "prepare-files.mdx",
+      "checklist": [
+        {
+          "id": "frozen-video",
+          "label": "Video là bản cuối, tệp tự động gốc được giữ lại",
+          "required": true
+        },
+        {
+          "id": "vtt-draft",
+          "label": "Đã có tệp nháp bắt đầu bằng WEBVTT",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "sample-two-minutes",
+      "type": "action",
+      "label": "Đo lỗi trong hai phút đầu",
+      "contentFile": "sample-two-minutes.mdx",
+      "checklist": [
+        {
+          "id": "error-list",
+          "label": "Đã phân loại lỗi lời, thuật ngữ và thời gian",
+          "required": true
+        },
+        {
+          "id": "terms",
+          "label": "Đã ghi thuật ngữ sai vào bảng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "error-level",
+      "type": "decision",
+      "label": "Phụ đề tự động sai tới mức nào?",
+      "contentFile": "error-level.mdx",
+      "options": [
+        {
+          "id": "scattered",
+          "label": "Lỗi rải rác, thời gian khớp"
+        },
+        {
+          "id": "rebuild",
+          "label": "Sai nhiều câu hoặc lệch thời gian"
+        }
+      ]
+    },
+    {
+      "id": "fix-automatic-file",
+      "type": "action",
+      "label": "Sửa trên tệp tự động",
+      "contentFile": "fix-automatic-file.mdx",
+      "checklist": [
+        {
+          "id": "terms-fixed",
+          "label": "Đã thay thuật ngữ và nghe lại từng chỗ thay",
+          "required": true
+        },
+        {
+          "id": "wording",
+          "label": "Lời đúng với tiếng, không bị lược ý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "retype-and-time",
+      "type": "action",
+      "label": "Gõ lại lời và căn giờ từ đầu",
+      "contentFile": "retype-and-time.mdx",
+      "checklist": [
+        {
+          "id": "script",
+          "label": "Lời lấy từ kịch bản đã được so với tiếng",
+          "required": true
+        },
+        {
+          "id": "timed",
+          "label": "Đã bấm mốc và chỉnh lại chỗ lệch",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-sounds-and-breaks",
+      "type": "action",
+      "label": "Thêm âm thanh, ngắt câu, dời chỗ",
+      "contentFile": "add-sounds-and-breaks.mdx",
+      "checklist": [
+        {
+          "id": "sounds",
+          "label": "Đã ghi âm thanh cần để hiểu video",
+          "required": true
+        },
+        {
+          "id": "readable",
+          "label": "Cue quá ngắn, quá dày hoặc chồng nhau đã được xử lý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "watch-muted",
+      "type": "checkpoint",
+      "label": "Xem hết video khi tắt tiếng",
+      "contentFile": "watch-muted.mdx",
+      "checklist": [
+        {
+          "id": "loads",
+          "label": "Trình phát tải đủ cue, không báo lỗi",
+          "required": true
+        },
+        {
+          "id": "understood",
+          "label": "Xem tắt tiếng hiểu đủ lời và âm thanh, không bị che",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-captions",
+      "type": "action",
+      "label": "Đăng tệp và cất bảng thuật ngữ",
+      "contentFile": "publish-captions.mdx",
+      "checklist": [
+        {
+          "id": "live",
+          "label": "Đã bật thử phụ đề trên trang thật",
+          "required": true
+        },
+        {
+          "id": "glossary",
+          "label": "Bảng thuật ngữ được lưu cùng dự án",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "prepare-files"
+    },
+    {
+      "id": "edge-2",
+      "source": "prepare-files",
+      "target": "sample-two-minutes"
+    },
+    {
+      "id": "edge-3",
+      "source": "sample-two-minutes",
+      "target": "error-level"
+    },
+    {
+      "id": "edge-4",
+      "source": "error-level",
+      "target": "fix-automatic-file",
+      "option": "scattered"
+    },
+    {
+      "id": "edge-5",
+      "source": "error-level",
+      "target": "retype-and-time",
+      "option": "rebuild"
+    },
+    {
+      "id": "edge-6",
+      "source": "fix-automatic-file",
+      "target": "add-sounds-and-breaks"
+    },
+    {
+      "id": "edge-7",
+      "source": "retype-and-time",
+      "target": "add-sounds-and-breaks"
+    },
+    {
+      "id": "edge-8",
+      "source": "add-sounds-and-breaks",
+      "target": "watch-muted"
+    },
+    {
+      "id": "edge-9",
+      "source": "watch-muted",
+      "target": "publish-captions"
+    },
+    {
+      "id": "edge-10",
+      "source": "publish-captions",
+      "target": "end"
+    }
+  ]
+}

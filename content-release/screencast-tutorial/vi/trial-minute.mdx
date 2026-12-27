@@ -1,0 +1,25 @@
+## Quay cảnh khó nhất trong một phút
+
+Chọn cảnh có nhiều chữ nhất, ở đây là cảnh 4. Quay một phút, vừa gõ vừa nói, không dừng lại sửa. Rồi xem lại với bảng cảnh trong tay và ghi:
+
+- số lần nói lại câu hoặc bỏ dở;
+- số khoảng im lặng dài hơn 3 giây mà màn hình cũng không đổi;
+- số lần gõ sai khi đang nói;
+- số từ trỏ trống như "đây", "dòng này" mà không nêu tên;
+- tiếng quạt, tiếng vọng, tiếng gõ phím lấn lời.
+
+Kết quả của bản thử mẫu: nói lại 1 lần, không có khoảng im lặng dài, 1 lần gõ sai, 4 từ trỏ trống. Câu "ta lấy cái mã ở dòng này" được sửa trong kịch bản thành "ta lấy mã commit ở dòng thứ hai, dòng có chữ Thêm bước khôi phục".
+
+Kiểm mức âm nhanh bằng FFmpeg:
+
+```bash
+ffmpeg -i thu.mp4 -af volumedetect -f null -
+```
+
+Dòng `max_volume` bằng 0 dB là dấu hiệu tiếng có thể đã bị vỡ; giảm mức thu rồi thử lại. Âm trung bình quá nhỏ thì lại gần micro, vì tăng âm bằng phần mềm thì tiếng ồn cũng tăng.
+
+<ExpectedOutput>
+
+Bản quay thử một phút và năm con số, cùng những câu trong kịch bản đã sửa.
+
+</ExpectedOutput>

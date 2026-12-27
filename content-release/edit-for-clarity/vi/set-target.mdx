@@ -1,0 +1,24 @@
+## Hỏi tác giả một câu trước khi sửa một chữ
+
+Bạn sắp giao lại một bài mà người đọc gặp câu trả lời ngay phần mở, trong khi mọi điều kiện kỹ thuật còn nguyên. Để biết "câu trả lời" là gì, đọc bản nháp một lượt không sửa, rồi viết ra hai câu và gửi tác giả xác nhận.
+
+Ví dụ xuyên suốt là một bản nháp giả lập dài 1.800 chữ, 18 đoạn, tên "Hành trình xây dựng hệ thống thông báo". Hai câu rút ra:
+
+```text
+Câu hỏi:   Vì sao job gửi email chạy hai lần?
+Trả lời:   Vì xử lý mất 75–90 giây, lâu hơn thời gian ẩn 60 giây của
+           hàng đợi, nên job được giao lại khi worker chưa xác nhận.
+Người đọc: lập trình viên đang gặp email trùng, đã dùng hàng đợi
+```
+
+"Thời gian ẩn" ở đây là khoảng thời gian hàng đợi giấu một job đã giao cho worker; hết khoảng đó mà chưa có xác nhận thì job hiện lại.
+
+Bài cỡ này cần khoảng 90 phút làm việc, chưa tính thời gian chờ tác giả và người đọc thử trả lời.
+
+Tác giả không đồng ý với câu trả lời, hoặc bạn viết ra hai câu trả lời khác nhau, thì dừng ở đây. Bài có thể đang gộp hai chủ đề, và biên tập không thay được quyết định đó.
+
+<ExpectedOutput>
+
+Câu hỏi chính, câu trả lời một câu và người đọc của bài, đã được tác giả xác nhận.
+
+</ExpectedOutput>

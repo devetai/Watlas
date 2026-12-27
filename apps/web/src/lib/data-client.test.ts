@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildSearchAssets } from "@watlas/search/build";
-import { projectExecution } from "@watlas/workflow-core";
+import { packExecution, projectExecution } from "@watlas/workflow-core";
 import { readCatalog } from "../catalog";
 import { readDiscovery } from "../catalog-discovery";
 import { createDataClient } from "./data-client";
@@ -15,7 +15,7 @@ function deployment(revision = "r1", limits = { inline: 0, shard: 4_096 }) {
   const catalog = JSON.stringify({ ...JSON.parse(staticData().catalog), revision });
   return new Map<string, string>([
     ["catalog", catalog], ["search/core", core], ...shards.map((body, i) => [`search/terms-${i}`, body] as const),
-    [`execution/${workflow.id}`, JSON.stringify(projectExecution(workflow))],
+    [`execution/${workflow.id}`, JSON.stringify(packExecution(projectExecution(workflow)))],
   ]);
 }
 
@@ -90,7 +90,7 @@ describe("search data", () => {
   });
 
   it.each([
-    ["catalog", "{"], ["catalog", "{}"], ["search/core", "null"], ["search/core", '{"format":1}'],
+    ["catalog", "{"], ["catalog", "{}"], ["search/core", "null"], ["search/core", '{"format":2}'],
   ])("rejects malformed %s and re-fetches it on retry", async (name, body) => {
     const { state, client } = serve(deployment());
     const valid = state.files.get(name) as string;
@@ -128,7 +128,7 @@ describe("data revision", () => {
   const revision = (limits?: { inline: number; shard: number }) => buildStaticData(limits).revision;
   it("is stable for one build and changes with the partition, even for the same content", () => {
     expect(revision()).toBe(staticData().revision);
-    const layouts = [undefined, { inline: 0, shard: 4_096 }, { inline: 0, shard: 4_160 }, { inline: 0, shard: 8_192 }];
+    const layouts = [{ inline: 1e9, shard: 1e9 }, { inline: 0, shard: 4_096 }, { inline: 0, shard: 4_160 }, { inline: 0, shard: 8_192 }];
     expect(new Set(layouts.map(revision)).size).toBe(layouts.length);
   });
   it("replaces an older partition of the same content instead of mixing the two", async () => {

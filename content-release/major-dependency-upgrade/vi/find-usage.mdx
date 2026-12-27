@@ -1,0 +1,31 @@
+## Nối từng dòng của bảng với mã thật
+
+Tìm nơi nhập thư viện, rồi tìm từng hàm có trong bảng:
+
+```bash
+git grep -nE "(from|require\(|import\(?)\s*['\"]date-kit" -- \
+  '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx'
+git grep -nwE "parse|addDays" -- src
+```
+
+Mẫu chỉ có một nơi, `src/booking.js`:
+
+```js
+import { parse, addDays, format } from "date-kit";
+
+export function dueDate(input) {
+  const start = parse(input);
+  if (start === null) return { error: "Ngày không hợp lệ" };
+  return { due: format(addDays(start, 7)) };
+}
+```
+
+`git grep` không thấy hết: tệp cấu hình, plugin, mã sinh tự động, và gói khác cùng cần `date-kit`. Lệnh `npm explain date-kit` cho biết ai đang kéo nó vào.
+
+Trước khi nâng, viết test cho đúng những hành vi trong bảng và chạy trên bản **cũ**. Ở đây là hai ca: ngày đúng `2026-03-02` ra hạn `2026-03-09`, ngày sai `2026-13-40` ra thông báo. Cả hai đạt trên 2.8.1. Thiếu ca thứ hai thì thay đổi của `parse` sẽ đi thẳng tới người dùng. Dòng múi giờ chưa có test; ta chạy tay với `TZ` ở bước kiểm.
+
+<ExpectedOutput>
+
+Mỗi thay đổi có danh sách tệp và dòng bị chạm hoặc chữ “không dùng”; test cho hành vi dễ đổi đạt trên phiên bản cũ.
+
+</ExpectedOutput>

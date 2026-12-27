@@ -4,6 +4,36 @@ Trên nhánh thử được phép, tạo một test thất bại có chủ đíc
 
 Thử cài đặt từ cache trống, xác nhận không bỏ qua lockfile; kiểm tra artifact đúng commit. Xem log mẫu bằng dữ liệu giả để phát hiện biến môi trường hoặc cấu hình vô tình xuất hiện. Không tạo thông tin xác thực thật để thử leak.
 
+Thử từng gate, không chỉ một test. Với dự án ví dụ:
+
+```text
+Thay đổi cố ý trên nhánh thử         Kết quả phải thấy
+thêm đoạn mã vi phạm quy tắc lint    bước lint đỏ
+gán chuỗi cho biến kiểu số           bước typecheck đỏ
+đổi một assertion cho sai            bước npm test đỏ, PR bị chặn
+trỏ đầu vào của build tới tệp        bước build đỏ
+  không tồn tại
+thêm dependency, không sửa lockfile  bước npm ci dừng với lỗi
+đã hoàn tác tất cả                   job xanh trên commit mới nhất
+```
+
+Thử lần lượt và hoàn tác thay đổi trước rồi mới thử thay đổi sau: job tuần tự dừng ở lỗi đầu tiên, nên để tất cả cùng lúc chỉ chứng minh được một gate.
+
+Nếu bạn có luồng tin cậy, thử thêm ba ca với secret giả:
+
+1. PR thử, tốt nhất từ fork: job `test:staging` không chạy, và một bước tạm chỉ in “có” hoặc “trống” cho biến secret phải in “trống”.
+2. Push lên nhánh tin cậy của repository thử: job dừng chờ phê duyệt, chưa bước nào chạy.
+3. Từ chối phê duyệt: job kết thúc mà không chạy bước nào.
+
+Nếu có ca không đúng như vậy, chưa đưa secret thật vào.
+
 <ExpectedOutput>
-Hai lượt runner gắn với commit thử, exit code, trạng thái gate, thời lượng và phần chưa xác minh.
+Một lượt chạy đỏ cho mỗi gate đã thử và một lượt xanh sau khi hoàn tác, mỗi lượt gắn với commit, exit code và thời lượng; kết quả thử luồng tin cậy nếu có; danh sách gate chưa thử.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Pipeline đỏ nhưng vẫn merge được:** job chạy mà chưa được khai báo là bắt buộc trong quy tắc bảo vệ nhánh. Mở PR thử có test hỏng và kiểm tra nút merge, không chỉ nhìn màu của job.
+- **Lệnh nối ống nuốt mã lỗi:** `npm test | tee test.log` trả exit code của `tee` nếu shell không bật `pipefail`. Bật `set -o pipefail` hoặc ghi log bằng cách khác, rồi thử lại với test hỏng.
+- **Cài dependency không theo lockfile:** cùng commit nhưng hôm nay xanh, mai đỏ. Dùng lệnh cài đúng theo lockfile như `npm ci` và xóa cache một lần để kiểm chứng.
+- **Đưa secret vào luồng PR cho nhanh:** PR từ fork có thể in hoặc gửi secret ra ngoài. Chuyển bước đó sang luồng tin cậy; nếu secret từng lộ, thu hồi và cấp mới.

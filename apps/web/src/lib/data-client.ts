@@ -69,8 +69,10 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
   return {
     catalog,
     // Imported on use: only My Workflows, which already loads this module, needs it.
-    execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw =>
-      (await import("@watlas/workflow-core")).parseExecution(raw, id)),
+    execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw => {
+      const { parseExecution, unpackExecution } = await import("@watlas/workflow-core");
+      return parseExecution(unpackExecution(raw), id);
+    }),
     async search(query: string): Promise<SearchDocumentResult[]> {
       try {
         return await attempt(query);

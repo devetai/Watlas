@@ -19,9 +19,10 @@
         "ai-coding-agent"
       ],
       "relatedIds": [
-        "technical-blog",
         "ai-coding-agent-setup",
-        "ai-code-review"
+        "ai-code-review",
+        "regression-test-plan",
+        "range-estimate"
       ],
       "prerequisites": [
         "Repository được phép sửa với nhánh thử riêng",
@@ -57,8 +58,9 @@
         "git"
       ],
       "relatedIds": [
+        "split-large-pull-request",
         "ai-assisted-development",
-        "ai-coding-agent-setup"
+        "regression-test-plan"
       ],
       "prerequisites": [
         "PR hoặc bản vá có base/head rõ ràng và quyền đọc mã nguồn",
@@ -123,12 +125,14 @@
       ],
       "tools": [
         "automation-tool",
-        "llm"
+        "llm",
+        "database"
       ],
       "relatedIds": [
-        "prompt-improvement",
-        "rag-design",
-        "ai-assisted-development"
+        "agent-or-fixed-workflow",
+        "meeting-notes-to-actions",
+        "structured-data-extraction",
+        "ai-prompt-injection-review"
       ],
       "prerequisites": [
         "Mô tả một tác vụ lặp lại có đầu vào và đầu ra rõ",
@@ -162,11 +166,14 @@
         "privacy"
       ],
       "tools": [
+        "screen-recorder",
         "video-editor"
       ],
       "relatedIds": [
+        "short-video-edit",
+        "screencast-tutorial",
         "technical-idea-research",
-        "technical-blog"
+        "technical-finding-post"
       ],
       "prerequisites": [
         "Một cột mốc dự án được phép chia sẻ",
@@ -198,9 +205,10 @@
         "llm"
       ],
       "relatedIds": [
-        "rag-design",
-        "automation-design",
-        "ai-assisted-development"
+        "ai-model-evaluation",
+        "split-overloaded-prompt",
+        "structured-data-extraction",
+        "rag-design"
       ],
       "prerequisites": [
         "Một prompt hiện hành hoặc phiên bản đơn giản nhất để so sánh",
@@ -234,9 +242,10 @@
         "llm"
       ],
       "relatedIds": [
-        "prompt-improvement",
-        "automation-design",
-        "ai-assisted-development"
+        "pdf-to-clean-text",
+        "rag-failure-diagnosis",
+        "ai-context-budget",
+        "ai-prompt-injection-review"
       ],
       "prerequisites": [
         "Tập 5–10 tài liệu ngắn được phép sử dụng",
@@ -268,10 +277,15 @@
         "testing",
         "privacy"
       ],
-      "tools": [],
+      "tools": [
+        "text-editor",
+        "terminal"
+      ],
       "relatedIds": [
         "technical-idea-research",
-        "build-in-public-video"
+        "edit-for-clarity",
+        "technical-tutorial",
+        "search-snippet-rewrite"
       ],
       "prerequisites": [
         "Một câu hỏi kỹ thuật có phạm vi hẹp",
@@ -305,7 +319,9 @@
       "tools": [],
       "relatedIds": [
         "technical-blog",
-        "build-in-public-video"
+        "technical-finding-post",
+        "technical-tutorial",
+        "content-calendar"
       ],
       "prerequisites": [
         "Một nhóm độc giả và bối cảnh công việc cụ thể",
@@ -347,7 +363,7 @@
       ],
       "prerequisites": [
         "Mô hình và giao diện có thông tin về giới hạn ngữ cảnh, cách tính token",
-        "Đầu vào tổng hợp đại diện cho câu hỏi, tài liệu hoặc lịch sử"
+        "Đầu vào giả lập đại diện cho câu hỏi, tài liệu hoặc lịch sử"
       ],
       "outputs": [
         "Bảng phân bổ token và phần dữ liệu bắt buộc giữ",
@@ -378,18 +394,19 @@
         "llm"
       ],
       "relatedIds": [
-        "ai-prompt-injection-review",
-        "ai-output-monitoring",
-        "automation-design"
+        "pii-redaction-filter",
+        "ai-vendor-data-terms",
+        "ai-usage-policy-one-page",
+        "ai-prompt-injection-review"
       ],
       "prerequisites": [
         "Tác vụ AI cụ thể và thông tin luồng dữ liệu, mục đích xử lý",
         "Môi trường thử cô lập, fixture tự tạo và quy trình xác minh quyền"
       ],
       "outputs": [
-        "Danh mục dữ liệu, quyền và quy tắc giảm dữ liệu hoặc fixture tổng hợp",
+        "Danh mục dữ liệu, quyền và quy tắc giảm dữ liệu hoặc fixture giả lập",
         "Biên bản kiểm tra ranh giới truyền và lưu giữ",
-        "Quyết định phạm vi cho phép hoặc chỉ thử bằng dữ liệu tổng hợp"
+        "Quyết định phạm vi cho phép hoặc chỉ thử bằng dữ liệu giả lập"
       ]
     },
     "ai-model-evaluation": {
@@ -421,7 +438,7 @@
       ],
       "prerequisites": [
         "Tác vụ AI có baseline, ứng viên và môi trường thử được phép",
-        "Bộ mẫu tổng hợp; người review nếu cần chấm theo ngữ nghĩa"
+        "Bộ mẫu giả lập; người review nếu cần chấm theo ngữ nghĩa"
       ],
       "outputs": [
         "Rubric và ngưỡng, tập giữ lại phân nhóm và cấu hình baseline",
@@ -434,11 +451,10 @@
       "secondaryTopics": [
         "ai-evaluation"
       ],
-      "difficulty": "beginner",
+      "difficulty": "intermediate",
       "intents": [
         "research",
-        "review",
-        "design"
+        "review"
       ],
       "audiences": [
         "developer",
@@ -454,13 +470,14 @@
         "llm"
       ],
       "relatedIds": [
+        "local-model-trial",
         "ai-model-evaluation",
-        "ai-context-budget",
-        "ai-data-privacy"
+        "ai-cost-estimate",
+        "ai-model-upgrade-check"
       ],
       "prerequisites": [
         "Mục tiêu tác vụ và giới hạn dữ liệu, chi phí, độ trễ",
-        "Ứng viên có thể xem xét, tài liệu về quyền sử dụng và dữ liệu tổng hợp"
+        "Ứng viên có thể xem xét, tài liệu về quyền sử dụng và dữ liệu giả lập"
       ],
       "outputs": [
         "Bảng yêu cầu cứng và tiêu chí ưu tiên",
@@ -469,16 +486,14 @@
       ]
     },
     "ai-output-monitoring": {
-      "topic": "ai-evaluation",
+      "topic": "ai-operations",
       "secondaryTopics": [
-        "ai-safety",
-        "ai-automation"
+        "ai-evaluation"
       ],
       "difficulty": "intermediate",
       "intents": [
         "setup",
-        "design",
-        "review"
+        "design"
       ],
       "audiences": [
         "developer"
@@ -490,17 +505,18 @@
         "privacy"
       ],
       "tools": [
+        "monitoring",
         "llm"
       ],
       "relatedIds": [
+        "ai-output-error-analysis",
+        "ai-model-upgrade-check",
         "ai-model-evaluation",
-        "ai-data-privacy",
-        "ai-prompt-injection-review",
-        "release-readiness"
+        "ai-call-failure-handling"
       ],
       "prerequisites": [
         "Tác vụ và cấu hình AI có phạm vi rõ ràng",
-        "Fixture tổng hợp hoặc mẫu được phép; môi trường diễn tập cảnh báo"
+        "Fixture giả lập hoặc mẫu được phép; môi trường diễn tập cảnh báo"
       ],
       "outputs": [
         "Bảng tín hiệu, baseline và ngưỡng cảnh báo",
@@ -523,18 +539,18 @@
         "developer"
       ],
       "tags": [
+        "security",
         "testing",
-        "privacy",
-        "code-review"
+        "privacy"
       ],
       "tools": [
         "llm"
       ],
       "relatedIds": [
+        "safe-ai-output-rendering",
+        "agent-tool-contract",
         "ai-data-privacy",
-        "ai-output-monitoring",
-        "rag-design",
-        "automation-design"
+        "rag-design"
       ],
       "prerequisites": [
         "Ứng dụng AI có luồng truy xuất nguồn hoặc công cụ rõ ràng",
@@ -576,7 +592,7 @@
         "ai-model-evaluation"
       ],
       "prerequisites": [
-        "Văn bản tổng hợp có trường cần trích xuất và bằng chứng",
+        "Văn bản giả lập có trường cần trích xuất và bằng chứng",
         "Giao diện mô hình được phép, parser và môi trường test"
       ],
       "outputs": [
@@ -607,9 +623,10 @@
         "git"
       ],
       "relatedIds": [
+        "cors-error-diagnosis",
+        "memory-leak-heap",
         "regression-test-plan",
-        "safe-refactoring",
-        "ai-code-review"
+        "request-tracing-logs"
       ],
       "prerequisites": [
         "Báo cáo lỗi có hành vi mong đợi và phiên bản liên quan",
@@ -639,8 +656,9 @@
       ],
       "tools": [],
       "relatedIds": [
+        "duplicate-request-safety",
+        "api-object-access-test",
         "regression-test-plan",
-        "ai-assisted-development",
         "database-migration-plan"
       ],
       "prerequisites": [
@@ -675,9 +693,10 @@
         "automation-tool"
       ],
       "relatedIds": [
-        "regression-test-plan",
+        "flaky-test-fix",
+        "container-image-slimming",
         "release-readiness",
-        "ai-code-review"
+        "regression-test-plan"
       ],
       "prerequisites": [
         "Repository có lockfile và bộ lệnh kiểm tra",
@@ -710,8 +729,9 @@
         "git"
       ],
       "relatedIds": [
-        "debug-reproduction",
+        "flaky-test-fix",
         "safe-refactoring",
+        "debug-reproduction",
         "ci-pipeline-design"
       ],
       "prerequisites": [
@@ -745,8 +765,9 @@
         "git"
       ],
       "relatedIds": [
+        "legacy-module-map",
         "regression-test-plan",
-        "debug-reproduction",
+        "split-large-pull-request",
         "ai-code-review"
       ],
       "prerequisites": [
@@ -780,9 +801,10 @@
         "git"
       ],
       "relatedIds": [
-        "ci-pipeline-design",
+        "incident-first-hour",
+        "undo-shared-merge",
         "database-migration-plan",
-        "regression-test-plan"
+        "user-release-notes"
       ],
       "prerequisites": [
         "Release candidate, kết quả CI và môi trường đích được phép",
@@ -812,9 +834,10 @@
       ],
       "tools": [],
       "relatedIds": [
+        "backup-restore-drill",
+        "slow-sql-query",
         "release-readiness",
-        "api-contract-design",
-        "regression-test-plan"
+        "api-contract-design"
       ],
       "prerequisites": [
         "Schema hiện tại, danh sách phiên bản ứng dụng đọc/ghi và mục tiêu migration",
@@ -843,11 +866,15 @@
         "planning",
         "privacy"
       ],
-      "tools": [],
+      "tools": [
+        "text-editor",
+        "terminal"
+      ],
       "relatedIds": [
+        "screencast-tutorial",
         "technical-blog",
-        "technical-case-study",
-        "technical-idea-research"
+        "readme-first-run",
+        "edit-for-clarity"
       ],
       "prerequisites": [
         "Một tác vụ kỹ thuật nhỏ với mục tiêu rõ ràng",
@@ -949,9 +976,10 @@
       ],
       "tools": [],
       "relatedIds": [
-        "build-in-public-video",
+        "user-release-notes",
         "content-calendar",
-        "technical-case-study"
+        "technical-case-study",
+        "build-in-public-video"
       ],
       "prerequisites": [
         "Một tính năng hoặc cột mốc có thể mô tả và phạm vi người dùng",
@@ -959,7 +987,7 @@
       ],
       "outputs": [
         "Bảng tuyên bố và bằng chứng",
-        "Gói nội dung theo kênh, demo và điều kiện phát hành hoặc blocker"
+        "Gói nội dung theo kênh, demo và điều kiện phát hành hoặc điều đang chặn"
       ]
     },
     "content-repurposing": {
@@ -985,8 +1013,9 @@
       ],
       "tools": [],
       "relatedIds": [
-        "technical-blog",
+        "technical-finding-post",
         "short-video-edit",
+        "translate-technical-article",
         "technical-newsletter"
       ],
       "prerequisites": [
@@ -1017,11 +1046,14 @@
         "evaluation",
         "privacy"
       ],
-      "tools": [],
+      "tools": [
+        "spreadsheet"
+      ],
       "relatedIds": [
         "technical-idea-research",
-        "technical-newsletter",
-        "content-repurposing"
+        "stale-article-update",
+        "content-repurposing",
+        "technical-newsletter"
       ],
       "prerequisites": [
         "Danh sách câu hỏi hoặc chủ đề dành cho độc giả",
@@ -1065,6 +1097,2691 @@
       "outputs": [
         "Bản thảo case study có phương án, kết quả và giới hạn",
         "Sổ bằng chứng định lượng hoặc định tính và trạng thái sẵn sàng công bố"
+      ]
+    },
+    "ai-answer-fact-check": {
+      "topic": "ai-evaluation",
+      "secondaryTopics": [
+        "ai-knowledge-work"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "evaluation",
+        "writing"
+      ],
+      "tools": [
+        "llm",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "long-document-summary",
+        "reusable-ai-context-pack",
+        "ai-model-evaluation",
+        "technical-blog"
+      ],
+      "prerequisites": [
+        "Một câu trả lời của AI, dài không quá một trang, bạn sắp dùng thật",
+        "Biết câu trả lời sẽ được dán vào đâu và ai sẽ đọc",
+        "Quyền truy cập nguồn gốc: tiêu chuẩn, tài liệu chính thức, dữ liệu nội bộ"
+      ],
+      "outputs": [
+        "Bảng khẳng định, nguồn, trạng thái cho toàn bộ câu trả lời",
+        "Bản trả lời đã sửa, chỉ còn phần đã xác minh hoặc ghi rõ chưa chắc"
+      ]
+    },
+    "meeting-notes-to-actions": {
+      "topic": "ai-knowledge-work",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "create"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "collaboration",
+        "documentation",
+        "privacy"
+      ],
+      "tools": [
+        "llm",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "ai-data-privacy",
+        "ai-answer-fact-check",
+        "long-document-summary",
+        "architecture-decision-record"
+      ],
+      "prerequisites": [
+        "Bản ghi hoặc ghi chú thô của một cuộc họp vừa diễn ra",
+        "Người dự họp đã biết cuộc họp được ghi lại và cách bản ghi được dùng",
+        "Công cụ AI được tổ chức cho phép nhận loại nội dung này"
+      ],
+      "outputs": [
+        "Biên bản một trang gồm quyết định, việc cần làm và câu hỏi mở",
+        "Mốc thời gian và câu trích cho từng mục để ai cũng kiểm lại được"
+      ]
+    },
+    "spreadsheet-cleaning-with-ai": {
+      "topic": "ai-data-work",
+      "secondaryTopics": [
+        "structured-output"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "data-quality",
+        "privacy"
+      ],
+      "tools": [
+        "spreadsheet",
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "receipt-extraction-reconcile",
+        "sql-report-with-ai",
+        "ai-data-privacy"
+      ],
+      "prerequisites": [
+        "Một file CSV hoặc bảng tính bạn được phép xử lý, có cột khóa",
+        "Người hiểu nguồn dữ liệu để hỏi khi gặp giá trị mơ hồ",
+        "Python 3 và cách chạy một file .py trong terminal"
+      ],
+      "outputs": [
+        "File đã làm sạch, file gốc giữ nguyên từng byte",
+        "Nhật ký từng ô đã đổi kèm mã quy tắc hoặc người duyệt",
+        "Danh sách giá trị còn chờ nguồn xác nhận"
+      ]
+    },
+    "agent-or-fixed-workflow": {
+      "topic": "ai-agents",
+      "secondaryTopics": [
+        "ai-automation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "evaluation",
+        "security"
+      ],
+      "tools": [
+        "llm",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "agent-tool-contract",
+        "split-overloaded-prompt",
+        "automation-design",
+        "ai-cost-estimate"
+      ],
+      "prerequisites": [
+        "Một tác vụ thật mà nhóm đang định giao cho agent",
+        "Quyền xem năm yêu cầu cũ và dữ liệu cần để xử lý chúng, đã bỏ thông tin cá nhân",
+        "Node.js 18 trở lên nếu muốn chạy hai đoạn mã mẫu"
+      ],
+      "outputs": [
+        "Nhật ký năm ca chạy tay, ghi từng bước và lý do chọn bước đó",
+        "Bản thử của phương án được chọn cùng kết quả trên năm ca",
+        "Phiếu quyết định một trang có giới hạn dừng và điều kiện xem lại"
+      ]
+    },
+    "ai-usage-policy-one-page": {
+      "topic": "ai-adoption",
+      "secondaryTopics": [
+        "ai-safety"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "setup"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "privacy",
+        "collaboration",
+        "documentation"
+      ],
+      "tools": [
+        "text-editor"
+      ],
+      "relatedIds": [
+        "ai-vendor-data-terms",
+        "ai-data-privacy",
+        "ai-pilot-measurement"
+      ],
+      "prerequisites": [
+        "Danh sách công cụ AI mà người trong nhóm đang dùng, kể cả tài khoản cá nhân",
+        "Người có thẩm quyền về dữ liệu hoặc bảo mật để xác nhận bản cuối",
+        "Ba người không tham gia soạn, sẵn sàng đọc thử trong 10 phút",
+        "60 phút là thời gian làm; chờ phản hồi của nhóm, xác nhận và người đọc thử có thể mất vài ngày"
+      ],
+      "outputs": [
+        "Quy định một trang với ba mức được, hỏi, không",
+        "Kết quả đọc thử của ba người trên năm tình huống",
+        "Tên người trả lời, cách báo khi lỡ dán nhầm và ngày xem lại"
+      ]
+    },
+    "rag-failure-diagnosis": {
+      "topic": "rag",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "improve",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "data-quality"
+      ],
+      "tools": [
+        "vector-search",
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "rag-design",
+        "vietnamese-keyword-search",
+        "pdf-to-clean-text",
+        "ai-model-evaluation"
+      ],
+      "prerequisites": [
+        "Hệ thống RAG đang chạy và quyền xem các đoạn được truy xuất cho từng câu hỏi",
+        "Ít nhất năm câu trả lời sai mà tài liệu gốc có vẻ có đáp án",
+        "Môi trường thử có thể tạo chỉ mục riêng, không đụng chỉ mục đang phục vụ",
+        "Python 3 nếu muốn chạy đoạn mã tính hạng"
+      ],
+      "outputs": [
+        "Phiếu chẩn đoán năm câu lỗi, mỗi câu có lớp gây lỗi và bằng chứng",
+        "Bộ hồi quy nhỏ chạy lại được sau mỗi thay đổi",
+        "Một thay đổi đã thử kèm số đo trước/sau và cách quay lại"
+      ]
+    },
+    "ai-output-error-analysis": {
+      "topic": "ai-evaluation",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "evaluation",
+        "data-quality",
+        "collaboration"
+      ],
+      "tools": [
+        "spreadsheet",
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ai-model-evaluation",
+        "prompt-improvement",
+        "llm-judge-calibration"
+      ],
+      "prerequisites": [
+        "Quyền đọc ít nhất 50 cặp đầu vào và đầu ra của tính năng AI: lấy từ log gần đây, hoặc chạy bản thử trên đầu vào đại diện nếu chưa phát hành",
+        "Một người hiểu nghiệp vụ dành được 15 phút để gán nhãn độc lập",
+        "Bảng tính; Python 3 nếu muốn rút mẫu hoặc kiểm bằng mã"
+      ],
+      "outputs": [
+        "Bảng 50 đầu ra có ghi chú lỗi bằng lời và nhóm lỗi chính",
+        "Danh sách 4–7 nhóm lỗi có định nghĩa, mức hậu quả và số đếm",
+        "Phép kiểm tự động hoặc bộ ví dụ đạt/không đạt cho nhóm đứng đầu",
+        "Một việc sửa được chọn kèm cách đo lại"
+      ]
+    },
+    "sql-report-with-ai": {
+      "topic": "ai-data-work",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "data-quality",
+        "testing",
+        "privacy"
+      ],
+      "tools": [
+        "database",
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "spreadsheet-cleaning-with-ai",
+        "ai-answer-fact-check",
+        "slow-sql-query"
+      ],
+      "prerequisites": [
+        "Quyền đọc các bảng cần dùng, tốt nhất trên bản sao hoặc replica",
+        "Biết đọc SELECT, JOIN và GROUP BY",
+        "Mô tả schema được phép đưa vào công cụ AI đang dùng",
+        "PostgreSQL; hệ quản trị khác cần đổi cú pháp quyền và múi giờ"
+      ],
+      "outputs": [
+        "Truy vấn chỉ đọc có chú thích định nghĩa chỉ số",
+        "Tập nhỏ kèm đáp án tính tay và biên bản đối chiếu",
+        "Con số báo cáo có thời điểm chạy, định nghĩa và giới hạn"
+      ]
+    },
+    "support-reply-drafting": {
+      "topic": "ai-support",
+      "secondaryTopics": [
+        "prompt-engineering"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "setup"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "documentation",
+        "privacy",
+        "collaboration"
+      ],
+      "tools": [
+        "llm",
+        "text-editor",
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "support-question-to-doc",
+        "chatbot-human-handoff",
+        "ai-answer-fact-check"
+      ],
+      "prerequisites": [
+        "Quyền đọc các ticket gần đây và biết cách che thông tin khách",
+        "Ít nhất hai bài hướng dẫn đã được người phụ trách sản phẩm duyệt",
+        "Công cụ AI mà tổ chức cho phép dùng với nội dung hỗ trợ"
+      ],
+      "outputs": [
+        "Prompt soạn nháp và prompt hỏi làm rõ dùng lại được",
+        "Bảng nối loại câu hỏi với bài hướng dẫn, kèm danh sách bài còn thiếu",
+        "Năm bản nháp đã được người đọc và ghi quyết định",
+        "Quy tắc gửi một trang cho nhóm hỗ trợ"
+      ]
+    },
+    "agent-tool-contract": {
+      "topic": "ai-agents",
+      "secondaryTopics": [
+        "ai-safety"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "security",
+        "documentation"
+      ],
+      "tools": [
+        "llm",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "agent-or-fixed-workflow",
+        "mcp-readonly-server",
+        "agent-trace-debugging",
+        "ai-prompt-injection-review"
+      ],
+      "prerequisites": [
+        "Một agent hoặc ứng dụng gọi công cụ mà bạn sửa được phần máy chủ",
+        "Log lời gọi công cụ, hoặc mười phút tự thử để tạo ra lời gọi sai",
+        "Biết đọc JSON Schema cơ bản; Python 3 để chạy ví dụ",
+        "Dữ liệu thử nghiệm tách khỏi dữ liệu khách hàng"
+      ],
+      "outputs": [
+        "Định nghĩa một công cụ có mô tả, schema và ranh giới sử dụng",
+        "Bảng lỗi nêu bước tiếp theo cho từng trường hợp",
+        "Mười câu thử kèm kết quả chọn công cụ",
+        "Giới hạn kết quả hoặc cơ chế xác nhận và chống lặp"
+      ]
+    },
+    "pdf-to-clean-text": {
+      "topic": "ai-data-work",
+      "secondaryTopics": [
+        "ai-knowledge-work"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "data-quality",
+        "documentation"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor",
+        "llm"
+      ],
+      "relatedIds": [
+        "long-document-summary",
+        "rag-design",
+        "structured-data-extraction",
+        "document-version-compare"
+      ],
+      "prerequisites": [
+        "File PDF bạn được phép xử lý và quyền sửa trên bản sao",
+        "Đã cài Poppler (pdftotext, pdfinfo) và Python 3",
+        "OCRmyPDF cùng gói tiếng Việt của Tesseract nếu file có trang quét"
+      ],
+      "outputs": [
+        "File văn bản có số trang và ghi chú cách xử lý",
+        "Biên bản đối chiếu ba trang mẫu với bản gốc",
+        "Danh sách phần chưa đọc chắc chắn"
+      ]
+    },
+    "long-document-summary": {
+      "topic": "ai-knowledge-work",
+      "secondaryTopics": [
+        "ai-data-work"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "research",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "evaluation"
+      ],
+      "tools": [
+        "llm",
+        "text-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "pdf-to-clean-text",
+        "ai-answer-fact-check",
+        "document-version-compare",
+        "ai-context-budget"
+      ],
+      "prerequisites": [
+        "Tài liệu đã có văn bản đọc được và được phép đưa vào công cụ AI",
+        "Biết quyết định hoặc cuộc họp mà bản tóm tắt phục vụ",
+        "Python 3 nếu muốn dò mục thiếu bằng script; không có thì dò tay theo danh sách"
+      ],
+      "outputs": [
+        "Bản tóm tắt một trang có mã mục và số trang nguồn",
+        "Danh sách phần cần tự đọc và phần đã bỏ kèm lý do",
+        "Kết quả soát mục thiếu và năm chi tiết đã đối chiếu"
+      ]
+    },
+    "ai-cost-estimate": {
+      "topic": "ai-operations",
+      "secondaryTopics": [
+        "model-selection"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "research",
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "performance"
+      ],
+      "tools": [
+        "llm",
+        "spreadsheet",
+        "terminal",
+        "monitoring"
+      ],
+      "relatedIds": [
+        "ai-model-selection",
+        "ai-context-budget",
+        "ai-pilot-measurement",
+        "ai-call-failure-handling"
+      ],
+      "prerequisites": [
+        "Bản thử của tính năng hoặc prompt gần với bản sẽ chạy thật",
+        "Quyền gọi API và xem số token trong phản hồi",
+        "Số lượt dùng dự kiến, từ nhật ký hoặc từ người phụ trách sản phẩm"
+      ],
+      "outputs": [
+        "Bảng chi phí ba kịch bản có giả định và ngày tra giá",
+        "Kết quả so ước tính với 20 lượt gọi thật",
+        "Mức cảnh báo, mức dừng và cách hoạt động khi bị chặn"
+      ]
+    },
+    "ai-vendor-data-terms": {
+      "topic": "ai-safety",
+      "secondaryTopics": [
+        "ai-adoption"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "review",
+        "research"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "privacy",
+        "security",
+        "documentation"
+      ],
+      "tools": [
+        "text-editor",
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ai-data-privacy",
+        "ai-usage-policy-one-page",
+        "local-model-trial",
+        "meeting-notes-to-actions"
+      ],
+      "prerequisites": [
+        "Tên công cụ, gói dịch vụ và loại tài khoản định dùng",
+        "Danh sách loại dữ liệu người dùng muốn đưa vào",
+        "Tên người có thẩm quyền quyết định về dữ liệu; thời gian chờ họ hoặc nhà cung cấp trả lời không tính vào 45 phút"
+      ],
+      "outputs": [
+        "Phiếu một trang trả lời sáu câu hỏi bằng trích dẫn có số mục",
+        "Đề xuất được dùng, hỏi thêm hoặc từ chối theo loại dữ liệu",
+        "Bản điều khoản đã lưu kèm ngày đọc và lịch đọc lại"
+      ]
+    },
+    "split-overloaded-prompt": {
+      "topic": "prompt-engineering",
+      "secondaryTopics": [
+        "structured-output"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "testing",
+        "evaluation"
+      ],
+      "tools": [
+        "llm",
+        "text-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "prompt-improvement",
+        "agent-or-fixed-workflow",
+        "structured-data-extraction",
+        "ai-output-error-analysis"
+      ],
+      "prerequisites": [
+        "Một prompt đang dùng làm từ hai việc trở lên và đã có lỗi lặp lại",
+        "10–20 đầu vào mẫu kèm đáp án đúng, không chứa dữ liệu nhạy cảm",
+        "Node.js để chạy cổng kiểm, hoặc biết viết phép kiểm tương đương bằng ngôn ngữ khác"
+      ],
+      "outputs": [
+        "Sơ đồ các bước và prompt cho từng bước",
+        "Cổng kiểm đầu ra trung gian đã thử với dữ liệu hỏng",
+        "Bảng so với prompt cũ và quyết định giữ, rút gọn hoặc quay về"
+      ]
+    },
+    "ai-call-failure-handling": {
+      "topic": "ai-operations",
+      "secondaryTopics": [],
+      "difficulty": "advanced",
+      "intents": [
+        "implement",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "performance"
+      ],
+      "tools": [
+        "llm",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "llm-batch-processing",
+        "ai-output-monitoring",
+        "duplicate-request-safety"
+      ],
+      "prerequisites": [
+        "Node.js 20 trở lên và một tính năng đang gọi AI qua HTTP",
+        "Quyền sửa mã và xem cấu hình SDK của lời gọi đó",
+        "Tài liệu mã lỗi và hạn mức của dịch vụ AI đang dùng"
+      ],
+      "outputs": [
+        "Bảng loại lỗi và hành động tương ứng",
+        "Mã bọc lời gọi có hạn giờ, giới hạn số lần thử và trạng thái hiển thị",
+        "Kết quả kiểm thử sáu tình huống lỗi trên máy chủ giả"
+      ]
+    },
+    "document-version-compare": {
+      "topic": "ai-knowledge-work",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "collaboration"
+      ],
+      "tools": [
+        "llm",
+        "text-editor",
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "long-document-summary",
+        "ai-answer-fact-check",
+        "ai-vendor-data-terms"
+      ],
+      "prerequisites": [
+        "Bản thống nhất gần nhất và bản mới của cùng tài liệu",
+        "Python 3.9 trở lên, hoặc Word có tính năng Compare",
+        "Công cụ AI được phép dùng với loại tài liệu này",
+        "Tên người có thẩm quyền với nội dung ràng buộc"
+      ],
+      "outputs": [
+        "Bảng thay đổi có câu cũ, câu mới, ảnh hưởng, mức xử lý và câu hỏi",
+        "Thư phản hồi cho bên soạn, nêu rõ điểm chưa chấp nhận"
+      ]
+    },
+    "vietnamese-keyword-search": {
+      "topic": "rag",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement",
+        "research"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "evaluation",
+        "testing"
+      ],
+      "tools": [
+        "database",
+        "terminal"
+      ],
+      "relatedIds": [
+        "pdf-to-clean-text",
+        "rag-design",
+        "rag-failure-diagnosis"
+      ],
+      "prerequisites": [
+        "Python 3.9 trở lên có SQLite kèm FTS5",
+        "Khoảng 20 đoạn tài liệu tiếng Việt được phép dùng",
+        "15 truy vấn lấy từ cách người dùng thật sự gõ"
+      ],
+      "outputs": [
+        "File SQLite có chỉ mục FTS5 và script tìm kiếm",
+        "Bảng kết quả 15 truy vấn qua từng lượt chỉnh",
+        "Ghi chú quyết định có hay chưa cần tìm kiếm vector"
+      ]
+    },
+    "agent-trace-debugging": {
+      "topic": "ai-agents",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "improve",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "privacy"
+      ],
+      "tools": [
+        "llm",
+        "terminal",
+        "monitoring"
+      ],
+      "relatedIds": [
+        "agent-tool-contract",
+        "ai-output-error-analysis",
+        "request-tracing-logs"
+      ],
+      "prerequisites": [
+        "Một lần chạy agent bị sai mà bạn biết đáp án đúng",
+        "Quyền sửa công cụ, chỉ dẫn và cấu hình ghi vết chạy của agent",
+        "Python 3.9 trở lên",
+        "Môi trường thử để phát lại mà không tác động dữ liệu thật"
+      ],
+      "outputs": [
+        "Dòng thời gian có đánh dấu bước sai đầu tiên và nguyên nhân",
+        "Bản sửa công cụ hoặc giới hạn cho agent",
+        "Ca hồi quy và số liệu phát lại nhiều lần"
+      ]
+    },
+    "chatbot-human-handoff": {
+      "topic": "ai-support",
+      "secondaryTopics": [
+        "ai-safety"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "testing",
+        "collaboration",
+        "privacy"
+      ],
+      "tools": [
+        "llm",
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "support-reply-drafting",
+        "ai-output-monitoring",
+        "support-question-to-doc"
+      ],
+      "prerequisites": [
+        "Khoảng 20 hội thoại hoặc yêu cầu hỗ trợ được phép đọc",
+        "Người trực của từng nhóm nhận hội thoại",
+        "Bot ở môi trường thử, hoặc Python 3.9 để thử bộ luật mẫu"
+      ],
+      "outputs": [
+        "Bảng quy tắc chuyển có thứ tự ưu tiên và nơi nhận",
+        "Mẫu phiếu bàn giao và câu hiển thị khi chờ, khi ngoài giờ",
+        "12 hội thoại thử có kết quả so với bảng quy tắc"
+      ]
+    },
+    "ai-pilot-measurement": {
+      "topic": "ai-adoption",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "design",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "evaluation",
+        "collaboration"
+      ],
+      "tools": [
+        "spreadsheet",
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-usage-policy-one-page",
+        "ai-cost-estimate",
+        "ai-output-monitoring"
+      ],
+      "prerequisites": [
+        "Một tác vụ nhóm làm lặp lại và người đang làm việc đó",
+        "Công cụ AI đã được phép dùng với loại dữ liệu của tác vụ",
+        "Người có quyền quyết định tiếp tục hay dừng sau đợt thử"
+      ],
+      "outputs": [
+        "Kế hoạch đo một trang có mốc hiện tại và danh sách lượt thử",
+        "Phiếu ghi hằng ngày đã điền thử",
+        "Quy tắc tiếp tục, dừng và chưa kết luận, có ngày chốt"
+      ]
+    },
+    "receipt-extraction-reconcile": {
+      "topic": "structured-output",
+      "secondaryTopics": [
+        "ai-data-work"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "automate",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "data-quality",
+        "privacy"
+      ],
+      "tools": [
+        "llm",
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "pdf-to-clean-text",
+        "structured-data-extraction",
+        "spreadsheet-cleaning-with-ai"
+      ],
+      "prerequisites": [
+        "Các hóa đơn ảnh hoặc PDF của một kỳ, được phép xử lý",
+        "Công cụ AI đọc được ảnh và được đơn vị cho phép dùng",
+        "Bảng tính hoặc Python 3 để cộng và kiểm trùng"
+      ],
+      "outputs": [
+        "Bảng chi phí có trạng thái nhận, cần xem, loại và đường dẫn chứng từ gốc",
+        "Kết quả cân số chứng từ và số tiền",
+        "Danh sách tờ còn treo kèm người xử lý"
+      ]
+    },
+    "ai-model-upgrade-check": {
+      "topic": "model-selection",
+      "secondaryTopics": [
+        "ai-operations"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "evaluation",
+        "planning"
+      ],
+      "tools": [
+        "llm",
+        "git",
+        "terminal",
+        "monitoring"
+      ],
+      "relatedIds": [
+        "ai-model-evaluation",
+        "ai-call-failure-handling",
+        "release-readiness"
+      ],
+      "prerequisites": [
+        "Quyền đọc repository, cấu hình triển khai và thống kê sử dụng API",
+        "Phiên bản cũ còn gọi được và quyền dùng phiên bản mới",
+        "20–50 ca thử có đáp án, đã bỏ thông tin cá nhân"
+      ],
+      "outputs": [
+        "Danh sách nơi gọi đã ghim phiên bản",
+        "Bảng khác biệt giữa hai bản và phần mã hoặc prompt đã sửa",
+        "Kế hoạch chuyển từng mức, điều kiện quay lại và kết quả diễn tập"
+      ]
+    },
+    "reusable-ai-context-pack": {
+      "topic": "context-management",
+      "secondaryTopics": [
+        "prompt-engineering"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "setup"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "writing"
+      ],
+      "tools": [
+        "llm",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "prompt-improvement",
+        "ai-answer-fact-check",
+        "ai-coding-agent-setup"
+      ],
+      "prerequisites": [
+        "Một dự án bạn đã vài lần nhờ AI hỗ trợ",
+        "Ba tác vụ thật có thể thử lại",
+        "Công cụ AI được phép dùng với thông tin của dự án"
+      ],
+      "outputs": [
+        "File ngữ cảnh tối đa một trang, có ngày cập nhật và người giữ",
+        "File riêng cho loại việc cần thêm thông tin, nếu có",
+        "Kết quả thử ba tác vụ có và không có file"
+      ]
+    },
+    "llm-judge-calibration": {
+      "topic": "ai-evaluation",
+      "secondaryTopics": [
+        "ai-operations"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "evaluation",
+        "testing",
+        "data-quality"
+      ],
+      "tools": [
+        "llm",
+        "spreadsheet",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ai-output-error-analysis",
+        "ai-model-evaluation",
+        "ai-output-monitoring"
+      ],
+      "prerequisites": [
+        "Khoảng 100 đầu ra được phép dùng, đã bỏ thông tin cá nhân",
+        "Tiêu chí đạt hoặc trượt và hai người hiểu nghiệp vụ, mỗi người có 2–3 giờ chấm tay ngoài thời gian của quy trình",
+        "Mô hình ngôn ngữ có thể ghim phiên bản và gọi hàng loạt"
+      ],
+      "outputs": [
+        "Prompt chấm có phiên bản và mô hình chấm được ghim",
+        "Ma trận nhầm lẫn, kappa và tỷ lệ bỏ lọt trên tập giữ lại",
+        "Phạm vi được dùng, phần người vẫn đọc và điều kiện hiệu chỉnh lại"
+      ]
+    },
+    "pii-redaction-filter": {
+      "topic": "ai-safety",
+      "secondaryTopics": [
+        "ai-data-work"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "privacy",
+        "security",
+        "testing"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor",
+        "llm"
+      ],
+      "relatedIds": [
+        "ai-data-privacy",
+        "ai-vendor-data-terms",
+        "request-tracing-logs",
+        "safe-ai-output-rendering"
+      ],
+      "prerequisites": [
+        "Quyền đọc 30 dòng văn bản thật ngay trong hệ thống nội bộ",
+        "Python 3.10 trở lên và biết đọc biểu thức chính quy",
+        "Loại dữ liệu và dịch vụ AI đã được người phụ trách dữ liệu cho phép",
+        "Một nơi trong mã mà mọi lời gọi AI có thể đi qua"
+      ],
+      "outputs": [
+        "Script lọc chạy nội bộ có ba kết cục: che, gửi, giữ lại",
+        "Tập 60 câu tổng hợp có nhãn, tách 40 phát triển và 20 giữ lại",
+        "Báo cáo số mục lọt theo từng loại và số câu bị giữ",
+        "Trang ghi giới hạn đã biết và người xử lý hàng chờ"
+      ]
+    },
+    "llm-batch-processing": {
+      "topic": "ai-automation",
+      "secondaryTopics": [
+        "ai-data-work",
+        "ai-operations"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "automate",
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "data-quality",
+        "testing",
+        "planning"
+      ],
+      "tools": [
+        "llm",
+        "terminal",
+        "database"
+      ],
+      "relatedIds": [
+        "ai-cost-estimate",
+        "ai-call-failure-handling",
+        "structured-data-extraction",
+        "ai-output-error-analysis"
+      ],
+      "prerequisites": [
+        "Tệp bản ghi có ID duy nhất và được phép gửi cho dịch vụ AI đang dùng",
+        "Python 3.10 trở lên, biết chạy script và đọc SQL cơ bản",
+        "Một prompt đã thử tay trên vài dòng và tập đầu ra hợp lệ",
+        "Giá mỗi lời gọi và giới hạn tốc độ của tài khoản"
+      ],
+      "outputs": [
+        "Script chạy theo lô có bảng trạng thái, trần chi và chạy tiếp được",
+        "Bảng chấm tay 50 dòng chạy thử",
+        "Báo cáo đối soát: số vào, đạt, lỗi, bỏ qua, chi phí",
+        "Tệp kết quả gắn mã bản ghi và phiên bản prompt"
+      ]
+    },
+    "safe-ai-output-rendering": {
+      "topic": "ai-safety",
+      "secondaryTopics": [],
+      "difficulty": "advanced",
+      "intents": [
+        "implement",
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "security",
+        "testing"
+      ],
+      "tools": [
+        "browser-devtools",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "ai-prompt-injection-review",
+        "pii-redaction-filter",
+        "regression-test-plan",
+        "agent-tool-contract"
+      ],
+      "prerequisites": [
+        "Quyền sửa mã giao diện và header HTTP của ứng dụng",
+        "Môi trường phát triển riêng với dữ liệu giả",
+        "Node.js và Playwright hoặc công cụ điều khiển trình duyệt tương đương",
+        "Biết DOM và HTTP header ở mức làm việc hằng ngày"
+      ],
+      "outputs": [
+        "Hàm hiển thị an toàn cho chữ thuần và Markdown",
+        "Chính sách CSP đã thử trên trang thật",
+        "Bộ kiểm thử tám đầu ra độc hại và một đầu ra hợp lệ",
+        "Trang chính sách ghi miền ảnh cho phép và giới hạn còn lại"
+      ]
+    },
+    "mcp-readonly-server": {
+      "topic": "ai-agents",
+      "secondaryTopics": [
+        "ai-safety"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "implement",
+        "setup"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "security",
+        "testing",
+        "documentation"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor",
+        "llm"
+      ],
+      "relatedIds": [
+        "agent-tool-contract",
+        "ai-prompt-injection-review",
+        "agent-trace-debugging",
+        "agent-or-fixed-workflow"
+      ],
+      "prerequisites": [
+        "Máy Linux có Python 3.10 trở lên và quyền tạo tài khoản hệ thống",
+        "Quyền đọc hợp lệ với nguồn dữ liệu, hoặc dùng dữ liệu giả lập trong bài",
+        "Một ứng dụng AI hỗ trợ MCP để thử ở bước cuối",
+        "Biết đọc Python có kiểu dữ liệu và quyền tệp cơ bản"
+      ],
+      "outputs": [
+        "MCP server có một công cụ tìm kiếm chỉ đọc",
+        "Cấu hình client stdio hoặc bản thử HTTP có xác thực",
+        "Bộ thử bảy ca hợp lệ và bị chặn, kèm phép thử ghi",
+        "Biên bản ghi phiên bản SDK, giao thức, giới hạn và cách tắt"
+      ]
+    },
+    "local-model-trial": {
+      "topic": "model-selection",
+      "secondaryTopics": [
+        "ai-evaluation"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "research",
+        "setup"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "evaluation",
+        "privacy",
+        "performance"
+      ],
+      "tools": [
+        "llm",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ai-vendor-data-terms",
+        "ai-model-selection",
+        "ai-data-privacy",
+        "pii-redaction-filter"
+      ],
+      "prerequisites": [
+        "Máy có ít nhất 8 GB RAM và khoảng 7 GB đĩa trống",
+        "Linux (đã thử), macOS hoặc WSL2, có Python 3.10 trở lên và trình biên dịch C++",
+        "Một tác vụ nhỏ có đáp án rõ, dùng dữ liệu giả lập để thử",
+        "Quyền cài phần mềm và tải tệp mô hình trên máy đó"
+      ],
+      "outputs": [
+        "Phiếu thử có giấy phép, bộ nhớ, tốc độ và điểm 10 ca",
+        "Bộ 10 ca có đáp án để chạy lại với mô hình khác",
+        "Kết quả chạy khi đã ngắt mạng",
+        "Kết luận dùng hoặc không dùng, kèm điều kiện thử lại"
+      ]
+    },
+    "incident-first-hour": {
+      "topic": "reliability",
+      "secondaryTopics": [
+        "release-management"
+      ],
+      "difficulty": "intermediate",
+      "audiences": [
+        "developer"
+      ],
+      "relatedIds": [
+        "incident-postmortem",
+        "undo-shared-merge",
+        "request-tracing-logs",
+        "release-readiness"
+      ],
+      "intents": [
+        "implement"
+      ],
+      "tags": [
+        "collaboration",
+        "documentation"
+      ],
+      "tools": [
+        "monitoring",
+        "terminal",
+        "text-editor"
+      ],
+      "prerequisites": [
+        "Quyền xem số liệu, log và lịch sử phát hành của dịch vụ",
+        "Quyền hoàn tác bản phát hành hoặc số liên lạc của người có quyền đó",
+        "Kênh trao đổi chung và danh sách người phụ trách dịch vụ, dữ liệu"
+      ],
+      "outputs": [
+        "Nhật ký sự cố có mốc giờ, mức ảnh hưởng, vai trò và từng hành động đã làm",
+        "Các bản cập nhật trạng thái đã gửi",
+        "Kết luận dịch vụ đã ổn định theo số liệu, hoặc biên bản bàn giao có người nhận"
+      ]
+    },
+    "slow-sql-query": {
+      "topic": "database-operations",
+      "secondaryTopics": [
+        "performance"
+      ],
+      "difficulty": "intermediate",
+      "audiences": [
+        "developer"
+      ],
+      "relatedIds": [
+        "database-migration-plan",
+        "request-tracing-logs",
+        "http-cache-headers"
+      ],
+      "intents": [
+        "improve"
+      ],
+      "tags": [
+        "performance",
+        "testing"
+      ],
+      "tools": [
+        "database",
+        "terminal"
+      ],
+      "prerequisites": [
+        "Câu SQL chậm kèm tham số thật đã gây chậm, lấy từ log hoặc công cụ giám sát",
+        "PostgreSQL thử nghiệm có lượng dữ liệu gần với production",
+        "Quyền tạo chỉ mục và chạy ANALYZE trên môi trường thử"
+      ],
+      "outputs": [
+        "Ghi chú tối ưu có kế hoạch và thời gian trước/sau",
+        "Một thay đổi đã kiểm chứng kèm chi phí ghi và câu lệnh gỡ"
+      ]
+    },
+    "leaked-secret-response": {
+      "topic": "app-security",
+      "secondaryTopics": [
+        "version-control"
+      ],
+      "difficulty": "intermediate",
+      "audiences": [
+        "developer"
+      ],
+      "relatedIds": [
+        "vulnerability-alert-triage",
+        "ci-pipeline-design",
+        "incident-postmortem"
+      ],
+      "intents": [
+        "implement"
+      ],
+      "tags": [
+        "security",
+        "documentation"
+      ],
+      "tools": [
+        "git",
+        "terminal",
+        "monitoring"
+      ],
+      "prerequisites": [
+        "Quyền thu hồi khóa, hoặc cách liên lạc ngay với người có quyền đó",
+        "Bản clone đầy đủ của repository bị lộ khóa",
+        "Quyền xem nhật ký sử dụng của dịch vụ mà khóa mở được"
+      ],
+      "outputs": [
+        "Khóa cũ đã bị từ chối, dịch vụ chạy bằng khóa mới",
+        "Biên bản: phạm vi quyền, thời gian lộ, giờ thu hồi, kết quả rà nhật ký",
+        "Một biện pháp chặn khóa trước khi commit đã được thử"
+      ]
+    },
+    "git-recover-commits": {
+      "topic": "version-control",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation"
+      ],
+      "tools": [
+        "git",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "undo-shared-merge",
+        "split-large-pull-request",
+        "safe-refactoring"
+      ],
+      "prerequisites": [
+        "Máy và bản clone nơi công việc bị mất, chưa bị xóa hay clone lại",
+        "Biết các lệnh commit, branch và switch cơ bản",
+        "Đủ dung lượng đĩa cho một bản sao của thư mục dự án"
+      ],
+      "outputs": [
+        "Nhánh cứu hộ chứa lại công việc đã tìm được, kiểm tra xong mới ghép",
+        "Ghi chú: thao tác gây mất, mã commit, lệnh đã chạy và phần không cứu được"
+      ]
+    },
+    "api-object-access-test": {
+      "topic": "app-security",
+      "secondaryTopics": [
+        "testing"
+      ],
+      "difficulty": "intermediate",
+      "audiences": [
+        "developer"
+      ],
+      "relatedIds": [
+        "api-contract-design",
+        "regression-test-plan",
+        "duplicate-request-safety"
+      ],
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "tags": [
+        "security",
+        "testing"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor"
+      ],
+      "prerequisites": [
+        "API do bạn phụ trách, hoặc văn bản cho phép kiểm thử nêu rõ phạm vi",
+        "Môi trường thử tách khỏi production, chỉ có dữ liệu giả",
+        "Hai tài khoản thử cùng vai trò, không sở hữu chung dữ liệu",
+        "Node.js 22 trở lên nếu dùng nguyên các đoạn mã mẫu"
+      ],
+      "outputs": [
+        "Ma trận endpoint × vai trò với mã phản hồi quan sát được",
+        "Test tự động cho các ca truy cập chéo phải bị từ chối",
+        "Danh sách endpoint đã sửa hoặc đã rà cùng mẫu lỗi"
+      ]
+    },
+    "flaky-test-fix": {
+      "topic": "testing",
+      "secondaryTopics": [
+        "ci-cd",
+        "debugging"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing"
+      ],
+      "tools": [
+        "terminal",
+        "git"
+      ],
+      "relatedIds": [
+        "ci-pipeline-design",
+        "regression-test-plan",
+        "debug-reproduction",
+        "duplicate-request-safety"
+      ],
+      "prerequisites": [
+        "Một bài test từng vừa đạt vừa hỏng trên cùng một commit",
+        "Chạy được bộ test trên máy hoặc trong container giống CI",
+        "Quyền xem log CI và sửa mã test, mã sản phẩm"
+      ],
+      "outputs": [
+        "Bản sửa test hoặc mã sản phẩm",
+        "Tỷ lệ hỏng trước và sau, kèm số lần chạy và lệnh đo"
+      ]
+    },
+    "split-large-pull-request": {
+      "topic": "code-review",
+      "secondaryTopics": [
+        "version-control"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "code-review",
+        "collaboration"
+      ],
+      "tools": [
+        "git",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ai-code-review",
+        "safe-refactoring",
+        "git-recover-commits",
+        "undo-shared-merge"
+      ],
+      "prerequisites": [
+        "Một nhánh tính năng đã commit hết và đang qua test",
+        "Biết tạo nhánh, commit và rebase cơ bản",
+        "Git từ 2.38 nếu muốn dùng --update-refs",
+        "Lệnh test chạy được trên máy của bạn"
+      ],
+      "outputs": [
+        "Chuỗi nhánh hoặc PR có thứ tự, mỗi phần một mục đích",
+        "Kết quả đối chiếu: diff với bản gốc rỗng",
+        "Kết quả test của từng phần"
+      ]
+    },
+    "major-dependency-upgrade": {
+      "topic": "dependency-management",
+      "secondaryTopics": [
+        "refactoring",
+        "release-management"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "planning"
+      ],
+      "tools": [
+        "terminal",
+        "git"
+      ],
+      "relatedIds": [
+        "vulnerability-alert-triage",
+        "regression-test-plan",
+        "release-readiness",
+        "safe-refactoring"
+      ],
+      "prerequisites": [
+        "Dự án có lockfile đã commit và cài lại được từ lockfile",
+        "Bộ test đang đạt trên phiên bản thư viện hiện tại",
+        "Đọc được changelog hoặc hướng dẫn nâng cấp của thư viện"
+      ],
+      "outputs": [
+        "PR nâng một thư viện, hoặc biên bản chờ có điều kiện mở lại",
+        "Bảng thay đổi phá vỡ, nơi bị ảnh hưởng và cách xử lý",
+        "Kết quả test và lần chạy thật luồng liên quan"
+      ]
+    },
+    "incident-postmortem": {
+      "topic": "reliability",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation",
+        "collaboration"
+      ],
+      "tools": [
+        "text-editor",
+        "monitoring",
+        "terminal"
+      ],
+      "relatedIds": [
+        "incident-first-hour",
+        "service-slo-alerts",
+        "technical-case-study",
+        "debug-reproduction"
+      ],
+      "prerequisites": [
+        "Sự cố đã ổn định và không còn ai đang xử lý gấp",
+        "Quyền đọc log, lịch sử triển khai và kênh trao đổi lúc sự cố",
+        "Tên những người đã tham gia để hỏi lại từng mốc"
+      ],
+      "outputs": [
+        "Báo cáo hậu sự cố có ảnh hưởng, dòng thời gian và điều kiện góp phần",
+        "Danh sách hành động có người nhận, hạn và cách kiểm chứng",
+        "Lịch xem lại các hành động"
+      ]
+    },
+    "cors-error-diagnosis": {
+      "topic": "debugging",
+      "secondaryTopics": [
+        "api-design",
+        "app-security"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "security",
+        "testing"
+      ],
+      "tools": [
+        "browser-devtools",
+        "terminal"
+      ],
+      "relatedIds": [
+        "debug-reproduction",
+        "api-contract-design",
+        "api-object-access-test",
+        "support-question-to-doc"
+      ],
+      "prerequisites": [
+        "Trang web đang gặp lỗi và mở được DevTools",
+        "curl trên máy của bạn",
+        "Quyền sửa API, hoặc quyền sửa máy chủ phục vụ trang web"
+      ],
+      "outputs": [
+        "Ghi chú chẩn đoán có header request và phản hồi trước/sau",
+        "Cấu hình với danh sách nguồn được phép cụ thể",
+        "Kết quả thử với nguồn được phép, nguồn lạ và một lỗi thật của API"
+      ]
+    },
+    "lcp-improvement": {
+      "topic": "performance",
+      "secondaryTopics": [],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "performance",
+        "evaluation"
+      ],
+      "tools": [
+        "browser-devtools"
+      ],
+      "relatedIds": [
+        "http-cache-headers",
+        "slow-sql-query"
+      ],
+      "prerequisites": [
+        "Một trang cụ thể bạn có quyền sửa và triển khai thử",
+        "Trình duyệt nhân Chromium có DevTools",
+        "Biết sửa HTML và cách trang của bạn phát ảnh, CSS, JavaScript",
+        "ImageMagick hoặc công cụ khác xuất được WebP"
+      ],
+      "outputs": [
+        "Bảng LCP theo bốn giai đoạn trước và sau, kèm điều kiện đo",
+        "Một thay đổi nhắm đúng giai đoạn chậm nhất",
+        "Ngày xem lại số liệu người dùng thật"
+      ]
+    },
+    "keyboard-flow-fix": {
+      "topic": "accessibility",
+      "secondaryTopics": [
+        "testing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "accessibility",
+        "testing"
+      ],
+      "tools": [
+        "browser-devtools",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "form-error-a11y",
+        "regression-test-plan",
+        "image-alt-text-pass"
+      ],
+      "prerequisites": [
+        "Một luồng giao diện web chạy được trên máy hoặc môi trường thử",
+        "Quyền sửa HTML, CSS và JavaScript của luồng đó",
+        "Bàn phím vật lý và dữ liệu thử có thể xóa"
+      ],
+      "outputs": [
+        "Bảng kiểm bàn phím trước/sau có tiêu chí WCAG",
+        "Bản sửa HTML, CSS hoặc JavaScript đã thử lại",
+        "Danh sách chỗ tắc còn lại, nếu có"
+      ]
+    },
+    "duplicate-request-safety": {
+      "topic": "api-design",
+      "secondaryTopics": [
+        "reliability",
+        "testing"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "implement",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "data-quality"
+      ],
+      "tools": [
+        "database",
+        "terminal"
+      ],
+      "relatedIds": [
+        "api-contract-design",
+        "regression-test-plan",
+        "ai-call-failure-handling"
+      ],
+      "prerequisites": [
+        "Một endpoint hoặc tác vụ ghi dữ liệu bạn được quyền sửa",
+        "Cơ sở dữ liệu thử hỗ trợ transaction và ràng buộc duy nhất; ví dụ dùng PostgreSQL",
+        "Quen với transaction và viết test chạy đồng thời"
+      ],
+      "outputs": [
+        "Quy tắc chống trùng: khóa, phạm vi, mã phản hồi, thời gian giữ",
+        "Ràng buộc lưu trữ và mã xử lý xung đột",
+        "Test gửi lặp, gửi đồng thời và lỗi giữa chừng"
+      ]
+    },
+    "undo-shared-merge": {
+      "topic": "version-control",
+      "secondaryTopics": [
+        "release-management",
+        "reliability"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "collaboration",
+        "testing"
+      ],
+      "tools": [
+        "git",
+        "terminal"
+      ],
+      "relatedIds": [
+        "git-recover-commits",
+        "incident-first-hour",
+        "debug-reproduction"
+      ],
+      "prerequisites": [
+        "Bản clone sạch, không có thay đổi chưa commit",
+        "Quyền tạo nhánh và mở PR vào nhánh chung",
+        "Lệnh test chạy được trên máy",
+        "Mã commit hoặc số PR nghi gây lỗi"
+      ],
+      "outputs": [
+        "Commit hoàn tác hoặc bản sửa tiến đã qua test trên nhánh chung",
+        "Bằng chứng diff và lịch sử không bị viết lại",
+        "Ghi chú cách đưa thay đổi trở lại sau khi sửa"
+      ]
+    },
+    "architecture-decision-record": {
+      "topic": "feature-development",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "design"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation",
+        "planning",
+        "collaboration"
+      ],
+      "tools": [
+        "text-editor",
+        "git"
+      ],
+      "relatedIds": [
+        "range-estimate",
+        "api-contract-design",
+        "technical-diagram"
+      ],
+      "prerequisites": [
+        "Một quyết định kỹ thuật vừa chốt hoặc sắp chốt",
+        "Quyền đọc cuộc thảo luận và số liệu liên quan",
+        "Biết ai có quyền duyệt quyết định đó",
+        "Một đồng nghiệp không dự thảo luận, rảnh khoảng 10 phút"
+      ],
+      "outputs": [
+        "Một tệp ADR có trạng thái, bối cảnh, quyết định, phương án bị loại và hệ quả",
+        "Kế hoạch thử nghiệm hoặc liên kết thay thế ADR cũ, nếu cần",
+        "Phản hồi của một người đọc ngoài cuộc"
+      ]
+    },
+    "vulnerability-alert-triage": {
+      "topic": "dependency-management",
+      "secondaryTopics": [
+        "app-security"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "security",
+        "evaluation"
+      ],
+      "tools": [
+        "terminal",
+        "git"
+      ],
+      "relatedIds": [
+        "major-dependency-upgrade",
+        "container-image-slimming",
+        "leaked-secret-response"
+      ],
+      "prerequisites": [
+        "Repository có lockfile và quyền chạy công cụ quét dependency",
+        "Biết ứng dụng nhận dữ liệu từ đâu và bản nào đang chạy",
+        "Nhánh riêng để thử bản vá cùng bộ test hiện có"
+      ],
+      "outputs": [
+        "Bảng phân loại có đường phụ thuộc, khả năng chạm tới, quyết định và ngày xem lại",
+        "Bản vá cho cảnh báo kích hoạt được, kèm kết quả quét lại"
+      ]
+    },
+    "request-tracing-logs": {
+      "topic": "reliability",
+      "secondaryTopics": [
+        "debugging"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "implement"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "privacy",
+        "security"
+      ],
+      "tools": [
+        "monitoring",
+        "terminal"
+      ],
+      "relatedIds": [
+        "service-slo-alerts",
+        "debug-reproduction",
+        "incident-first-hour"
+      ],
+      "prerequisites": [
+        "Hai dịch vụ gọi nhau mà bạn chạy được ở môi trường thử",
+        "Quyền sửa mã ghi log và xem log của cả hai dịch vụ",
+        "Quy định của nhóm về dữ liệu cá nhân và thời hạn giữ log"
+      ],
+      "outputs": [
+        "Quy ước trường log và danh sách dữ liệu cấm ghi",
+        "Mã truyền ngữ cảnh giữa hai dịch vụ",
+        "Kết quả tra một ca thành công và một ca lỗi theo mã theo dõi"
+      ]
+    },
+    "legacy-module-map": {
+      "topic": "refactoring",
+      "secondaryTopics": [
+        "debugging"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "research"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation",
+        "planning"
+      ],
+      "tools": [
+        "git",
+        "terminal"
+      ],
+      "relatedIds": [
+        "safe-refactoring",
+        "regression-test-plan",
+        "technical-diagram",
+        "debug-reproduction"
+      ],
+      "prerequisites": [
+        "Repository còn lịch sử commit và một thay đổi cụ thể được giao",
+        "Môi trường thử không nối tới dữ liệu production",
+        "Một vài đầu vào mẫu đã bỏ thông tin cá nhân"
+      ],
+      "outputs": [
+        "Bản đồ module một trang có luồng, dữ liệu, side effect và điều chưa biết",
+        "Điểm sửa đề xuất kèm danh sách ca cần bảo vệ"
+      ]
+    },
+    "container-image-slimming": {
+      "topic": "ci-cd",
+      "secondaryTopics": [
+        "app-security"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "security",
+        "performance"
+      ],
+      "tools": [
+        "container",
+        "terminal"
+      ],
+      "relatedIds": [
+        "ci-pipeline-design",
+        "vulnerability-alert-triage",
+        "release-readiness"
+      ],
+      "prerequisites": [
+        "Docker có BuildKit và một Dockerfile build được",
+        "Lệnh hoặc request để thử luồng chính của ứng dụng",
+        "Quyền triển khai thử image mới ở môi trường không phải production"
+      ],
+      "outputs": [
+        "Dockerfile nhiều giai đoạn chạy bằng UID khác 0",
+        "Bảng dung lượng, người dùng chạy và kết quả kiểm tra trước/sau"
+      ]
+    },
+    "backup-restore-drill": {
+      "topic": "database-operations",
+      "secondaryTopics": [
+        "reliability"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "review"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "testing",
+        "data-quality",
+        "documentation"
+      ],
+      "tools": [
+        "database",
+        "terminal"
+      ],
+      "relatedIds": [
+        "database-migration-plan",
+        "release-readiness",
+        "incident-first-hour"
+      ],
+      "prerequisites": [
+        "Một bản sao lưu PostgreSQL và quyền đọc nó",
+        "Máy chủ thử tách khỏi production, đủ dung lượng và có công cụ PostgreSQL",
+        "Quyền xử lý dữ liệu production ở môi trường thử, hoặc dữ liệu giả",
+        "Người quyết định được mức ngừng dịch vụ và mất dữ liệu"
+      ],
+      "outputs": [
+        "Biên bản diễn tập có thời gian khôi phục, điểm dữ liệu gần nhất và truy vấn đối chiếu",
+        "Hướng dẫn khôi phục đã được người khác làm lại"
+      ]
+    },
+    "form-error-a11y": {
+      "topic": "accessibility",
+      "secondaryTopics": [
+        "testing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "accessibility",
+        "testing",
+        "writing"
+      ],
+      "tools": [
+        "browser-devtools",
+        "screen-reader",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "keyboard-flow-fix",
+        "regression-test-plan",
+        "edit-for-clarity"
+      ],
+      "prerequisites": [
+        "Một biểu mẫu chạy được trên máy hoặc môi trường thử, bạn có quyền sửa",
+        "Đọc được HTML và JavaScript cơ bản",
+        "Một trình đọc màn hình: NVDA trên Windows, VoiceOver trên macOS hoặc Orca trên Linux"
+      ],
+      "outputs": [
+        "Biểu mẫu có lời báo lỗi gắn đúng ô và giữ dữ liệu đã nhập",
+        "Bảng từng ô: nhãn, lời báo lỗi, liên kết, kết quả đọc màn hình"
+      ]
+    },
+    "range-estimate": {
+      "topic": "feature-development",
+      "secondaryTopics": [],
+      "difficulty": "beginner",
+      "intents": [
+        "create"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "collaboration"
+      ],
+      "tools": [
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "architecture-decision-record",
+        "ai-assisted-development",
+        "split-large-pull-request"
+      ],
+      "prerequisites": [
+        "Mô tả ngắn hoặc yêu cầu ban đầu của tính năng",
+        "Biết phần mã sẽ phải sửa, hoặc hỏi được người biết",
+        "Một bảng tính hoặc tệp văn bản"
+      ],
+      "outputs": [
+        "Bảng phần việc có khoảng thấp/cao và giả định",
+        "Tin nhắn trả lời gồm khoảng ngày và điều làm con số thay đổi"
+      ]
+    },
+    "http-cache-headers": {
+      "topic": "performance",
+      "secondaryTopics": [
+        "release-management"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "setup"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "performance",
+        "testing",
+        "privacy"
+      ],
+      "tools": [
+        "browser-devtools",
+        "terminal"
+      ],
+      "relatedIds": [
+        "lcp-improvement",
+        "release-readiness",
+        "debug-reproduction"
+      ],
+      "prerequisites": [
+        "Quyền sửa cấu hình máy chủ web hoặc CDN trên môi trường thử",
+        "Có curl và DevTools của trình duyệt",
+        "Biết quy trình build tạo tên tệp như thế nào"
+      ],
+      "outputs": [
+        "Bảng loại tài nguyên và quy tắc Cache-Control",
+        "Log header và dung lượng trước/sau",
+        "Kết quả tải lần hai và sau phát hành trên trình duyệt"
+      ]
+    },
+    "memory-leak-heap": {
+      "topic": "performance",
+      "secondaryTopics": [
+        "debugging",
+        "reliability"
+      ],
+      "difficulty": "advanced",
+      "intents": [
+        "improve",
+        "research"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "performance",
+        "testing"
+      ],
+      "tools": [
+        "terminal",
+        "browser-devtools",
+        "monitoring"
+      ],
+      "relatedIds": [
+        "debug-reproduction",
+        "service-slo-alerts",
+        "regression-test-plan"
+      ],
+      "prerequisites": [
+        "Chạy được dịch vụ Node.js trên máy hoặc môi trường thử, không dùng dữ liệu thật",
+        "Quen đọc mã bất đồng bộ và sự kiện trong Node.js",
+        "Chrome hoặc Edge để mở heap snapshot"
+      ],
+      "outputs": [
+        "Chuỗi số đo bộ nhớ trước và sau bản sửa",
+        "Đường tham chiếu giữ đối tượng, hoặc mức trần có căn cứ",
+        "Bài kiểm tra tải lặp chạy lại được"
+      ]
+    },
+    "service-slo-alerts": {
+      "topic": "reliability",
+      "secondaryTopics": [],
+      "difficulty": "advanced",
+      "intents": [
+        "design",
+        "setup"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "collaboration"
+      ],
+      "tools": [
+        "monitoring",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "request-tracing-logs",
+        "incident-first-hour",
+        "incident-postmortem"
+      ],
+      "prerequisites": [
+        "Quyền đọc số liệu của dịch vụ và sửa quy tắc cảnh báo ở môi trường thử",
+        "Hiểu request, mã trạng thái HTTP và truy vấn theo thời gian",
+        "Người phụ trách sản phẩm có thể duyệt mục tiêu",
+        "promtool nếu dùng Prometheus như ví dụ"
+      ],
+      "outputs": [
+        "Tài liệu SLO một trang có mục tiêu và ngân sách lỗi",
+        "Truy vấn đo và quy tắc cảnh báo",
+        "Kết quả phát lại một sự cố lớn và một đợt nhiễu nhỏ"
+      ]
+    },
+    "readme-first-run": {
+      "topic": "product-docs",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation",
+        "writing",
+        "testing"
+      ],
+      "tools": [
+        "git",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "technical-tutorial",
+        "support-question-to-doc",
+        "user-release-notes"
+      ],
+      "prerequisites": [
+        "Một repository bạn clone được và có quyền sửa README",
+        "Terminal, Git và runtime mà dự án cần",
+        "Một thư mục trống ngoài nơi bạn đang phát triển dự án"
+      ],
+      "outputs": [
+        "README.md mới có mục đích, yêu cầu, bắt đầu nhanh, dấu hiệu thành công và chỗ hỏi",
+        "Nhật ký chạy từ bản clone sạch kèm phiên bản môi trường",
+        "Issue cho điểm chặn nếu dự án chưa chạy được"
+      ]
+    },
+    "technical-diagram": {
+      "topic": "technical-writing",
+      "secondaryTopics": [
+        "product-docs"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "design"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "writing",
+        "accessibility"
+      ],
+      "tools": [
+        "diagram-tool",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "technical-blog",
+        "image-alt-text-pass",
+        "architecture-decision-record",
+        "conference-talk-proposal"
+      ],
+      "prerequisites": [
+        "Quyền đọc mã, cấu hình hoặc log của phần cần vẽ",
+        "Một công cụ vẽ lưu được tệp nguồn, ví dụ Mermaid",
+        "Một người chưa biết hệ thống có năm phút để đọc thử"
+      ],
+      "outputs": [
+        "Một sơ đồ có tiêu đề, chú giải, phạm vi và ngày đối chiếu",
+        "Tệp nguồn sửa lại được và danh sách bằng chứng cho từng mũi tên",
+        "Đoạn văn mô tả cùng nội dung với hình"
+      ]
+    },
+    "support-question-to-doc": {
+      "topic": "product-docs",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "improve"
+      ],
+      "audiences": [
+        "developer"
+      ],
+      "tags": [
+        "documentation",
+        "writing",
+        "testing",
+        "collaboration"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "readme-first-run",
+        "debug-reproduction",
+        "support-reply-drafting",
+        "technical-tutorial"
+      ],
+      "prerequisites": [
+        "Ít nhất ba lần hỏi về cùng một triệu chứng",
+        "Một máy hoặc môi trường thử được phép làm hỏng",
+        "Quyền đăng trang tài liệu và mở issue của dự án"
+      ],
+      "outputs": [
+        "Trang xử lý sự cố có lỗi nguyên văn, cách phân biệt, cách sửa và cách xác nhận",
+        "Câu trả lời ngắn để dán vào kênh hỗ trợ",
+        "Issue hoặc bộ câu hỏi xin thông tin khi chưa thể công bố cách sửa"
+      ]
+    },
+    "edit-for-clarity": {
+      "topic": "content-editing",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "documentation",
+        "collaboration"
+      ],
+      "tools": [
+        "text-editor",
+        "git"
+      ],
+      "relatedIds": [
+        "technical-blog",
+        "ai-answer-fact-check",
+        "search-snippet-rewrite"
+      ],
+      "prerequisites": [
+        "Bản nháp đã đủ ý và đã được kiểm về kỹ thuật",
+        "Tác giả hoặc người hiểu nội dung trả lời được câu hỏi của bạn",
+        "Một người đọc thử chưa xem bản nháp"
+      ],
+      "outputs": [
+        "Dàn ý ngược trước và sau khi sửa",
+        "Bản đã biên tập, câu trả lời nằm trong mở bài",
+        "Danh sách thay đổi có thể đổi nghĩa, đã được tác giả duyệt"
+      ]
+    },
+    "image-alt-text-pass": {
+      "topic": "content-accessibility",
+      "secondaryTopics": [
+        "content-editing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "accessibility",
+        "writing",
+        "documentation"
+      ],
+      "tools": [
+        "text-editor",
+        "browser-devtools"
+      ],
+      "relatedIds": [
+        "technical-diagram",
+        "video-caption-file",
+        "form-error-a11y"
+      ],
+      "prerequisites": [
+        "Một bài sắp đăng hoặc đã đăng mà bạn sửa được nguồn",
+        "Bản xem trước của bài trong trình duyệt",
+        "Số liệu gốc của các biểu đồ trong bài"
+      ],
+      "outputs": [
+        "Bảng kê ảnh có vai trò, alt cuối và vị trí mô tả dài",
+        "Bài đã cập nhật, mọi ảnh đều có thuộc tính alt",
+        "Kết quả đọc thử khi tắt ảnh"
+      ]
+    },
+    "conference-talk-proposal": {
+      "topic": "technical-speaking",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "planning",
+        "evaluation"
+      ],
+      "tools": [
+        "text-editor",
+        "llm"
+      ],
+      "relatedIds": [
+        "live-demo-fallback",
+        "technical-case-study",
+        "technical-diagram"
+      ],
+      "prerequisites": [
+        "Trang mời gửi bài của một hội thảo hoặc meetup đang mở, có hạn nộp",
+        "Một việc kỹ thuật bạn đã làm, đã thử hoặc có quan điểm rõ",
+        "Người có quyền duyệt việc công khai thông tin nội bộ, nếu bài kể chuyện ở công ty",
+        "Một người ngoài dự án sẵn sàng đọc thử trong 10 phút"
+      ],
+      "outputs": [
+        "Tiêu đề, tóm tắt công khai và ghi chú cho ban tổ chức",
+        "Dàn ý theo phút không vượt thời lượng, có chỗ hỏi đáp",
+        "Tiểu sử ngắn và phiếu theo dõi bài đã nộp"
+      ]
+    },
+    "stale-article-update": {
+      "topic": "content-strategy",
+      "secondaryTopics": [
+        "technical-writing",
+        "content-editing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "review"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "testing",
+        "writing"
+      ],
+      "tools": [
+        "terminal",
+        "text-editor",
+        "git"
+      ],
+      "relatedIds": [
+        "article-performance-review",
+        "technical-tutorial",
+        "edit-for-clarity"
+      ],
+      "prerequisites": [
+        "Quyền sửa bài cũ và, nếu cần, quyền cấu hình chuyển hướng của trang",
+        "Máy hoặc container cài được phiên bản hiện hành của công cụ trong bài",
+        "Báo lỗi của người đọc hoặc lý do khiến bạn nghi bài đã cũ"
+      ],
+      "outputs": [
+        "Bài đã cập nhật, đã gắn cảnh báo hoặc đã chuyển hướng",
+        "Ngày kiểm tra, phạm vi phiên bản và ghi chú thay đổi",
+        "Kết quả mở URL cũ như người đọc"
+      ]
+    },
+    "video-caption-file": {
+      "topic": "content-accessibility",
+      "secondaryTopics": [
+        "video-production"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "improve",
+        "create"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "accessibility",
+        "testing",
+        "documentation"
+      ],
+      "tools": [
+        "text-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "screencast-tutorial",
+        "short-video-edit",
+        "image-alt-text-pass"
+      ],
+      "prerequisites": [
+        "Video đã dựng xong, không còn cắt ghép",
+        "Tệp phụ đề tự động .srt hoặc .vtt tải về từ công cụ nhận dạng",
+        "Máy có Node.js 24 và FFmpeg; tai nghe để nghe lại lời"
+      ],
+      "outputs": [
+        "Tệp .vtt đã chạy trong trình phát và qua lần xem tắt tiếng",
+        "Bảng thuật ngữ dùng lại cho video sau",
+        "Ghi chú lỗi còn lại, nếu có, và phiên bản video tương ứng"
+      ]
+    },
+    "live-demo-fallback": {
+      "topic": "technical-speaking",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "setup"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "planning",
+        "testing",
+        "accessibility"
+      ],
+      "tools": [
+        "terminal",
+        "screen-recorder",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "conference-talk-proposal",
+        "screencast-tutorial",
+        "technical-tutorial"
+      ],
+      "prerequisites": [
+        "Buổi trình bày đã có ngày, thời lượng và nội dung chính",
+        "Máy sẽ mang đi trình bày, có quyền ngắt mạng; thứ định demo đã chạy được trên đó",
+        "Một đồng nghiệp rảnh khoảng 30 phút để xem tập và gây lỗi",
+        "Node.js 24 và Bash nếu bạn làm theo ví dụ"
+      ],
+      "outputs": [
+        "Kịch bản demo theo bước, có mốc phút và câu phải nói",
+        "Lệnh đặt lại trạng thái chạy được trong vài giây",
+        "Bản dự phòng cho từng điểm hỏng, mở được khi không có mạng",
+        "Nhật ký hai lần tập, có một lần ngắt mạng"
+      ]
+    },
+    "screencast-tutorial": {
+      "topic": "video-production",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "documentation",
+        "accessibility",
+        "planning"
+      ],
+      "tools": [
+        "screen-recorder",
+        "video-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "technical-tutorial",
+        "short-video-edit",
+        "video-caption-file"
+      ],
+      "prerequisites": [
+        "Một thao tác bạn làm thành thạo và được phép quay",
+        "Phần mềm quay màn hình, micro và nơi yên tĩnh",
+        "FFmpeg hoặc trình dựng video bạn quen dùng",
+        "Một người chưa biết thao tác, sẵn sàng làm thử"
+      ],
+      "outputs": [
+        "Tệp video 4–7 phút có lời dẫn",
+        "Kịch bản thao tác theo cảnh",
+        "Danh sách lệnh dạng chữ, đã chạy lại từ đầu",
+        "Ghi chú môi trường và chỗ đã cắt"
+      ]
+    },
+    "article-performance-review": {
+      "topic": "content-strategy",
+      "secondaryTopics": [
+        "content-distribution"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "review",
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "evaluation",
+        "writing",
+        "data-quality"
+      ],
+      "tools": [
+        "spreadsheet"
+      ],
+      "relatedIds": [
+        "search-snippet-rewrite",
+        "stale-article-update",
+        "content-calendar"
+      ],
+      "prerequisites": [
+        "Một bài đã đăng ít nhất bốn tuần",
+        "Quyền xem số liệu tìm kiếm của trang, ví dụ Search Console",
+        "Một hoặc hai bài khác trên cùng trang để làm mốc",
+        "Nơi xem được bình luận hoặc câu hỏi của người đọc"
+      ],
+      "outputs": [
+        "Phiếu đánh giá một trang có số liệu, kỳ đo và định nghĩa",
+        "Một thay đổi duy nhất hoặc quyết định để yên có lý do",
+        "Ngày đo lại và mức được coi là có khác biệt"
+      ]
+    },
+    "translate-technical-article": {
+      "topic": "content-editing",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "intermediate",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "documentation",
+        "collaboration"
+      ],
+      "tools": [
+        "text-editor",
+        "llm"
+      ],
+      "relatedIds": [
+        "edit-for-clarity",
+        "technical-blog",
+        "content-repurposing",
+        "search-snippet-rewrite"
+      ],
+      "prerequisites": [
+        "Một bài kỹ thuật tiếng Anh bạn hiểu đủ để giải thích lại",
+        "Liên kết tới trang gốc và trang điều khoản hoặc giấy phép",
+        "Một người đọc được cả hai ngôn ngữ để đối chiếu",
+        "Python 3 nếu chạy script đối chiếu"
+      ],
+      "outputs": [
+        "Phiếu quyền có bằng chứng và ngày xem",
+        "Bản dịch có ghi công, hoặc bài giới thiệu, hoặc thư xin phép đã gửi",
+        "Bảng thuật ngữ và danh sách chỗ khác bản gốc"
+      ]
+    },
+    "user-release-notes": {
+      "topic": "product-docs",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing",
+        "documentation"
+      ],
+      "tools": [
+        "git",
+        "terminal",
+        "text-editor"
+      ],
+      "relatedIds": [
+        "product-launch-content",
+        "readme-first-run",
+        "release-readiness"
+      ],
+      "prerequisites": [
+        "Kho Git có tag của phiên bản người dùng đang chạy",
+        "Chạy được cả bản cũ và bản sắp phát hành",
+        "Một đồng nghiệp thử nâng cấp chỉ bằng ghi chú"
+      ],
+      "outputs": [
+        "Ghi chú phát hành có việc phải làm, thay đổi và lỗi đã biết",
+        "Bảng nối từng commit với dòng ghi chú hoặc lý do bỏ qua",
+        "Kết quả thử nâng cấp từ phiên bản cũ"
+      ]
+    },
+    "search-snippet-rewrite": {
+      "topic": "content-distribution",
+      "secondaryTopics": [
+        "content-editing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "improve"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing"
+      ],
+      "tools": [
+        "text-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "article-performance-review",
+        "technical-blog",
+        "edit-for-clarity",
+        "stale-article-update"
+      ],
+      "prerequisites": [
+        "Một trang đã đăng và quyền sửa title, meta description",
+        "Truy vấn đang dẫn tới trang, hoặc câu hỏi thật của người đọc",
+        "Một người chưa đọc trang để thử đoán nội dung",
+        "Python 3 và curl nếu kiểm HTML bằng script"
+      ],
+      "outputs": [
+        "Bảng trước/sau có truy vấn, title, mô tả và lý do",
+        "HTML đã đăng với một title và một mô tả riêng",
+        "Ngày xem lại cùng điều kiện so sánh"
+      ]
+    },
+    "technical-finding-post": {
+      "topic": "content-distribution",
+      "secondaryTopics": [
+        "technical-writing"
+      ],
+      "difficulty": "beginner",
+      "intents": [
+        "create",
+        "publish"
+      ],
+      "audiences": [
+        "developer",
+        "tech-creator"
+      ],
+      "tags": [
+        "writing"
+      ],
+      "tools": [
+        "text-editor",
+        "terminal"
+      ],
+      "relatedIds": [
+        "technical-blog",
+        "content-repurposing",
+        "debug-reproduction"
+      ],
+      "prerequisites": [
+        "Một hành vi hoặc lỗi bạn vừa tự quan sát được",
+        "Môi trường chạy được ví dụ nhỏ, tách khỏi mã công ty",
+        "Một người chưa biết bối cảnh để chạy lại ví dụ"
+      ],
+      "outputs": [
+        "Bài đăng phát hiện, hoặc bài hỏi ghi rõ chưa kết luận",
+        "Ví dụ nhỏ chạy lại được kèm kết quả và phiên bản",
+        "Ba câu trả lời soạn sẵn khi có người góp ý"
       ]
     }
   },
@@ -1208,6 +3925,257 @@
         "product-launch-content",
         "content-repurposing"
       ]
+    },
+    {
+      "id": "ai-for-daily-work",
+      "title": "Dùng AI cho việc văn phòng hằng ngày",
+      "summary": "Chuẩn bị ngữ cảnh, tóm tắt, so sánh tài liệu, làm biên bản và số liệu với AI, rồi kiểm chứng trước khi gửi đi.",
+      "aliases": [
+        "AI văn phòng",
+        "tóm tắt tài liệu",
+        "biên bản họp",
+        "AI Excel"
+      ],
+      "workflowIds": [
+        "reusable-ai-context-pack",
+        "ai-answer-fact-check",
+        "long-document-summary",
+        "document-version-compare",
+        "meeting-notes-to-actions",
+        "spreadsheet-cleaning-with-ai",
+        "receipt-extraction-reconcile",
+        "sql-report-with-ai"
+      ]
+    },
+    {
+      "id": "team-ai-rollout",
+      "title": "Đưa AI vào công việc của nhóm",
+      "summary": "Đọc điều khoản, đặt quy định dùng, chọn dữ liệu được phép, thử nghiệm có đo đạc và dự toán chi phí trước khi mở rộng.",
+      "aliases": [
+        "quy định dùng AI",
+        "AI policy",
+        "thử nghiệm AI"
+      ],
+      "workflowIds": [
+        "ai-vendor-data-terms",
+        "ai-data-privacy",
+        "ai-usage-policy-one-page",
+        "local-model-trial",
+        "ai-pilot-measurement",
+        "ai-cost-estimate"
+      ]
+    },
+    {
+      "id": "agent-building",
+      "title": "Xây agent có công cụ và giới hạn",
+      "summary": "Quyết định có cần agent không, tách tác vụ, thiết kế công cụ, kết nối dữ liệu chỉ đọc và gỡ lỗi từ trace.",
+      "aliases": [
+        "AI agent",
+        "MCP",
+        "tool calling",
+        "function calling"
+      ],
+      "workflowIds": [
+        "agent-or-fixed-workflow",
+        "split-overloaded-prompt",
+        "agent-tool-contract",
+        "mcp-readonly-server",
+        "ai-prompt-injection-review",
+        "agent-trace-debugging"
+      ]
+    },
+    {
+      "id": "document-answers-and-support",
+      "title": "Hỏi đáp tài liệu và hỗ trợ khách hàng",
+      "summary": "Chuẩn bị tài liệu, tìm kiếm tiếng Việt, sửa RAG trả lời sai và tổ chức hỗ trợ khách hàng có người kiểm soát.",
+      "aliases": [
+        "chatbot hỗ trợ",
+        "hỏi đáp tài liệu",
+        "RAG tiếng Việt",
+        "ticket"
+      ],
+      "workflowIds": [
+        "pdf-to-clean-text",
+        "vietnamese-keyword-search",
+        "rag-design",
+        "rag-failure-diagnosis",
+        "support-question-to-doc",
+        "support-reply-drafting",
+        "chatbot-human-handoff"
+      ]
+    },
+    {
+      "id": "ai-in-production",
+      "title": "Vận hành tính năng AI ổn định và an toàn",
+      "summary": "Che dữ liệu, xử lý lời gọi lỗi, chạy theo lô, hiển thị an toàn, hiệu chỉnh người chấm và nâng cấp mô hình có đường lui.",
+      "aliases": [
+        "LLMOps",
+        "AI production",
+        "vận hành AI"
+      ],
+      "workflowIds": [
+        "pii-redaction-filter",
+        "ai-call-failure-handling",
+        "llm-batch-processing",
+        "safe-ai-output-rendering",
+        "llm-judge-calibration",
+        "ai-output-monitoring",
+        "ai-model-upgrade-check"
+      ]
+    },
+    {
+      "id": "incident-response-toolkit",
+      "title": "Trực hệ thống và xử lý sự cố",
+      "summary": "Chuẩn bị cảnh báo và khôi phục, ổn định dịch vụ trong giờ đầu, thu hồi khóa lộ và rút kinh nghiệm sau sự cố.",
+      "aliases": [
+        "incident",
+        "on-call",
+        "sự cố production",
+        "postmortem"
+      ],
+      "workflowIds": [
+        "service-slo-alerts",
+        "request-tracing-logs",
+        "backup-restore-drill",
+        "incident-first-hour",
+        "undo-shared-merge",
+        "leaked-secret-response",
+        "incident-postmortem"
+      ]
+    },
+    {
+      "id": "web-experience-quality",
+      "title": "Trang web nhanh và dễ dùng cho mọi người",
+      "summary": "Cải thiện tốc độ tải, cache, thao tác bàn phím, lỗi biểu mẫu và văn bản thay thế ảnh, gỡ lỗi gọi API từ trình duyệt.",
+      "aliases": [
+        "web performance",
+        "accessibility",
+        "core web vitals",
+        "CORS"
+      ],
+      "workflowIds": [
+        "lcp-improvement",
+        "http-cache-headers",
+        "cors-error-diagnosis",
+        "keyboard-flow-fix",
+        "form-error-a11y",
+        "image-alt-text-pass"
+      ]
+    },
+    {
+      "id": "codebase-maintenance",
+      "title": "Bảo trì dự án phần mềm đang chạy",
+      "summary": "Xử lý cảnh báo lỗ hổng, nâng thư viện, sửa test chập chờn, thu gọn image, ghi lại quyết định và báo thay đổi cho người dùng.",
+      "aliases": [
+        "maintenance",
+        "dependency",
+        "nợ kỹ thuật",
+        "changelog"
+      ],
+      "workflowIds": [
+        "vulnerability-alert-triage",
+        "major-dependency-upgrade",
+        "flaky-test-fix",
+        "container-image-slimming",
+        "architecture-decision-record",
+        "user-release-notes"
+      ]
+    },
+    {
+      "id": "technical-sharing-formats",
+      "title": "Chia sẻ kiến thức qua bài nói, video và bản dịch",
+      "summary": "Đề xuất bài nói, chuẩn bị demo, vẽ sơ đồ, quay screencast, làm phụ đề và dịch bài kỹ thuật cho người đọc Việt Nam.",
+      "aliases": [
+        "thuyết trình",
+        "screencast",
+        "phụ đề",
+        "dịch bài kỹ thuật"
+      ],
+      "workflowIds": [
+        "conference-talk-proposal",
+        "technical-diagram",
+        "live-demo-fallback",
+        "screencast-tutorial",
+        "video-caption-file",
+        "translate-technical-article"
+      ]
+    },
+    {
+      "id": "path-new-developer",
+      "title": "Lộ trình: Developer mới nhận dự án",
+      "summary": "Dành cho developer mới vào một codebase lạ. Nên theo thứ tự: chạy được dự án, hiểu mã, làm việc an toàn với Git rồi mới gửi thay đổi.",
+      "aliases": [
+        "onboarding",
+        "developer mới",
+        "nhận dự án"
+      ],
+      "workflowIds": [
+        "readme-first-run",
+        "legacy-module-map",
+        "git-recover-commits",
+        "debug-reproduction",
+        "range-estimate",
+        "regression-test-plan",
+        "split-large-pull-request"
+      ]
+    },
+    {
+      "id": "path-backend-api",
+      "title": "Lộ trình: Backend developer xây API đáng tin cậy",
+      "summary": "Dành cho backend developer phụ trách một API. Nên theo thứ tự: chốt hợp đồng, bảo vệ dữ liệu, rồi tối ưu và theo dõi khi đã chạy.",
+      "aliases": [
+        "backend",
+        "API",
+        "reliability"
+      ],
+      "workflowIds": [
+        "api-contract-design",
+        "api-object-access-test",
+        "duplicate-request-safety",
+        "slow-sql-query",
+        "request-tracing-logs",
+        "memory-leak-heap",
+        "service-slo-alerts"
+      ]
+    },
+    {
+      "id": "path-ai-feature-developer",
+      "title": "Lộ trình: Developer đưa tính năng AI vào sản phẩm",
+      "summary": "Dành cho developer làm tính năng AI đầu tiên. Nên theo thứ tự: chọn cách làm, tìm và đo lỗi, rồi mới gia cố và theo dõi sau phát hành.",
+      "aliases": [
+        "AI engineer",
+        "tính năng AI",
+        "LLM app"
+      ],
+      "workflowIds": [
+        "agent-or-fixed-workflow",
+        "ai-cost-estimate",
+        "prompt-improvement",
+        "ai-output-error-analysis",
+        "ai-model-evaluation",
+        "ai-call-failure-handling",
+        "safe-ai-output-rendering",
+        "ai-output-monitoring"
+      ]
+    },
+    {
+      "id": "path-tech-creator",
+      "title": "Lộ trình: Tech creator viết và chăm sóc blog kỹ thuật",
+      "summary": "Dành cho người bắt đầu viết nội dung kỹ thuật. Nên theo thứ tự: chọn đề tài, viết ngắn rồi viết dài, biên tập, đăng và cải thiện bài cũ.",
+      "aliases": [
+        "tech creator",
+        "viết blog",
+        "người mới viết"
+      ],
+      "workflowIds": [
+        "technical-idea-research",
+        "technical-finding-post",
+        "technical-blog",
+        "edit-for-clarity",
+        "search-snippet-rewrite",
+        "article-performance-review",
+        "stale-article-update"
+      ]
     }
   ],
   "guides": [
@@ -1225,7 +4193,7 @@
         {
           "title": "Chọn workflow",
           "paragraphs": [
-            "Tìm theo từ khóa hoặc lọc theo lĩnh vực, độ khó, mục tiêu, thời lượng và công cụ. Đọc mô tả để quyết định quy trình có phù hợp với mục tiêu của bạn không."
+            "Tìm theo từ khóa hoặc lọc theo lĩnh vực, chủ đề, độ khó, mục đích, thời lượng và công cụ. Đọc mô tả để quyết định quy trình có phù hợp với mục tiêu của bạn không."
           ]
         },
         {
@@ -1244,8 +4212,46 @@
         {
           "title": "Duyệt bộ sưu tập và sử dụng kết quả",
           "paragraphs": [
-            "Mỗi bộ sưu tập nhóm các workflow cùng mục tiêu. Không bắt buộc hoàn thành theo thứ tự; chọn quy trình dựa trên kiến thức và công cụ bạn đã có.",
+            "Mỗi bộ sưu tập nhóm các workflow cùng mục tiêu; bạn không cần làm theo thứ tự. Riêng các bộ có tên bắt đầu bằng “Lộ trình” được xếp theo thứ tự nên làm, vì bước sau dùng kết quả hoặc kỹ năng của bước trước.",
             "Trước khi sử dụng prompt hoặc ví dụ, thay dữ liệu minh họa bằng thông tin đã được phép dùng và tự kiểm chứng kết quả. Watlas không gửi dữ liệu hoặc tự thực thi tác vụ."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "choose-learning-path",
+      "title": "Chọn lộ trình học phù hợp",
+      "summary": "Bốn lộ trình cho bốn nhóm người dùng, cách bắt đầu và khi nào nên bỏ qua một bước.",
+      "aliases": [
+        "lộ trình học",
+        "learning path",
+        "bắt đầu từ đâu",
+        "học theo vai trò"
+      ],
+      "sections": [
+        {
+          "title": "Bạn thuộc nhóm nào?",
+          "paragraphs": [
+            "Developer mới nhận dự án: bạn vừa vào một mã nguồn có sẵn và cần chạy được dự án, hiểu một module, tái hiện lỗi rồi gửi thay đổi đầu tiên dễ review.",
+            "Backend developer xây API: bạn chịu trách nhiệm một dịch vụ có người khác gọi vào và cần hợp đồng rõ ràng, kiểm soát quyền truy cập, chống tạo trùng và theo dõi được khi có lỗi.",
+            "Developer đưa AI vào sản phẩm: bạn có một ý tưởng tính năng AI và cần biết chi phí, cách đánh giá, cách xử lý lỗi trước khi mở cho người dùng.",
+            "Tech creator viết blog kỹ thuật: bạn muốn đi từ một phát hiện nhỏ tới bài viết được biên tập, tìm thấy được và còn đúng sau nhiều tháng."
+          ]
+        },
+        {
+          "title": "Cách đi một lộ trình",
+          "paragraphs": [
+            "Mở trang Bộ sưu tập, chọn lộ trình rồi làm từ trên xuống. Mỗi workflow vẫn dùng độc lập được, nên hãy làm trên công việc thật của bạn thay vì ví dụ minh họa.",
+            "Làm xong một workflow thì giữ lại kết quả đầu ra: hồ sơ quyết định, bộ kiểm thử hoặc bản nháp. Bước sau thường cần tới nó.",
+            "Một buổi một workflow là nhịp dễ theo. Tiến độ được lưu trong trình duyệt này, nên bạn có thể dừng giữa chừng và tiếp tục sau."
+          ]
+        },
+        {
+          "title": "Khi nào nên bỏ qua một bước",
+          "paragraphs": [
+            "Đọc phần Kết quả đầu ra của workflow. Nếu dự án đã có kết quả tương đương và còn đúng, hãy chuyển sang bước kế tiếp.",
+            "Nếu thiếu một mục trong phần Chuẩn bị, hãy lo mục đó trước. Bỏ qua phần chuẩn bị thường khiến bạn phải làm lại từ giữa quy trình.",
+            "Nếu chỉ có một việc gấp, đừng đi theo lộ trình. Tìm thẳng workflow theo từ khóa hoặc chủ đề rồi quay lại lộ trình khi có thời gian."
           ]
         }
       ]

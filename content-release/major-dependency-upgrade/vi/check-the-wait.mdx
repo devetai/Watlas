@@ -1,0 +1,19 @@
+## Thử bác bỏ quyết định chờ
+
+Đưa biên bản cho một đồng nghiệp chưa tham gia. Họ kiểm ba điều:
+
+- Tạo nhánh nháp mới từ `main`, chạy `npm install date-kit@3` và thấy cùng gói đang chặn; xong thì `git restore package.json package-lock.json` và `npm ci`.
+- Chạy `npm view` với gói chặn, xác nhận chưa có bản nào nhận major mới, kể cả bản thử nghiệm.
+- Trên nhánh chính, `git status --short` không in gì, `npm ci` và `npm test` đạt.
+
+**Đạt** khi cả ba đúng, lịch xem lại đã nằm trong công cụ quản lý việc của nhóm, và người chịu trách nhiệm hệ thống đồng ý với rủi ro ghi trong biên bản.
+
+**Chưa đạt** khi điều kiện mở lại viết kiểu “khi nào tiện” hoặc “khi thư viện ổn định”. Viết lại thành điều kiện một lệnh trả lời được, như “`npm view date-picker@latest peerDependencies` có chứa `^3`”.
+
+Nếu đồng nghiệp tìm ra bản tương thích thì nâng `date-picker` trong PR riêng, sau đó quay lại câu hỏi mức ảnh hưởng.
+
+<ExpectedOutput>
+
+Biên bản có tên người đã kiểm, ngày kiểm, lịch xem lại đã tạo và người chấp nhận rủi ro.
+
+</ExpectedOutput>

@@ -1,0 +1,24 @@
+## Cắt theo thứ có thể cho người khác xem
+
+Mỗi phần nên kết thúc bằng một điều kiểm tra được. “Làm backend” không có điểm dừng; “truy vấn trả đúng đơn theo bộ lọc và quyền” thì có. Phần nào lớn hơn khoảng ba ngày, cắt tiếp. Dưới một giờ thì gộp lại.
+
+Tính năng CSV được năm phần:
+
+```text
+1. Truy vấn theo bộ lọc và quyền
+   Xong khi: hai tài khoản khác quyền nhận hai danh sách đúng
+2. Tạo và tải tệp CSV
+   Xong khi: tải được 200.000 dòng, tiếng Việt hiển thị đúng
+3. Nút xuất, trạng thái chờ và lỗi
+   Xong khi: bấm hai lần không tạo hai tệp, lỗi có lời báo
+4. Test tự động và sửa lỗi phát hiện được
+   Xong khi: có test cho bộ lọc, quyền, danh sách trống
+5. Review, sửa theo góp ý, phát hành và kiểm tra ngay sau đó
+   Xong khi: chạy trên production, người yêu cầu xác nhận
+```
+
+Phần 4 và 5 hay biến mất khỏi bảng vì không ai yêu cầu chúng. Hãy đếm cả lúc chờ: người review thường mất nửa ngày mới xem, môi trường thử dùng chung phải đợi lượt.
+
+<ExpectedOutput>
+Bốn đến bảy phần, mỗi phần một dòng “Xong khi”, trong đó có test, review và phát hành.
+</ExpectedOutput>

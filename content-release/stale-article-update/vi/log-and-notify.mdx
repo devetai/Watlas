@@ -1,0 +1,24 @@
+## Để lại dấu vết cho lần sau
+
+Trả lời độc giả đã báo lỗi bằng một câu nói rõ điều đã đổi: "Bài đã sửa: gói node-fetch bản 3 không dùng theo cách cũ được nữa, ví dụ mới dùng fetch có sẵn. Cảm ơn bạn."
+
+Thêm một dòng vào sổ bảo trì:
+
+```text
+URL:        /bai/goi-api-node
+Kết cục:    cập nhật tại chỗ
+Kiểm ngày:  12/01/2027, Node.js 24.24.0
+Đã đổi:     fetch có sẵn; kiểm mã HTTP; giới hạn chờ 5 giây
+Chưa kiểm:  không còn mục nào; cả 5 mục đã chạy lại hoặc đã sửa
+Xem lại khi: Node.js 24 hết hỗ trợ, hoặc có người báo lỗi
+```
+
+Điều kiện "xem lại khi" nên bám theo sự kiện làm bài sai, như đổi phiên bản chính hoặc gói ngừng bảo trì. Chưa nghĩ ra sự kiện nào thì đặt ngày, ví dụ sáu tháng.
+
+Cuối cùng, tìm cùng cách làm cũ trong các bài khác, ở ví dụ này là chuỗi `require("node-fetch")`. Ghi chúng vào danh sách chờ thay vì sửa vội trong phiên hôm nay.
+
+<ExpectedOutput>
+
+Một dòng sổ bảo trì đầy đủ, phản hồi cho người báo lỗi và danh sách bài khác có cùng vấn đề.
+
+</ExpectedOutput>

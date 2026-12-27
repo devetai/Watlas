@@ -1,0 +1,230 @@
+{
+  "id": "technical-diagram",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Vẽ một sơ đồ kỹ thuật trả lời đúng một câu hỏi",
+  "summary": "Chọn loại sơ đồ theo câu hỏi của người đọc, vẽ một hình có chú giải và phạm vi rõ, rồi đối chiếu từng mũi tên với mã, cấu hình hoặc log của hệ thống thật.",
+  "domain": "content-creation",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "sơ đồ kỹ thuật",
+    "sequence diagram",
+    "vẽ sơ đồ kiến trúc",
+    "Mermaid",
+    "state diagram",
+    "architecture diagram"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "pick-question",
+      "type": "action",
+      "label": "Viết ra một câu hỏi duy nhất",
+      "contentFile": "pick-question.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Đã ghi một câu hỏi, người đọc và phần không vẽ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "collect-facts",
+      "type": "action",
+      "label": "Gom bằng chứng từ mã và log",
+      "contentFile": "collect-facts.mdx",
+      "checklist": [
+        {
+          "id": "facts",
+          "label": "Mỗi quan hệ sắp vẽ có tệp, dòng hoặc log đi kèm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reader-need",
+      "type": "decision",
+      "label": "Người đọc cần biết điều gì từ hình?",
+      "contentFile": "reader-need.mdx",
+      "options": [
+        {
+          "id": "structure",
+          "label": "Có những phần nào, nối ra sao"
+        },
+        {
+          "id": "order",
+          "label": "Việc gì trước, ai gọi ai"
+        },
+        {
+          "id": "lifecycle",
+          "label": "Khi nào đổi trạng thái"
+        }
+      ]
+    },
+    {
+      "id": "draw-components",
+      "type": "action",
+      "label": "Vẽ sơ đồ thành phần một mức",
+      "contentFile": "draw-components.mdx",
+      "checklist": [
+        {
+          "id": "level",
+          "label": "Mọi khối cùng một mức chi tiết và có ghi loại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "draw-sequence",
+      "type": "action",
+      "label": "Vẽ sơ đồ tuần tự cho một ca",
+      "contentFile": "draw-sequence.mdx",
+      "checklist": [
+        {
+          "id": "case",
+          "label": "Hình theo đúng một ca và có nhánh lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "draw-states",
+      "type": "action",
+      "label": "Vẽ sơ đồ trạng thái của một đối tượng",
+      "contentFile": "draw-states.mdx",
+      "checklist": [
+        {
+          "id": "transitions",
+          "label": "Mỗi chuyển trạng thái có điều kiện, có trạng thái kết thúc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-reading-aids",
+      "type": "action",
+      "label": "Thêm tiêu đề, chú giải và đoạn mô tả",
+      "contentFile": "add-reading-aids.mdx",
+      "checklist": [
+        {
+          "id": "legend",
+          "label": "Có tiêu đề, chú giải, phạm vi và ngày đối chiếu",
+          "required": true
+        },
+        {
+          "id": "text",
+          "label": "Đoạn văn nêu đủ nội dung của hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-diagram",
+      "type": "checkpoint",
+      "label": "Đối chiếu mũi tên và thử với người đọc",
+      "contentFile": "verify-diagram.mdx",
+      "checklist": [
+        {
+          "id": "arrows",
+          "label": "Mọi mũi tên có nhãn và khớp bằng chứng",
+          "required": true
+        },
+        {
+          "id": "reader",
+          "label": "Người chưa biết hệ thống trả lời đúng câu hỏi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "store-source",
+      "type": "action",
+      "label": "Lưu tệp nguồn cạnh tài liệu",
+      "contentFile": "store-source.mdx",
+      "checklist": [
+        {
+          "id": "source",
+          "label": "Tệp nguồn, hình xuất và điều kiện vẽ lại đã được lưu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "pick-question"
+    },
+    {
+      "id": "edge-2",
+      "source": "pick-question",
+      "target": "collect-facts"
+    },
+    {
+      "id": "edge-3",
+      "source": "collect-facts",
+      "target": "reader-need"
+    },
+    {
+      "id": "edge-4",
+      "source": "reader-need",
+      "target": "draw-components",
+      "option": "structure"
+    },
+    {
+      "id": "edge-5",
+      "source": "reader-need",
+      "target": "draw-sequence",
+      "option": "order"
+    },
+    {
+      "id": "edge-6",
+      "source": "reader-need",
+      "target": "draw-states",
+      "option": "lifecycle"
+    },
+    {
+      "id": "edge-7",
+      "source": "draw-components",
+      "target": "add-reading-aids"
+    },
+    {
+      "id": "edge-8",
+      "source": "draw-sequence",
+      "target": "add-reading-aids"
+    },
+    {
+      "id": "edge-9",
+      "source": "draw-states",
+      "target": "add-reading-aids"
+    },
+    {
+      "id": "edge-10",
+      "source": "add-reading-aids",
+      "target": "verify-diagram"
+    },
+    {
+      "id": "edge-11",
+      "source": "verify-diagram",
+      "target": "store-source"
+    },
+    {
+      "id": "edge-12",
+      "source": "store-source",
+      "target": "end"
+    }
+  ]
+}

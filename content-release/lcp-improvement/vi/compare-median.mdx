@@ -1,0 +1,37 @@
+## Đo lại đúng như lần đầu
+
+Mở lại phiếu điều kiện, chạy bản mới năm lần và lấy dòng giữa. Đạt khi cả bốn điều sau đúng:
+
+1. Lần **chậm nhất** của bản mới vẫn nhanh hơn lần **nhanh nhất** của bản cũ. Hai dải chồng lên nhau thì chưa kết luận được.
+2. Giai đoạn bạn nhắm tới là giai đoạn giảm. Tổng giảm mà giai đoạn đó đứng yên nghĩa là có yếu tố khác thay đổi.
+3. Phần tử LCP vẫn là nội dung chính. LCP “đẹp lên” vì ảnh bìa bị ẩn hoặc tải quá muộn không phải cải thiện.
+4. Trang trông vẫn đúng: ảnh rõ, không nhảy bố cục, không có lỗi mới trong Console.
+
+Trang chủ blog thử:
+
+```text
+Trước: 2304, 2308, 2308, 2316, 2316   trung vị 2308
+Sau:   428, 428, 432, 436, 436        trung vị 432
+Phần tử: img trước, img sau           Kết luận: đạt
+```
+
+Chậm nhất sau khi sửa là 436 ms, thấp hơn 2.304 ms, và phần giảm nằm ở cột tải ảnh như dự tính.
+
+Khi chưa đạt:
+
+- **Hai dải còn chồng nhau:** đo thêm mỗi bản năm lần rồi so lại.
+- **Giai đoạn nhắm tới không giảm, phần tử LCP đổi sai hoặc trang hỏng:** hoàn tác, quay lại bước phân loại với dòng trung vị ban đầu.
+
+Đã đạt mà LCP vẫn cao hơn mục tiêu thì giữ bản sửa và làm lượt tiếp theo với giai đoạn dài nhất trong dòng trung vị mới.
+
+## Lỗi thường gặp
+
+- **Kết luận từ một lần đo:** hôm sau đo lại thấy “chậm như cũ”. Luôn ghi đủ năm số để thấy độ dao động.
+- **Tối ưu JavaScript khi ảnh mới là chỗ nghẽn:** gói JS nhỏ đi nhưng LCP không nhúc nhích. Xem cột dài nhất trước khi mở mã nguồn.
+- **Đo sau với điều kiện khác:** quên tắt cache khiến bản mới nhanh bất thường. Dùng cùng một phiếu cho cả hai lần.
+
+<ExpectedOutput>
+
+Các số đo của hai bản, hai trung vị, phần tử LCP trước/sau và kết luận đạt hoặc chưa đạt.
+
+</ExpectedOutput>

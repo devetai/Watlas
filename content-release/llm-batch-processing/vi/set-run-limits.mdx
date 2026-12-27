@@ -1,0 +1,20 @@
+## Viết điều kiện dừng trước khi chạy
+
+Ví dụ: xếp 2.000 mô tả sản phẩm giả lập vào nhóm hàng. Tệp `san_pham.csv` có cột `id`, `text`; 5 dòng để trống phần mô tả.
+
+```text
+Đầu ra hợp lệ     gia_dung | thoi_trang | sach | khac
+Lời gọi dự kiến   1.995 dòng, cộng 10% gọi lại = khoảng 2.195
+Giá giả định      2 đơn vị mỗi lời gọi
+Dự kiến / trần    4.390 / 5.000 đơn vị
+Ngưỡng chạy thử   ít nhất 96% nhãn đúng khi chấm tay
+Phiên bản         v1 = mô hình + prompt + tập nhãn
+```
+
+Thay giá giả định bằng số token đo được nhân giá hợp đồng. Bài này dùng `call_model` giả lập, có 5% lỗi tạm thời và 1% sai định dạng.
+
+<ExpectedOutput>
+
+Một trang có đủ sáu dòng như trên.
+
+</ExpectedOutput>

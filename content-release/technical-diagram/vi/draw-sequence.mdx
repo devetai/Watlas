@@ -1,0 +1,41 @@
+## Kể đúng một ca, từ trên xuống dưới
+
+Lấy ca trong log làm trục: đơn DH-1042. Mỗi bên tham gia là một cột, xếp theo thứ tự xuất hiện. Mỗi dòng bằng chứng thành một mũi tên.
+
+```text
+sequenceDiagram
+    autonumber
+    participant B as Trình duyệt
+    participant A as API
+    participant Q as Hàng đợi
+    participant W as Worker
+    participant S as Dịch vụ email
+    B->>A: POST /orders
+    A->>Q: ghi job gửi email, lần 1
+    Q-->>A: đã lưu job
+    A-->>B: 202 Accepted
+    Note over B,A: Khách thấy "Đã nhận đơn",<br/>email chưa được gửi
+    W->>Q: lấy job
+    Q-->>W: job DH-1042
+    W->>S: gửi email
+    alt Gửi được
+        S-->>W: chấp nhận
+    else Lỗi ở lần 1 hoặc 2
+        S-->>W: lỗi, ví dụ SMTP 421
+        W->>Q: ghi lại job, lần kế
+    end
+```
+
+Trong Mermaid, `->>` là nét liền có đầu mũi tên, `-->>` là nét đứt dùng cho phản hồi. API chờ job được lưu rồi mới trả 202, nhưng không chờ email được gửi. Chỉ dùng `-)`, mũi tên đầu mở, khi bên gọi thật sự không chờ bên nhận. Ghi chú đặt ngay dưới mũi tên 202 vì đó là đáp án của câu hỏi.
+
+Lần thứ ba bị bỏ là chuyện vòng đời của job: để một câu trong phần mô tả hoặc một sơ đồ trạng thái riêng.
+
+<ExpectedOutput>
+
+Sơ đồ tuần tự của một ca, có đánh số bước, có mũi tên phản hồi và một nhánh lỗi.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Mermaid: cú pháp sơ đồ tuần tự, các loại mũi tên và khối alt](https://mermaid.js.org/syntax/sequenceDiagram.html)

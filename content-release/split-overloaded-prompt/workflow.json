@@ -1,0 +1,236 @@
+{
+  "id": "split-overloaded-prompt",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tách một prompt quá tải thành chuỗi bước",
+  "summary": "Chia một prompt đang ôm nhiều việc thành các bước có đầu ra kiểm được bằng mã, rồi so với prompt cũ trên cùng ca thử để quyết định giữ hay bỏ cách chia.",
+  "domain": "ai",
+  "estimatedMinutes": 120,
+  "aliases": [
+    "prompt chaining",
+    "chuỗi prompt",
+    "tách prompt dài",
+    "prompt quá dài",
+    "prompt decomposition"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-failures",
+      "type": "action",
+      "label": "Gom lỗi của prompt đang dùng",
+      "contentFile": "collect-failures.mdx",
+      "checklist": [
+        {
+          "id": "cases",
+          "label": "Đã cố định bộ ca thử có đáp án đúng",
+          "required": true
+        },
+        {
+          "id": "failures",
+          "label": "Mỗi lỗi có loại và ca cụ thể",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "map-tasks",
+      "type": "action",
+      "label": "Gạch từng việc trong prompt cũ",
+      "contentFile": "map-tasks.mdx",
+      "checklist": [
+        {
+          "id": "tasks",
+          "label": "Mỗi việc có đầu vào, đầu ra và cách kiểm",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Đã tách việc mã làm được khỏi việc cần mô hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-flow",
+      "type": "decision",
+      "label": "Các phần việc phụ thuộc hay độc lập?",
+      "contentFile": "choose-flow.mdx",
+      "options": [
+        {
+          "id": "dependent",
+          "label": "Phụ thuộc nhau"
+        },
+        {
+          "id": "independent",
+          "label": "Độc lập với nhau"
+        }
+      ]
+    },
+    {
+      "id": "build-chain",
+      "type": "action",
+      "label": "Viết chuỗi bước nối tiếp",
+      "contentFile": "build-chain.mdx",
+      "checklist": [
+        {
+          "id": "narrow",
+          "label": "Mỗi prompt chỉ làm một việc",
+          "required": true
+        },
+        {
+          "id": "source-only",
+          "label": "Bước viết chỉ nhận bảng đã kiểm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-parallel",
+      "type": "action",
+      "label": "Chạy song song và gộp bằng quy tắc",
+      "contentFile": "build-parallel.mdx",
+      "checklist": [
+        {
+          "id": "same-shape",
+          "label": "Các nhánh trả về cùng một dạng dữ liệu",
+          "required": true
+        },
+        {
+          "id": "merge-rule",
+          "label": "Quy tắc gộp đã viết trước khi chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-gates",
+      "type": "action",
+      "label": "Đặt cổng kiểm giữa các bước",
+      "contentFile": "add-gates.mdx",
+      "checklist": [
+        {
+          "id": "gate",
+          "label": "Cổng chặn được dữ liệu thiếu và sai nguồn",
+          "required": true
+        },
+        {
+          "id": "broken",
+          "label": "Đã thử cổng bằng dữ liệu cố ý làm hỏng",
+          "required": true
+        },
+        {
+          "id": "route",
+          "label": "Mỗi kết quả của cổng dẫn tới một hành động rõ ràng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-versions",
+      "type": "checkpoint",
+      "label": "So với prompt cũ trên cùng ca thử",
+      "contentFile": "compare-versions.mdx",
+      "checklist": [
+        {
+          "id": "same-cases",
+          "label": "Hai bản chạy cùng ca, cùng mô hình, cùng người chấm",
+          "required": true
+        },
+        {
+          "id": "target",
+          "label": "Lỗi mục tiêu giảm tới ngưỡng, không có lỗi nặng mới",
+          "required": true
+        },
+        {
+          "id": "cost",
+          "label": "Đã ghi lượt gọi, token và thời gian của cả hai bản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "decide-keep",
+      "type": "action",
+      "label": "Giữ, rút gọn hoặc quay về bản cũ",
+      "contentFile": "decide-keep.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi quyết định cùng số liệu làm căn cứ",
+          "required": true
+        },
+        {
+          "id": "rollback",
+          "label": "Bản cũ còn lưu và có cách quay về",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-failures"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-failures",
+      "target": "map-tasks"
+    },
+    {
+      "id": "edge-3",
+      "source": "map-tasks",
+      "target": "choose-flow"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-flow",
+      "target": "build-chain",
+      "option": "dependent"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-flow",
+      "target": "build-parallel",
+      "option": "independent"
+    },
+    {
+      "id": "edge-6",
+      "source": "build-chain",
+      "target": "add-gates"
+    },
+    {
+      "id": "edge-7",
+      "source": "build-parallel",
+      "target": "add-gates"
+    },
+    {
+      "id": "edge-8",
+      "source": "add-gates",
+      "target": "compare-versions"
+    },
+    {
+      "id": "edge-9",
+      "source": "compare-versions",
+      "target": "decide-keep"
+    },
+    {
+      "id": "edge-10",
+      "source": "decide-keep",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+## Lập bảng để người và AI cùng nhìn một nguồn
+
+Với mỗi loại câu hỏi, ghi bài hướng dẫn trả lời nó. Chỉ tính bài đã có người phụ trách duyệt. Ghi chú cá nhân, câu trả lời cũ trong ticket và trí nhớ của đồng nghiệp không được tính, dù thường đúng.
+
+```csv
+loại câu hỏi,mã bài,người duyệt,kiểm lần cuối,ghi chú
+không nhận email đặt lại mật khẩu,KB-01,Hà,2026-12-10,
+đổi email nhận hóa đơn,KB-02,Hà,2026-11-28,chỉ chủ tài khoản
+xuất công việc ra CSV,KB-03,Minh,2026-12-02,gói Nhóm trở lên
+bị trừ tiền hai lần,CHƯA CÓ,,,
+ứng dụng tự thoát,CHƯA CÓ,,,
+```
+
+Sau đó mở từng bài và làm thử đúng các bước trong đó. Bài mô tả một nút đã đổi tên sẽ khiến mọi bản nháp sai giống hệt nhau. Bài KB-01 trong ví dụ có nội dung:
+
+```text
+KB-01 Không nhận được email đặt lại mật khẩu
+1. Kiểm tra thư mục Thư rác và Quảng cáo.
+2. Đợi 5 phút rồi chọn "Gửi lại email".
+3. Liên kết trong email có hiệu lực trong 30 phút.
+4. Vẫn không thấy: gửi hoặc trả lời ticket, kèm giờ bấm gửi lại.
+Không gửi mật khẩu cho nhân viên hỗ trợ.
+```
+
+Điều kiện như "chỉ chủ tài khoản" hay "gói Nhóm trở lên" phải nằm trong cột ghi chú, vì đó là chỗ các câu trả lời mẫu hay sai nhất.
+
+<ExpectedOutput>
+
+Bảng nối đủ năm loại câu hỏi. Dòng nào có bài thì có người duyệt và ngày kiểm; dòng nào không có thì ghi "CHƯA CÓ", không để trống.
+
+</ExpectedOutput>

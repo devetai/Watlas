@@ -1,0 +1,36 @@
+## Hoãn mục tiêu, đừng hoãn việc biết sự cố
+
+Ghi từng khoảng trống thành việc có người nhận. Giả sử API tìm kiếm mới được đo từ hôm qua, kế hoạch sẽ là:
+
+```text
+Hôm nay     Bật đếm request theo mã trạng thái tại bộ cân bằng tải
+Trong tuần  Đối chiếu một ngày số liệu với log, lệch dưới 1%
+Sau 4 tuần  Đặt mục tiêu; người chịu trách nhiệm: trưởng nhóm tìm kiếm
+```
+
+Trong lúc chờ, dùng một cảnh báo thô cho sự cố hiển nhiên và một cảnh báo khi mất hẳn số liệu, vì không có dữ liệu thì mọi so sánh đều im. `search:error_ratio:rate5m` là số lỗi chia tổng request trong 5 phút:
+
+```yaml
+- alert: SearchTempErrors
+  expr: search:error_ratio:rate5m > 0.10
+  for: 10m
+  labels: {severity: page}
+  annotations:
+    action: "Xem bản phát hành gần nhất, lùi nếu trùng thời điểm"
+- alert: SearchMetricsMissing
+  expr: absent(http_requests_total{job="search"})
+  for: 10m
+  labels: {severity: page}
+  annotations:
+    action: "Mở trang tìm kiếm thử, rồi kiểm tra nơi xuất số liệu"
+```
+
+Mức 10% trong 10 phút là phỏng đoán có chủ ý, sẽ bỏ sót lỗi nhỏ. Ghi ngày hết hạn ngay cạnh quy tắc.
+
+<ExpectedOutput>
+Kế hoạch đo có ngày và người nhận, một cảnh báo tạm có hạn dùng và cảnh báo mất số liệu.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Workbook: triển khai SLO, từ chọn SLI tới ngân sách lỗi](https://sre.google/workbook/implementing-slos/)

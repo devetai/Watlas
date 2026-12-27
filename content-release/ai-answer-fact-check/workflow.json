@@ -1,0 +1,217 @@
+{
+  "id": "ai-answer-fact-check",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Kiểm chứng câu trả lời AI trước khi dùng",
+  "summary": "Tách một câu trả lời của AI thành từng khẳng định, mở nguồn gốc để đối chiếu, rồi chỉ dùng phần có bằng chứng hoặc đã ghi rõ là chưa chắc.",
+  "domain": "ai",
+  "estimatedMinutes": 30,
+  "aliases": [
+    "fact check AI",
+    "kiểm chứng câu trả lời AI",
+    "AI bịa nguồn",
+    "hallucination",
+    "xác minh thông tin từ ChatGPT",
+    "kiểm tra trích dẫn"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "freeze-answer",
+      "type": "action",
+      "label": "Lưu nguyên văn và ghi nơi sẽ dùng",
+      "contentFile": "freeze-answer.mdx",
+      "checklist": [
+        {
+          "id": "original",
+          "label": "Đã lưu nguyên văn câu trả lời và câu hỏi",
+          "required": true
+        },
+        {
+          "id": "destination",
+          "label": "Đã ghi nơi dùng, người đọc và hậu quả nếu sai",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "split-claims",
+      "type": "action",
+      "label": "Tách thành từng khẳng định",
+      "contentFile": "split-claims.mdx",
+      "checklist": [
+        {
+          "id": "atomic",
+          "label": "Mỗi dòng chỉ chứa một điều có thể đúng hoặc sai",
+          "required": true
+        },
+        {
+          "id": "scope-words",
+          "label": "Đã giữ các từ chỉ phạm vi như chỉ, mọi, luôn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rate-consequence",
+      "type": "decision",
+      "label": "Có khẳng định nào sai thì khó sửa?",
+      "contentFile": "rate-consequence.mdx",
+      "options": [
+        {
+          "id": "hard-to-undo",
+          "label": "Có: đọc nguồn gốc"
+        },
+        {
+          "id": "easy-to-fix",
+          "label": "Không: kiểm nhanh, gắn nhãn"
+        }
+      ]
+    },
+    {
+      "id": "read-source",
+      "type": "action",
+      "label": "Đọc đoạn gốc của khẳng định nặng",
+      "contentFile": "read-source.mdx",
+      "checklist": [
+        {
+          "id": "passage",
+          "label": "Đã đọc đoạn gốc và mục liền kề, không chỉ mở trang",
+          "required": true
+        },
+        {
+          "id": "verdict",
+          "label": "Mỗi khẳng định có trạng thái và vị trí trong nguồn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "quick-check",
+      "type": "action",
+      "label": "Kiểm nhanh và gắn nhãn chưa chắc",
+      "contentFile": "quick-check.mdx",
+      "checklist": [
+        {
+          "id": "timebox",
+          "label": "Mỗi khẳng định đã được kiểm nhanh hoặc loại bỏ",
+          "required": true
+        },
+        {
+          "id": "label",
+          "label": "Phần chưa đủ bằng chứng có nhãn chưa chắc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rewrite-answer",
+      "type": "action",
+      "label": "Viết lại theo bằng chứng",
+      "contentFile": "rewrite-answer.mdx",
+      "checklist": [
+        {
+          "id": "rewrite",
+          "label": "Câu sai đã sửa, câu không có nguồn đã bỏ hoặc gắn nhãn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-final",
+      "type": "checkpoint",
+      "label": "Soát ngược bản cuối với nguồn",
+      "contentFile": "verify-final.mdx",
+      "checklist": [
+        {
+          "id": "all-items",
+          "label": "Mọi con số, tên riêng, trích dẫn, liên kết đều đã khớp nguồn",
+          "required": true
+        },
+        {
+          "id": "wording",
+          "label": "Từ chỉ phạm vi không mạnh hơn nguồn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "attach-record",
+      "type": "action",
+      "label": "Gửi kèm nguồn và lưu bảng kiểm",
+      "contentFile": "attach-record.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu bảng kiểm, ngày kiểm và phần còn chưa chắc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "freeze-answer"
+    },
+    {
+      "id": "edge-2",
+      "source": "freeze-answer",
+      "target": "split-claims"
+    },
+    {
+      "id": "edge-3",
+      "source": "split-claims",
+      "target": "rate-consequence"
+    },
+    {
+      "id": "edge-4",
+      "source": "rate-consequence",
+      "target": "read-source",
+      "option": "hard-to-undo"
+    },
+    {
+      "id": "edge-5",
+      "source": "rate-consequence",
+      "target": "quick-check",
+      "option": "easy-to-fix"
+    },
+    {
+      "id": "edge-6",
+      "source": "read-source",
+      "target": "rewrite-answer"
+    },
+    {
+      "id": "edge-7",
+      "source": "quick-check",
+      "target": "rewrite-answer"
+    },
+    {
+      "id": "edge-8",
+      "source": "rewrite-answer",
+      "target": "verify-final"
+    },
+    {
+      "id": "edge-9",
+      "source": "verify-final",
+      "target": "attach-record"
+    },
+    {
+      "id": "edge-10",
+      "source": "attach-record",
+      "target": "end"
+    }
+  ]
+}

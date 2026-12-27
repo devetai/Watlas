@@ -1,0 +1,20 @@
+## Sửa tiêu chí cho người trước
+
+Ví dụ nhóm từng có tiêu chí thứ tư, "giọng văn phù hợp": cùng đạt 18, cùng trượt 7, lệch 15 trên 40 ca. Khớp 62,5% nhưng kappa chỉ 0,19.
+
+Xử lý theo thứ tự:
+
+1. Hai người đọc lại các ca lệch, mỗi người nói điều gì khiến mình quyết định.
+2. Đổi tính từ thành dấu hiệu nhìn thấy được: "không đổ lỗi cho khách; xin lỗi khi lỗi thuộc về mình".
+3. Chấm độc lập **một nhóm ca mới**, không chấm lại ca vừa bàn, rồi tính lại kappa.
+4. Vẫn thấp thì tách nhỏ, hoặc bỏ tiêu chí khỏi phần tự động và để người đọc mẫu.
+
+Khi tiêu chí đổi, nhãn cũ của tiêu chí đó hết giá trị trên cả hai tập. Người chấm phải gắn lại tập giữ lại theo bản mới, và người sửa prompt không được đọc nó.
+
+Sau đó chạy lại AI trên tập chỉnh; vẫn lệch thì chọn một trong hai nhánh kia.
+
+<ExpectedOutput>
+
+Tiêu chí mới dựa trên dấu hiệu quan sát được, kappa giữa hai người trên nhóm ca mới, và nhãn đã cập nhật.
+
+</ExpectedOutput>

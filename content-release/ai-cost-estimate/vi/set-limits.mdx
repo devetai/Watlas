@@ -1,0 +1,32 @@
+## Con số xin duyệt đi cùng cái phanh
+
+Cảnh báo chỉ gửi thư, không dừng chi tiêu. Kiểm trong trang quản trị xem hạn mức của dịch vụ là **chặn thật** hay chỉ báo, và nó cập nhật trễ bao lâu. Không có thì tự đếm.
+
+Vì sao cần chặn theo người dùng: một đoạn mã gọi mỗi giây một lần suốt một ngày là 86.400 lượt. Với 0,0037 USD mỗi lượt sau khi cắt, hết khoảng 320 USD, hơn tám tháng của kịch bản cơ sở. OWASP cũng khuyên giới hạn tần suất và hạn mức theo người dùng.
+
+Phiếu trình của ví dụ:
+
+```text
+Tính năng: gợi ý trả lời, 10.000 lượt/tháng
+Khoảng chi phí (trước khi cắt): 23 / 48 / 159 USD
+Cơ sở sau khi cắt đầu vào cố định: 39 USD
+Kiểm 20 lượt trên bản đã cắt: lệch +10,2%, mức cho phép 15%
+Xin duyệt: 100 USD/tháng
+Cảnh báo: 50 USD   Dừng: 100 USD
+Mỗi nhân viên: tối đa 150 lượt/ngày, tin nhắn tối đa 3.000 token
+Khi bị chặn: ẩn nút gợi ý, nhân viên tự trả lời như trước
+Giá tra ngày: ...   Người nhận cảnh báo: ...
+Tính lại khi: đổi mô hình, đổi prompt, lượt gọi tăng quá 30%
+```
+
+Mức dừng cố ý thấp hơn kịch bản cao: lưu lượng tăng gấp đôi thì phải có người quyết. Thử phanh ở môi trường thử nghiệm bằng cách hạ mức dừng xuống gần 0 rồi bấm nút: người dùng phải thấy lối làm thủ công.
+
+## Tham khảo
+
+- [OWASP LLM10:2025 Unbounded Consumption](https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/)
+
+<ExpectedOutput>
+
+Phiếu ngân sách một trang có ba kịch bản, mức cảnh báo, mức dừng đã thử, người nhận báo và điều kiện tính lại.
+
+</ExpectedOutput>

@@ -1,0 +1,263 @@
+{
+  "id": "incident-first-hour",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xử lý sự cố production trong giờ đầu",
+  "summary": "Trong một giờ đầu của sự cố, đo ảnh hưởng, hoàn tác hoặc khoanh vùng lỗi, báo tình hình đúng nhịp và để lại nhật ký mà người khác đọc là tiếp quản được.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "incident response",
+    "production down",
+    "xử lý sự cố",
+    "rollback khẩn cấp",
+    "lỗi 5xx tăng",
+    "on-call"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "open-incident-log",
+      "type": "action",
+      "label": "Mở nhật ký và phân vai",
+      "contentFile": "open-incident-log.mdx",
+      "checklist": [
+        {
+          "id": "log",
+          "label": "Nhật ký đã có mốc phát hiện và nơi trao đổi chung",
+          "required": true
+        },
+        {
+          "id": "roles",
+          "label": "Đã ghi tên người điều phối và người được đổi hệ thống",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-impact",
+      "type": "action",
+      "label": "Đo mức ảnh hưởng tới người dùng",
+      "contentFile": "measure-impact.mdx",
+      "checklist": [
+        {
+          "id": "impact",
+          "label": "Đã ghi chức năng lỗi, tỷ lệ lỗi và giờ bắt đầu",
+          "required": true
+        },
+        {
+          "id": "target",
+          "label": "Đã chốt trước chỉ số và khoảng quan sát để coi là ổn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "find-recent-change",
+      "type": "action",
+      "label": "Rà các thay đổi sát giờ lỗi",
+      "contentFile": "find-recent-change.mdx",
+      "checklist": [
+        {
+          "id": "changes",
+          "label": "Đã liệt kê thay đổi trước giờ lỗi và phần dữ liệu liên quan",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "undo-choice",
+      "type": "decision",
+      "label": "Có thay đổi nào hoàn tác an toàn không?",
+      "contentFile": "undo-choice.mdx",
+      "options": [
+        {
+          "id": "safe-undo",
+          "label": "Có, không dính dữ liệu"
+        },
+        {
+          "id": "no-change",
+          "label": "Không thấy thay đổi trùng giờ"
+        },
+        {
+          "id": "data-change",
+          "label": "Có, nhưng dính dữ liệu"
+        }
+      ]
+    },
+    {
+      "id": "roll-back",
+      "type": "action",
+      "label": "Hoàn tác và đo lại",
+      "contentFile": "roll-back.mdx",
+      "checklist": [
+        {
+          "id": "done",
+          "label": "Đã xác nhận bản cũ nhận toàn bộ lưu lượng",
+          "required": true
+        },
+        {
+          "id": "measured",
+          "label": "Đã ghi số liệu sau hoàn tác theo từng phút",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "isolate-fault",
+      "type": "action",
+      "label": "Khoanh vùng và giảm tải phần lỗi",
+      "contentFile": "isolate-fault.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã chỉ ra phần lỗi chung của các yêu cầu hỏng",
+          "required": true
+        },
+        {
+          "id": "relief",
+          "label": "Đã áp một biện pháp giảm ảnh hưởng và đo lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "stop-writes",
+      "type": "action",
+      "label": "Dừng ghi và gọi người phụ trách dữ liệu",
+      "contentFile": "stop-writes.mdx",
+      "checklist": [
+        {
+          "id": "stopped",
+          "label": "Đã chứng minh không còn bản ghi mới từ phần lỗi",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Người phụ trách dữ liệu đã nhận việc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-update",
+      "type": "action",
+      "label": "Gửi cập nhật và hẹn giờ kế tiếp",
+      "contentFile": "send-update.mdx",
+      "checklist": [
+        {
+          "id": "sent",
+          "label": "Đã gửi bản cập nhật có ảnh hưởng, việc đang làm và giờ kế tiếp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "confirm-stable",
+      "type": "checkpoint",
+      "label": "Xác nhận ổn định hoặc đã bàn giao",
+      "contentFile": "confirm-stable.mdx",
+      "checklist": [
+        {
+          "id": "verdict",
+          "label": "Số liệu đạt đủ khoảng quan sát, ghi đã dừng an toàn, hoặc bàn giao đã được xác nhận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "close-first-hour",
+      "type": "action",
+      "label": "Chốt giờ đầu và việc còn lại",
+      "contentFile": "close-first-hour.mdx",
+      "checklist": [
+        {
+          "id": "closed",
+          "label": "Đã ghi trạng thái tạm thời còn giữ, người và hạn xử lý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "open-incident-log"
+    },
+    {
+      "id": "edge-2",
+      "source": "open-incident-log",
+      "target": "measure-impact"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-impact",
+      "target": "find-recent-change"
+    },
+    {
+      "id": "edge-4",
+      "source": "find-recent-change",
+      "target": "undo-choice"
+    },
+    {
+      "id": "edge-5",
+      "source": "undo-choice",
+      "target": "roll-back",
+      "option": "safe-undo"
+    },
+    {
+      "id": "edge-6",
+      "source": "undo-choice",
+      "target": "isolate-fault",
+      "option": "no-change"
+    },
+    {
+      "id": "edge-7",
+      "source": "undo-choice",
+      "target": "stop-writes",
+      "option": "data-change"
+    },
+    {
+      "id": "edge-8",
+      "source": "roll-back",
+      "target": "send-update"
+    },
+    {
+      "id": "edge-9",
+      "source": "isolate-fault",
+      "target": "send-update"
+    },
+    {
+      "id": "edge-10",
+      "source": "stop-writes",
+      "target": "send-update"
+    },
+    {
+      "id": "edge-11",
+      "source": "send-update",
+      "target": "confirm-stable"
+    },
+    {
+      "id": "edge-12",
+      "source": "confirm-stable",
+      "target": "close-first-hour"
+    },
+    {
+      "id": "edge-13",
+      "source": "close-first-hour",
+      "target": "end"
+    }
+  ]
+}

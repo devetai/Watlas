@@ -1,7 +1,7 @@
 {
   "id": "automation-design",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết kế tự động hóa tác vụ AI an toàn",
   "summary": "Lập sơ đồ quy trình lặp lại, quyết định mức tự động hóa phù hợp và thử nghiệm trên dữ liệu giả lập có kiểm soát trước khi vận hành.",

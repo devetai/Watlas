@@ -1,0 +1,222 @@
+{
+  "id": "git-recover-commits",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Khôi phục commit bị mất sau reset hoặc rebase",
+  "summary": "Tìm lại commit, tệp đã add hoặc phần sửa chưa add sau reset, rebase hay xóa nhầm nhánh, rồi đưa về một nhánh cứu hộ để kiểm tra trước khi ghép lại.",
+  "domain": "development",
+  "estimatedMinutes": 25,
+  "aliases": [
+    "git reflog",
+    "khôi phục commit",
+    "mất commit",
+    "git reset --hard",
+    "git fsck",
+    "recover lost commits"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "freeze-repository",
+      "type": "action",
+      "label": "Dừng thao tác và sao lưu thư mục",
+      "contentFile": "freeze-repository.mdx",
+      "checklist": [
+        {
+          "id": "copy",
+          "label": "Đã có bản sao cả thư mục làm việc và .git",
+          "required": true
+        },
+        {
+          "id": "inventory",
+          "label": "Đã liệt kê từng thứ bị mất và lần cuối nhìn thấy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "loss-type",
+      "type": "decision",
+      "label": "Phần bị mất đã được Git lưu chưa?",
+      "contentFile": "loss-type.mdx",
+      "options": [
+        {
+          "id": "committed",
+          "label": "Đã commit"
+        },
+        {
+          "id": "staged",
+          "label": "Mới git add"
+        },
+        {
+          "id": "never-added",
+          "label": "Chưa từng add"
+        }
+      ]
+    },
+    {
+      "id": "search-reflog",
+      "type": "action",
+      "label": "Tìm mã commit trong reflog",
+      "contentFile": "search-reflog.mdx",
+      "checklist": [
+        {
+          "id": "hash",
+          "label": "Đã có mã commit và xem được nội dung của nó",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "search-blobs",
+      "type": "action",
+      "label": "Tìm nội dung đã add bằng git fsck",
+      "contentFile": "search-blobs.mdx",
+      "checklist": [
+        {
+          "id": "blob",
+          "label": "Đã chép nội dung blob đúng ra ngoài repository",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "search-editor",
+      "type": "action",
+      "label": "Tìm trong lịch sử trình soạn thảo",
+      "contentFile": "search-editor.mdx",
+      "checklist": [
+        {
+          "id": "source",
+          "label": "Đã lấy được bản cũ hoặc ghi rõ phần không cứu được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rescue-branch",
+      "type": "action",
+      "label": "Gom kết quả vào nhánh cứu hộ",
+      "contentFile": "rescue-branch.mdx",
+      "checklist": [
+        {
+          "id": "branch",
+          "label": "Đã tạo nhánh cứu hộ ở worktree riêng",
+          "required": true
+        },
+        {
+          "id": "files",
+          "label": "Đã commit các tệp tìm được từ nguồn khác",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-rescue",
+      "type": "checkpoint",
+      "label": "Đối chiếu nhánh cứu hộ",
+      "contentFile": "verify-rescue.mdx",
+      "checklist": [
+        {
+          "id": "diff",
+          "label": "Danh sách commit và diff khớp với bản kiểm kê",
+          "required": true
+        },
+        {
+          "id": "untouched",
+          "label": "Nhánh gốc vẫn ở đúng mã đã ghi lúc đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "merge-back",
+      "type": "action",
+      "label": "Ghép lại và dọn phần tạm",
+      "contentFile": "merge-back.mdx",
+      "checklist": [
+        {
+          "id": "restored",
+          "label": "Nhánh làm việc đã chứa đủ phần cứu được",
+          "required": true
+        },
+        {
+          "id": "note",
+          "label": "Đã ghi nguyên nhân và các thao tác vào ghi chú",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "freeze-repository"
+    },
+    {
+      "id": "edge-2",
+      "source": "freeze-repository",
+      "target": "loss-type"
+    },
+    {
+      "id": "edge-3",
+      "source": "loss-type",
+      "target": "search-reflog",
+      "option": "committed"
+    },
+    {
+      "id": "edge-4",
+      "source": "loss-type",
+      "target": "search-blobs",
+      "option": "staged"
+    },
+    {
+      "id": "edge-5",
+      "source": "loss-type",
+      "target": "search-editor",
+      "option": "never-added"
+    },
+    {
+      "id": "edge-6",
+      "source": "search-reflog",
+      "target": "rescue-branch"
+    },
+    {
+      "id": "edge-7",
+      "source": "search-blobs",
+      "target": "rescue-branch"
+    },
+    {
+      "id": "edge-8",
+      "source": "search-editor",
+      "target": "rescue-branch"
+    },
+    {
+      "id": "edge-9",
+      "source": "rescue-branch",
+      "target": "verify-rescue"
+    },
+    {
+      "id": "edge-10",
+      "source": "verify-rescue",
+      "target": "merge-back"
+    },
+    {
+      "id": "edge-11",
+      "source": "merge-back",
+      "target": "end"
+    }
+  ]
+}

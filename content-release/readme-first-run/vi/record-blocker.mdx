@@ -1,0 +1,30 @@
+## Nói thật chỗ dừng
+
+Không đưa lệnh chưa chạy được vào phần bắt đầu nhanh, kể cả khi tin rằng "sửa xong mã là nó chạy"; chỉ nhắc tới lệnh đó trong ghi chú điểm chặn. Trước hết xác nhận nguyên nhân bằng thứ mà người khác kiểm lại được. Với lỗi thiếu tệp:
+
+```bash
+git ls-files src
+git log --oneline --diff-filter=D -- src/rules.js
+```
+
+Trong ví dụ, lệnh đầu chỉ in `src/cli.js`; lệnh sau in commit 54c0410, nơi tệp bị xóa khỏi Git và thêm vào `.gitignore`. Mở issue:
+
+```text
+Tiêu đề: npm start lỗi ERR_MODULE_NOT_FOUND trên mọi bản clone mới
+Môi trường: Node.js 24.24.0, commit 54c0410
+Các bước: git clone; npm ci; cp config.example.json config.json; npm start
+Thực tế: Cannot find module '.../src/rules.js'
+         imported from '.../src/cli.js'
+Nguyên nhân: 54c0410 xóa src/rules.js và thêm vào .gitignore
+Cần: đưa tệp trở lại Git hoặc bỏ import
+```
+
+Rồi soạn ghi chú sẽ đặt ngay sau các lệnh đã chạy được: "Hiện dừng ở đây: `npm start` báo `ERR_MODULE_NOT_FOUND` vì thiếu `src/rules.js`, theo dõi tại issue 12."
+
+Nếu điểm chặn là quyền truy cập, ghi loại quyền và nơi xin, đừng dán token của mình để giúp người khác đi nhanh hơn.
+
+<ExpectedOutput>
+
+Một issue tái hiện được và một ghi chú trong README nêu bước dừng, nguyên nhân, nơi theo dõi.
+
+</ExpectedOutput>

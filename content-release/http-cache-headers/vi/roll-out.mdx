@@ -1,0 +1,15 @@
+## Tăng thời hạn từ từ
+
+Phát hành theo thứ tự rủi ro: `no-store` cho dữ liệu cá nhân trước, `no-cache` cho HTML tiếp theo, thời hạn dài sau cùng. Với tệp có mã băm, chạy `max-age=300` một ngày; không có báo cáo lỗi thì nâng lên một năm.
+
+Ghi vào tài liệu vận hành cách xử lý khi lỡ đặt thời hạn dài cho URL cố định:
+
+1. Sửa header ngay để người mới không dính.
+2. Xóa bản sao tại CDN nếu có.
+3. Với trình duyệt đã lưu, đổi URL của tài nguyên. Riêng trang HTML không đổi URL được, nên một số người sẽ thấy bản cũ cho đến khi họ tải lại hoặc hết hạn.
+
+Lưu log trước/sau cạnh bảng quy tắc. Với trang thử, lần tải hai của ba tệp tĩnh giảm từ 60.496 byte thân phản hồi xuống 0; số của bạn phải đến từ chính `check.sh`. Thêm lệnh này vào bước kiểm tra sau phát hành để phát hiện khi ai đó đổi cấu hình.
+
+<ExpectedOutput>
+Bảng quy tắc, log trước/sau, lịch nâng thời hạn và ba bước khắc phục được lưu cùng tài liệu vận hành.
+</ExpectedOutput>

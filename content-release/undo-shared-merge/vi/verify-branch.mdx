@@ -1,0 +1,39 @@
+## Chứng minh trên nhánh riêng, rồi trên nhánh chung
+
+**Cây mã.** Với hai nhánh revert, so các tệp liên quan với trạng thái ngay trước thay đổi. Lệnh không in gì là đạt:
+
+```bash
+git diff --stat fc45317^1 HEAD -- phi.mjs vung.mjs
+git diff --stat main HEAD
+```
+
+Squash: thay `fc45317^1` bằng `bf95450^`. Dãy commit từ rebase merge: thay bằng `A`, commit ngay trước dãy, không phải `B^`.
+
+Lệnh thứ hai phải chỉ liệt kê đúng hai tệp đó: `log.mjs` và `trang.html` của người khác còn nguyên. Nếu có commit sau sửa cùng tệp, lệnh đầu sẽ in đúng phần sửa của họ và không gì khác. Với nhánh sửa tiến, thay phép so này bằng việc đọc `git diff main HEAD`: chỉ có bản vá.
+
+**Test.** Chạy toàn bộ, gồm ca bắt được lỗi ban đầu. Kho thử chuyển từ `fail 1` sang `pass 1`. Test xanh mà trước đó chưa từng đỏ thì chưa chứng minh gì về sự cố này. Sau hai phép kiểm, commit `phi.test.mjs` thành commit riêng.
+
+Diff còn tệp lạ hoặc test đỏ thì chưa mở PR: bỏ nhánh riêng và quay lại bước đếm số cha.
+
+**Lịch sử.** Mở PR, đợi CI, merge như bình thường. Rồi kiểm tra điểm cũ của `main` vẫn nằm trong lịch sử mới:
+
+```bash
+git fetch origin
+git merge-base --is-ancestor a252701 origin/main && echo "nguyên vẹn"
+```
+
+Không in “nguyên vẹn” nghĩa là ai đó đã viết lại nhánh: dừng, báo nhóm đừng pull, và tìm lại commit từ một bản clone còn giữ nó.
+
+Đạt khi cả ba phần đúng và triệu chứng đã hết ở môi trường đang chạy, không chỉ trên máy bạn.
+
+## Lỗi thường gặp
+
+- **`reset` rồi force push nhánh chung:** commit của người khác biến mất, hoặc quay lại khi họ push từ bản cũ. Bật bảo vệ nhánh và chỉ thêm commit.
+- **Chọn sai nhánh cha:** lệnh thành công nhưng lỗi còn nguyên và việc của người khác bị gỡ. Đối chiếu danh sách tệp trước khi mở PR.
+- **Chỉ tin “không có xung đột”:** tệp khác vẫn gọi hàm đã bị gỡ. Chạy đủ test và bước build.
+
+<ExpectedOutput>
+
+Kết quả hai lệnh diff, test đạt, dòng “nguyên vẹn” và xác nhận triệu chứng đã hết.
+
+</ExpectedOutput>

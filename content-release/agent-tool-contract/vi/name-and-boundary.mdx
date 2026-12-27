@@ -1,0 +1,32 @@
+## Mô tả cho người chưa từng thấy hệ thống
+
+`find_order` cho biết nhiều hơn `get_data`. Mô tả cần trả lời bốn câu: làm gì, dùng khi nào, **không** dùng khi nào, thiếu thông tin thì làm gì.
+
+```text
+Tên: find_order
+
+Tra trạng thái và ngày giao dự kiến của MỘT đơn hàng thuộc
+người dùng đang đăng nhập, theo mã đơn.
+Dùng khi người dùng hỏi về một đơn cụ thể và đã cung cấp mã.
+Không dùng cho phí giao hàng, chính sách đổi trả hoặc thông tin
+sản phẩm. Không dùng để liệt kê đơn.
+Mã đơn phải do người dùng cung cấp trong hội thoại. Nếu chưa có
+hoặc người dùng chỉ nói "đơn hôm qua", hãy hỏi mã đơn; không đoán.
+Viết hoa phần DH trước khi gọi; ngoài ra giữ nguyên mã.
+Mỗi lần chỉ tra một mã đầy đủ. Không thử lần lượt nhiều mã hay
+một dải mã, kể cả khi người dùng yêu cầu.
+```
+
+So với danh sách lời gọi sai: "Không dùng cho phí giao hàng" nhắm ca thứ hai, câu "không đoán" nhắm ca đầu. Câu cấm dò mã chỉ là hướng dẫn; giới hạn số lần thất bại ở bước viết lỗi mới chặn thật.
+
+## Lỗi thường gặp
+
+- **Chỉ tả công cụ làm gì:** agent gọi nó cho mọi câu có chữ "đơn hàng". Thêm vế "không dùng khi".
+- **Trả lỗi "invalid input":** agent đổi tham số ngẫu nhiên rồi gọi tiếp. Nêu dạng đúng và việc cần làm.
+- **Tin schema ở phía mô hình:** lời gọi sai vẫn tới được qua client khác. Kiểm lại ở máy chủ.
+
+<ExpectedOutput>
+
+Tên mới và mô tả dưới khoảng 120 từ, mỗi lời gọi sai đã ghi có một câu xử lý.
+
+</ExpectedOutput>

@@ -1,0 +1,28 @@
+## Để người sau không vô tình làm chậm lại
+
+Lưu phần tóm tắt vào PR hoặc ticket, ngắn nhưng đủ để đo lại:
+
+```text
+Trang chủ, di động, Fast 4G, CPU chậm 4 lần, trung vị 5 lần (lab)
+                TTFB ; trễ tải ; tải  ; trễ vẽ ; tổng
+Trước           167  ; 227     ; 1885 ; 30     ; 2308
+Sau             166  ; 19      ; 228  ; 19     ; 432
+Thay đổi: bỏ lazy ở ảnh bìa, fetchpriority cao, WebP 800/1200
+Hoàn tác: revert PR, ảnh gốc vẫn còn trên máy chủ
+Xem số người dùng thật: 28 ngày sau khi phát hành
+Người xem: người phụ trách blog
+```
+
+Mốc 28 ngày dành cho báo cáo dựa trên dữ liệu Chrome (CrUX), vốn gộp 28 ngày gần nhất; xem sớm hơn thì còn lẫn bản cũ. Nếu bạn tự thu thập LCP thì so được theo từng ngày.
+
+Chặn lỗi quay lại ở nơi nó phát sinh. Với blog thử, ảnh lazy đến từ mẫu giao diện dùng chung cho mọi ảnh, nên cách sửa bền là để mẫu nhận tham số “ảnh đầu trang” thay vì dặn người viết bài nhớ.
+
+<ExpectedOutput>
+
+Bảng trước/sau theo bốn giai đoạn, thay đổi, cách hoàn tác và ngày kiểm tra số liệu người dùng thật có người chịu trách nhiệm.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Chrome UX Report: phương pháp tổng hợp dữ liệu](https://developer.chrome.com/docs/crux/methodology/tools)

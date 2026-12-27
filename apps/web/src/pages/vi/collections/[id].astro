@@ -1,7 +1,7 @@
 ---
 import Shell from "../../../layouts/Shell.astro";
 import DiscoveryList from "../../../components/DiscoveryList";
-import { readDiscovery } from "../../../catalog-discovery";
+import { isLearningPath, readDiscovery } from "../../../catalog-discovery";
 
 export function getStaticPaths() {
   const { collections, workflows } = readDiscovery();
@@ -14,6 +14,7 @@ export function getStaticPaths() {
   }));
 }
 const { collection, workflows } = Astro.props;
+const path = isLearningPath(collection);
 ---
 <Shell title={collection.title} summary={collection.summary}>
   <a class="back" href="/vi/collections/">← Bộ sưu tập</a>
@@ -23,9 +24,10 @@ const { collection, workflows } = Astro.props;
   </section>
   <section aria-labelledby="collection-workflows">
     <div class="section-heading">
-      <h2 id="collection-workflows">Workflow trong bộ sưu tập</h2>
+      <h2 id="collection-workflows">{path ? "Thứ tự nên làm" : "Workflow trong bộ sưu tập"}</h2>
       <span class="document-meta">{workflows.length} workflow</span>
     </div>
+    {path && <p class="discovery-note">Làm lần lượt từ đầu danh sách. Mỗi workflow vẫn dùng độc lập được nếu bạn đã có kết quả của bước trước.</p>}
     <DiscoveryList workflows={workflows} />
   </section>
 </Shell>

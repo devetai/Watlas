@@ -1,0 +1,53 @@
+## Build ở một nơi, chạy ở nơi khác
+
+Chặn tệp thừa trước khi chúng vào ngữ cảnh build. Tạo `.dockerignore`:
+
+```text
+.git
+node_modules
+dist
+.env*
+Dockerfile*
+```
+
+Sau đó đặt tên cho giai đoạn build. Giai đoạn cuối bắt đầu từ một nền mới và chỉ nhận những gì bạn chép sang:
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM node:22-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build && npm prune --omit=dev
+```
+
+Số đo trong bài lấy từ Node.js 22, bản hết hỗ trợ vào tháng 4/2027. Với dự án của bạn, giữ phiên bản major đang dùng và kiểm tra nó còn được hỗ trợ; đổi major là một thay đổi riêng.
+
+Chép hai tệp package trước mã nguồn giúp lớp `npm ci` được dùng lại khi bạn chỉ sửa `src`.
+
+Xóa tệp ở lớp sau không làm image nhỏ đi. Thử tạo một tệp 50 MB trong một lệnh `RUN` rồi `rm` ở lệnh `RUN` kế tiếp: `docker history` vẫn báo lớp 50 MB.
+
+Cần khóa để tải gói riêng thì gắn tạm khi build:
+
+```dockerfile
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+```
+
+```bash
+docker build --secret id=npmrc,src=$HOME/.npmrc -t notes:new .
+```
+
+Khi thử với khóa giả, lệnh `RUN` kế tiếp không còn thấy tệp này và `docker history --no-trunc` không chứa giá trị. Cùng giá trị ấy truyền bằng `--build-arg` lại hiện nguyên văn trong lịch sử image.
+
+<ExpectedOutput>
+
+Giai đoạn build chạy xong, `.dockerignore` có hiệu lực và khóa không xuất hiện trong lịch sử.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Docker: build nhiều giai đoạn](https://docs.docker.com/build/building/multi-stage/)
+- [Docker: truyền khóa bí mật khi build](https://docs.docker.com/build/building/secrets/)

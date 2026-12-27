@@ -1,0 +1,43 @@
+## Đi hết bảng kê rồi mới sửa bài
+
+Áp dụng cho từng dòng còn lại: không mất gì thì alt rỗng; một thông tin ngắn thì alt nêu thông tin đó; phức tạp thì alt ngắn cộng mô tả trong bài.
+
+Ảnh chứa lệnh, mã lỗi hay cấu hình thì chép nội dung thành khối mã trong bài trước. Ảnh số 2 lúc đầu mang một thông tin ngắn; sau khi lỗi `QUEUE_FULL` đã có trong khối mã, ảnh chỉ còn lặp lại nên nhận alt rỗng.
+
+Bảng kê của bài mẫu khi xong, lược hai cột vị trí và alt cũ cho gọn:
+
+```csv
+so,tep,vai_tro,alt_moi,mo_ta_dai
+1,cover-final2.png,trang trí,"",không
+2,terminal.png,lặp khối mã mới thêm,"",không
+3,so-do.png,phức tạp,"Sơ đồ hàng đợi: hai producer, ba consumer, một hàng đợi lỗi. Mô tả ngay bên dưới.",đoạn dưới ảnh
+4,do-tre.png,phức tạp,"Biểu đồ độ trễ p95 theo giờ, tăng vọt lúc 11 giờ. Số liệu ngay bên dưới.",danh sách dưới ảnh
+```
+
+Có thể nhờ mô hình ngôn ngữ viết nháp nếu bài và ảnh được phép gửi đi. Đưa cho nó cả đoạn văn, không chỉ ảnh:
+
+<PromptBlock title="Nháp alt theo ngữ cảnh">
+
+```text
+Đoạn văn quanh ảnh: [dán đoạn trước và sau]
+Thông tin riêng của ảnh theo tác giả: [dán câu trong bảng kê]
+Viết alt tiếng Việt tối đa hai câu, nêu thông tin đó.
+Không mở đầu bằng "hình ảnh". Không thêm chi tiết hay con số
+không có trong hai phần trên. Chưa đủ dữ liệu thì hỏi lại.
+```
+
+</PromptBlock>
+
+Đối chiếu bản nháp với ảnh và số liệu gốc. Sau đó cập nhật nguồn của bài, dựng lại bản xem trước, chạy lại lệnh liệt kê ở Console để chắc rằng alt mới đã ra tới trang.
+
+<ExpectedOutput>
+
+Bảng kê không còn ô trống ở cột vai trò; bản xem trước hiện đúng alt mới cho mọi ảnh.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Bỏ hẳn thuộc tính alt ở ảnh trang trí.** Có trình đọc màn hình đọc tên tệp lên thay. Viết `alt=""` và kiểm trong HTML đã dựng.
+- **Alt chỉ ghi "ảnh chụp màn hình" hoặc "biểu đồ".** Người nghe biết có ảnh mà không biết nội dung. Chép câu trong bảng kê sang rồi rút gọn.
+- **Lệnh hoặc đoạn mã chỉ có trong ảnh.** Không sao chép, không tìm kiếm được. Thêm khối mã, sau đó xét lại vai trò của ảnh.

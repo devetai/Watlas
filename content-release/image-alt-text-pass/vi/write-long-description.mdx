@@ -1,0 +1,39 @@
+## Alt để nhận ra ảnh, phần thân bài để hiểu ảnh
+
+Nhồi bảy con số vào alt khiến người nghe không dừng lại hay xem từng phần được. Chia làm hai: alt gọi tên ảnh và nêu ý chính, còn mô tả dài đặt thành chữ thường ngay dưới ảnh, ai cũng đọc được.
+
+Biểu đồ độ trễ, lấy số từ dữ liệu gốc:
+
+```html
+<img src="do-tre.png"
+  alt="Biểu đồ độ trễ p95 theo giờ, tăng vọt lúc 11 giờ. Số liệu ngay bên dưới.">
+<p>Độ trễ p95 của hàng đợi, đơn vị mili giây:</p>
+<ul>
+  <li>9 giờ: 120</li>
+  <li>10 giờ: 135</li>
+  <li>11 giờ: 480, lúc một consumer ngừng chạy</li>
+  <li>12 giờ: 150, sau khi consumer chạy lại</li>
+</ul>
+```
+
+Sơ đồ thì mô tả theo quan hệ và thứ tự, không theo vị trí trên hình:
+
+```text
+Alt:    Sơ đồ hàng đợi: hai producer, ba consumer, một hàng đợi lỗi.
+        Mô tả ngay bên dưới.
+Mô tả:  Hai producer ghi job vào cùng một hàng đợi. Ba consumer lấy job
+        từ hàng đợi đó, mỗi job chỉ giao cho một consumer tại một thời
+        điểm. Job thất bại ba lần được chuyển sang hàng đợi lỗi.
+```
+
+Câu "bên trái có hai ô vuông xanh" không giúp ai hiểu hệ thống. Biểu đồ quá nhiều điểm thì mô tả xu hướng, giá trị lớn nhất, nhỏ nhất, rồi liên kết tới bảng số liệu. Nếu đoạn văn sẵn có đã nói đủ, chỉ cần alt trỏ tới đoạn đó.
+
+<ExpectedOutput>
+
+Một alt ngắn cho biết mô tả ở đâu, và một mô tả dài hiển thị cho mọi người, số liệu khớp nguồn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C WAI: văn bản thay thế hai phần cho hình phức tạp](https://www.w3.org/WAI/tutorials/images/complex/)

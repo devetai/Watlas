@@ -1,0 +1,31 @@
+## Lấy đúng câu đang chậm
+
+Chép câu SQL từ log cùng **giá trị tham số thật**. Khách có 10 đơn và khách có 100.000 đơn có thể nhận hai kế hoạch khác nhau. Ghi thêm số dòng phải trả về và mục tiêu, chẳng hạn “20 đơn mới nhất, dưới 5 ms ở cơ sở dữ liệu”.
+
+Bài này dùng một triệu đơn hàng giả trên PostgreSQL 16. Chạy trong cơ sở dữ liệu thử còn trống nếu bạn muốn làm theo:
+
+```sql
+SELECT setseed(0.42);
+CREATE TABLE orders (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id int NOT NULL,
+  status text NOT NULL,
+  total int NOT NULL,
+  created_at timestamptz NOT NULL
+);
+INSERT INTO orders (customer_id, status, total, created_at)
+SELECT 1 + (random() * 4999)::int,
+       CASE WHEN random() < 0.95 THEN 'done' ELSE 'pending' END,
+       50000 + (random() * 950000)::int,
+       timestamptz '2025-01-01' + g * interval '45 seconds'
+FROM generate_series(1, 1000000) g;
+VACUUM ANALYZE orders;
+```
+
+Với hệ thống của bạn, so số dòng và danh sách chỉ mục (`\d orders` trong psql) giữa môi trường thử và production. Bảng vài trăm dòng gần như luôn được quét hết, nên kế hoạch ở đó không nói gì về bảng lớn.
+
+<ExpectedOutput>
+
+Một câu SQL chạy được, tham số cụ thể, mục tiêu thời gian, số dòng của các bảng liên quan ở nơi đo.
+
+</ExpectedOutput>

@@ -1,0 +1,30 @@
+## Quyết định câu trả lời trước khi viết mã
+
+Hai lần đặt cùng món có thể đều thật; gửi lại **cùng một ý định** mới là trùng. Chốt năm dòng:
+
+```text
+Tình huống                      Quy tắc của POST /orders
+Gửi lại, lần đầu đã xong        Trả đúng kết quả đã lưu: 201, cùng orderId
+Gửi lại, lần đầu đang chạy      Đợi lần đầu xong rồi trả kết quả của nó
+Cùng khóa, nội dung khác        422, không tạo gì
+Lần đầu lỗi và đã rollback      Coi như chưa có, cho làm lại
+Phạm vi và thời gian giữ khóa   Theo từng khách hàng, 7 ngày (ví dụ)
+```
+
+Bảng này dành cho khóa yêu cầu. Khóa nghiệp vụ không lưu phản hồi nên ví dụ trả 200 kèm đơn đã có, và 409 khi nội dung khác; ghi khác biệt đó vào tài liệu API.
+
+Giữ khóa lâu hơn cửa sổ gửi lại dài nhất: hàng đợi thử lại trong 3 ngày mà khóa bị dọn sau 24 giờ thì vẫn sinh đơn mới.
+
+Gắn khóa với danh tính đã xác thực để khách B không nhận kết quả của khách A.
+
+Theo RFC 9110, client không nên tự gửi lại một phương thức không idempotent (gọi nhiều lần có thể khác gọi một lần) như POST, trừ khi biết thao tác đó an toàn khi lặp. Header `Idempotency-Key` chỉ là tên quen dùng.
+
+<ExpectedOutput>
+
+Bảng quy tắc được bên client đồng ý.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9110: HTTP Semantics, mục 9.2.2 và 15.5.21](https://www.rfc-editor.org/rfc/rfc9110.html)

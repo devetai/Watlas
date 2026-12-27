@@ -1,0 +1,61 @@
+## Chuẩn bị lời trước, rồi bấm mốc theo video
+
+Có kịch bản thì dùng làm bản nháp, nhưng phải nghe lại vì người nói hay lệch kịch bản. Không có thì gõ từng câu khi phát ở tốc độ chậm. Ghi vào `loi.txt`: mỗi dòng một cue, dấu `|` để xuống dòng, dòng trống là khoảng lặng. Dòng đầu để trống nếu video mở màn bằng im lặng.
+
+```text
+
+Bây giờ mình chạy git rebase main,
+nó báo xung đột
+[tiếng chuông báo lỗi]
+ở tệp config.json|trên nhánh feature/login.
+```
+
+Lưu công cụ bấm mốc thành `can-gio.mjs`, chạy `node can-gio.mjs`:
+
+```js
+import { readFileSync, writeFileSync } from "node:fs";
+import readline from "node:readline";
+const [lech = 0, dich = "phu-de.vtt", nguon = "loi.txt"] =
+  process.argv.slice(2);
+const loi = readFileSync(nguon, "utf8").trimEnd().split(/\r?\n/);
+const so = (n, d = 2) => String(n).padStart(d, "0");
+const moc = (ms) => `${so(Math.floor(ms / 60000))}:` +
+  `${so(Math.floor(ms / 1000) % 60)}.${so(ms % 1000, 3)}`;
+let goc, truoc, i = 0, ra = "WEBVTT\n";
+console.log("Bấm phát video và Enter cùng lúc");
+const rl = readline.createInterface({ input: process.stdin });
+rl.on("line", () => {
+  const nay = Date.now();
+  if (goc === undefined) goc = nay - lech * 1000;
+  else {
+    const chu = loi[i++].trim().replace("|", "\n");
+    if (chu) ra += `\n${moc(truoc - goc)} --> ${moc(nay - goc)}\n${chu}\n`;
+  }
+  truoc = nay;
+  if (i < loi.length) return console.log("->", loi[i] || "(lặng)");
+  writeFileSync(dich, ra);
+  rl.close();
+});
+```
+
+Enter đầu tiên đặt mốc 0; mỗi Enter sau đó kết thúc dòng đang hiện và bắt đầu dòng kế. Video dài thì chia đoạn hai ba phút. Đoạn bắt đầu ở phút 2 có lời riêng trong `loi-2.txt`; tua video tới 2:00 rồi chạy:
+
+```bash
+node can-gio.mjs 120 doan-2.vtt loi-2.txt
+```
+
+Ghép bằng cách chép các cue của `doan-2.vtt`, trừ dòng `WEBVTT`, vào cuối `phu-de.vtt`.
+
+<Warning>
+
+Chạy xong, công cụ ghi đè tệp đích, mặc định là `phu-de.vtt`. Đổi tên bản đã chỉnh tay trước khi bấm lại.
+
+</Warning>
+
+Tay thường bấm chậm hơn tai. Phát lại và kéo sớm mốc của những cue hiện muộn.
+
+<ExpectedOutput>
+
+Tệp `phu-de.vtt` mới, đủ mọi câu, mốc tăng dần; chữ hiện đúng lúc ở đầu, giữa và cuối video.
+
+</ExpectedOutput>

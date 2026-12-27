@@ -1,0 +1,30 @@
+## Vào từng phần, chuyển phần còn lại lên
+
+Nhóm gộp kiểu squash thì commit của phần 1 trên `main` là commit mới, và các nhánh trên vẫn mang commit cũ. Chuyển chúng sang nền mới:
+
+<Warning>
+
+Rebase viết lại commit của `split/2-note` và `split/3-filter`. Báo người đang làm trên hai nhánh đó trước. Quay lại được bằng `git reflog`, còn nội dung gốc vẫn nằm ở tag.
+
+</Warning>
+
+```bash
+git switch main && git pull --ff-only
+git rebase --onto main split/1-rename split/3-filter --update-refs
+npm test
+git diff --shortstat main split/2-note
+```
+
+`--update-refs` kéo theo cả `split/2-note` ở giữa chuỗi. Mẫu báo đã cập nhật nhánh này, diff của nó so với `main` vẫn là 3 tệp, 7 dòng thêm. Con số phình ra nghĩa là phần 1 đang bị tính lại.
+
+Đẩy từng nhánh bằng `git push --force-with-lease`, đổi nhánh đích của PR 2 sang `main`. Sau khi PR 2 vào, cập nhật `main` rồi làm lại với gốc cũ là phần 2: `git rebase --onto main split/2-note split/3-filter`.
+
+Nhóm gộp bằng merge commit thì commit cũ đã có trên `main`, chỉ cần đổi nhánh đích của PR kế tiếp. PR song song không cần bước này, trừ khi `main` thay đổi gây xung đột.
+
+Khi phần cuối đã vào, chạy test trên `main` rồi mới dọn: `git tag -d goc/order-filter`.
+
+<ExpectedOutput>
+
+Mọi phần đã nằm trên nhánh chính theo thứ tự, test đạt, tag và nhánh tạm được dọn sau cùng.
+
+</ExpectedOutput>

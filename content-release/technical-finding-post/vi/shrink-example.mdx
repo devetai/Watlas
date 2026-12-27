@@ -1,0 +1,34 @@
+## Bỏ dần cho tới khi bỏ nữa là mất lỗi
+
+Viết ví dụ mới từ đầu thay vì cắt từ mã công ty. Mỗi lần bỏ một thứ thì chạy lại: bỏ API, bỏ object, chỉ còn ba số. Bản cuối, tệp `sort.mjs`:
+
+```javascript
+const gia = [10, 9, 1];
+console.log([...gia].sort());
+console.log([...gia].sort((a, b) => a - b));
+console.log(gia);
+```
+
+Chạy `node sort.mjs`:
+
+```text
+[ 1, 10, 9 ]
+[ 1, 9, 10 ]
+[ 10, 9, 1 ]
+```
+
+Hai lần sao chép bằng `[...gia]` là có chủ đích. `sort()` đổi ngay trên mảng gốc, nên gọi hai lần liên tiếp trên cùng một mảng sẽ làm người đọc rối. Dòng thứ ba cho thấy mảng gốc còn nguyên.
+
+Chọn số cũng quan trọng: `[5, 3, 8].sort()` cho kết quả đúng, che mất vấn đề. Với số nguyên không âm, phải có số khác nhau về số chữ số thì lỗi mới lộ. Số âm lộ theo cách khác: `[-1, -2].sort()` giữ nguyên [-1, -2], dù -2 nhỏ hơn.
+
+Bây giờ mở tài liệu. MDN viết rằng khi không có hàm so sánh, các phần tử khác undefined được đổi thành chuỗi rồi so theo đơn vị mã UTF-16. Chuỗi “10” đứng trước “9” vì ký tự “1” đứng trước “9”. Giả thuyết ban đầu được xác nhận.
+
+<ExpectedOutput>
+
+Một tệp dưới mười dòng, kết quả chép từ lần chạy thật và một liên kết tài liệu giải thích đúng hành vi đó.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: Array.prototype.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort)

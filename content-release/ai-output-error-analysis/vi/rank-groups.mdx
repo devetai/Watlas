@@ -1,0 +1,28 @@
+## Hậu quả trước, số lượng sau
+
+Gán mức hậu quả bằng câu hỏi: nếu lỗi lọt qua, ai làm sai điều gì, và họ có dễ nhận ra không?
+
+- **A:** dẫn tới hành động sai, người đọc khó phát hiện.
+- **B:** tốn thời gian hoặc có một bước sau chặn lại.
+- **C:** gây khó chịu, không đổi hành động.
+
+```csv
+nhóm,số ca,mức,hậu quả trong quy trình này
+PB,6,A,kỹ thuật viên tìm lỗi trên sai phiên bản
+BO,14,B,khách bị hỏi lại điều đã làm
+UT,4,B,điều phối viên luôn xem lại mức ưu tiên
+TT,2,B,phải mở ticket gốc để hiểu
+DA,2,C,bị cắt chữ trên màn hình danh sách
+```
+
+Cộng thử: 6 + 14 + 4 + 2 + 2 = 28, thêm 22 dòng đạt là 50. PB được chọn dù BO nhiều hơn gấp đôi, vì số phiên bản bịa trông đáng tin và không bước nào chặn nó.
+
+Tránh nhân "tần suất × điểm nặng" rồi tin vào tích số: đổi thang điểm từ 1–3 sang 1–10 là thứ hạng có thể đảo. Xếp theo mức, rồi so số ca trong cùng mức.
+
+Mẫu 50 cho ước lượng thô. 6/50 là 12%, nhưng khoảng tin cậy 95% theo công thức Wilson trải từ 6% đến 24%; với 14/50 là 17% đến 42%.
+
+<ExpectedOutput>
+
+Bảng nhóm lỗi có số ca, mức và hậu quả bằng lời, tổng khớp cỡ mẫu, một nhóm được chọn cùng một câu lý do.
+
+</ExpectedOutput>

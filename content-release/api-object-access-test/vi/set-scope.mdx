@@ -1,0 +1,34 @@
+## Chỉ thử nơi bạn được phép
+
+<Warning>
+
+Gửi yêu cầu vào dữ liệu của người khác mà không được phép có thể vi phạm pháp luật, kể cả khi bạn chỉ định kiểm tra. Làm trên hệ thống của mình hoặc có văn bản cho phép. Các bước sau có sửa và xóa dữ liệu, nên không chạy trên production.
+
+</Warning>
+
+Viết phạm vi thành vài dòng để ai cũng hiểu giống nhau. Ví dụ xuyên suốt là một API hóa đơn nhỏ với dữ liệu giả. Bài không kèm mã nguồn của nó: kết quả chỉ để đối chiếu, bạn thay địa chỉ và đường dẫn bằng API của mình.
+
+```text
+Hệ thống: http://localhost:3000 (dữ liệu giả)
+Trong phạm vi: /invoices và các đường dẫn con
+Ngoài phạm vi: cổng thanh toán, gửi email, production
+Người cho phép: trưởng nhóm Hóa đơn, 10/03
+Dừng khi: thấy dữ liệu không do A hoặc B tạo ra
+```
+
+Tạo tài khoản A và B **cùng vai trò, khác chủ sở hữu**. Nếu B là quản trị viên, việc B xem được dữ liệu của A có thể là đúng thiết kế và phép thử mất ý nghĩa. Hệ thống chia theo công ty thì cần thêm C: cùng công ty với A nhưng không được giao hóa đơn đó.
+
+Đưa token qua biến môi trường, đừng viết vào mã:
+
+```bash
+export BASE_URL=http://localhost:3000
+read -rs TOKEN_A && read -rs TOKEN_B && export TOKEN_A TOKEN_B
+```
+
+Kiểm tra mỗi tài khoản tự tạo và tự đọc được một hóa đơn. Bước này lỗi thì mọi kết quả từ chối phía sau đều không đáng tin.
+
+<ExpectedOutput>
+
+Phạm vi được duyệt, hai tài khoản đăng nhập và đọc được dữ liệu do chính mình tạo.
+
+</ExpectedOutput>

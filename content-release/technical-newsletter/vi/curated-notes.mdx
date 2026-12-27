@@ -6,6 +6,22 @@ Chọn nguồn phù hợp với câu hỏi, ưu tiên tài liệu gốc hoặc t
 - Nêu lý do đáng quan tâm, việc độc giả nên kiểm tra tiếp và hạn chế.
 - Ghi “chưa thử” với phần chưa tái hiện; không biến suy đoán thành kết quả hoặc trích dẫn gán sai nguồn.
 
+Một mục tổng hợp đã viết, ngày xem là minh họa:
+
+```text
+Nhắc lại: reduce trên mảng rỗng cần giá trị khởi tạo
+Theo trang MDN về Array.prototype.reduce (xem 12/03), gọi reduce trên
+mảng rỗng mà không truyền giá trị khởi tạo sẽ ném TypeError.
+Vì sao liên quan: dữ liệu mẫu (fixture) lúc nào cũng có phần tử thì
+không làm lộ lỗi này.
+Trạng thái: tôi chưa chạy lại.
+Việc nên làm: tìm các lời gọi reduce chỉ có một tham số trong mã của bạn.
+```
+
 <ExpectedOutput>
 Các mục tổng hợp có đường dẫn nguồn và phân biệt dữ kiện, nhận xét, phần chưa thử.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: reduce() và lỗi khi mảng rỗng thiếu giá trị khởi tạo](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)

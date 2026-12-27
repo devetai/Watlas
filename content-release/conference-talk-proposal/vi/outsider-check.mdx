@@ -1,0 +1,24 @@
+## Kiểm bằng người đọc, đồng hồ và phiếu ràng buộc
+
+Gửi riêng tiêu đề và tóm tắt công khai cho một người ngoài dự án. Không giải thích thêm, chỉ hỏi: "Bài này dành cho ai, và họ học được gì?"
+
+**Đạt** khi người đọc nêu đúng cả hai ý bằng lời của họ. Với bài mẫu, câu trả lời đạt là "cho người làm web có bộ test chậm, họ biết cách chọn test để bỏ". Câu "bài về kiểm thử" là **không đạt**: thiếu điều mang về, phải sửa câu cuối của tóm tắt rồi hỏi một người khác.
+
+Đếm ký tự của tóm tắt đã lưu thành `tom-tat.txt`:
+
+```bash
+python3 -c 'print(len(open("tom-tat.txt", encoding="utf-8").read().strip()))'
+```
+
+Tóm tắt mẫu cho ra 307, dưới mức 600. Kiểm tiếp; sai một điều là chưa đạt:
+
+- tổng phút không vượt thời lượng và có phần hỏi đáp (nếu không tính riêng);
+- mỗi con số trong hồ sơ có dòng "nói được" tương ứng, không còn "chờ duyệt";
+- phần chấm ẩn danh không có tên người, tên công ty, liên kết cá nhân;
+- bài hướng dẫn có câu phạm vi thử; bài ngắn chỉ có một ý; bài hoãn có ngày xem lại.
+
+<ExpectedOutput>
+
+Câu trả lời nguyên văn của người đọc, số ký tự, tổng phút và kết luận đạt hoặc danh sách chỗ phải sửa.
+
+</ExpectedOutput>

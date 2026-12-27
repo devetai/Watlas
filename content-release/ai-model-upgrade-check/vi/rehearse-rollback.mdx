@@ -1,0 +1,46 @@
+## Kiểm ca quan trọng và tập quay lại
+
+Đưa việc chọn bản vào một chỗ. Mỗi bản là một **cặp** mô hình và prompt, nên công tắc luôn đổi cả hai:
+
+```json
+{"cu":  {"model": "vendor-small-2026-03", "prompt": "v4"},
+ "moi": {"model": "vendor-small-2026-11", "prompt": "v4"},
+ "phan_tram_moi": 10}
+```
+
+Phân loại chỉ sửa mã nên giữ prompt v4; tác vụ tóm tắt thì hai cặp dùng hai prompt khác nhau.
+
+```python
+import hashlib, os
+
+def chon_ban(ticket_id, cfg):
+    if os.environ.get("MODEL_ROLLBACK") == "1":
+        return cfg["cu"]
+    h = hashlib.sha256(ticket_id.encode()).hexdigest()
+    o = int(h, 16) % 100
+    return cfg["moi"] if o < cfg["phan_tram_moi"] else cfg["cu"]
+```
+
+Chia theo mã ticket nên cùng một ticket luôn vào cùng một bản. Chạy với 1.000 mã `T-1` đến `T-1000` và mức 10%:
+
+```text
+công tắc tắt: bản 03 nhận 894, bản 11 nhận 106
+công tắc bật: bản 03 nhận 1000
+```
+
+Diễn tập trên môi trường thử khi bản cũ còn hoạt động: bật bản mới 100%, gửi năm ticket mẫu, bật công tắc theo đúng cách sẽ làm lúc sự cố, bấm giờ, rồi gửi lại năm ticket.
+
+**Đạt** khi:
+
+- lệnh tìm ở bước đầu không còn bí danh, và mỗi nơi gọi đều ghim phiên bản;
+- mọi ca quan trọng đạt trên bản mới, điểm chung không thấp hơn bản cũ;
+- năm ticket sau khi quay lại do bản cũ với đúng prompt cũ trả lời, đọc từ nhật ký phản hồi chứ không từ cấu hình;
+- phản hồi của bản mới không bị lấy ra từ bộ nhớ đệm sau khi quay lại.
+
+**Chưa đạt** nếu phải triển khai lại toàn bộ mới quay lại được mà việc đó lâu hơn thời gian gián đoạn cho phép.
+
+<ExpectedOutput>
+
+Kết quả ca quan trọng, thời gian quay lại đo được và nhật ký chứng minh bản nào đã trả lời.
+
+</ExpectedOutput>

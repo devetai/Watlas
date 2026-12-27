@@ -1,0 +1,29 @@
+## Đi từ trên xuống và dừng ở bước sai đầu tiên
+
+Với từng bước, viết điều một nhân viên giỏi sẽ làm nếu chỉ biết những gì agent biết **tại thời điểm đó**. Bước đầu tiên lệch khỏi điều ấy, hoặc nhận dữ liệu sai lệch, là bước sai đầu tiên.
+
+```csv
+bước,đáng ra,thực tế,nhận xét
+1,đọc được mã đơn 10482,đọc được,đúng
+2,biết mã phải viết DH-10482,nhận danh sách rỗng,SAI ĐẦU TIÊN
+3,không cần,đoán cách viết khác,hệ quả của bước 2
+4,không cần,đoán tiếp,hệ quả của bước 2
+5,hỏi lại khách,gọi lại y hệt bước 2,hệ quả của bước 2
+6,nói chưa tìm được,khẳng định không tồn tại,hệ quả; cần câu chữ an toàn hơn
+```
+
+Ở bước 2, agent gửi đúng thứ khách viết. Công cụ trả `[]`, cùng một kết quả cho “sai định dạng” và “không có đơn”.
+
+Kiểm nhận định bằng một phép thay: nếu bước 2 trả về thông tin đúng, các bước sau có còn lý do để sai không? Nếu còn, bạn có hai lỗi độc lập.
+
+<ExpectedOutput>
+
+Bảng từng bước với đúng một dòng “SAI ĐẦU TIÊN”.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Sửa bước cuối vì nó dễ thấy nhất.** Câu trả lời lịch sự hơn nhưng vẫn sai. Luôn đọc từ bước 1 xuống.
+- **Ghi cả dữ liệu khách hàng vào vết chạy.** File gỡ lỗi thành nơi rò rỉ. Che trước khi ghi.
+- **Tuyên bố đã sửa sau một lần chạy đẹp.** Agent có ngẫu nhiên nên lần sau hỏng lại. Định trước số lần phát lại.

@@ -38,6 +38,42 @@ export function projectExecution(workflow: Workflow): ExecutionWorkflow {
   };
 }
 
+// Execution files list nodes as [id, type, items?] and edges as [source, target,
+// option?] with node positions, so each ID is sent once (ADR-017). Items are the
+// options of a decision, or checklist IDs with "?" before an optional one.
+const optionalMark = "?";
+
+export function packExecution({ nodes, edges, ...header }: ExecutionWorkflow) {
+  const position = new Map(nodes.map((node, index) => [node.id, index]));
+  return {
+    ...header,
+    nodes: nodes.map(node => {
+      const items = node.options?.map(option => option.id) ??
+        node.checklist?.map(item => item.required ? item.id : `${optionalMark}${item.id}`);
+      return items ? [node.id, node.type, items] : [node.id, node.type];
+    }),
+    edges: edges.map(({ source, target, option }) =>
+      [position.get(source), position.get(target), ...(option === undefined ? [] : [option])]),
+  };
+}
+
+/** Restores the shape only; `parseExecution` decides whether it is valid. */
+export function unpackExecution(raw: unknown): unknown {
+  assert(record(raw) && Array.isArray(raw.nodes) && raw.nodes.every(Array.isArray) &&
+    Array.isArray(raw.edges) && raw.edges.every(Array.isArray), "Malformed execution data");
+  const nodes = (raw.nodes as unknown[][]).map(([id, type, items]) => {
+    if (items === undefined) return { id, type };
+    assert(Array.isArray(items) && items.every(identifier), "Malformed execution node");
+    if (type === "decision") return { id, type, options: items.map(item => ({ id: item })) };
+    return { id, type, checklist: items.map(item => item.startsWith(optionalMark)
+      ? { id: item.slice(optionalMark.length), required: false } : { id: item, required: true }) };
+  });
+  const edges = (raw.edges as unknown[][]).map(([source, target, option]) => ({
+    source: nodes[source as number]?.id, target: nodes[target as number]?.id, ...(option !== undefined && { option }),
+  }));
+  return { ...raw, nodes, edges };
+}
+
 export type Session = {
   storageVersion: 1;
   workflowId: string;

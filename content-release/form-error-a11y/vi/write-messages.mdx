@@ -1,0 +1,39 @@
+## Mỗi lời báo trả lời: sai ở đâu, sửa thế nào
+
+Viết riêng cho từng nguyên nhân. “Dữ liệu không hợp lệ” buộc người đọc tự đoán; “tháng 2/1998 không có ngày 31” chỉ thẳng vào chỗ sai. Lời báo còn đứng một mình trong danh sách đầu trang, nên hãy nhắc tên ô.
+
+Gom quy tắc và lời báo vào một nơi; chuỗi rỗng là hợp lệ:
+
+```js
+const rules = {
+  email(v) {
+    if (!v.trim()) return "Nhập email để nhận vé.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()))
+      return "Email cần có dạng ten@example.com.";
+    return "";
+  },
+  dob(v) {
+    if (!v.trim()) return "Nhập ngày sinh.";
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v.trim());
+    if (!m) return "Viết ngày sinh dạng ngày/tháng/năm, ví dụ 05/09/1998.";
+    const [d, mo, y] = m.slice(1).map(Number);
+    const t = new Date(y, mo - 1, d);
+    if (t.getMonth() !== mo - 1 || t.getDate() !== d)
+      return `Ngày sinh chưa đúng, tháng ${mo}/${y} không có ngày ${d}.`;
+    if (t > new Date()) return "Ngày sinh phải ở trong quá khứ.";
+    return "";
+  },
+};
+```
+
+Quy tắc rộng lượng thì ít lỗi phải báo: đoạn trên bỏ khoảng trắng thừa và nhận cả `5/9/1998`. Máy chủ vẫn phải kiểm tra lại.
+
+<Warning>
+
+Với ô đăng nhập, đừng nói rõ email tồn tại hay mật khẩu sai. Lời báo đó giúp người khác dò tài khoản.
+
+</Warning>
+
+<ExpectedOutput>
+Bốn dòng trong bảng ban đầu đều có lời báo riêng; đọc rời từng câu vẫn biết phải sửa ô nào.
+</ExpectedOutput>

@@ -1,7 +1,7 @@
 {
   "id": "safe-refactoring",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Refactor mã nguồn không đổi hành vi",
   "summary": "Giảm độ phức tạp của một module bằng đường cơ sở có test, thay đổi có giới hạn và so sánh hợp đồng trước/sau.",

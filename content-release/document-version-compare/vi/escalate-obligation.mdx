@@ -1,0 +1,29 @@
+## Đọc cả mục rồi chuyển đúng người
+
+Một con số hiếm khi đứng một mình. Tìm trong bản mới mọi chỗ dùng lại nó:
+
+```bash
+grep -n -E "phản hồi|quá hạn|mức cao" ban-moi.txt
+```
+
+Trong mẫu, Điều 3 còn hai câu liên quan: sự cố mức vừa được phản hồi trong 2 ngày làm việc, và quá hạn thì giảm 5% phí tháng. Vậy sau khi sửa, sự cố **mức cao** được phản hồi chậm hơn mức vừa. Mâu thuẫn này là căn cứ mạnh để hỏi lại.
+
+Ghi `muc` là `chuyen` và gửi người có thẩm quyền một tin tự đủ nghĩa:
+
+```text
+Cần quyết định trước 16:00: T12, Điều 3
+Cũ: phản hồi trong 4 giờ làm việc
+Mới: phản hồi trong 4 ngày làm việc
+Liên quan: mức vừa là 2 ngày; quá hạn giảm 5% phí tháng
+Câu hỏi: chấp nhận, từ chối hay đề nghị sửa lại?
+```
+
+Đó là người được ký, phụ trách pháp chế hoặc chủ quy chế. Đừng trả lời thay họ, kể cả khi thay đổi trông như lỗi đánh máy.
+
+Các dòng khác ghi `ghi-nhan` kèm lý do kiểm tra được, ví dụ T15 “vẫn nộp ngày 5, nội dung không đổi”. Trước khi ghi, tra từ vừa đổi (T15, T18) trong phần định nghĩa và toàn văn bản mới; nếu là thuật ngữ được định nghĩa, chuyển dòng ấy sang `chuyen`.
+
+<ExpectedOutput>
+
+Mọi dòng `chuyen` có vị trí mục, nội dung liên quan, tên người nhận và hạn trả lời; các dòng khác đã tra định nghĩa rồi mới ghi `ghi-nhan`.
+
+</ExpectedOutput>

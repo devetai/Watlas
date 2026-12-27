@@ -1,0 +1,56 @@
+## Dựng lại hai buổi khác nhau
+
+Có sự cố cũ thì phát lại số thật; chưa có thì giả lập như dưới, với khoảng 70 request mỗi phút. Tệp `slo-test.yml`:
+
+```yaml
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m # sự cố: 20% lỗi trong 30 phút, bắt đầu sau phút 360
+    input_series:
+      - series: 'http_requests_total{job="search",code="200"}'
+        values: '0+70x360 25256+56x29 26950+70x60'
+      - series: 'http_requests_total{job="search",code="500"}'
+        values: '0+0x360 14+14x29 420+0x60'
+    alert_rule_test:
+      - eval_time: 370m
+        alertname: SearchBudgetBurn
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: # phải khớp từng chữ với rules.yml
+              summary: "API tìm kiếm tiêu ngân sách lỗi quá nhanh"
+              action: "Xem bản phát hành gần nhất, lùi nếu trùng thời điểm"
+  - interval: 1m # nhiễu: 10% lỗi trong 3 phút
+    input_series:
+      - series: 'http_requests_total{job="search",code="200"}'
+        values: '0+70x360 25263+63x2 25459+70x60'
+      - series: 'http_requests_total{job="search",code="500"}'
+        values: '0+0x360 7+7x2 21+0x60'
+    alert_rule_test:
+      - eval_time: 365m
+        alertname: SearchBudgetBurn
+        exp_alerts: []
+```
+
+Chạy `promtool test rules slo-test.yml`. Kết quả khi thử ba kiểu quy tắc trên hai đợt này, bằng promtool 2.55.1:
+
+```csv
+quy tắc,sự cố 420 lỗi,nhiễu 21 lỗi
+tiêu hao nhiều cửa sổ,kêu ở phút thứ 5,im
+cảnh báo tạm 10% trong 10 phút,kêu ở phút thứ 13,im
+kiểu cũ: trên 1% trong 5 phút,kêu ở phút đầu,kêu
+```
+
+Kiểu cũ gọi người vì 21 lỗi, chưa tới 1% ngân sách tháng. Người dùng kiểm tra giả lập thay hai đợt bằng năm lần hỏng liền và một lần hỏng lẻ của `probe_success`.
+
+**Đạt** khi nhiễu nhỏ không kêu, người trực đọc nội dung cảnh báo biết việc đầu tiên phải làm, và sự cố lớn làm cảnh báo kêu đủ sớm:
+
+- Tốc độ tiêu hao: trước lúc mất 5% ngân sách. Ở ví dụ, phút thứ 5 ứng với 70 lỗi, tức 2,3%.
+- Kiểm tra giả lập: ở lần hỏng thứ ba, im khi hỏng một hoặc hai lần.
+- Cảnh báo tạm: trong 15 phút, vì chưa có ngân sách để so. Ở ví dụ là phút thứ 13.
+
+**Không đạt** nếu thiếu một trong ba; sửa quy tắc rồi phát lại cả hai đợt.
+
+<ExpectedOutput>
+Kết quả phát lại cả hai đợt, phút cảnh báo kêu, phần ngân sách đã mất nếu có và việc đầu tiên gắn với từng cảnh báo.
+</ExpectedOutput>

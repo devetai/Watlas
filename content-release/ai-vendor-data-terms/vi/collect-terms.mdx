@@ -1,0 +1,29 @@
+## Tìm văn bản có hiệu lực, bỏ qua lời giới thiệu
+
+Đi từ chân trang web hoặc màn hình đăng ký. Thường cần gom bốn loại:
+
+- điều khoản sử dụng, bản cho cá nhân hoặc bản cho doanh nghiệp;
+- chính sách quyền riêng tư;
+- phụ lục xử lý dữ liệu (DPA), thường chỉ áp dụng cho gói trả phí;
+- danh sách bên xử lý phụ (subprocessor): những công ty khác cũng nhận dữ liệu.
+
+Trang "Bảo mật" và câu hỏi thường gặp không phải điều khoản. Chỗ nào chúng nói tốt hơn điều khoản, hãy ghi thành câu hỏi.
+
+Lưu bản chụp hoặc PDF kèm ngày đọc. Chép phần liên quan ra `dieu-khoan.txt`. Đoạn của GhiHop (giả định):
+
+```text
+3.2 Với Gói Miễn phí, chúng tôi có thể dùng Nội dung của bạn
+để vận hành và cải thiện dịch vụ, bao gồm huấn luyện mô hình.
+3.3 Với Gói Nhóm, Nội dung không được dùng để huấn luyện mô hình.
+5.1 Bản ghi âm được lưu trên máy chủ tại Singapore.
+5.4 Khi bạn xóa cuộc họp, bản ghi được gỡ khỏi giao diện ngay.
+Bản sao lưu được xóa trong thời gian hợp lý.
+```
+
+Đọc luôn phần định nghĩa. "Nội dung" có gồm bản chép lời và bản tóm tắt do AI tạo không?
+
+<ExpectedOutput>
+
+Thư mục điều khoản của đúng gói: văn bản đã lưu, liên kết, ngày hiệu lực, ngày đọc.
+
+</ExpectedOutput>

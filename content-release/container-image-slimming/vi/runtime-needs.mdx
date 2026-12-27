@@ -1,0 +1,9 @@
+## Hỏi tiến trình đang chạy, không hỏi thói quen
+
+Liệt kê thứ được gọi lúc chạy: trình thông dịch, thư mục dependency, lệnh con như `pdftotext`, thư viện `.so`. Tìm lời gọi `spawn` và `exec` trong mã; với tệp thực thi hoặc module `.node`, chạy `ldd` ở giai đoạn build.
+
+- **Chỉ một tệp thực thi tĩnh:** `ldd` báo “not a dynamic executable” hoặc “statically linked”, không gọi lệnh ngoài. Thường gặp ở Go tắt CGO hoặc Rust build cho musl.
+- **Runtime và thư viện của ngôn ngữ:** cần Node.js, Python hay JVM cùng dependency viết bằng chính ngôn ngữ đó. Dịch vụ ghi chú thuộc nhóm này: chỉ cần `node`, `dist` và `node_modules` không có gói phát triển.
+- **Thêm thư viện hoặc lệnh hệ thống:** có module gốc liên kết thư viện C, hoặc gọi chương trình cài bằng `apt`. Nếu dịch vụ ghi chú thêm chức năng rút chữ từ PDF bằng `pdftotext`, nó chuyển sang nhóm này.
+
+Phân vân giữa hai nhóm thì chọn nhóm sau, chạy được đã rồi mới bỏ dần. Dung lượng thừa vài chục MB rẻ hơn một thư viện chỉ báo thiếu ở production.

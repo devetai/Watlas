@@ -1,0 +1,263 @@
+{
+  "id": "leaked-secret-response",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xử lý khóa bí mật lỡ commit lên Git",
+  "summary": "Vô hiệu hóa khóa bí mật đã lộ qua Git, rà xem có ai dùng nó chưa, chuyển dịch vụ sang khóa mới và chặn lần lộ tiếp theo, kèm biên bản xử lý.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "lộ api key",
+    "commit nhầm mật khẩu",
+    "leaked secret",
+    "thu hồi token",
+    "rotate key",
+    "xóa secret khỏi git"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "record-exposure",
+      "type": "action",
+      "label": "Xác định khóa nào lộ và từ bao giờ",
+      "contentFile": "record-exposure.mdx",
+      "checklist": [
+        {
+          "id": "window",
+          "label": "Đã ghi giờ bắt đầu lộ và những nơi có bản sao",
+          "required": true
+        },
+        {
+          "id": "power",
+          "label": "Đã ghi quyền của khóa, chủ sở hữu và nơi đang dùng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "scan-abuse",
+      "type": "action",
+      "label": "Quét nhanh dấu hiệu bị dùng trộm",
+      "contentFile": "scan-abuse.mdx",
+      "checklist": [
+        {
+          "id": "scan",
+          "label": "Đã so nguồn truy cập với danh sách nguồn hợp lệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "revoke-timing",
+      "type": "decision",
+      "label": "Thu hồi ngay có làm gián đoạn không?",
+      "contentFile": "revoke-timing.mdx",
+      "options": [
+        {
+          "id": "no-impact",
+          "label": "Không, dừng ngắn không ảnh hưởng ai"
+        },
+        {
+          "id": "live-service",
+          "label": "Có, dịch vụ đang dùng"
+        },
+        {
+          "id": "abused",
+          "label": "Đã có dấu hiệu bị lạm dụng"
+        }
+      ]
+    },
+    {
+      "id": "revoke-first",
+      "type": "action",
+      "label": "Thu hồi ngay rồi cấp khóa mới",
+      "contentFile": "revoke-first.mdx",
+      "checklist": [
+        {
+          "id": "revoked",
+          "label": "Đã ghi giờ thu hồi khóa cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "swap-then-revoke",
+      "type": "action",
+      "label": "Chuyển sang khóa mới rồi thu hồi",
+      "contentFile": "swap-then-revoke.mdx",
+      "checklist": [
+        {
+          "id": "switched",
+          "label": "Mọi nơi dùng đã chuyển và khóa cũ không còn lượt gọi hợp lệ",
+          "required": true
+        },
+        {
+          "id": "revoked",
+          "label": "Đã thu hồi khóa cũ trong thời hạn đã đặt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "contain-abuse",
+      "type": "action",
+      "label": "Cắt quyền và khoanh thiệt hại",
+      "contentFile": "contain-abuse.mdx",
+      "checklist": [
+        {
+          "id": "cut",
+          "label": "Đã cắt khóa và các phiên hay khóa con tạo từ nó",
+          "required": true
+        },
+        {
+          "id": "evidence",
+          "label": "Đã lưu nhật ký và báo người phụ trách bảo mật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review-usage",
+      "type": "action",
+      "label": "Rà nhật ký trong toàn bộ thời gian lộ",
+      "contentFile": "review-usage.mdx",
+      "checklist": [
+        {
+          "id": "reviewed",
+          "label": "Mỗi nguồn và hành động đều có lời giải thích hoặc được chuyển xử lý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "confirm-revoked",
+      "type": "checkpoint",
+      "label": "Thử khóa cũ và khóa mới",
+      "contentFile": "confirm-revoked.mdx",
+      "checklist": [
+        {
+          "id": "old",
+          "label": "Khóa cũ bị từ chối khi xác thực",
+          "required": true
+        },
+        {
+          "id": "new",
+          "label": "Dịch vụ thật chạy bằng khóa mới, hoặc đã xác nhận không nơi nào còn cần khóa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "clean-and-prevent",
+      "type": "action",
+      "label": "Dọn bản sao và chặn tái diễn",
+      "contentFile": "clean-and-prevent.mdx",
+      "checklist": [
+        {
+          "id": "history",
+          "label": "Đã quyết định có viết lại lịch sử hay không, kèm lý do",
+          "required": true
+        },
+        {
+          "id": "guard",
+          "label": "Hàng rào đã chặn được một khóa giả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-record",
+      "type": "action",
+      "label": "Hoàn tất biên bản xử lý",
+      "contentFile": "write-record.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Biên bản đủ mốc giờ và không chứa giá trị khóa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "record-exposure"
+    },
+    {
+      "id": "edge-2",
+      "source": "record-exposure",
+      "target": "scan-abuse"
+    },
+    {
+      "id": "edge-3",
+      "source": "scan-abuse",
+      "target": "revoke-timing"
+    },
+    {
+      "id": "edge-4",
+      "source": "revoke-timing",
+      "target": "revoke-first",
+      "option": "no-impact"
+    },
+    {
+      "id": "edge-5",
+      "source": "revoke-timing",
+      "target": "swap-then-revoke",
+      "option": "live-service"
+    },
+    {
+      "id": "edge-6",
+      "source": "revoke-timing",
+      "target": "contain-abuse",
+      "option": "abused"
+    },
+    {
+      "id": "edge-7",
+      "source": "revoke-first",
+      "target": "review-usage"
+    },
+    {
+      "id": "edge-8",
+      "source": "swap-then-revoke",
+      "target": "review-usage"
+    },
+    {
+      "id": "edge-9",
+      "source": "contain-abuse",
+      "target": "review-usage"
+    },
+    {
+      "id": "edge-10",
+      "source": "review-usage",
+      "target": "confirm-revoked"
+    },
+    {
+      "id": "edge-11",
+      "source": "confirm-revoked",
+      "target": "clean-and-prevent"
+    },
+    {
+      "id": "edge-12",
+      "source": "clean-and-prevent",
+      "target": "write-record"
+    },
+    {
+      "id": "edge-13",
+      "source": "write-record",
+      "target": "end"
+    }
+  ]
+}

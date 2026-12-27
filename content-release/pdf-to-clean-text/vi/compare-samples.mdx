@@ -1,0 +1,35 @@
+## Đọc bản gốc trước, bản máy sau
+
+Đặt PDF gốc bên trái, `quy-che-sach.txt` bên phải. Với từng trang mẫu, chấm ba mục:
+
+- **Con số**: mọi số tiền, ngày, tỷ lệ trùng từng chữ số và nằm đúng hàng, đúng cột. Sai một số là trượt.
+- **Dấu**: đọc mười dòng, đếm từ sai. Từ sai làm đổi nghĩa ("chi" thành "chỉ" trong tên khoản) là trượt; sai khoảng trắng thì bỏ qua.
+- **Thứ tự đọc**: đọc liền từ đầu tới cuối trang, không câu nào bị chen ngang.
+
+Lọc số ở trang bảng từ chính file sẽ bàn giao, để bắt cả lỗi do cắt cột và `sed` gây ra:
+
+```bash
+awk '/^\[trang 11\]/{f=1; next} /^\[trang /{f=0} f' \
+  quy-che-sach.txt | grep -oE '[0-9][0-9./]*'
+```
+
+Ở ví dụ, sáu số tiền và ngày đều khớp; lệnh in thêm số phụ lục (1.) và chân trang (11/12). Nó không biết số nào thuộc hàng nào, nên bạn vẫn phải nhìn: 300.000 phải ở hàng "Tỉnh khác", cột "Phụ cấp/ngày".
+
+File chỉ có chương 1–9 thì thay trang 10, 11 bằng một trang nhiều số và một trang thường. File chỉ có phụ lục thì lấy cả ba trang.
+
+Biên bản của file ví dụ:
+
+```text
+trang  số    dấu                       thứ tự  kết quả
+4      đạt   đạt                       đạt     đạt
+10     đạt   2 lỗi, đã sửa             đạt     đạt
+11     đạt   5 dòng "chỉ"/"ở", đã sửa  đạt     đạt
+```
+
+Có trang trượt thì sửa đúng nguyên nhân rồi so lại trang đó **và một trang mới cùng loại**. Hai trang quét cùng có lỗi thì đọc hết nhóm trang quét. Bảng cứ lệch cột thì gõ tay, bốn hàng nhanh hơn chỉnh công cụ.
+
+<ExpectedOutput>
+
+Biên bản ba trang, mỗi trang có kết quả cho số, dấu và thứ tự đọc. Chỉ đi tiếp khi cả ba đều đạt.
+
+</ExpectedOutput>

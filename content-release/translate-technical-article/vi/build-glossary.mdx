@@ -1,0 +1,28 @@
+## Quyết định một lần, dùng cho cả bài
+
+Đọc hết bài gốc một lượt, gạch dưới thuật ngữ lặp lại và những từ quy định mức bắt buộc. Đừng tự đặt từ mới nếu độc giả đã có từ quen.
+
+```csv
+goc,dich,quy_tac
+eventual consistency,nhất quán cuối cùng (eventual consistency),kèm gốc lần đầu
+replica,bản sao,dịch
+leader,leader,giữ nguyên
+stale data,dữ liệu cũ,dịch
+read_mode,read_mode,khóa cấu hình nên không dịch
+may,có thể,điều có thể xảy ra; không dịch thành sẽ
+can,có thể / làm được,khả năng; phân biệt với may
+cannot,không thể,không làm được; dịch theo ngữ cảnh
+must,phải,bắt buộc
+must not,không được,cấm
+should,nên,khuyến nghị
+```
+
+Bốn thứ không dịch: tên hàm, khóa cấu hình, câu lệnh và thông báo lỗi. Người đọc sẽ tìm đúng chuỗi ấy.
+
+Cẩn thận với “may not”: tùy câu, nó có nghĩa “có thể không” hoặc “không được phép”. Gặp cụm này thì đánh dấu và dịch theo ngữ cảnh.
+
+<ExpectedOutput>
+
+Tệp `thuat-ngu.csv` có đủ thuật ngữ lặp lại và các từ chỉ mức bắt buộc và khả năng (may, must, should, can), được một người trong nghề đọc qua.
+
+</ExpectedOutput>

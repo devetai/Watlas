@@ -1,0 +1,15 @@
+## Lấy mức nặng nhất trong bản phát hành
+
+Một bản thường có nhiều loại thay đổi. Chọn nhánh theo loại nặng nhất; các loại nhẹ hơn vẫn được viết ở bước ráp ghi chú.
+
+- **Có, phải sửa cách dùng hoặc nâng cấp gấp:** chạy đúng lệnh, tệp cấu hình hoặc lời gọi của bản cũ trên bản mới mà báo lỗi hoặc cho kết quả sai. Với 2.0.0, `--sep ';'` kết thúc bằng mã thoát 2, nên đi nhánh này. Bản vá lỗ hổng bảo mật cũng vào đây dù lệnh cũ vẫn chạy: việc phải làm là nâng cấp, kèm phiên bản bị ảnh hưởng và mức độ.
+- **Không, nhưng có thứ khác đi:** cách dùng cũ vẫn chạy, song đầu ra, giá trị mặc định, tốc độ hoặc giao diện thay đổi. Giả sử bản phát hành chỉ có #43, đây là nhánh đúng.
+- **Không ai bên ngoài nhận thấy:** cùng đầu vào cho cùng đầu ra, cùng yêu cầu môi trường. Một bản 2.0.1 giả định chỉ gồm ba commit CI thuộc nhóm này.
+
+Còn lưỡng lự giữa hai mức đầu thì thử bằng script của một người dùng thật. Script phải sửa mới chạy đúng nghĩa là “Có”.
+
+Nếu dự án theo SemVer, thay đổi không tương thích cần tăng số chính. Có thay đổi như vậy mà phiên bản lại là 1.5.0 thì dừng, báo người quyết định phát hành.
+
+## Tham khảo
+
+- [Semantic Versioning: khi nào tăng số chính](https://semver.org/)

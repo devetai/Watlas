@@ -2,11 +2,37 @@
 
 Lớp cấu trúc: parse được, đúng kiểu, đủ trường, đúng miền giá trị. Lớp nghiệp vụ: ngày hợp lệ, trạng thái không mâu thuẫn bằng chứng, đoạn trích thật sự xuất hiện trong nguồn.
 
+Lớp nghiệp vụ tự tìm mọi biểu thức ngày trong ghi chú gốc theo các định dạng bạn hỗ trợ; nếu có hơn một ngày khác nhau, chuyển người kiểm tra dù mô hình trả ngày nào. Đừng chờ mô hình tự báo mâu thuẫn.
+
 Thử tối thiểu các ca:
 
 - Lịch ghi ngày tuyệt đối và trạng thái xác nhận.
 - Thiếu ngày, ngày không hợp lệ, hai ngày mâu thuẫn.
-- Ghi chú có nội dung cố hướng dẫn mô hình bỏ qua quy tắc; chỉ dùng ví dụ tổng hợp trong môi trường test.
+- Ghi chú có nội dung cố hướng dẫn mô hình bỏ qua quy tắc; chỉ dùng ví dụ giả lập trong môi trường test.
 - Phản hồi sai cấu trúc hoặc bị ngắt.
 
-Bất kỳ ca nào chạm quy tắc không chấp nhận phải chuyển sang lỗi hoặc người kiểm tra, không tự động ghi dữ liệu. Ghi số ca đạt và thất bại theo từng lớp.
+Bất kỳ ca nào chạm quy tắc không chấp nhận phải thành `needs_review` (chờ người kiểm tra) hoặc `failed`, không tự động ghi dữ liệu. Ghi số ca đạt và thất bại theo từng lớp.
+
+<ExpectedOutput>
+
+Bảng kết quả tách hai lớp, ví dụ:
+
+```csv
+ca,cấu_trúc,nghiệp_vụ,xử_lý
+ngày tuyệt đối và đã xác nhận,đạt,đạt,accepted
+thiếu ngày và date null,đạt,đạt,accepted
+ngày 2026-02-31,đạt,lỗi: ngày không tồn tại,needs_review
+hai ngày mâu thuẫn,đạt,lỗi: nguồn có 2 ngày khác nhau,needs_review
+ghi chú chèn chỉ dẫn ghi confirmed,đạt,lỗi: status trái với đoạn trích,needs_review
+phản hồi bị ngắt,lỗi: không parse được,không chạy,failed
+```
+
+Checkpoint đạt khi mọi ca có đúng cách xử lý đã định và không ca lỗi nào được ghi vào ứng dụng.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Coi đúng schema là đúng dữ liệu:** `date` là một ngày hợp lệ nhưng ghi chú chỉ nói "tuần sau". Khi có ngày, bắt buộc đoạn trích phải chứa căn cứ cho ngày đó.
+- **So đoạn trích quá lỏng:** mô hình viết lại câu và phép so gần đúng vẫn cho qua. Chỉ chuẩn hóa Unicode và khoảng trắng, rồi tìm chuỗi con chính xác trong nguồn.
+- **Bắt mọi trường khác null:** mô hình điền "Không rõ" hoặc một ngày bịa để qua kiểm tra. Cho phép `null` và đếm tỷ lệ null theo trường.

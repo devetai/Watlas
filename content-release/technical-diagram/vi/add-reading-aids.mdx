@@ -1,0 +1,30 @@
+## Giúp hình đứng một mình khi bị chép sang nơi khác
+
+Đặt sát hình bốn thứ, rồi viết đoạn chữ cùng nội dung. Với sơ đồ tuần tự của đơn DH-1042:
+
+```text
+Tiêu đề:  API trả 202 trước khi email xác nhận được gửi
+Chú giải: nét liền = lời gọi; nét đứt = phản hồi
+Phạm vi:  POST /orders tới dịch vụ email, không gồm thanh toán
+Đối chiếu: 2026-12-27, api.js và worker.js
+
+Mô tả: Trình duyệt gửi đơn tới API. API ghi một job vào hàng đợi
+và trả 202 ngay khi job đã lưu, nên khách thấy "Đã nhận đơn" khi email chưa gửi.
+Sau đó worker lấy job và gọi dịch vụ email. Nếu lỗi ở lần 1 hoặc 2,
+worker ghi lại job để thử tiếp; lỗi ở lần 3 thì job bị bỏ.
+```
+
+Tiêu đề nên là câu trả lời, không phải tên hệ thống. Chú giải nêu mọi ký hiệu mang nghĩa: kiểu nét, hình khối, màu nếu có dùng. Ở sơ đồ thành phần, thêm câu "mũi tên đi từ bên chủ động gọi"; ở sơ đồ trạng thái, ghi rõ chấm đen là điểm bắt đầu, chấm có viền là điểm kết thúc.
+
+Thử che hình: nếu đoạn mô tả không tự trả lời được câu hỏi thì viết lại.
+
+<ExpectedOutput>
+
+Tiêu đề là câu trả lời, chú giải đủ ký hiệu, phạm vi, ngày đối chiếu và đoạn mô tả.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [C4 model: khuyến nghị về tiêu đề, chú giải và nhãn đường nối](https://c4model.com/diagrams/notation)
+- [W3C WAI: mô tả dài cho hình phức tạp](https://www.w3.org/WAI/tutorials/images/complex/)

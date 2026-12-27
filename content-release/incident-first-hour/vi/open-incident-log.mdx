@@ -1,0 +1,34 @@
+## Dành hai phút đầu cho một chỗ ghi chung
+
+Tạo một tài liệu nhiều người sửa cùng lúc và ghim vào kênh trao đổi. Ghi mốc giờ ngay khi việc xảy ra, chung một múi giờ.
+
+Chia ba vai:
+
+- **Điều phối:** giữ nhật ký, quyết định bước tiếp theo, chọn lúc gọi thêm người.
+- **Thao tác:** người duy nhất được đổi hệ thống.
+- **Liên lạc:** gửi cập nhật cho hỗ trợ khách hàng và quản lý.
+
+Ví dụ xuyên suốt dùng số liệu giả:
+
+```text
+SỰ CỐ: thanh toán lỗi 5xx          Trạng thái: đang xử lý
+Kênh: #su-co-thanh-toan            Múi giờ: +07:00
+Điều phối: Linh   Thao tác: Nam   Liên lạc: Linh (kiêm)
+
+10:15  Cảnh báo: 5xx của /checkout vượt 5%
+10:17  Linh nhận sự cố, mở nhật ký, gọi Nam
+```
+
+Một mình thì giữ cả ba vai và gọi thêm người ngay khi sự cố chạm tới tiền, dữ liệu hoặc kéo quá 15 phút (mốc ví dụ).
+
+Thấy dấu hiệu truy cập trái phép thì gọi người phụ trách bảo mật trước khi khởi động lại hay xóa máy.
+
+<ExpectedOutput>
+
+Nhật ký đang mở, đã ghim trong kênh chung, có giờ phát hiện và tên người giữ từng vai.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Book: vai trò trong sự cố, nhật ký sống và bàn giao rõ ràng](https://sre.google/sre-book/managing-incidents/)

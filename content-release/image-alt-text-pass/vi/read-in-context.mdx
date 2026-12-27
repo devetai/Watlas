@@ -1,0 +1,23 @@
+## Viết điều sẽ mất nếu ảnh biến mất
+
+Alt đúng phụ thuộc vào đoạn văn quanh ảnh, không chỉ vào ảnh. Đọc đoạn ngay trước và ngay sau từng ảnh, rồi hoàn thành câu: "Không có ảnh này, người đọc không biết rằng..."
+
+```text
+1 cover-final2.png  ...không mất gì. Hình các khối màu trừu tượng.
+2 terminal.png      ...lệnh gửi job thất bại với QUEUE_FULL, giới hạn 1000.
+                    Đoạn văn chỉ viết "bạn sẽ thấy lỗi như sau".
+3 so-do.png         ...hai producer ghi vào một hàng đợi, ba consumer
+                    cùng đọc, job lỗi ba lần sang hàng đợi lỗi.
+4 do-tre.png        ...độ trễ p95 nhảy từ 135 lên 480 ms lúc 11 giờ
+                    rồi về 150 ms lúc 12 giờ.
+```
+
+Không điền nổi câu này cho một ảnh thì hỏi tác giả ảnh để làm gì. Có khi câu trả lời là nên bỏ ảnh.
+
+Với biểu đồ, mở số liệu gốc thay vì ước lượng từ hình. Với ảnh terminal, chép lỗi từ log. Đồng thời tìm dữ liệu riêng tư lọt trong ảnh như tên máy, email, token: alt không che được chúng, phải cắt hoặc chụp lại.
+
+<ExpectedOutput>
+
+Mỗi dòng trong bảng kê có một câu nêu thông tin riêng của ảnh, hoặc ghi "không mất gì".
+
+</ExpectedOutput>

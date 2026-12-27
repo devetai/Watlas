@@ -2,10 +2,29 @@
 
 Trong môi trường cô lập, cài các dấu hiệu giả dễ nhận biết ở trường bị loại, file đính kèm và log lỗi. Kiểm tra payload chuẩn bị gửi, request thực tế thông qua công cụ được phép, log hệ thống và đầu ra. Dấu hiệu bị loại không được xuất hiện ở nơi không được phép.
 
-Kiểm tra cả lỗi mạng, thử lại và nội dung đi qua thư viện hoặc công cụ tích hợp. Không bật log chi tiết chứa dữ liệu thật để chứng minh bộ lọc; dùng dấu hiệu tổng hợp.
+Đặt `CANARY-IP-41` vào trường bị loại (`ip`) và `CANARY-OK-42` vào trường được phép (`symptom`). Ở nhánh dữ liệu giả lập, thêm một trường `ip` giả vào fixture. Chạy một lần thành công và một lần dịch vụ giả trả lỗi 500, rồi tìm cả hai chuỗi ở từng nơi. Dấu hiệu được phép là phép đối chứng: không thấy nó trong request nghĩa là bạn đang xem nhầm chỗ hoặc chưa bắt được payload.
+
+Kiểm tra cả lỗi mạng, thử lại và nội dung đi qua thư viện hoặc công cụ tích hợp. Không bật log chi tiết chứa dữ liệu thật để chứng minh bộ lọc; dùng dấu hiệu giả lập.
 
 <ExpectedOutput>
 
-Biên bản từng ranh giới có trạng thái đạt, không đạt hoặc chưa xác minh và bằng chứng từ dữ liệu tổng hợp.
+Biên bản từng ranh giới có trạng thái đạt, không đạt hoặc chưa xác minh và bằng chứng từ dữ liệu giả lập. Ví dụ:
+
+```csv
+ranh_giới,CANARY-OK-42,CANARY-IP-41,kết_luận
+request gửi đi,có,không,đạt
+log lỗi 500,có,có,không đạt
+hàng đợi thử lại,không tìm được log,không tìm được log,chưa xác minh
+```
+
+Chỉ ghi đạt ở request khi thấy dấu hiệu được phép và không thấy dấu hiệu bị loại. Với log không chứa payload, tìm `case_id` hoặc mã lần chạy để chắc rằng bạn đọc đúng bản ghi. Còn ranh giới không đạt hoặc chưa xác minh thì chưa dùng dữ liệu thật.
 
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Dùng danh sách cấm:** nguồn thêm trường `phone_alt` và trường này lọt qua vì chưa ai cấm. Chỉ chép những trường có trong danh sách cho phép.
+- **Bỏ quên văn bản tự do:** cột tên đã xóa nhưng mô tả vẫn ghi "gọi lại cho chị Mẫu, phòng kế toán". Đọc soát mẫu và giữ lại nội bộ khi không chắc.
+- **Băm email rồi coi là vô danh:** người có danh sách email vẫn băm thử và khớp lại được. Dùng ID ngẫu nhiên không suy ra từ dữ liệu gốc.
+- **Chỉ lọc ở đường chính:** request sạch nhưng log lỗi in cả payload ban đầu. Đặt dấu hiệu giả và tìm nó trong log, hàng đợi thử lại và tệp tạm.
+- **Sửa nhẹ bản ghi thật rồi gọi là giả lập:** đổi tên nhưng giữ nguyên giờ và mô tả nên người trong nhóm vẫn nhận ra. Soạn từ đầu theo danh sách trường.

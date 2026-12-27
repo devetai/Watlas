@@ -1,0 +1,20 @@
+## Ghi nhận mà vẫn để lại dấu vết
+
+Đổi diễn đạt không cần thương lượng nhưng vẫn cần một dòng, để sau này biết bạn đã thấy. Điền `muc` là `ghi-nhan` và một lý do ngắn, kiểm tra được:
+
+```csv
+ma,muc,anh_huong
+T15,ghi-nhan,"Vẫn nộp ngày 5, nội dung báo cáo ở câu sau không đổi"
+T18,ghi-nhan,"Vẫn 15 ngày, vẫn tính từ lúc nhận hóa đơn"
+T07,ghi-nhan,Chỉ đổi gạch nối thành gạch ngang trong giờ làm việc
+```
+
+Sau đó thử bác bỏ chính mình: với từng dòng nhóm `chu`, tìm từ vừa đổi trong toàn văn bản mới. Nếu đó là thuật ngữ được định nghĩa, chuyển sang nhánh đổi nghĩa vụ. Đổi chữ hoa của thuật ngữ như “Dịch vụ” cũng vậy.
+
+Bảng chỉ có dòng `ghi-nhan` thì xác nhận lại bạn đã so đúng bản; hai file giống nhau bất thường hay do lấy nhầm.
+
+<ExpectedOutput>
+
+Mỗi dòng có lý do cụ thể, không dòng nào ghi “không đáng kể”; đã tra phần định nghĩa cho các từ bị đổi.
+
+</ExpectedOutput>

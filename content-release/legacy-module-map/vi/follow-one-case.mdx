@@ -1,0 +1,29 @@
+## Chọn một đơn hàng, đi cùng nó
+
+Tìm nơi gọi trước, rồi mới vào hàm:
+
+```bash
+git grep -n "shippingFee"
+```
+
+Ở ví dụ chỉ có `checkout.js` gọi, và nó cộng thẳng kết quả vào tổng tiền. Tìm theo tên có thể sót lời gọi động, tác vụ định kỳ hoặc dịch vụ khác, nên xem thêm cấu hình và log.
+
+Lấy một ca thường gặp: đơn vùng Z4, tổng 300.000 đồng, ba món mỗi món 0,7 kg. Ghi giá trị sau từng bước và bỏ qua nhánh mà đơn này không vào:
+
+```text
+vào:     zone=Z4 total=300000 items=3 × 0,7 kg
+kg:      2,1 làm tròn lên 3
+giá Z4:  base 35000, perKg 8000, freeKg 1
+phí:     35000 + (3 - 1) × 8000 = 51000
+bỏ qua:  miễn phí (chưa đủ tổng), phụ thu Z7
+ra:      51000
+ghi:     db.log thêm {id, zone, kg, fee}
+```
+
+Side effect là phần dễ sót nhất. Đánh dấu mỗi chỗ ghi cơ sở dữ liệu, gửi mạng, ghi tệp, đọc giờ hệ thống, đọc biến toàn cục hoặc sửa chính đối số. Hàm này tên nghe như phép tính nhưng có ghi `db.log`; gọi thử thêm một lần là thêm một dòng.
+
+<ExpectedOutput>
+
+Đường đi của một ca với giá trị cụ thể ở từng bước, nơi gọi và danh sách side effect.
+
+</ExpectedOutput>

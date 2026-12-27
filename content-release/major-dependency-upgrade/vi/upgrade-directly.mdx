@@ -1,0 +1,41 @@
+## Sửa theo bảng, chạy test sau từng dòng
+
+Chạy test ngay khi vừa cài, chưa sửa gì. Lỗi đầu tiên phải khớp với bảng:
+
+```text
+SyntaxError: The requested module 'date-kit' does not
+provide an export named 'addDays'
+```
+
+Đổi `addDays(start, 7)` thành `add(start, { days: 7 })`. Chương trình chạy lại được, nhưng ca ngày sai đỏ với `RangeError: Invalid date: "2026-13-40"`. Sửa tiếp:
+
+```js
+import { parse, add, format } from "date-kit";
+
+export function dueDate(input) {
+  let start;
+  try {
+    start = parse(input);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return { error: "Ngày không hợp lệ" };
+  }
+  return { due: format(add(start, { days: 7 })) };
+}
+```
+
+Chỉ bắt đúng `RangeError`. Hai ca test đạt.
+
+Lỗi không có trong bảng thì tìm nguồn, thêm một dòng, tìm lại nơi dùng.
+
+## Lỗi thường gặp
+
+- **Nâng kèm vài gói khác cho tiện:** test đỏ mà không biết do gói nào, và không hoàn tác riêng được. Mỗi PR một thư viện.
+- **Coi build đạt là xong:** thay đổi kiểu trả null thành ném lỗi chỉ lộ khi có dữ liệu sai. Chạy cả ca lỗi.
+- **Sửa kỳ vọng của test cho xanh:** hành vi người dùng thấy đã đổi. Chỉ đổi kỳ vọng khi thay đổi đó được chấp nhận và ghi trong PR.
+
+<ExpectedOutput>
+
+Diff gồm một thư viện và các nơi trong danh sách, mỗi dòng của bảng có trạng thái đã sửa, test đạt.
+
+</ExpectedOutput>

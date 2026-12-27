@@ -1,0 +1,204 @@
+{
+  "id": "support-reply-drafting",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Soạn nháp trả lời ticket bằng AI từ bài hướng dẫn",
+  "summary": "Lập bảng nối câu hỏi với bài hướng dẫn, viết prompt để AI soạn nháp trả lời ticket chỉ từ bài đã duyệt, rồi kiểm năm bản nháp trước khi người hỗ trợ gửi.",
+  "domain": "ai",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "AI trả lời ticket",
+    "soạn trả lời khách hàng bằng AI",
+    "prompt chăm sóc khách hàng",
+    "mẫu trả lời hỗ trợ",
+    "support reply draft",
+    "macro hỗ trợ"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-tickets",
+      "type": "action",
+      "label": "Chọn năm ticket và che thông tin khách",
+      "contentFile": "collect-tickets.mdx",
+      "checklist": [
+        {
+          "id": "five",
+          "label": "Có năm ticket đại diện cho các câu hỏi hay lặp lại",
+          "required": true
+        },
+        {
+          "id": "redacted",
+          "label": "Tên, email, mã tài khoản đã được thay bằng nhãn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "map-articles",
+      "type": "action",
+      "label": "Nối loại câu hỏi với bài đã duyệt",
+      "contentFile": "map-articles.mdx",
+      "checklist": [
+        {
+          "id": "map",
+          "label": "Mỗi loại câu hỏi có mã bài hoặc ghi rõ chưa có",
+          "required": true
+        },
+        {
+          "id": "current",
+          "label": "Mỗi bài có người duyệt và ngày kiểm gần nhất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "has-article",
+      "type": "decision",
+      "label": "Có bài đã duyệt trả lời đúng câu này?",
+      "contentFile": "has-article.mdx",
+      "options": [
+        {
+          "id": "covered",
+          "label": "Có, bài trả lời đúng tình huống"
+        },
+        {
+          "id": "uncovered",
+          "label": "Không, hoặc chỉ gần giống"
+        }
+      ]
+    },
+    {
+      "id": "draft-from-article",
+      "type": "action",
+      "label": "Soạn nháp chỉ từ nội dung bài",
+      "contentFile": "draft-from-article.mdx",
+      "checklist": [
+        {
+          "id": "source",
+          "label": "Nháp có liên kết bài và câu trích làm căn cứ",
+          "required": true
+        },
+        {
+          "id": "next-step",
+          "label": "Khách biết phải làm gì tiếp theo",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ask-and-log",
+      "type": "action",
+      "label": "Hỏi làm rõ và ghi bài còn thiếu",
+      "contentFile": "ask-and-log.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Nháp hỏi tối đa ba điều, không đưa cách giải quyết",
+          "required": true
+        },
+        {
+          "id": "gap",
+          "label": "Danh sách bài còn thiếu đã thêm một dòng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review-drafts",
+      "type": "checkpoint",
+      "label": "Kiểm năm bản nháp với bài nguồn",
+      "contentFile": "review-drafts.mdx",
+      "checklist": [
+        {
+          "id": "facts",
+          "label": "Không có giá, thời hạn hay lời hứa ngoài bài",
+          "required": true
+        },
+        {
+          "id": "human",
+          "label": "Một người đã đọc hết và ghi quyết định cho từng nháp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-sending-rules",
+      "type": "action",
+      "label": "Chốt quy tắc gửi cho cả nhóm",
+      "contentFile": "set-sending-rules.mdx",
+      "checklist": [
+        {
+          "id": "rules",
+          "label": "Quy tắc nêu rõ ticket nào không được dùng AI",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Có người giữ prompt, bảng nối và ngày xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-tickets"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-tickets",
+      "target": "map-articles"
+    },
+    {
+      "id": "edge-3",
+      "source": "map-articles",
+      "target": "has-article"
+    },
+    {
+      "id": "edge-4",
+      "source": "has-article",
+      "target": "draft-from-article",
+      "option": "covered"
+    },
+    {
+      "id": "edge-5",
+      "source": "has-article",
+      "target": "ask-and-log",
+      "option": "uncovered"
+    },
+    {
+      "id": "edge-6",
+      "source": "draft-from-article",
+      "target": "review-drafts"
+    },
+    {
+      "id": "edge-7",
+      "source": "ask-and-log",
+      "target": "review-drafts"
+    },
+    {
+      "id": "edge-8",
+      "source": "review-drafts",
+      "target": "set-sending-rules"
+    },
+    {
+      "id": "edge-9",
+      "source": "set-sending-rules",
+      "target": "end"
+    }
+  ]
+}

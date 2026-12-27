@@ -1,0 +1,236 @@
+{
+  "id": "flaky-test-fix",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Sửa test lúc đạt lúc hỏng (flaky test)",
+  "summary": "Đo tỷ lệ hỏng của một bài test chập chờn, tìm đúng nguồn bất định rồi sửa tận gốc. Kết quả là bản sửa kèm số liệu trước và sau, đủ để cả nhóm tin lại CI.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "flaky test",
+    "test chập chờn",
+    "test lúc đạt lúc hỏng",
+    "CI đỏ ngẫu nhiên",
+    "non-deterministic test"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "record-failure",
+      "type": "action",
+      "label": "Giữ lại bằng chứng của một lần hỏng",
+      "contentFile": "record-failure.mdx",
+      "checklist": [
+        {
+          "id": "log",
+          "label": "Đã lưu log, commit và môi trường của ít nhất một lần hỏng",
+          "required": true
+        },
+        {
+          "id": "promise",
+          "label": "Đã viết một câu về điều bài test bảo vệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-rate",
+      "type": "action",
+      "label": "Đo tỷ lệ hỏng khi chạy lặp",
+      "contentFile": "measure-rate.mdx",
+      "checklist": [
+        {
+          "id": "alone",
+          "label": "Có tỷ lệ hỏng khi chạy riêng, kèm số lần chạy",
+          "required": true
+        },
+        {
+          "id": "group",
+          "label": "Có tỷ lệ hỏng khi chạy cùng nhóm, nếu chạy riêng không hỏng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "source-of-chance",
+      "type": "decision",
+      "label": "Nguồn bất định nằm ở đâu?",
+      "contentFile": "source-of-chance.mdx",
+      "options": [
+        {
+          "id": "fails-alone",
+          "label": "Trong chính bài test"
+        },
+        {
+          "id": "only-together",
+          "label": "Ở trạng thái dùng chung giữa các bài"
+        },
+        {
+          "id": "product-race",
+          "label": "Trong mã sản phẩm"
+        }
+      ]
+    },
+    {
+      "id": "control-inputs",
+      "type": "action",
+      "label": "Nắm quyền điều khiển thời gian và sự chờ",
+      "contentFile": "control-inputs.mdx",
+      "checklist": [
+        {
+          "id": "clock",
+          "label": "Test tự đặt giờ hoặc đợi đúng điều kiện, không ngủ cố định",
+          "required": true
+        },
+        {
+          "id": "boundary",
+          "label": "Assertion kiểm cả hai phía của mốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "isolate-state",
+      "type": "action",
+      "label": "Tách trạng thái dùng chung",
+      "contentFile": "isolate-state.mdx",
+      "checklist": [
+        {
+          "id": "own",
+          "label": "Mỗi test tự tạo và chỉ dùng dữ liệu của mình",
+          "required": true
+        },
+        {
+          "id": "order",
+          "label": "Đã đo lại khi chạy riêng và chạy chung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-product",
+      "type": "action",
+      "label": "Sửa lỗi thật trong sản phẩm",
+      "contentFile": "fix-product.mdx",
+      "checklist": [
+        {
+          "id": "kept",
+          "label": "Assertion ban đầu được giữ nguyên",
+          "required": true
+        },
+        {
+          "id": "cause",
+          "label": "Đã sửa thao tác không nguyên tử hoặc nguồn bất định trong mã",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prove-stable",
+      "type": "checkpoint",
+      "label": "Chứng minh đã hết chập chờn",
+      "contentFile": "prove-stable.mdx",
+      "checklist": [
+        {
+          "id": "runs",
+          "label": "Đạt đủ số lần tính từ tỷ lệ cũ, không hỏng lần nào",
+          "required": true
+        },
+        {
+          "id": "teeth",
+          "label": "Test vẫn đỏ khi cố ý phá hành vi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "restore-trust",
+      "type": "action",
+      "label": "Đưa test về luồng chính",
+      "contentFile": "restore-trust.mdx",
+      "checklist": [
+        {
+          "id": "numbers",
+          "label": "PR có tỷ lệ hỏng trước/sau và lệnh đo",
+          "required": true
+        },
+        {
+          "id": "retry",
+          "label": "Đã gỡ cách ly và tự động chạy lại của bài test này",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "record-failure"
+    },
+    {
+      "id": "edge-2",
+      "source": "record-failure",
+      "target": "measure-rate"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-rate",
+      "target": "source-of-chance"
+    },
+    {
+      "id": "edge-4",
+      "source": "source-of-chance",
+      "target": "control-inputs",
+      "option": "fails-alone"
+    },
+    {
+      "id": "edge-5",
+      "source": "source-of-chance",
+      "target": "isolate-state",
+      "option": "only-together"
+    },
+    {
+      "id": "edge-6",
+      "source": "source-of-chance",
+      "target": "fix-product",
+      "option": "product-race"
+    },
+    {
+      "id": "edge-7",
+      "source": "control-inputs",
+      "target": "prove-stable"
+    },
+    {
+      "id": "edge-8",
+      "source": "isolate-state",
+      "target": "prove-stable"
+    },
+    {
+      "id": "edge-9",
+      "source": "fix-product",
+      "target": "prove-stable"
+    },
+    {
+      "id": "edge-10",
+      "source": "prove-stable",
+      "target": "restore-trust"
+    },
+    {
+      "id": "edge-11",
+      "source": "restore-trust",
+      "target": "end"
+    }
+  ]
+}

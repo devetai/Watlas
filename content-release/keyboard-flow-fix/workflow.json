@@ -1,0 +1,217 @@
+{
+  "id": "keyboard-flow-fix",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Kiểm tra và sửa thao tác bàn phím trên giao diện web",
+  "summary": "Đi hết một luồng quan trọng chỉ bằng bàn phím, ghi chỗ tắc theo tiêu chí WCAG, sửa bằng phần tử HTML gốc và thử lại cho đến khi focus luôn thấy được, đi đúng chỗ.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "keyboard accessibility",
+    "điều hướng bàn phím",
+    "focus trap",
+    "mất viền focus",
+    "tabindex",
+    "WCAG bàn phím"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "choose-flow",
+      "type": "action",
+      "label": "Chọn luồng và viết kịch bản phím",
+      "contentFile": "choose-flow.mdx",
+      "checklist": [
+        {
+          "id": "flow",
+          "label": "Đã chọn một luồng và viết kết quả mong đợi cho từng phím",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "walk-without-mouse",
+      "type": "action",
+      "label": "Đi luồng không dùng chuột",
+      "contentFile": "walk-without-mouse.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Đã ghi từng bước, nơi focus đứng và chỗ tắc",
+          "required": true
+        },
+        {
+          "id": "criterion",
+          "label": "Mỗi chỗ tắc đã gắn với một tiêu chí WCAG",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "blocker-type",
+      "type": "decision",
+      "label": "Chỗ tắc đầu tiên thuộc loại nào?",
+      "contentFile": "blocker-type.mdx",
+      "options": [
+        {
+          "id": "fake-control",
+          "label": "Nút, liên kết giả hoặc sai thứ tự Tab"
+        },
+        {
+          "id": "custom-dialog",
+          "label": "Hộp thoại hoặc menu tự viết"
+        },
+        {
+          "id": "hidden-focus",
+          "label": "Chỉ mất viền focus"
+        }
+      ]
+    },
+    {
+      "id": "use-native-control",
+      "type": "action",
+      "label": "Đổi về nút hoặc liên kết gốc",
+      "contentFile": "use-native-control.mdx",
+      "checklist": [
+        {
+          "id": "native",
+          "label": "Đã thay phần tử giả, bỏ tabindex dương và role thừa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "manage-focus",
+      "type": "action",
+      "label": "Quản lý focus của hộp thoại",
+      "contentFile": "manage-focus.mdx",
+      "checklist": [
+        {
+          "id": "open-close",
+          "label": "Focus vào hộp khi mở và về đúng chỗ khi đóng",
+          "required": true
+        },
+        {
+          "id": "escape",
+          "label": "Esc đóng hộp mà không thực hiện hành động",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "restore-focus-style",
+      "type": "action",
+      "label": "Trả lại viền focus nhìn thấy được",
+      "contentFile": "restore-focus-style.mdx",
+      "checklist": [
+        {
+          "id": "style",
+          "label": "Đã có kiểu focus rõ trên mọi nền trong luồng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "retest-flow",
+      "type": "checkpoint",
+      "label": "Đi lại toàn bộ luồng bằng bàn phím",
+      "contentFile": "retest-flow.mdx",
+      "checklist": [
+        {
+          "id": "complete",
+          "label": "Đã hoàn thành luồng mà không chạm chuột",
+          "required": true
+        },
+        {
+          "id": "return",
+          "label": "Focus luôn nhìn thấy và về đúng chỗ sau khi đóng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "keep-regression",
+      "type": "action",
+      "label": "Giữ bản sửa khỏi bị hỏng lại",
+      "contentFile": "keep-regression.mdx",
+      "checklist": [
+        {
+          "id": "saved",
+          "label": "Bảng kiểm trước/sau đã nằm trong PR hoặc ticket",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "choose-flow"
+    },
+    {
+      "id": "edge-2",
+      "source": "blocker-type",
+      "target": "use-native-control",
+      "option": "fake-control"
+    },
+    {
+      "id": "edge-3",
+      "source": "blocker-type",
+      "target": "manage-focus",
+      "option": "custom-dialog"
+    },
+    {
+      "id": "edge-4",
+      "source": "blocker-type",
+      "target": "restore-focus-style",
+      "option": "hidden-focus"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-flow",
+      "target": "walk-without-mouse"
+    },
+    {
+      "id": "edge-6",
+      "source": "walk-without-mouse",
+      "target": "blocker-type"
+    },
+    {
+      "id": "edge-7",
+      "source": "use-native-control",
+      "target": "retest-flow"
+    },
+    {
+      "id": "edge-8",
+      "source": "manage-focus",
+      "target": "retest-flow"
+    },
+    {
+      "id": "edge-9",
+      "source": "restore-focus-style",
+      "target": "retest-flow"
+    },
+    {
+      "id": "edge-10",
+      "source": "retest-flow",
+      "target": "keep-regression"
+    },
+    {
+      "id": "edge-11",
+      "source": "keep-regression",
+      "target": "end"
+    }
+  ]
+}

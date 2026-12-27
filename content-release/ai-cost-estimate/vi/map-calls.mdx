@@ -1,0 +1,24 @@
+## Một cú bấm của người dùng thành mấy lượt gọi
+
+Mở mã nguồn hoặc nhật ký, đi theo một thao tác từ lúc bấm nút tới lúc có kết quả. Ghi mọi lượt gọi mô hình, gồm cả lượt phân loại câu hỏi, lượt sửa JSON hỏng, lượt kiểm duyệt.
+
+Lấy tính năng **giả lập** "gợi ý câu trả lời" cho nhân viên hỗ trợ làm mẫu, dự kiến 10.000 lượt mỗi tháng.
+
+```text
+Thao tác: bấm "Gợi ý"
+Lượt gọi: 1 lần sinh câu trả lời
+Đầu vào: hướng dẫn cố định + tin nhắn khách + đoạn tài liệu
+Đầu ra: một câu trả lời nháp
+Thử lại: khi hết giờ chờ hoặc JSON sai, tối đa 2 lần
+Đơn giá: vào 1,00 USD, ra 4,00 USD cho 1 triệu token
+         GIẢ ĐỊNH để tính ví dụ, không phải giá của dịch vụ nào
+Tra ngày: ...   Đường dẫn trang giá: ...
+```
+
+Tra đơn giá ở trang giá chính thức của đúng mô hình và khu vực. Đọc kỹ bốn điểm: giá vào và giá ra tách riêng hay không, token suy luận ẩn có tính vào đầu ra không, phần đọc và ghi cache tính thế nào, giá có đổi khi đầu vào vượt một ngưỡng không.
+
+<ExpectedOutput>
+
+Sơ đồ lượt gọi của một thao tác, quy tắc thử lại, và đơn giá kèm ngày cùng đường dẫn nguồn.
+
+</ExpectedOutput>

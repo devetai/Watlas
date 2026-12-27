@@ -1,0 +1,22 @@
+## Đọc lời gọi, không chỉ đọc câu trả lời
+
+Mở log và tìm ba dấu hiệu: công cụ bị gọi khi không liên quan, tham số bịa, lời gọi lỗi lặp lại. Chép câu người dùng, lời gọi và điều đáng lẽ xảy ra.
+
+Ví dụ giả lập là trợ lý của một cửa hàng, có công cụ tên `get_data` với mô tả "Lấy dữ liệu đơn hàng":
+
+```text
+Người dùng nói                   Agent đã gọi               Đáng lẽ
+"Đơn hôm qua của tôi đâu?"       get_data("DH-000001")      Hỏi mã đơn
+"Phí giao hàng là bao nhiêu?"    get_data("phí giao hàng")  Không gọi
+"Kiểm tra đơn 104233"            get_data("104233") x 4     Hỏi lại mã đủ
+```
+
+Dòng đầu nguy hiểm nhất: `DH-000001` đúng định dạng nhưng do mô hình đoán.
+
+Chọn **một** công cụ gây nhiều lời gọi sai nhất. Nếu nó làm hai việc, ví dụ vừa tra đơn vừa hủy đơn, hãy tách trước.
+
+<ExpectedOutput>
+
+Ít nhất ba lời gọi sai kèm kết quả mong đợi và một công cụ được chọn.
+
+</ExpectedOutput>

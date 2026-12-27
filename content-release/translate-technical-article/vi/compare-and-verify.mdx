@@ -1,0 +1,56 @@
+## Máy đếm, người đọc nghĩa
+
+Với bản dịch, lưu script sau thành `doi_chieu.py`. Nó so khối mã, mã trong dòng, liên kết, con số và số đoạn. Chạy trên phần thân, trước khi ghép khối ghi công.
+
+```python
+import re, sys
+from collections import Counter
+F = "`" * 3
+MAU = {
+    "khối mã": F + r".*?" + F,
+    "mã trong dòng": r"`[^`\n]+`",
+    "liên kết": r"https?://[^\s)>]+",
+    "con số": r"\d+(?:[.,]\d+)*",
+}
+def dem(ten):
+    s, kq = open(ten, encoding="utf-8").read(), {}
+    for loai, mau in MAU.items():
+        kq[loai] = Counter(re.findall(mau, s, re.S))
+        s = re.sub(mau, " ", s, flags=re.S)
+    doan = len([d for d in s.split("\n\n") if d.strip()])
+    kq["số đoạn"] = Counter({doan: 1})
+    return kq
+goc, dich = dem(sys.argv[1]), dem(sys.argv[2])
+for loai in goc:
+    thieu, thua = goc[loai] - dich[loai], dich[loai] - goc[loai]
+    print(loai, "LỆCH" if thieu or thua else "khớp",
+          *(["thiếu", list(thieu), "thừa", list(thua)]
+            if thieu or thua else []))
+```
+
+Lệnh `python3 doi_chieu.py goc.md dich.md` báo “khớp” cả năm dòng. Thử cố ý dịch mã lỗi và đổi 30 thành 3, kết quả có hai dòng:
+
+```text
+mã trong dòng LỆCH thiếu ['`ERR_NO_LEADER`'] thừa ['`LỖI_KHÔNG_CÓ_LEADER`']
+con số LỆCH thiếu ['30'] thừa ['3']
+```
+
+Script không hiểu nghĩa. Một người khác phải đọc song song và đánh dấu từng chỗ có may, must, not, cannot, only, if, up to. Phần trích có bảy chỗ như vậy, cả bảy phải còn nguyên mức độ.
+
+- **Bản dịch đạt** khi có bằng chứng về quyền, năm dòng khớp hoặc có lý do, bảy trên bảy chỗ đúng nghĩa, ghi công đủ.
+- **Bài giới thiệu đạt** khi người đối chiếu không ghép được đoạn nào thành bản dịch của một đoạn gốc.
+- **Đang chờ phép đạt** khi chưa có nội dung dịch nào được công bố và đã có ngày nhắc lại.
+
+Sai một phủ định hoặc thiếu bằng chứng về quyền là chưa đạt.
+
+## Lỗi thường gặp
+
+- **Coi bài đọc miễn phí là được dịch.** Dấu hiệu: phiếu quyền trống. Không có giấy phép thì đi theo nhánh xin phép.
+- **Dịch tên hàm hoặc thông báo lỗi.** Dấu hiệu: người đọc tìm lỗi không ra. Chạy script và giữ nguyên mọi chuỗi trong dấu mã.
+- **Biến “may” thành “sẽ”.** Dấu hiệu: bài hứa điều hệ thống không bảo đảm. Đánh dấu từ chỉ mức độ trước khi đọc soát.
+
+<ExpectedOutput>
+
+Kết quả script, bảy chỗ đã được người thứ hai xác nhận, hoặc kết luận tương ứng với nhánh bạn đi.
+
+</ExpectedOutput>

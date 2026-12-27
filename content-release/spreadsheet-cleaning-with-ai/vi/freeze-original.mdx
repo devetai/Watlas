@@ -1,0 +1,37 @@
+## Khóa bản gốc trước khi mở bằng bảng tính
+
+Mở một file CSV bằng bảng tính rồi bấm lưu là đã có thể làm hỏng nó: `0900000008` được hiểu là số và mất số 0 đầu. CSV không chứa kiểu dữ liệu nên phần mềm phải đoán. Chỉ đọc file gốc bằng script, hoặc dùng chức năng nhập dữ liệu và đặt mọi cột là văn bản.
+
+Ví dụ là 200 khách hàng giả lập. Lưu đoạn sau thành `tao_mau.py` trong thư mục trống rồi chạy `python3 tao_mau.py`; nó ghi `khach.csv` và cố tình cài lỗi.
+
+```python
+import csv
+
+TINH = ["Hà Nội", "TP Hồ Chí Minh", "Tp.HCM", "Đà Nẵng", "tp hồ chí minh "]
+with open("khach.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["ma_kh", "dien_thoai", "ngay_dk", "tinh", "doanh_thu"])
+    for i in range(1, 201):
+        sdt = f"0900{i:06d}"
+        ngay, thang = i % 28 + 1, i % 12 + 1
+        w.writerow([
+            f"KH{i:04d}",
+            sdt[1:] if i % 8 == 0 else sdt,
+            f"2026-{thang:02d}-{ngay:02d}" if i % 4
+            else f"{ngay:02d}/{thang:02d}/2026",
+            "HN-HCM" if i in (17, 90, 143) else TINH[i % 5],
+            i * 37000,
+        ])
+```
+
+Với file thật, bạn thay bằng bản sao vừa nhận. Chạy `sha256sum khach.csv` (macOS: `shasum -a 256 khach.csv`), lưu mã băm vào ghi chú. Cuối buổi mã phải vẫn như cũ.
+
+<ExpectedOutput>
+
+File gốc có mã băm, nằm ngoài luồng ghi. Mọi kết quả sau này đi vào file tên khác.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180): định dạng CSV chỉ quy định dòng, trường và dấu ngoặc kép; khoảng trắng là một phần của trường.

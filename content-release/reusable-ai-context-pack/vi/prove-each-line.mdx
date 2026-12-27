@@ -1,0 +1,35 @@
+## Bỏ thử từng nhóm dòng
+
+Thử cả file cho biết nó có ích, nhưng không cho biết dòng nào làm nên khác biệt. Tạo bản sao, xóa một nhóm dòng, chạy lại tác vụ liên quan ba lần:
+
+```text
+Xóa "đọc trên điện thoại..., không dùng dashboard"
+  -> "dashboard" quay lại ở bài trợ giúp, 3/3   GIỮ
+Xóa "chưa có đồng bộ ngân hàng"
+  -> mô tả bản mới lại hứa đồng bộ, 2/3         GIỮ
+Thêm lại đoạn lịch sử công ty
+  -> ba câu trả lời không khác về điều kiểm      BỎ HẲN
+```
+
+**Đạt** khi:
+
+- cả ba tác vụ có file đều đạt hết điều kiểm, và ít nhất hai tác vụ hơn hẳn bản không có file: chênh từ hai điểm, hoặc chênh một điểm và lặp lại ở cả ba lần chạy;
+- mỗi dòng còn lại chỉ ra được lỗi nó chặn, từ danh sách ban đầu hoặc từ phép xóa thử;
+- một đồng nghiệp đọc file trong hai phút và nói đúng ai là người đọc, điều gì không được hứa;
+- có ngày cập nhật, không có thông tin mật.
+
+Ví dụ đạt nhờ bài trợ giúp (chênh hai điểm) và email (cả ba lần). Mô tả bản mới không được tính, vì bản không file cũng đúng một lần.
+
+**Chưa đạt** nếu có file mà AI vẫn phạm quy tắc. Đưa quy tắc lên đầu, viết kèm ví dụ đúng, bỏ dòng mâu thuẫn, rồi thử lại đúng tác vụ đó. Nếu hai bản ngang nhau ở cả ba việc, có lẽ prompt của bạn đã đủ; giữ file ngắn hơn hoặc không cần file.
+
+## Lỗi thường gặp
+
+- **Đưa mọi tài liệu có sẵn vào:** câu trả lời lạc sang chi tiết không ai hỏi và quy tắc quan trọng bị bỏ qua. Chỉ thêm dòng khi đã gặp lỗi tương ứng.
+- **Ghi điều mật vào file dùng chung:** giá chưa công bố xuất hiện trong bản nháp gửi khách. Quét và đọc lại trước mỗi lần chia sẻ.
+- **Không ghi ngày:** AI khẳng định tính năng "chưa có" dù đã phát hành tháng trước. Ghi ngày ở dòng hai và xem lại sau mỗi bản lớn.
+
+<ExpectedOutput>
+
+Bảng thử của ba tác vụ và danh sách từng nhóm dòng với kết luận giữ, chuyển sang file riêng hoặc bỏ.
+
+</ExpectedOutput>

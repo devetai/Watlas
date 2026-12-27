@@ -1,0 +1,35 @@
+## Đọc mức thấp nhất, bỏ qua đỉnh
+
+Chạy với `--expose-gc` để `/mem` gọi được bộ gom rác. Cờ này chỉ dùng khi chẩn đoán.
+
+```bash
+node --expose-gc app.js &
+node load.js 5
+kill %1
+```
+
+Kết quả với Node.js 24, đơn vị MB. Số trên máy bạn sẽ khác, hình dạng mới đáng quan tâm:
+
+```csv
+vòng,rss,heap,external,listeners
+0,76.2,9.3,2.2,1000
+1,83.6,13.3,2.2,2000
+2,89.8,17.4,2.2,3000
+3,96.3,21.4,2.2,4000
+4,100.3,25.5,2.2,5000
+5,105,29.5,2.2,6000
+```
+
+Vẽ đường theo số vòng. Ở đây heap tăng khoảng 4 MB mỗi vòng, tức chừng 4 KB mỗi request, đều đặn. Mảng 500 phần tử cũng cỡ 4 KB: đã có một nghi phạm.
+
+Số vòng phải đủ để cache đầy. Nếu ứng dụng có cache 10.000 mục mà bạn chỉ gửi 5.000 request, mọi đường đều trông như rò rỉ.
+
+## Lỗi thường gặp
+
+- **Kết luận từ một lần `rss` tăng:** Node.js giữ lại vùng nhớ đã xin nên `rss` hiếm khi hạ ngay. So `heap` sau gom rác qua nhiều vòng.
+- **Tính cả lúc khởi động:** module, kết nối và mã biên dịch nạp ở vòng đầu làm snapshot đầy đối tượng vô can. Bỏ vòng đó.
+- **Chụp heap trên production như một thao tác vô hại:** tiến trình ngừng phục vụ trong lúc chụp và cần thêm bộ nhớ, có thể sập. Tái hiện ở máy thử trước.
+
+<ExpectedOutput>
+Bảng ít nhất sáu điểm và một câu mô tả mức tăng: bao nhiêu MB mỗi vòng, ở cột nào.
+</ExpectedOutput>

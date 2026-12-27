@@ -1,0 +1,38 @@
+## Biến giả định "không có tên" thành điều kiện chạy
+
+Có thể có người gõ thêm "gặp chị Hạnh", nên chỉ cho qua dòng khớp đúng khuôn sau khi che. Lưu thành `bo_loc.py`:
+
+```python
+import re
+from loc_mau import leftovers, mask_patterns
+
+SHAPE = re.compile(
+    r"Giao lần \d, gọi \[SDT_1\], đơn \[MA_DON_1\]")
+
+def mask_all(text):
+    masked = mask_patterns(text)
+    why = leftovers(masked)
+    if not SHAPE.fullmatch(masked):
+        why.append("lệch khuôn")
+    return masked, why
+
+if __name__ == "__main__":
+    for text in ["Giao lần 2, gọi 0912 345 678, đơn DH-001234",
+                 "Giao lần 2, gọi 0912/345/678, đơn DH-001234",
+                 "Giao lần 2, gọi 0912 345 678, đơn DH-001234, gặp Hạnh"]:
+        print(mask_all(text)[1] or "gửi")
+```
+
+```text
+gửi
+['số dài hoặc @', 'lệch khuôn']
+['lệch khuôn']
+```
+
+Các bước sau import `mask_all` từ tệp này. Viết lại `cau.txt` thành 60 dòng đúng kiểu trường của bạn, có vài dòng chèn tên.
+
+<ExpectedOutput>
+
+Dòng đúng khuôn được gửi, dòng lạ bị giữ.
+
+</ExpectedOutput>

@@ -1,0 +1,20 @@
+## Làm cho lỗi khó xảy ra, thay vì nhắc nhau nhớ
+
+Chọn mức cao nhất mà nhóm làm nổi:
+
+1. **Loại bỏ:** dùng chứng chỉ do hạ tầng tự gia hạn, không còn thao tác tay.
+2. **Tự chặn:** CI từ chối cấu hình gateway trỏ tới chứng chỉ còn dưới 14 ngày.
+3. **Giảm hậu quả:** API hỏng thì trang đặt lịch nhận số điện thoại để gọi lại.
+4. **Nhắc nhở:** lịch, danh sách kiểm, buổi đào tạo. Yếu nhất, vì phụ thuộc vào việc có người nhớ.
+
+Tự gia hạn cũng có thể hỏng âm thầm, nên cần thêm phép kiểm hạn độc lập. Ví dụ: chứng chỉ 90 ngày, tự gia hạn khi còn 30 ngày, báo động khi còn 14 ngày.
+
+Liệt kê mọi chứng chỉ, khóa và tên miền khác đang gia hạn tay, giao một người giữ danh sách.
+
+Kiểm chứng bằng cách ép gia hạn ở môi trường thử.
+
+<ExpectedOutput>
+
+Hành động ở mức loại bỏ hoặc tự chặn, cách kiểm chứng, danh sách nơi khác có cùng điều kiện.
+
+</ExpectedOutput>

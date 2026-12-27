@@ -1,12 +1,12 @@
 {
   "id": "build-in-public-video",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Sản xuất video Build in Public",
   "summary": "Chuyển một cột mốc dự án thành video ngắn có câu chuyện, hình ảnh minh họa an toàn và phụ đề dễ đọc.",
   "domain": "content-creation",
-  "estimatedMinutes": 60,
+  "estimatedMinutes": 100,
   "aliases": [
     "build in public",
     "video nhật ký dự án",

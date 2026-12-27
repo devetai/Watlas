@@ -1,0 +1,41 @@
+## Tìm đoạn gốc, đọc cả đoạn liền kề
+
+Bắt đầu từ khẳng định nặng nhất. Tìm nguồn có thẩm quyền: tiêu chuẩn, tài liệu chính thức của nhà cung cấp, số liệu gốc. Bài blog nhắc lại không thay được nguồn. Tự tìm từ trang chủ hoặc bộ tìm kiếm, đừng mặc định liên kết AI đưa là đúng.
+
+Với tài liệu dài, tải bản văn bản rồi tìm theo từ khóa:
+
+```bash
+curl -s https://www.rfc-editor.org/rfc/rfc9110.txt -o rfc9110.txt
+grep -n -i 'retry-after' rfc9110.txt
+grep -n -A28 '^10.2.3. ' rfc9110.txt
+grep -n -A32 '^9.2.2. ' rfc9110.txt
+```
+
+Lệnh thứ hai cho thấy header được nhắc ở nhiều mục, nên đọc mỗi đoạn 503 là chưa đủ. Kết quả đối chiếu:
+
+```text
+K1 SAI   Mục 10.2.4 là header Server; Retry-After ở mục 10.2.3
+K2 SAI   10.2.3 nêu cả 503 lẫn phản hồi 3xx; mục 15.5.14 (mã 413) cũng dùng;
+         RFC 6585 cho phép gửi kèm 429
+K3 ĐÚNG  10.2.3 ghi HTTP-date hoặc số giây, ví dụ 120 là 2 phút
+K4 SAI   9.2.2: không nên tự động gửi lại phương thức không
+         idempotent, trừ khi biết chắc request đó an toàn để lặp
+         hoặc biết request đầu chưa được áp dụng
+K5 KHÔNG CÓ NGUỒN  Không tên khảo sát, không đơn vị thực hiện
+```
+
+Idempotent nghĩa là gửi nhiều lần vẫn cho cùng tác động như gửi một lần; POST không mặc định có tính chất này.
+
+K6 và K7 ít hậu quả hơn: kiểm nhanh vài phút, không ra thì bỏ hoặc ghi rõ chưa chắc. Nguồn cần trả phí hay cần quyền mà bạn không mở được thì ghi “chưa kiểm được”, không ghi “đúng”.
+
+<ExpectedOutput>
+
+Mỗi khẳng định nặng có trạng thái đúng, sai hoặc không có nguồn, kèm số mục hay vị trí để người khác mở lại trong một phút.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9110, mục 10.2.3 Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
+- [RFC 9110, mục 9.2.2 Idempotent Methods](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+- [RFC 6585, mục 4: mã 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585.html#section-4)

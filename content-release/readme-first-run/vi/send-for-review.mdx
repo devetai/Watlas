@@ -1,0 +1,23 @@
+## Cho người review thấy bằng chứng
+
+Người review khó biết một README có đúng không nếu chỉ đọc diff. Đưa nhật ký vào mô tả PR:
+
+```text
+Viết lại phần đầu README để chạy được từ clone sạch
+
+Đã thử: Linux, Node.js 24.24.0, npm ci
+Kết quả: ghi 2 dòng vào out/khach-sach.csv
+Trước đây kẹt: thiếu config.json; Node.js 22 lỗi RegExp.escape
+Chưa thử: Windows, macOS
+Thêm mới: docs/cau-hinh.md, giải thích từng khóa trong config.json
+```
+
+Dòng "Chưa thử" quan trọng: `cp` chẳng hạn không có trong Command Prompt của Windows. Nếu nhóm có người dùng Windows, nhờ đúng người đó chạy trước khi merge.
+
+Quy ước ai đổi bước cài đặt thì sửa README trong cùng PR.
+
+<ExpectedOutput>
+
+PR chứa README mới, nhật ký chạy, phiên bản môi trường và danh sách hệ điều hành chưa thử.
+
+</ExpectedOutput>

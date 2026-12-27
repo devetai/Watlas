@@ -1,0 +1,28 @@
+## Đi từ bản cuối ngược về nguồn
+
+Bước trước đi từ khẳng định tới câu văn. Giờ làm chiều ngược lại, vì khi viết lại bạn có thể vừa thêm một chi tiết chưa hề kiểm.
+
+Lưu bản cuối thành `tra-loi.txt`, liệt kê mọi con số, mã tiêu chuẩn và liên kết:
+
+```bash
+grep -oE 'https?://[^ )]+|RFC [0-9]+|[0-9]+(\.[0-9]+)*(xx|%)?' \
+  tra-loi.txt | sort -u
+```
+
+Với bản gửi đối tác, lệnh cho ra 10 mục: `10.2.3`, `120`, `2`, `3xx`, `429`, `503`, `9.2.2`, `RFC 6585`, `RFC 9110` và một URL. Không có dòng lệnh thì tô màu bằng tay cũng được. Lệnh không bắt được tên riêng, câu trích nguyên văn và lời khuyên không có số: tự dò thêm, nhất là các câu có “nên”, “chỉ”, “phải”.
+
+Mở nguồn cho từng mục và chấm:
+
+- **Đạt:** đoạn gốc nói đúng điều câu văn nói, cùng phạm vi, cùng điều kiện.
+- **Không đạt:** nguồn chỉ nhắc chủ đề; nguồn viết “có thể” mà bạn viết “luôn”; hoặc liên kết mở ra trang khác.
+- **Câu gắn nhãn chưa chắc:** đạt khi nhãn nằm ngay trong câu và nói cách kiểm tiếp, như dòng về thư viện trong bản sổ tay. Con số, trích dẫn và liên kết không được để chưa chắc: khớp nguồn hoặc bỏ.
+
+Thử luôn một câu ngược: nếu đối tác chỉ đọc bản này, họ có gửi lặp POST không?
+
+Còn một mục không đạt là chưa gửi. Sửa câu hoặc xóa nó, rồi chạy lại danh sách. Nếu nội dung thuộc chuyên môn bạn không đủ sức đánh giá, chuyển bảng cho người có chuyên môn thay vì tự kết luận.
+
+<ExpectedOutput>
+
+Danh sách mục kiểm của bản cuối, mục nào cũng đạt và có vị trí nguồn. Với ví dụ là 10 trên 10.
+
+</ExpectedOutput>

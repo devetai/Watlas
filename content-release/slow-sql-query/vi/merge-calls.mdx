@@ -1,0 +1,29 @@
+## Biến 21 lần gọi thành 2
+
+Trang danh sách lấy 20 đơn rồi mỗi đơn lại hỏi một lần để lấy sản phẩm. Từng câu nhanh, nhưng ứng dụng phải chờ 20 lượt đi về. Nếu mạng mất 2 ms mỗi lượt thì riêng việc chờ đã là 40 ms.
+
+Trước khi sửa, lưu JSON của trang vào `page-before.json`, chọn trang có ít nhất một đơn không có sản phẩm. Rồi đếm số lần gọi bằng log của ORM hoặc `pg_stat_statements` nếu đã bật:
+
+```sql
+SELECT calls, round(mean_exec_time::numeric, 3) AS mean_ms, query
+FROM pg_stat_statements ORDER BY calls DESC LIMIT 10;
+```
+
+Gộp thành một câu nhận cả danh sách mã:
+
+```sql
+SELECT order_id, sku, quantity
+FROM order_items
+WHERE order_id = ANY ($1::bigint[])
+ORDER BY order_id, sku;
+```
+
+Đo thử với hai sản phẩm mỗi đơn và chỉ mục trên `order_items(order_id)`: 20 lần gọi giảm còn 1, trả đúng 40 dòng như cũ. Thời gian chạy trong cơ sở dữ liệu gần như không đổi (0,33 và 0,29 ms); phần lợi nằm ở số lượt đi về.
+
+Ở ứng dụng, gom các dòng theo `order_id` rồi gắn vào đơn. Đơn không có sản phẩm sẽ vắng mặt trong kết quả, nên gán danh sách rỗng cho nó. ORM thường có sẵn cách nạp trước quan hệ; bật log để chắc nó chỉ tạo một câu. Danh sách mã phải có giới hạn, chẳng hạn bằng kích thước trang.
+
+<ExpectedOutput>
+
+Số lần gọi trước/sau cho một lượt tải trang và mã ghép dữ liệu xử lý được đơn rỗng.
+
+</ExpectedOutput>

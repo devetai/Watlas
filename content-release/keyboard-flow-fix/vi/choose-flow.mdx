@@ -1,0 +1,27 @@
+## Viết trước phím nào phải làm gì
+
+Chọn một luồng mà nếu hỏng thì người dùng không làm được việc: đăng nhập, thanh toán, xóa dữ liệu.
+
+Ví dụ dùng đến hết là luồng xóa một dự án thử: từ đầu trang, tới nút “Xóa dự án”, mở hộp xác nhận, hủy bằng Esc rồi bằng nút “Hủy”, mở lại và xóa thật. Viết kỳ vọng trước khi mở trình duyệt:
+
+```text
+Phím          Kỳ vọng
+Tab           Tới phần tử tương tác kế tiếp, theo thứ tự đọc
+Shift+Tab     Lùi lại đúng đường vừa đi
+Enter         Mở liên kết, bấm nút
+Space         Bấm nút, chọn ô kiểm
+Esc           Đóng hộp thoại, không xóa gì
+Mũi tên       Di chuyển trong menu, nhóm radio, tab
+```
+
+Riêng luồng này cần thêm hai câu: bấm Hủy hoặc Esc thì focus về nút “Xóa dự án”; xóa xong nút đó biến mất, focus phải đến một nơi có nghĩa, ở đây là tiêu đề trang.
+
+Dùng dự án giả. Bạn sẽ bấm nút xóa thật nhiều lần.
+
+Trên macOS, nếu Tab bỏ qua nút hoặc liên kết, kiểm tra cài đặt điều hướng bàn phím của hệ điều hành và của Safari trước khi kết luận trang có lỗi.
+
+<ExpectedOutput>
+
+Một luồng có điểm đầu, điểm cuối và kỳ vọng cho từng phím, gồm cả nơi focus phải đến sau khi đóng hộp thoại.
+
+</ExpectedOutput>

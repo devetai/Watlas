@@ -1,0 +1,36 @@
+## Mỗi mục một phiếu, ghép bằng phiếu chứ không bằng trí nhớ
+
+Chạy cùng một prompt cho từng mục, mỗi mục một lượt mới để nội dung mục trước không lẫn vào:
+
+<PromptBlock title="Phiếu cho một mục">
+
+```text
+Đây là mục <mã> của một hồ sơ mời thầu. Người đọc cần quyết
+có dự thầu hay không. Chỉ dùng nội dung bên dưới. Trả về:
+1. Ý chính: tối đa 3 dòng.
+2. Con số và thời hạn: chép nguyên văn kèm đơn vị.
+3. Ngoại lệ, điều kiện: chép nguyên câu có "trừ", "nếu", "phải".
+4. Có thể làm hồ sơ bị loại: có/không, câu làm căn cứ.
+Phần nào không có thì ghi "không có".
+
+[dán một mục]
+```
+
+</PromptBlock>
+
+Phiếu của phụ lục C (ví dụ) chỉ có một câu đáng giá: "Loại hồ sơ không có bảo lãnh dự thầu 9 triệu đồng." Nó đứng riêng nên không bị 12 trang yêu cầu kỹ thuật lấn át.
+
+Mục quá dài như mục 3 thì chia theo tiểu mục 3.1, 3.2, không cắt theo số trang, kẻo câu điều kiện bị tách khỏi câu chính.
+
+Khi gộp, làm theo thứ tự:
+
+1. Xếp mọi phiếu trả lời "có" ở dòng 4 lên đầu.
+2. Mỗi ý còn lại một dòng, giữ `[mục <mã>]`. Phiếu không dùng thì đưa xuống phần "## Đã bỏ".
+3. Hai mục nói khác nhau về cùng một việc thì ghi cả hai, đừng chọn hộ. Đó là câu hỏi cho bên mời thầu.
+4. Mở `goc.md`, chép lại từng con số từ đó thay vì từ phiếu.
+
+<ExpectedOutput>
+
+Tám phiếu mục và một `tom.md` đã gộp, điều kiện loại ở phụ lục C nằm dòng đầu.
+
+</ExpectedOutput>

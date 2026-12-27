@@ -2,6 +2,17 @@
 
 Chạy test mục tiêu và nhóm liên quan từ môi trường đã ghi phiên bản. Ghi từng ca pass, fail, blocked hoặc not run; với fail, lưu thông báo tối thiểu và điều kiện tái hiện. Không thay expected chỉ để phù hợp kết quả hiện tại.
 
+Bản ghi mẫu cho ví dụ mã giảm giá (kết quả minh họa):
+
+```text
+Tiêu chí              Ca                   Kết quả
+làm tròn nửa lên      tổng 95, mức 10%     fail: nhận 86, mong đợi 85
+tổng không âm         tổng 100, mức 150%   pass
+một mã dùng một lần   gửi lại request      not run: chưa có kho thử
+```
+
+Dòng đầu là lỗi chặn; dòng cuối là khoảng trống phải có người xử lý, nên verdict lúc này là chưa sẵn sàng. Dùng `blocked` khi ca đã bắt đầu nhưng môi trường không cho chạy tiếp, `not run` khi chưa bắt đầu.
+
 <PromptBlock title="Kiểm tra khoảng trống hồi quy">
 
 ```text
@@ -15,3 +26,10 @@ Không ghi pass cho test chưa chạy, không đề nghị làm yếu assertion.
 <ExpectedOutput>
 Ma trận yêu cầu tới ca test kèm bằng chứng thực tế; các khoảng trống quan trọng có người xử lý.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chép kết quả hiện tại làm giá trị mong đợi:** test xanh ngay lần đầu, kể cả khi hàm tính sai. Tính giá trị mong đợi từ quy tắc nghiệp vụ trước khi chạy hàm.
+- **Test không thể đỏ:** thiếu `await` hoặc assertion nằm trong nhánh không chạy tới. Tạm làm sai một chỗ trong mã, ví dụ bỏ bước làm tròn, và xem đúng ca tương ứng có hỏng không.
+- **Lấy phần trăm độ bao phủ làm đích:** dòng mã được chạy qua nhưng kết quả không được kiểm tra. Nối từng tiêu chí nghiệm thu với một assertion cụ thể.
+- **Các ca dùng chung dữ liệu:** chạy riêng thì đạt, chạy cả bộ thì hỏng. Mỗi ca tự tạo dữ liệu của mình; thử đổi thứ tự hoặc chạy một ca đơn lẻ.

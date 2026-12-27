@@ -1,0 +1,22 @@
+## Sửa đúng nơi sinh ra thẻ head
+
+Tìm nơi hệ thống tạo `head`: phần đầu của tệp Markdown, ô SEO trong CMS hoặc template. Sửa trực tiếp trong thư mục build sẽ mất ở lần build sau. Kết quả cần có trong trang:
+
+```html
+<title>Giảm kích thước image Docker bằng multi-stage build</title>
+<meta name="description" content="Tách bước build khỏi image chạy
+cho ứng dụng Node.js. Ví dụ trong bài giảm từ 1,1 GB còn 180 MB;
+có Dockerfile trước và sau, và trường hợp không nên dùng.">
+```
+
+Mẫu trên xuống dòng cho dễ đọc; trong trang thật, viết giá trị `content` trên một dòng. Nội dung có dấu ngoặc kép thì phải đổi thành `&quot;`, nếu không thuộc tính bị cắt giữa chừng.
+
+Xem luôn tiêu đề chính (`h1`) của trang. Nếu nó vẫn là “Mẹo Docker”, sửa cho cùng ý với title mới, vì công cụ tìm kiếm có thể lấy dòng này để hiển thị. Ghi cả giá trị cũ của nó vào bảng.
+
+Giữ nguyên URL. Đổi đường dẫn cùng lúc sẽ kéo theo việc chuyển hướng và làm khó đọc kết quả. Lưu các giá trị cũ vào bảng trước/sau, hoặc commit riêng thay đổi này, để hoàn lại chỉ bằng một thao tác.
+
+<ExpectedOutput>
+
+Trang đã đăng với title và mô tả mới, URL không đổi, giá trị cũ còn lưu.
+
+</ExpectedOutput>

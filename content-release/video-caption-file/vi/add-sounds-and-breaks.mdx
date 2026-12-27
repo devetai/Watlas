@@ -1,0 +1,69 @@
+## Làm cho phụ đề kịp đọc và không che hình
+
+Ghi âm thanh giúp hiểu nội dung, đặt trong ngoặc vuông: `[tiếng chuông báo lỗi]`. Bỏ qua nhạc nền và tiếng gõ phím. Có hai người nói thì nêu tên khi đổi người.
+
+Sau đó tìm cue bất thường bằng `kiem-vtt.mjs`. Ngưỡng 1 giây và 20 ký tự mỗi giây là mức khởi đầu của ví dụ:
+
+```js
+import { readFileSync } from "node:fs";
+const s = readFileSync(process.argv[2], "utf8").replace(/\r\n?/g, "\n");
+if (!/^\uFEFF?WEBVTT([ \t\n]|$)/.test(s)) console.log("LỖI: thiếu WEBVTT");
+if (/\d,\d{3} -->/.test(s)) console.log("LỖI: mốc giờ dùng dấu phẩy");
+const giay = (t) => t.split(":").reduce((a, x) => a * 60 + +x, 0);
+const mau = /^([\d:]+\.\d{3}) --> ([\d:]+\.\d{3})/;
+let truoc = 0, so = 0;
+for (const khoi of s.split(/\n{2,}/)) {
+  const dong = khoi.trim().split("\n");
+  const i = dong.findIndex((d) => mau.test(d));
+  if (i < 0) continue;
+  const [dau, cuoi] = dong[i].match(mau).slice(1).map(giay);
+  const dai = cuoi - dau, nhanh = dong.slice(i + 1).join(" ").length / dai;
+  if (dai < 1) console.log(dong[i], "| ngắn hơn 1 giây");
+  if (nhanh > 20) console.log(dong[i], `| ${Math.round(nhanh)} ký tự/giây`);
+  if (dau < truoc) console.log(dong[i], "| chồng cue trước");
+  truoc = cuoi; so++;
+}
+console.log(so, "cue");
+```
+
+Tệp mẫu sau khi thay thuật ngữ còn các chỗ sau:
+
+```text
+00:15.200 --> 00:15.700 | ngắn hơn 1 giây
+00:15.200 --> 00:15.700 | 30 ký tự/giây
+00:21.000 --> 00:23.000 | 35 ký tự/giây
+00:21.000 --> 00:23.000 | chồng cue trước
+4 cue
+```
+
+Kéo dài cue ngắn vào khoảng lặng kế tiếp, tách câu dài ở chỗ ngắt ý, cho cue trước kết thúc đúng lúc cue sau bắt đầu:
+
+```text
+00:15.200 --> 00:16.600
+nó báo xung đột
+
+00:16.600 --> 00:17.800
+[tiếng chuông báo lỗi]
+
+00:17.900 --> 00:21.000
+ở tệp config.json
+trên nhánh feature/login.
+
+00:21.000 --> 00:23.300 line:10%
+Mình mở tệp này ra và giữ lại
+
+00:23.300 --> 00:25.600 line:10%
+cả hai dòng: cổng và địa chỉ máy chủ nhé.
+```
+
+`line:10%` đưa chữ lên gần đỉnh khung hình, vì lúc này dòng lệnh nằm ở đáy. Không phải trình phát nào cũng tuân theo. Bộ sáu cue đã sửa chạy qua công cụ chỉ còn in `6 cue`.
+
+<ExpectedOutput>
+
+Công cụ không báo cue bất thường, hoặc mỗi cảnh báo còn lại có lý do; âm thanh có nghĩa đã được ghi.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WAI: phụ đề gồm lời nói và âm thanh cần để hiểu; hỗ trợ đặt vị trí chưa đồng đều](https://www.w3.org/WAI/media/av/captions/)

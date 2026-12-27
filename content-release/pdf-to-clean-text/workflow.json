@@ -1,0 +1,265 @@
+{
+  "id": "pdf-to-clean-text",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chuyển PDF thành văn bản sạch để AI đọc",
+  "summary": "Lấy văn bản từ PDF theo đúng loại trang, giữ số trang, sửa cột và bảng, rồi đối chiếu ba trang mẫu với bản gốc trước khi đưa cho AI hỏi đáp hoặc tóm tắt.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "PDF sang text",
+    "OCR tiếng Việt",
+    "trích văn bản PDF",
+    "PDF scan",
+    "pdf to markdown",
+    "đọc PDF bằng AI"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "choose-samples",
+      "type": "action",
+      "label": "Giữ bản gốc và chọn trang mẫu",
+      "contentFile": "choose-samples.mdx",
+      "checklist": [
+        {
+          "id": "copy",
+          "label": "Đã làm trên bản sao, bản gốc giữ nguyên",
+          "required": true
+        },
+        {
+          "id": "samples",
+          "label": "Đã chọn ba trang mẫu, có một trang chứa bảng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "count-text",
+      "type": "action",
+      "label": "Đếm chữ trích được trên từng trang",
+      "contentFile": "count-text.mdx",
+      "checklist": [
+        {
+          "id": "counts",
+          "label": "Đã có số ký tự của mọi trang, không chỉ trang đầu",
+          "required": true
+        },
+        {
+          "id": "quality",
+          "label": "Đã đọc thử vài dòng ở trang có nhiều chữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-method",
+      "type": "decision",
+      "label": "Các trang có lớp chữ dùng được không?",
+      "contentFile": "choose-method.mdx",
+      "options": [
+        {
+          "id": "text-layer",
+          "label": "Có: mọi trang trích được chữ tốt"
+        },
+        {
+          "id": "scan-only",
+          "label": "Không: mọi trang chỉ là ảnh"
+        },
+        {
+          "id": "mixed",
+          "label": "Lẫn cả hai loại trang"
+        }
+      ]
+    },
+    {
+      "id": "extract-direct",
+      "type": "action",
+      "label": "Trích trực tiếp từ lớp chữ",
+      "contentFile": "extract-direct.mdx",
+      "checklist": [
+        {
+          "id": "extracted",
+          "label": "Đã trích đủ trang và không chạy OCR",
+          "required": true
+        },
+        {
+          "id": "order",
+          "label": "Đã xem riêng trang chia cột",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ocr-all",
+      "type": "action",
+      "label": "OCR toàn bộ với gói tiếng Việt",
+      "contentFile": "ocr-all.mdx",
+      "checklist": [
+        {
+          "id": "language",
+          "label": "Đã chạy với gói tiếng Việt",
+          "required": true
+        },
+        {
+          "id": "resolution",
+          "label": "Đã kiểm độ phân giải ảnh quét",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ocr-missing",
+      "type": "action",
+      "label": "Chỉ OCR những trang thiếu chữ",
+      "contentFile": "ocr-missing.mdx",
+      "checklist": [
+        {
+          "id": "skip",
+          "label": "Đã giữ nguyên các trang có chữ sẵn",
+          "required": true
+        },
+        {
+          "id": "recount",
+          "label": "Đã đếm lại: trang cũ không mất ký tự",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rebuild-pages",
+      "type": "action",
+      "label": "Ghép trang, sửa cột và chữ nhầm",
+      "contentFile": "rebuild-pages.mdx",
+      "checklist": [
+        {
+          "id": "pages",
+          "label": "Mọi trang có nhãn số trang",
+          "required": true
+        },
+        {
+          "id": "fixes",
+          "label": "Đã xem từng dòng bị thay trước khi nhận bản sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-samples",
+      "type": "checkpoint",
+      "label": "Đối chiếu ba trang mẫu với bản gốc",
+      "contentFile": "compare-samples.mdx",
+      "checklist": [
+        {
+          "id": "numbers",
+          "label": "Mọi con số ở trang bảng khớp bản chép tay",
+          "required": true
+        },
+        {
+          "id": "reading",
+          "label": "Dấu và thứ tự đọc khớp ở cả ba trang",
+          "required": true
+        },
+        {
+          "id": "retry",
+          "label": "Trang trượt đã được sửa và so lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "package-text",
+      "type": "action",
+      "label": "Đóng gói để người khác dùng lại",
+      "contentFile": "package-text.mdx",
+      "checklist": [
+        {
+          "id": "metadata",
+          "label": "Đã ghi nguồn, cách xử lý và phần chưa chắc",
+          "required": true
+        },
+        {
+          "id": "ask-test",
+          "label": "Đã hỏi thử AI một câu và lần được về đúng trang",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "choose-samples"
+    },
+    {
+      "id": "edge-2",
+      "source": "choose-samples",
+      "target": "count-text"
+    },
+    {
+      "id": "edge-3",
+      "source": "count-text",
+      "target": "choose-method"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-method",
+      "target": "extract-direct",
+      "option": "text-layer"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-method",
+      "target": "ocr-all",
+      "option": "scan-only"
+    },
+    {
+      "id": "edge-6",
+      "source": "choose-method",
+      "target": "ocr-missing",
+      "option": "mixed"
+    },
+    {
+      "id": "edge-7",
+      "source": "extract-direct",
+      "target": "rebuild-pages"
+    },
+    {
+      "id": "edge-8",
+      "source": "ocr-all",
+      "target": "rebuild-pages"
+    },
+    {
+      "id": "edge-9",
+      "source": "ocr-missing",
+      "target": "rebuild-pages"
+    },
+    {
+      "id": "edge-10",
+      "source": "rebuild-pages",
+      "target": "compare-samples"
+    },
+    {
+      "id": "edge-11",
+      "source": "compare-samples",
+      "target": "package-text"
+    },
+    {
+      "id": "edge-12",
+      "source": "package-text",
+      "target": "end"
+    }
+  ]
+}

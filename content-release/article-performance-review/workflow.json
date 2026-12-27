@@ -1,0 +1,298 @@
+{
+  "id": "article-performance-review",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đọc số liệu một bài và chọn một việc cần sửa",
+  "summary": "Tìm điểm nghẽn của một bài đã đăng ít nhất bốn tuần: không ai thấy, thấy mà không mở, hay mở mà không dùng được. Kết thúc bằng đúng một thay đổi và ngày đo lại.",
+  "domain": "content-creation",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "đánh giá hiệu quả bài viết",
+    "Search Console",
+    "CTR thấp",
+    "bài viết ít lượt xem",
+    "content performance review",
+    "đọc số liệu blog"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "frame-question",
+      "type": "action",
+      "label": "Đặt câu hỏi và chốt khoảng thời gian",
+      "contentFile": "frame-question.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Đã ghi một câu hỏi và quyết định phụ thuộc vào câu trả lời",
+          "required": true
+        },
+        {
+          "id": "window",
+          "label": "Đã chốt hai kỳ cùng số ngày, bắt đầu cùng thứ trong tuần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "collect-numbers",
+      "type": "action",
+      "label": "Lấy số liệu kèm định nghĩa",
+      "contentFile": "collect-numbers.mdx",
+      "checklist": [
+        {
+          "id": "numbers",
+          "label": "Mỗi con số có nguồn, khoảng thời gian và định nghĩa",
+          "required": true
+        },
+        {
+          "id": "feedback",
+          "label": "Đã gom câu hỏi hoặc phản hồi của người đọc, bỏ thông tin cá nhân",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compute-signals",
+      "type": "action",
+      "label": "Tính tỷ lệ và mức dao động",
+      "contentFile": "compute-signals.mdx",
+      "checklist": [
+        {
+          "id": "rates",
+          "label": "Đã tính tỷ lệ nhấp và vùng dao động của số lượt nhấp",
+          "required": true
+        },
+        {
+          "id": "notknown",
+          "label": "Đã ghi ít nhất một điều số liệu không cho biết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "locate-bottleneck",
+      "type": "decision",
+      "label": "Điểm nghẽn đầu tiên nằm ở đâu?",
+      "contentFile": "locate-bottleneck.mdx",
+      "options": [
+        {
+          "id": "few-impressions",
+          "label": "Ít hiển thị hoặc vị trí thấp"
+        },
+        {
+          "id": "few-clicks",
+          "label": "Có hiển thị, ít lượt nhấp"
+        },
+        {
+          "id": "stuck-readers",
+          "label": "Có người đọc nhưng họ vướng"
+        },
+        {
+          "id": "no-signal",
+          "label": "Không thấy điểm nghẽn rõ"
+        }
+      ]
+    },
+    {
+      "id": "review-demand",
+      "type": "action",
+      "label": "Xem lại nhu cầu và phân phối",
+      "contentFile": "review-demand.mdx",
+      "checklist": [
+        {
+          "id": "cause",
+          "label": "Đã phân biệt lỗi chỉ mục, sai từ ngữ, nội dung thiếu và thiếu đường dẫn",
+          "required": true
+        },
+        {
+          "id": "distribution",
+          "label": "Đã chọn một thay đổi về nhu cầu hoặc phân phối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review-snippet",
+      "type": "action",
+      "label": "Xem lại tiêu đề và mô tả",
+      "contentFile": "review-snippet.mdx",
+      "checklist": [
+        {
+          "id": "mismatch",
+          "label": "Đã chỉ ra chỗ lệch giữa truy vấn, tiêu đề và nội dung",
+          "required": true
+        },
+        {
+          "id": "onechange",
+          "label": "Đã viết tiêu đề mới, giữ nguyên phần thân bài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-passage",
+      "type": "action",
+      "label": "Sửa đúng đoạn người đọc vướng",
+      "contentFile": "fix-passage.mdx",
+      "checklist": [
+        {
+          "id": "passage",
+          "label": "Đã tái hiện chỗ vướng theo đúng các bước trong bài",
+          "required": true
+        },
+        {
+          "id": "edited",
+          "label": "Đã sửa một đoạn và nhờ một người làm lại đoạn đó",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "leave-alone",
+      "type": "action",
+      "label": "Để yên và ghi điều kiện quay lại",
+      "contentFile": "leave-alone.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Đã ghi lý do để yên bằng số liệu",
+          "required": true
+        },
+        {
+          "id": "trigger",
+          "label": "Đã ghi điều kiện cụ thể sẽ mở lại bài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-review-sheet",
+      "type": "action",
+      "label": "Viết phiếu và hẹn ngày đo lại",
+      "contentFile": "write-review-sheet.mdx",
+      "checklist": [
+        {
+          "id": "sheet",
+          "label": "Phiếu gói trong một trang, có đúng một thay đổi hoặc quyết định để yên",
+          "required": true
+        },
+        {
+          "id": "recheck",
+          "label": "Đã ghi kỳ đo lại và mức sẽ coi là có thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-sheet",
+      "type": "checkpoint",
+      "label": "Kiểm từng kết luận trên phiếu",
+      "contentFile": "verify-sheet.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Mỗi kết luận dẫn được về một con số có kỳ đo hoặc phản hồi cụ thể",
+          "required": true
+        },
+        {
+          "id": "limits",
+          "label": "Phiếu ghi điều chưa biết và chỉ có một thay đổi",
+          "required": true
+        },
+        {
+          "id": "live",
+          "label": "Đã xác nhận trạng thái trang đang chạy khớp với phiếu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "frame-question"
+    },
+    {
+      "id": "edge-2",
+      "source": "frame-question",
+      "target": "collect-numbers"
+    },
+    {
+      "id": "edge-3",
+      "source": "collect-numbers",
+      "target": "compute-signals"
+    },
+    {
+      "id": "edge-4",
+      "source": "compute-signals",
+      "target": "locate-bottleneck"
+    },
+    {
+      "id": "edge-5",
+      "source": "locate-bottleneck",
+      "target": "review-demand",
+      "option": "few-impressions"
+    },
+    {
+      "id": "edge-6",
+      "source": "locate-bottleneck",
+      "target": "review-snippet",
+      "option": "few-clicks"
+    },
+    {
+      "id": "edge-7",
+      "source": "locate-bottleneck",
+      "target": "fix-passage",
+      "option": "stuck-readers"
+    },
+    {
+      "id": "edge-8",
+      "source": "locate-bottleneck",
+      "target": "leave-alone",
+      "option": "no-signal"
+    },
+    {
+      "id": "edge-9",
+      "source": "review-demand",
+      "target": "write-review-sheet"
+    },
+    {
+      "id": "edge-10",
+      "source": "review-snippet",
+      "target": "write-review-sheet"
+    },
+    {
+      "id": "edge-11",
+      "source": "fix-passage",
+      "target": "write-review-sheet"
+    },
+    {
+      "id": "edge-12",
+      "source": "leave-alone",
+      "target": "write-review-sheet"
+    },
+    {
+      "id": "edge-13",
+      "source": "write-review-sheet",
+      "target": "verify-sheet"
+    },
+    {
+      "id": "edge-14",
+      "source": "verify-sheet",
+      "target": "end"
+    }
+  ]
+}

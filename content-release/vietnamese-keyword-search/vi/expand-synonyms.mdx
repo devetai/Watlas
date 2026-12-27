@@ -1,0 +1,23 @@
+## Nối từ người dùng gõ với từ tài liệu viết
+
+`DONG_NGHIA` trong `tim.py` điền sẵn ba cặp cho bộ mẫu: laptop – máy tính xách tay, hư – hỏng, bệnh – ốm. Với dữ liệu của bạn, xóa ba cặp này và chỉ thêm cặp lấy từ các câu trượt trong `ket-qua-1.txt`. Từ đồng nghĩa được thêm vào truy vấn, không thay từ gốc. Khóa cũng đi qua `chuan`, nên gõ “benh” vẫn ra “ốm”.
+
+```bash
+python3 tim.py --bo-dau --dn | tee ket-qua-3.txt
+```
+
+Nhóm `do` đạt 11/11. Khi chưa bật `--bo-dau`, riêng đồng nghĩa đưa mốc từ 6/11 lên 8/11, vì ba câu lệch cách gõ vẫn trượt.
+
+Đừng vui quá: ba cặp từ được chọn sau khi nhìn thấy câu trượt. Nhóm `giu` vẫn 2/3, “notebook không lên nguồn” chưa tìm được. Người dùng luôn nghĩ ra cách nói mới, và đó mới là lúc nên thử vector:
+
+- giữ nguyên `doan.csv`, `truy-van.csv` và cách chấm top 3;
+- chạy vector riêng, rồi chạy gộp với từ khóa;
+- viết thêm 10 câu diễn đạt khác từ, vì ba câu không đủ để so hai cách.
+
+Mỗi cặp đồng nghĩa phải đúng hai chiều trong ngữ cảnh của bạn. Thử thêm phép – nghỉ, câu “ngày phép” kéo cả đoạn nghỉ không lương vào top 3.
+
+<ExpectedOutput>
+
+`ket-qua-3.txt`, danh sách đồng nghĩa có ghi câu trượt làm lý do, và số liệu nhóm `giu` không bị chỉnh theo.
+
+</ExpectedOutput>

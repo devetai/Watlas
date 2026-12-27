@@ -1,0 +1,33 @@
+## Trọng số chỉ là khoản lớn nhất
+
+Tính nhẩm cho mô hình 7 tỷ tham số ở 4 bit: 7 tỷ × 4 ÷ 8 = 3,5 GB. Tệp `Q4_K_M` thật của Qwen2.5-7B nặng 4,68 GB, vì mô hình có hơn 7 tỷ tham số và nhiều lớp được giữ trên 4 bit. Khi đã biết cỡ tệp, dùng cỡ tệp.
+
+Cộng thêm bộ nhớ ngữ cảnh (KV cache), lớn dần theo số token. Ba số cần thiết nằm trong `config.json`: `num_hidden_layers`, `num_key_value_heads`, và `hidden_size` chia `num_attention_heads`. Lưu thành `uoc.py`, thay số của mô hình bạn chọn:
+
+```python
+def estimate(file_bytes, layers, kv_heads, head_dim, ctx, spare=1.0):
+    kv = 2 * layers * kv_heads * head_dim * ctx * 2   # 2 byte mỗi số
+    return round((file_bytes + kv) / 1024**3 + spare, 2)
+
+print("7B   Q4", estimate(4_683_073_632, 28, 4, 128, 2048))
+print("7B   Q4, 32K", estimate(4_683_073_632, 28, 4, 128, 32768))
+print("7B   Q2", estimate(3_015_940_000, 28, 4, 128, 2048))
+print("1.5B Q4", estimate(1_117_320_736, 28, 2, 128, 2048))
+```
+
+```text
+7B   Q4 5.47
+7B   Q4, 32K 7.11
+7B   Q2 3.92
+1.5B Q4 2.1
+```
+
+Đơn vị là GiB, đã gồm 1 GiB dự phòng cho vùng đệm và chương trình. Tăng ngữ cảnh từ 2.048 lên 32.768 token thêm hơn 1,6 GiB; đừng đặt lớn hơn tác vụ cần.
+
+Mở trình duyệt, trình soạn mã và ứng dụng hay dùng rồi xem cột `available` của `free -h` trên Linux, hoặc Activity Monitor, Task Manager. Nếu chạy bằng card đồ họa, so với bộ nhớ trống của card.
+
+<ExpectedOutput>
+
+Phiếu có ước tính cho ít nhất hai tệp ứng viên và số GiB trống đo được.
+
+</ExpectedOutput>

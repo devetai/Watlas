@@ -1,0 +1,49 @@
+## Đóng vai người chưa từng thấy dự án
+
+Tạo bản clone ở ngoài thư mục đang phát triển. Bản clone chỉ có những gì đã commit, nên tệp cấu hình riêng và thư viện đã cài trên máy bạn không đi theo.
+
+```bash
+mkdir -p ~/thu-readme && cd ~/thu-readme
+git clone <địa-chỉ-repository> lan-1
+cd lan-1
+node -v
+npm install
+npm start
+```
+
+Gõ đúng những gì README viết. Mỗi lần phải tự đoán, ghi lại rồi mới đoán. Nhật ký của `csv-clean`:
+
+```text
+1. node -v       v24.24.0   README không nói cần phiên bản nào
+2. npm install   added 1 package
+3. npm start     LỖI  ENOENT: no such file or directory, open 'config.json'
+   đoán: chép config.example.json thành config.json
+4. npm start     Đọc 3 dòng, bỏ 1 dòng trùng, ghi 2 dòng vào ...
+5. đổi sang Node.js 22, npm start
+                 LỖI  TypeError: RegExp.escape is not a function
+```
+
+Dòng 5 đáng công thử: máy bạn có thể mới hơn máy người đọc. Nếu dùng trình quản lý phiên bản, chạy thêm một phiên bản cũ còn phổ biến trong nhóm.
+
+<Warning>
+
+Bản clone không cách ly biến môi trường, công cụ cài toàn cục hay thông tin đăng nhập trên máy. Khi README cũ có lệnh ghi vào cơ sở dữ liệu, triển khai hoặc xóa dữ liệu, đọc mã của lệnh đó và trỏ sang môi trường thử trước khi chạy.
+
+</Warning>
+
+<ExpectedOutput>
+
+Nhật ký có số thứ tự: lệnh, kết quả, lỗi nguyên văn và mọi chỗ bạn phải đoán.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Thử ngay trong thư mục đang phát triển.** `config.json` và `node_modules` đã có sẵn nên mọi thứ chạy trơn tru, còn người mới gặp ENOENT ở lệnh thứ hai. Luôn thử trong bản clone mới.
+- **Mở đầu bằng danh sách công nghệ.** Người đọc biết dự án dùng PapaParse mà vẫn hỏi "cái này để làm gì". Câu đầu tiên phải nêu đầu vào và đầu ra.
+- **Dán khóa truy cập thật vào ví dụ cấu hình.** Khóa nằm lại trong lịch sử Git dù bạn xóa ở commit sau. Dùng giá trị như `THAY_BANG_KHOA_CUA_BAN`; nếu đã lỡ đẩy lên, thu hồi khóa đó ngay.
+
+## Tham khảo
+
+- [git clone: tạo bản sao repository trong thư mục mới](https://git-scm.com/docs/git-clone)
+- [MDN: RegExp.escape và các môi trường hỗ trợ](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape)

@@ -6,6 +6,17 @@
 - Làm rõ rubric bằng bộ hiệu chỉnh, không đổi ngưỡng chỉ vì kết quả giữ lại thấp.
 - Chấm độc lập các lỗi chặn bằng bằng chứng cụ thể. Lưu mức bất đồng và những ca cần người có chuyên môn xem lại.
 
+Ví dụ, hai người chấm độc lập 6 ca tinh chỉnh; ba dòng đáng xem:
+
+```csv
+ca,tiêu_chí,người_1,người_2,cách_xử_lý
+d02,bám sát,2,2,khớp
+d04,bám sát,1,0,"thêm nguyên nhân 'thiếu bộ nhớ': thống nhất 0"
+d05,đầy đủ,1,2,"bỏ phiên bản: thống nhất 1"
+```
+
+Ghi lý do vào rubric rồi chấm 6 ca khác. Chỉ chấm tập giữ lại khi hai người khớp về đạt hay không đạt ở ít nhất 5/6 ca (ngưỡng minh họa) và khớp ở mọi lỗi chặn.
+
 <ExpectedOutput>
 
 Rubric hiệu chỉnh, kết quả chấm theo ID và bằng chứng cho từng lỗi nghiêm trọng.

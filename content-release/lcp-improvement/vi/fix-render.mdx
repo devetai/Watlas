@@ -1,0 +1,28 @@
+## Tìm thứ khiến ảnh đã về mà chưa được vẽ
+
+Ghi một lượt tải trong tab Performance rồi nhìn khoảng giữa lúc ảnh tải xong và mốc LCP. Ở đó thường có một trong ba thứ:
+
+- **Script đồng bộ trong `head`:** chặn dựng trang cho đến khi tải và chạy xong. Thêm `defer`, hoặc `async` nếu script không phụ thuộc thứ tự.
+- **CSS lớn:** bỏ phần không dùng, tách CSS của trang khác. Đừng nạp CSS chính bất đồng bộ nếu chưa xử lý phần đầu trang, vì trang sẽ nháy chưa có kiểu.
+- **Chữ LCP chờ font:** khai báo `font-display: swap` để hiện font dự phòng trước. Nội dung chỉ xuất hiện sau khi JavaScript chạy thì cần có sẵn trong HTML.
+
+Trang `/san-pham` nạp `w.js` (300 KB) ngay trong `head`. Đổi một từ:
+
+```html
+<!-- Trước --> <script src="/w.js"></script>
+<!-- Sau -->   <script src="/w.js" defer></script>
+```
+
+Trễ hiển thị giảm từ 494 xuống 14 ms, tổng từ 944 xuống 464 ms.
+
+<Warning>
+
+`defer` đổi thời điểm chạy. Script khác gọi hàm của `w.js` ngay trong HTML sẽ báo lỗi chưa định nghĩa. Bấm thử các chức năng dùng script đó; nếu hỏng, bỏ `defer` và tách phần cần chạy sớm ra tệp nhỏ.
+
+</Warning>
+
+<ExpectedOutput>
+
+Tên tài nguyên chặn hiển thị, thay đổi đã áp dụng và xác nhận chức năng dùng tài nguyên đó vẫn chạy.
+
+</ExpectedOutput>

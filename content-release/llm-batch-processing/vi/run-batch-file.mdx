@@ -1,0 +1,72 @@
+## Kết quả về lộn xộn và có thể thiếu
+
+`v2` là phiên bản mới nên thử trước: `python3 chay.py v2 50 9000`, rồi chấm tay. Còn 1.949 dòng, 3.898 đơn vị; cộng 4.242 của `v1` và 100 của lần thử là 8.240, vượt trần 5.000. Xin duyệt trần 9.000 trước khi xuất.
+
+Kết quả không theo thứ tự gửi, phải ghép bằng `custom_id`. Lưu thành `lo_file.py`:
+
+```python
+import json, sys
+from bang import load, open_db, report, save
+from chay import COST
+from goi import LABELS
+
+def export(db, version, budget):
+    where = " WHERE prompt_version=? AND status='pending'"
+    rows = db.execute("SELECT record_id, input FROM job" + where,
+                      (version,)).fetchall()
+    spent = COST * db.execute("SELECT sum(tries) FROM job").fetchone()[0]
+    if spent + COST * len(rows) > budget:
+        sys.exit(f"cần {COST * len(rows)}, chỉ còn {budget - spent}")
+    # "x": xuất lần hai báo lỗi, không ghi đè
+    with open(f"yeu_cau-{version}.jsonl", "x", encoding="utf-8") as f:
+        for rid, text in rows:
+            f.write(json.dumps({"custom_id": f"{rid}__{version}",
+                                "input": text}) + "\n")
+    db.execute("UPDATE job SET status='running', tries=tries+1" + where,
+               (version,))
+
+def collect(db):
+    ignored = 0
+    for line in open("ket_qua.jsonl", encoding="utf-8"):
+        r = json.loads(line)
+        rid, version = r["custom_id"].rsplit("__", 1)
+        out = r.get("output")
+        result = (("done", out, None) if out in LABELS else
+                  ("failed", None, r.get("error", f"nhãn lạ: {out}")))
+        ignored += not save(db, rid, version, *result)
+    print("dòng lạ hoặc đã nhận:", ignored)
+
+db = open_db()
+if sys.argv[1] == "xuat":            # lo_file.py xuat v2 9000
+    load(db, sys.argv[2])
+    export(db, sys.argv[2], int(sys.argv[3]))
+else:                                # lo_file.py nhap
+    collect(db)
+report(db)
+```
+
+Trần được kiểm lúc xuất vì lô đã gửi thì khó dừng. Đổi `input` theo dịch vụ và kiểm luật `custom_id`: Claude chỉ nhận chữ, số, `-`, `_`, tối đa 64 ký tự.
+
+Gửi xong, lưu ngay mã lô. Trong lúc chờ, **không** chạy `chay.py v2`, vì nó gọi lại mọi dòng `running`. Mất tệp khi chưa gửi thì đặt các dòng `running` của `v2` về `pending` rồi xuất lại.
+
+`python3 lo_file.py nhap` với tệp giả lập đã xáo trộn, 6 dòng hết hạn và thiếu 4 dòng, in phần `v2`:
+
+```text
+dòng lạ hoặc đã nhận: 0
+v2 done 1985 1989
+v2 failed 6 6
+v2 running 4 4
+v2 skipped 5 0
+```
+
+Nhập lại thì cả 1.945 dòng bị bỏ qua. Khi lô đã đóng, gọi nốt bốn dòng `running` bằng `python3 chay.py v2 99999 9000`.
+
+<ExpectedOutput>
+
+Kết quả ghép theo ID; dòng thiếu còn ở `running`.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Claude Message Batches: thứ tự kết quả, custom_id và hạn 24 giờ](https://platform.claude.com/docs/en/build-with-claude/batch-processing)

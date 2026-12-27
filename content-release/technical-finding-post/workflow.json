@@ -1,0 +1,232 @@
+{
+  "id": "technical-finding-post",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết bài đăng ngắn từ một phát hiện kỹ thuật",
+  "summary": "Viết một bài đăng ngắn tự đứng được từ điều vừa phát hiện khi làm việc, có ví dụ chạy lại được, giới hạn rõ và sẵn cách trả lời khi có người chỉ ra chỗ sai.",
+  "domain": "content-creation",
+  "estimatedMinutes": 25,
+  "aliases": [
+    "bài đăng kỹ thuật ngắn",
+    "TIL",
+    "today I learned",
+    "chia sẻ phát hiện lập trình",
+    "viết post LinkedIn kỹ thuật",
+    "short technical post"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capture-finding",
+      "type": "action",
+      "label": "Ghi lại điều vừa quan sát",
+      "contentFile": "capture-finding.mdx",
+      "checklist": [
+        {
+          "id": "observed",
+          "label": "Đã ghi mong đợi, thực tế và môi trường",
+          "required": true
+        },
+        {
+          "id": "safe",
+          "label": "Đã xác định phần không được đưa ra ngoài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "shrink-example",
+      "type": "action",
+      "label": "Rút thành ví dụ nhỏ nhất",
+      "contentFile": "shrink-example.mdx",
+      "checklist": [
+        {
+          "id": "minimal",
+          "label": "Ví dụ chạy được một mình, chỉ dùng dữ liệu bịa",
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": "Đã đối chiếu lời giải thích với tài liệu chính thức",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-limits",
+      "type": "action",
+      "label": "Tự tìm chỗ phát biểu sai",
+      "contentFile": "set-limits.mdx",
+      "checklist": [
+        {
+          "id": "counter",
+          "label": "Đã thử ít nhất hai trường hợp có thể làm câu kết luận sai",
+          "required": true
+        },
+        {
+          "id": "claim",
+          "label": "Câu kết luận có điều kiện đi kèm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "enough-evidence",
+      "type": "decision",
+      "label": "Một ví dụ ngắn có đủ chứng minh không?",
+      "contentFile": "enough-evidence.mdx",
+      "options": [
+        {
+          "id": "enough",
+          "label": "Đủ trong một màn hình"
+        },
+        {
+          "id": "not-enough",
+          "label": "Chưa đủ"
+        }
+      ]
+    },
+    {
+      "id": "write-finding",
+      "type": "action",
+      "label": "Viết bài đăng độc lập",
+      "contentFile": "write-finding.mdx",
+      "checklist": [
+        {
+          "id": "standalone",
+          "label": "Hai dòng đầu nêu hành vi và điều kiện, không cần bối cảnh",
+          "required": true
+        },
+        {
+          "id": "copyable",
+          "label": "Mã là chữ sao chép được, có kết quả đi kèm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-question",
+      "type": "action",
+      "label": "Đăng quan sát hoặc câu hỏi",
+      "contentFile": "write-question.mdx",
+      "checklist": [
+        {
+          "id": "labelled",
+          "label": "Bài ghi rõ chưa kết luận",
+          "required": true
+        },
+        {
+          "id": "ask",
+          "label": "Có một câu hỏi cụ thể mà người khác chạy thử được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-post",
+      "type": "checkpoint",
+      "label": "Nhờ người ngoài cuộc chạy lại",
+      "contentFile": "verify-post.mdx",
+      "checklist": [
+        {
+          "id": "reproduced",
+          "label": "Mã sao chép từ bài chạy được; bài phát hiện cho cùng kết quả",
+          "required": true
+        },
+        {
+          "id": "conditions",
+          "label": "Mọi câu khái quát đều có điều kiện hoặc nhãn chưa kết luận",
+          "required": true
+        },
+        {
+          "id": "private",
+          "label": "Không còn mã, tên hay dữ liệu nội bộ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-and-respond",
+      "type": "action",
+      "label": "Đăng và xử lý khi có người sửa",
+      "contentFile": "publish-and-respond.mdx",
+      "checklist": [
+        {
+          "id": "posted",
+          "label": "Đã đăng và mở lại bài để kiểm mã hiển thị",
+          "required": true
+        },
+        {
+          "id": "replies",
+          "label": "Đã có sẵn cách trả lời cho góp ý đúng, sai và chưa rõ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capture-finding"
+    },
+    {
+      "id": "edge-2",
+      "source": "capture-finding",
+      "target": "shrink-example"
+    },
+    {
+      "id": "edge-3",
+      "source": "shrink-example",
+      "target": "set-limits"
+    },
+    {
+      "id": "edge-4",
+      "source": "set-limits",
+      "target": "enough-evidence"
+    },
+    {
+      "id": "edge-5",
+      "source": "enough-evidence",
+      "target": "write-finding",
+      "option": "enough"
+    },
+    {
+      "id": "edge-6",
+      "source": "enough-evidence",
+      "target": "write-question",
+      "option": "not-enough"
+    },
+    {
+      "id": "edge-7",
+      "source": "write-finding",
+      "target": "verify-post"
+    },
+    {
+      "id": "edge-8",
+      "source": "write-question",
+      "target": "verify-post"
+    },
+    {
+      "id": "edge-9",
+      "source": "verify-post",
+      "target": "publish-and-respond"
+    },
+    {
+      "id": "edge-10",
+      "source": "publish-and-respond",
+      "target": "end"
+    }
+  ]
+}

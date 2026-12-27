@@ -1,0 +1,47 @@
+## Hỏi “người dùng thấy gì khác?”, đừng tin tiền tố
+
+Tiền tố commit do người viết mã chọn. `fix:` vẫn có thể làm hỏng script của người khác. Mở diff của từng dòng rồi gán một trong bốn nhãn: `phải làm`, `khác đi`, `nội bộ`, hoặc `triệt tiêu` cho cặp thêm rồi gỡ trong cùng khoảng.
+
+Điền hai cột giữa của bảng nối: nhãn, rồi dòng ghi chú hoặc lý do bỏ qua. Hai cột này không chứa dấu phẩy:
+
+```csv
+9331ed6,phải làm,mục Bạn cần làm,feat!: đổi --sep thành --delimiter (#41)
+c7ed0dd,nội bộ,chỉ đổi cache CI,ci: cache pip
+```
+
+Cho hai bản chạy cùng một tệp `gia.csv` để thấy điều diff không nói rõ:
+
+```text
+ten;gia
+ An ;10
+;
+Binh;9
+```
+
+Từ thư mục cha, nơi có `old` và `new`, chạy:
+
+```bash
+python3 old/csv_clean.py gia.csv --sep ';'
+python3 new/csv_clean.py gia.csv --delimiter ';'
+```
+
+Bản cũ in bốn dòng, có một dòng chỉ gồm dấu phẩy; bản mới in ba dòng. Qua `cat -A`, bản cũ kết thúc dòng bằng `^M$`, bản mới chỉ còn `$`. Như vậy #46 mang tên `fix` nhưng thay đổi từng dòng đầu ra.
+
+Kết quả phân loại 18 commit:
+
+```text
+phải làm   1   #41
+khác đi    5   #42 #43 #45 #46 #48
+triệt tiêu 2   #44 rồi #47: --parallel không có trong bản phát hành
+nội bộ    10   6 CI, 2 refactor, 1 test, 1 docs
+```
+
+Cặp #44 và #47 là lý do phải đọc hết danh sách. Chỉ đọc các dòng `feat`, bạn sẽ quảng cáo một cờ không tồn tại.
+
+Commit `ci: bỏ Python 3.8` cần hỏi người bảo trì. Ở ví dụ này, họ xác nhận 3.8 vẫn được hỗ trợ, chỉ thôi chạy test tự động, nên commit giữ nhãn `nội bộ`. Nếu ngừng hỗ trợ, nó phải chuyển sang `phải làm`.
+
+<ExpectedOutput>
+
+Bảng nối đã điền nhãn và lý do; cột dòng ghi chú có thể sửa lại sau khi ráp. Tổng các nhóm bằng tổng commit, ở đây là 1 + 5 + 2 + 10 = 18.
+
+</ExpectedOutput>

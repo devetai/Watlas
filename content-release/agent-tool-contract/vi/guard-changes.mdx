@@ -1,0 +1,61 @@
+## Agent đề nghị, con người xác nhận, máy chủ thực hiện
+
+Agent chỉ gọi được nửa *đề nghị*; nút xác nhận trong giao diện, có hiện mã đơn, gọi nửa *thực hiện*. Câu "tôi đồng ý" trong hội thoại không tính, vì mô hình có thể hiểu nhầm hoặc bị dẫn dắt.
+
+```python
+ORDERS = {"DH-104233": {"owner": "u1", "status": "paid"}}
+REASONS = ("changed_mind", "wrong_item", "duplicate_order")
+PENDING = {}
+
+# error() lấy từ bước schema
+def propose_cancel(code, reason, user, call_id):
+    order = ORDERS.get(code)
+    if reason not in REASONS:
+        return error("BAD_REASON", f"reason phải là một trong {REASONS}. "
+                     "Hỏi người dùng lý do.")
+    if not order or order["owner"] != user or order["status"] != "paid":
+        return error("NOT_CANCELLABLE", "Đơn không hủy được. "
+                     "Báo người dùng, đừng gọi lại.")
+    if PENDING.get(call_id, (user, code)) != (user, code):
+        return error("KEY_REUSED", "Khóa đã dùng cho đơn khác. Dừng.")
+    PENDING.setdefault(call_id, (user, code))
+    return "Chờ người dùng xác nhận"
+
+def confirm_cancel(call_id, user):   # chỉ giao diện gọi được
+    owner, code = PENDING.get(call_id, (None, None))
+    if owner != user:
+        return "Lỗi: đề nghị không hợp lệ"
+    if ORDERS[code]["status"] != "paid":
+        return "Không đổi gì: đơn đã hủy hoặc đã giao"
+    ORDERS[code]["status"] = "cancelled"
+    return "Đã hủy"
+
+key = "u1:cancel:DH-104233"
+print(propose_cancel("DH-104233", "đổi ý", "u1", key)["code"])
+for _ in range(2):
+    print(propose_cancel("DH-104233", "wrong_item", "u1", key))
+print(len(PENDING), confirm_cancel(key, "u2"))
+print(confirm_cancel(key, "u1"), "|", confirm_cancel(key, "u1"))
+```
+
+Kết quả chạy:
+
+```text
+BAD_REASON
+Chờ người dùng xác nhận
+Chờ người dùng xác nhận
+1 Lỗi: đề nghị không hợp lệ
+Đã hủy | Không đổi gì: đơn đã hủy hoặc đã giao
+```
+
+**Ứng dụng** tạo `call_id` từ người dùng, hành động và mã đơn như `key` ở trên, nên mỗi đơn chỉ có một đề nghị chờ. Đừng dùng id của lời gọi công cụ: gọi lại sẽ có id mới, khóa mất tác dụng. Trong hệ thống thật, lưu khóa bằng ràng buộc duy nhất và đổi trạng thái trong một giao dịch.
+
+<ExpectedOutput>
+
+Gọi lặp chỉ tạo một đề nghị, người khác không xác nhận được, bấm hai lần chỉ đổi dữ liệu một lần.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OWASP: kiểm soát hành động của agent và xác nhận của con người](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html)

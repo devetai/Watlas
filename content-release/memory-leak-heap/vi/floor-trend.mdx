@@ -1,0 +1,9 @@
+## Xem cột nào còn tăng ở nửa sau
+
+So vòng cuối với vòng giữa, vì phần đầu còn nhiễu.
+
+- **Có, trong heap:** `heap` tăng gần như cùng một lượng mỗi vòng. Dịch vụ mẫu từ 17,4 lên 29,5 MB giữa vòng 2 và vòng 5, nên đi nhánh này.
+- **Có, ngoài heap:** `heap` gần như phẳng, `external` hoặc `rss` vẫn leo. Một biến thể giữ `Buffer` 20 KB cho mỗi request có heap từ 5,5 lên 6,7 MB, trong khi external từ 21,7 lên 119,4 MB.
+- **Không, tăng rồi đi ngang:** một biến thể khác có cache tối đa 2.500 mục cho heap lần lượt 9,2; 13,1; 15,1; 15,1; 15,3; 15,3 MB. Dừng ở vòng 2 thì đã kết luận nhầm là rò rỉ.
+
+Nếu chưa rõ, tăng gấp đôi số vòng. Rò rỉ sẽ tăng gấp đôi; mức dùng bình thường thì không.

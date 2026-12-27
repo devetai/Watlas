@@ -1,0 +1,260 @@
+{
+  "id": "split-large-pull-request",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tách pull request lớn thành các phần dễ review",
+  "summary": "Chia một nhánh lớn đã viết xong thành vài pull request nhỏ, mỗi phần tự chạy được và có một mục đích. Cuối cùng chứng minh bằng Git rằng cộng lại không thiếu, không thừa dòng nào.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "tách pull request",
+    "PR quá lớn",
+    "stacked pull request",
+    "chia nhỏ PR",
+    "git restore -p",
+    "split PR"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "freeze-original",
+      "type": "action",
+      "label": "Đóng băng nhánh gốc và đo diff",
+      "contentFile": "freeze-original.mdx",
+      "checklist": [
+        {
+          "id": "tag",
+          "label": "Đã gắn tag cho nhánh gốc và ghi commit chung với nhánh chính",
+          "required": true
+        },
+        {
+          "id": "green",
+          "label": "Nhánh gốc đã qua test",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "name-the-parts",
+      "type": "action",
+      "label": "Đặt tên từng phần theo mục đích",
+      "contentFile": "name-the-parts.mdx",
+      "checklist": [
+        {
+          "id": "parts",
+          "label": "Mỗi phần có một câu mục đích và danh sách tệp",
+          "required": true
+        },
+        {
+          "id": "order",
+          "label": "Đã ghi phần nào cần phần nào",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "how-parts-depend",
+      "type": "decision",
+      "label": "Các phần phụ thuộc nhau thế nào?",
+      "contentFile": "how-parts-depend.mdx",
+      "options": [
+        {
+          "id": "independent",
+          "label": "Độc lập với nhau"
+        },
+        {
+          "id": "sequential",
+          "label": "Cần nhau, không chung tệp"
+        },
+        {
+          "id": "mixed",
+          "label": "Cần nhau và chung tệp"
+        }
+      ]
+    },
+    {
+      "id": "branch-in-parallel",
+      "type": "action",
+      "label": "Tạo nhánh song song từ nhánh chính",
+      "contentFile": "branch-in-parallel.mdx",
+      "checklist": [
+        {
+          "id": "base",
+          "label": "Mọi nhánh cùng xuất phát từ commit gốc chung",
+          "required": true
+        },
+        {
+          "id": "merge",
+          "label": "Đã thử gộp các nhánh trên bản tạm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "split-hunks",
+      "type": "action",
+      "label": "Tách từng đoạn thay đổi trong tệp",
+      "contentFile": "split-hunks.mdx",
+      "checklist": [
+        {
+          "id": "hunks",
+          "label": "Mỗi đoạn trong tệp chung đã vào đúng một phần",
+          "required": true
+        },
+        {
+          "id": "tests",
+          "label": "Test đạt sau từng commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "stack-branches",
+      "type": "action",
+      "label": "Xếp chồng nhánh theo thứ tự",
+      "contentFile": "stack-branches.mdx",
+      "checklist": [
+        {
+          "id": "chain",
+          "label": "Mỗi nhánh xuất phát từ nhánh ngay trước nó",
+          "required": true
+        },
+        {
+          "id": "tests",
+          "label": "Test đạt trên từng nhánh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-with-original",
+      "type": "checkpoint",
+      "label": "Đối chiếu tổng các phần với bản gốc",
+      "contentFile": "compare-with-original.mdx",
+      "checklist": [
+        {
+          "id": "same",
+          "label": "Diff giữa bản gốc và tổng các phần rỗng",
+          "required": true
+        },
+        {
+          "id": "each",
+          "label": "Từng phần tự qua test",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "open-pull-requests",
+      "type": "action",
+      "label": "Mở PR kèm lời dẫn cho người review",
+      "contentFile": "open-pull-requests.mdx",
+      "checklist": [
+        {
+          "id": "targets",
+          "label": "Mỗi PR trỏ đúng nhánh đích và chỉ hiện thay đổi của nó",
+          "required": true
+        },
+        {
+          "id": "notes",
+          "label": "Mô tả có vị trí trong chuỗi, cách đọc và kết quả test",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "land-in-order",
+      "type": "action",
+      "label": "Đưa từng phần vào nhánh chính",
+      "contentFile": "land-in-order.mdx",
+      "checklist": [
+        {
+          "id": "rebase",
+          "label": "Phần còn lại đã được chuyển lên nhánh chính mới và test lại",
+          "required": true
+        },
+        {
+          "id": "cleanup",
+          "label": "Chỉ xóa nhánh gốc sau khi mọi phần đã vào",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "freeze-original"
+    },
+    {
+      "id": "edge-2",
+      "source": "freeze-original",
+      "target": "name-the-parts"
+    },
+    {
+      "id": "edge-3",
+      "source": "name-the-parts",
+      "target": "how-parts-depend"
+    },
+    {
+      "id": "edge-4",
+      "source": "how-parts-depend",
+      "target": "branch-in-parallel",
+      "option": "independent"
+    },
+    {
+      "id": "edge-5",
+      "source": "how-parts-depend",
+      "target": "stack-branches",
+      "option": "sequential"
+    },
+    {
+      "id": "edge-6",
+      "source": "how-parts-depend",
+      "target": "split-hunks",
+      "option": "mixed"
+    },
+    {
+      "id": "edge-7",
+      "source": "split-hunks",
+      "target": "stack-branches"
+    },
+    {
+      "id": "edge-8",
+      "source": "branch-in-parallel",
+      "target": "compare-with-original"
+    },
+    {
+      "id": "edge-9",
+      "source": "stack-branches",
+      "target": "compare-with-original"
+    },
+    {
+      "id": "edge-10",
+      "source": "compare-with-original",
+      "target": "open-pull-requests"
+    },
+    {
+      "id": "edge-11",
+      "source": "open-pull-requests",
+      "target": "land-in-order"
+    },
+    {
+      "id": "edge-12",
+      "source": "land-in-order",
+      "target": "end"
+    }
+  ]
+}

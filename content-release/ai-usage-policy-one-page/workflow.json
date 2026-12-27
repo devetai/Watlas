@@ -1,0 +1,212 @@
+{
+  "id": "ai-usage-policy-one-page",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Soạn quy định dùng AI một trang cho nhóm",
+  "summary": "Viết quy định dùng AI một trang để thành viên tra được ngay việc nào được làm, dữ liệu nào bị cấm, hỏi ai khi chưa rõ và khi nào xem lại.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "quy định dùng AI",
+    "AI usage policy",
+    "chính sách AI nội bộ",
+    "acceptable use policy AI",
+    "được dán gì vào ChatGPT",
+    "nội quy dùng AI cho nhóm"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-situations",
+      "type": "action",
+      "label": "Gom năm tình huống thật của nhóm",
+      "contentFile": "collect-situations.mdx",
+      "checklist": [
+        {
+          "id": "five-situations",
+          "label": "Có năm tình huống cụ thể về việc và loại dữ liệu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "sort-data",
+      "type": "action",
+      "label": "Xếp dữ liệu thành ba mức",
+      "contentFile": "sort-data.mdx",
+      "checklist": [
+        {
+          "id": "levels",
+          "label": "Mỗi loại dữ liệu trong năm tình huống có đúng một mức",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "existing-rules",
+      "type": "decision",
+      "label": "Tổ chức đã có quy định dữ liệu chưa?",
+      "contentFile": "existing-rules.mdx",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Đã có: diễn giải bản gốc"
+        },
+        {
+          "id": "no",
+          "label": "Chưa có: dùng mức chặt nhất tạm thời"
+        }
+      ]
+    },
+    {
+      "id": "map-existing",
+      "type": "action",
+      "label": "Dẫn từng câu về điều khoản gốc",
+      "contentFile": "map-existing.mdx",
+      "checklist": [
+        {
+          "id": "traced",
+          "label": "Mỗi mức có số điều khoản và phiên bản bản gốc",
+          "required": true
+        },
+        {
+          "id": "gaps",
+          "label": "Chỗ bản gốc chưa nói tới đã gửi cho chủ quản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-interim",
+      "type": "action",
+      "label": "Đặt mức tạm và xin xác nhận",
+      "contentFile": "set-interim.mdx",
+      "checklist": [
+        {
+          "id": "strict",
+          "label": "Loại dữ liệu chưa rõ đều xếp mức chặt hơn",
+          "required": true
+        },
+        {
+          "id": "confirmed",
+          "label": "Có xác nhận bằng văn bản, hoặc chỉ mở mức được; có ngày hết hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-page",
+      "type": "action",
+      "label": "Viết quy định vừa một trang",
+      "contentFile": "write-page.mdx",
+      "checklist": [
+        {
+          "id": "one-page",
+          "label": "Trang có dữ liệu, công cụ, người trả lời, cách báo lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "blind-test",
+      "type": "checkpoint",
+      "label": "Cho ba người chấm năm tình huống",
+      "contentFile": "blind-test.mdx",
+      "checklist": [
+        {
+          "id": "same-answer",
+          "label": "Ba người chọn cùng đáp án ở cả năm tình huống",
+          "required": true
+        },
+        {
+          "id": "cited",
+          "label": "Mỗi người chỉ được câu trong quy định dẫn tới đáp án",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "type": "action",
+      "label": "Ban hành và hẹn ngày xem lại",
+      "contentFile": "publish.mdx",
+      "checklist": [
+        {
+          "id": "announced",
+          "label": "Nhóm đã nhận trang và biết hỏi ai",
+          "required": true
+        },
+        {
+          "id": "review-date",
+          "label": "Ngày xem lại và sổ ngoại lệ đã có người giữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-situations"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-situations",
+      "target": "sort-data"
+    },
+    {
+      "id": "edge-3",
+      "source": "sort-data",
+      "target": "existing-rules"
+    },
+    {
+      "id": "edge-4",
+      "source": "existing-rules",
+      "target": "map-existing",
+      "option": "yes"
+    },
+    {
+      "id": "edge-5",
+      "source": "existing-rules",
+      "target": "set-interim",
+      "option": "no"
+    },
+    {
+      "id": "edge-6",
+      "source": "map-existing",
+      "target": "write-page"
+    },
+    {
+      "id": "edge-7",
+      "source": "set-interim",
+      "target": "write-page"
+    },
+    {
+      "id": "edge-8",
+      "source": "write-page",
+      "target": "blind-test"
+    },
+    {
+      "id": "edge-9",
+      "source": "blind-test",
+      "target": "publish"
+    },
+    {
+      "id": "edge-10",
+      "source": "publish",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+## Tải được chưa có nghĩa là được dùng
+
+Mở trang mô hình, đọc thẻ mô hình và tệp `LICENSE` của **đúng kích cỡ** bạn định dùng. Cùng một họ có thể khác giấy phép:
+
+```text
+Qwen2.5-1.5B-Instruct   Apache 2.0
+Qwen2.5-7B-Instruct     Apache 2.0
+Qwen2.5-3B-Instruct     Qwen Research, chỉ cho mục đích phi thương mại
+```
+
+Ghi chú khách hàng là việc của công ty, nên bản 3B bị loại. Điều khoản khó hiểu thì hỏi người phụ trách pháp lý.
+
+Tìm bản GGUF, định dạng gói trọng số và thông tin mô hình vào tệp cho các công cụ chạy cục bộ. `Q4_K_M`, `Q2_K` là mức lượng tử hóa: số càng nhỏ, tệp càng nhẹ và chất lượng càng dễ giảm. Ưu tiên bản do chính nhóm làm mô hình đăng, ghi lại commit để lần sau tải đúng tệp cũ.
+
+<ExpectedOutput>
+
+Phiếu thử có tên mô hình, giấy phép, người đăng, commit, tên tệp và cỡ tệp tính bằng byte.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Hugging Face: định dạng GGUF và các kiểu lượng tử hóa](https://huggingface.co/docs/hub/gguf)
+- [Hugging Face: thẻ mô hình và thông tin giấy phép](https://huggingface.co/docs/hub/model-cards)
+- [Giấy phép của Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE)

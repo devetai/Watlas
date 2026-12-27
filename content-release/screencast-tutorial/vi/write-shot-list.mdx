@@ -1,0 +1,28 @@
+## Thu nội dung về một việc, chia thành cảnh
+
+Đích đến là một video 4–7 phút dạy đúng một thao tác, kèm danh sách lệnh dạng chữ. Viết một câu: "Xem xong, bạn ...". Nếu câu đó có hai chữ "và", hãy tách thành hai video.
+
+Ví dụ giả lập: "Xem xong, bạn lấy lại được một commit vừa mất sau `git reset --hard`." Không dạy Git là gì, không dạy cách gỡ xung đột.
+
+```text
+Cảnh 1  0:00-0:30  Nêu tình huống và kết quả sẽ có
+Cảnh 2  0:30-1:15  git log --oneline: ba commit, sửa xong cả rồi
+Cảnh 3  1:15-2:00  git reset --hard HEAD~1: commit thứ ba biến mất
+Cảnh 4  2:00-3:15  git reflog --no-decorate: tìm "Thêm bước khôi phục"
+Cảnh 5  3:15-4:15  tạo nhánh cuu, xem lại, ghép về main
+Cảnh 6  4:15-5:00  kiểm lịch sử, nêu giới hạn
+```
+
+Dưới mỗi cảnh ghi thêm ba dòng: lệnh sẽ gõ, thứ sẽ hiện ra và ý phải nói thành lời. Ý của cảnh 4 là "reflog ghi lại những nơi nhánh từng trỏ tới, dòng đầu là lần reset vừa rồi, dòng thứ hai là commit ta cần".
+
+Giới hạn phải nói ở cảnh 6: reflog chỉ nằm trên máy này và các mục sẽ hết hạn; thay đổi chưa từng commit thì cách này không lấy lại được.
+
+<ExpectedOutput>
+
+Một câu mục tiêu và bảng 5–7 cảnh, tổng 4–7 phút; cảnh nào cũng có lệnh hoặc hình cụ thể và ý phải nói.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: reflog ghi gì và thời hạn mặc định của các mục](https://git-scm.com/docs/git-reflog)

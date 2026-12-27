@@ -5,6 +5,27 @@
 - Đặt môi trường/phê duyệt riêng, cấp quyền ngắn hạn nếu nền tảng hỗ trợ, giới hạn nơi nhận artifact và không in secret.
 - Không chuyển artifact hoặc cache chưa xác minh từ job không tin cậy vào bước ký/publish.
 
+Có job đặc quyền không có nghĩa là bỏ job kiểm tra PR. Bạn cần thiết kế cả hai luồng:
+
+```text
+Luồng PR (không secret)
+  kích hoạt : mọi PR, kể cả từ fork
+  chạy      : cài theo lockfile, lint, typecheck, test, build
+  quyền     : chỉ đọc mã; timeout 10 phút; cache riêng
+Luồng tin cậy (có secret của staging)
+  kích hoạt : push lên nhánh chính, sau khi PR đã được duyệt
+  chạy      : tự build lại từ commit đó, rồi npm run test:staging
+  quyền     : secret chỉ thuộc môi trường staging, có người phê duyệt
+```
+
+- Ở luồng PR, mọi gate bắt buộc phải làm job đỏ khi lỗi: không đặt `continue-on-error`, không nối `|| true` sau lệnh.
+- Khóa cache theo lockfile, runtime và hệ điều hành. Luồng tin cậy build lại từ đầu thay vì lấy artifact hoặc cache mà PR ghi được.
+- Trên GitHub Actions, `pull_request_target` và `workflow_run` chạy với đặc quyền. Checkout mã của PR trong các workflow đó cho phép mã lạ chạm tới secret và quyền ghi; nếu chưa chắc, dùng `pull_request`.
+
 <ExpectedOutput>
 Sơ đồ luồng PR và luồng tin cậy, danh sách quyền, điều kiện phê duyệt và phần không thể thử nếu chưa được chủ hệ thống cấp quyền.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [GitHub Actions: giảm rủi ro khi checkout mã chưa tin cậy](https://docs.github.com/en/actions/reference/security/secure-use)

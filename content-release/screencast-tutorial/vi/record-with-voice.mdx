@@ -1,0 +1,26 @@
+## Thu từng cảnh, hỏng cảnh nào quay lại cảnh đó
+
+Dựng kho thử mới, xóa màn hình, bấm quay, chờ một giây rồi mới nói. Hết cảnh cũng giữ yên một giây; hai khoảng này giúp ghép không bị cụt tiếng.
+
+Trình tự ở mỗi cảnh: nói sắp làm gì, gõ lệnh, để kết quả đứng yên, đọc phần quan trọng. Lời mẫu của cảnh 3 và 4:
+
+```text
+"Tôi chạy git reset, hai gạch hard, HEAD dấu ngã một. Lệnh này
+bỏ commit cuối và ghi đè tệp trong thư mục làm việc, nên chỉ làm
+trong kho thử."
+[gõ lệnh, chờ kết quả]
+"Git báo HEAD đang ở commit Thêm bước sao lưu. Commit thứ ba
+không còn trong lịch sử."
+"Giờ tôi gõ git reflog, hai gạch no-decorate. Dòng thứ hai ghi:
+commit, Thêm bước khôi phục. Mã ở đầu dòng đó là thứ ta cần."
+```
+
+Gõ sai một ký tự thì sửa và nói ra; người xem cũng gõ sai. Nói nhầm nội dung thì dừng, dựng lại đúng trạng thái đầu cảnh rồi thu lại cả cảnh.
+
+Đặt tên `doan-03.mp4`, bản thu lại là `doan-03b.mp4`. Nghe từng tệp bằng tai nghe trước khi dọn kho thử. Mã commit khác nhau giữa các lần dựng, nên các cảnh 3–6 phải quay trên cùng một kho; nếu dựng lại, quay lại cả nhóm này.
+
+<ExpectedOutput>
+
+Mỗi cảnh một tệp có hình và lời, đã nghe lại, không cụt đầu cuối; mã commit nhất quán giữa các cảnh.
+
+</ExpectedOutput>

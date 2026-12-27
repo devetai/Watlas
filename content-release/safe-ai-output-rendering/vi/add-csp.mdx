@@ -1,0 +1,33 @@
+## Dành cho ngày bộ làm sạch có lỗi
+
+```js
+export const CSP = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self'",
+  "img-src 'self' https://static.shop.example",
+  "connect-src 'self'", "form-action 'self'",
+  "base-uri 'none'", "frame-ancestors 'none'",
+].join("; ");
+```
+
+Gửi chuỗi này trong header `Content-Security-Policy`. `script-src 'self'` không có `'unsafe-inline'` nên chặn cả thuộc tính sự kiện lẫn liên kết `javascript:`; `img-src` chặn ảnh lạ; `form-action` chặn gửi form.
+
+Bật bằng `Content-Security-Policy-Report-Only` trước, dùng ứng dụng một lượt, đọc lỗi trong Console, rồi mới chuyển sang header chặn. Cần quay lại thì đổi về tên header cũ.
+
+Thử với đường gán `innerHTML` thô, CSP này chặn được hành vi của cả tám mẫu. Nó vẫn không thay việc làm sạch.
+
+## Lỗi thường gặp
+
+- **Bật CSP rồi bỏ làm sạch:** form giả vẫn hiện để lừa người đọc, liên kết `https:` mang dữ liệu trong URL vẫn bấm được. Giữ cả hai lớp.
+- **Làm sạch chuỗi Markdown trước khi chuyển:** DOMPurify trả nguyên `[Xem](javascript:alert(1))` vì với nó đó chỉ là chữ. Làm sạch HTML ở đầu ra.
+- **Chỉ chặn `script`:** `onerror`, ảnh hoặc CSS vẫn lọt trong bảng đo. Dùng danh sách cho phép.
+- **Sửa HTML sau khi làm sạch**, như tô màu mã bằng ghép chuỗi: lớp bảo vệ mất tác dụng mà mã vẫn trông an toàn. Sửa trước, làm sạch sau.
+
+<ExpectedOutput>
+
+Header có trên phản hồi HTML thật, Console không còn vi phạm ngoài dự kiến.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: CSP là lớp bổ sung, không thay việc làm sạch đầu vào](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)

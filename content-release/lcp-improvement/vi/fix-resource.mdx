@@ -1,0 +1,53 @@
+## Cho trình duyệt thấy ảnh sớm, rồi giảm số byte
+
+Hai việc này xử lý hai cột khác nhau, nên làm và đo riêng.
+
+**Bước 1: bỏ lazy.** Với `loading="lazy"`, trình duyệt đợi dàn trang xong mới biết ảnh nằm trong khung nhìn. Ảnh LCP phải nằm ngay trong HTML và được ưu tiên. Nếu ảnh là nền CSS hoặc do JavaScript chèn vào, chuyển nó thành thẻ `img` hoặc thêm `link rel="preload"`.
+
+**Bước 2: phát đúng cỡ.** Màn hình thử cần 412 × 1,75 = 721 điểm ảnh ngang, trong khi tệp gốc rộng 3000. Tạo hai bản WebP bằng ImageMagick (giữ nguyên tệp gốc):
+
+```bash
+convert hero.jpg -resize 800 -quality 75 hero-800.webp
+convert hero.jpg -resize 1200 -quality 75 hero-1200.webp
+```
+
+Với ImageMagick 7, thay `convert` bằng `magick`; trên Windows, `convert` là một lệnh khác của hệ thống.
+
+Thẻ ảnh trước và sau:
+
+```html
+<!-- Trước -->
+<img src="/hero.jpg" width="3000" height="1688"
+  loading="lazy" alt="Bàn làm việc cạnh cửa sổ">
+
+<!-- Sau -->
+<img src="/hero-1200.webp"
+  srcset="/hero-800.webp 800w, /hero-1200.webp 1200w"
+  sizes="100vw" width="1200" height="675"
+  fetchpriority="high" alt="Bàn làm việc cạnh cửa sổ">
+```
+
+`100vw` chỉ đúng khi ảnh rộng hết màn hình. Ảnh nằm trong cột 720 px thì ghi `sizes="(max-width: 720px) 100vw, 720px"`; ảnh tràn màn hình máy tính thì tạo thêm bản 1920 trở lên.
+
+Ở màn hình thử, trình duyệt chọn bản 800, nặng 35 KB. Đo sau từng bước:
+
+```text
+                      trễ tải ; tải  ; tổng
+Ban đầu               227     ; 1885 ; 2308
+Bỏ lazy, ưu tiên cao  23      ; 1911 ; 2128
+Thêm ảnh đúng cỡ      19      ; 228  ; 432
+```
+
+Dừng ở bước 1 chỉ lấy lại được 180 ms. Xem ảnh mới ở cỡ thật để chắc chắn chi tiết không vỡ.
+
+<Tip>
+
+Chỉ đặt `fetchpriority="high"` cho một ảnh. Ảnh ở dưới màn hình đầu thì vẫn nên giữ lazy.
+
+</Tip>
+
+<ExpectedOutput>
+
+HTML mới của ảnh LCP, tệp ảnh đúng cỡ và số đo sau mỗi bước.
+
+</ExpectedOutput>

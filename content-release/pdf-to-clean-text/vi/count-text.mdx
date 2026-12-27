@@ -1,0 +1,39 @@
+## Để từng trang tự khai nó có chữ hay không
+
+Bôi đen thử một dòng chỉ cho biết về trang đó. Đếm ký tự trên mọi trang bằng `pdfinfo` và `pdftotext` (thuộc bộ Poppler):
+
+```bash
+f=quy-che.pdf
+n=$(pdfinfo "$f" | awk '/^Pages/ {print $2}')
+for i in $(seq 1 "$n"); do
+  c=$(pdftotext -f "$i" -l "$i" "$f" - | tr -d '[:space:]' | wc -m)
+  echo "trang $i: $c ký tự"
+done
+```
+
+Kết quả trên file ví dụ, lược các trang giống nhau:
+
+```text
+trang 1: 1012 ký tự
+trang 4: 242 ký tự
+trang 9: 1012 ký tự
+trang 10: 0 ký tự
+trang 11: 0 ký tự
+trang 12: 0 ký tự
+```
+
+Số 0 nghĩa là trang chỉ có ảnh. Con số thấp như trang 4 chưa chắc là lỗi, phải mở ra xem: trang này vốn ngắn.
+
+In thử một trang bằng `pdftotext -f 1 -l 1 quy-che.pdf -` rồi đọc vài dòng. Nếu ra ký tự lạ hoặc mất dấu dù màn hình hiển thị đẹp, bảng mã phông trong file bị hỏng; hãy xếp trang đó vào nhóm thiếu chữ.
+
+<Tip>
+
+Trang chỉ có vài chục ký tự thường là ảnh quét được đóng thêm số trang hoặc dấu mờ. Xếp nó vào nhóm thiếu chữ, nhưng nhớ ghi lại: lệnh OCR cho trang này khác trang có 0 ký tự.
+
+</Tip>
+
+<ExpectedOutput>
+
+Danh sách số ký tự theo trang, đã đánh dấu trang thiếu chữ. Ở ví dụ: trang 1–9 dùng được, trang 10–12 cần OCR.
+
+</ExpectedOutput>

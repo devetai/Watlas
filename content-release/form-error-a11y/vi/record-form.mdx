@@ -1,0 +1,15 @@
+## Để lại bằng chứng cho người sửa sau
+
+Hoàn thiện bảng ở bước đầu bằng các cột sau. Cột cuối là nội dung bạn thật sự nghe.
+
+```csv
+ô,nhãn,nhập thử,lời báo lỗi,liên kết,nghe được
+email,Email,an@,Email cần có dạng ten@example.com.,email-err,(ghi tại đây)
+dob,Ngày sinh,31/02/1998,"Ngày sinh chưa đúng, tháng 2/1998 không có ngày 31.",dob-err,(ghi tại đây)
+```
+
+Đính kèm bảng vào pull request. Đưa phần tự động hóa được vào test: gửi sai rồi kiểm tra focus, `aria-invalid`, mô tả của ô và giá trị còn lại. Nghe lại khi đổi thư viện biểu mẫu hoặc cách gửi.
+
+<ExpectedOutput>
+Pull request có bản sửa, bảng đủ mọi ô và một test cho đường gửi sai.
+</ExpectedOutput>

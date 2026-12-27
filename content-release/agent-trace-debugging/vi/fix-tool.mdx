@@ -1,0 +1,29 @@
+## Để công cụ nói ra điều agent cần biết
+
+Tách ba tình huống mà bản cũ gộp thành `[]`. Lưu `cong_cu.py`, giữ hàm cũ để so sánh:
+
+```python
+import re
+DON = {"DH-10482": "đang giao", "DH-10007": "đã giao"}
+
+def find_order_cu(code):
+    return [DON[code]] if code in DON else []
+
+def find_order(code):
+    if not re.fullmatch(r"DH-\d{5}", code):
+        return {"loi": "SAI_DINH_DANG", "nhan": code,
+                "can": "DH- và 5 chữ số, ví dụ DH-10007"}
+    if code not in DON:
+        return {"loi": "KHONG_CO_DON", "nhan": code}
+    return {"trang_thai": DON[code]}
+```
+
+Đừng để công cụ lặng lẽ đoán mã: khi hoàn tiền hay hủy đơn, đoán nhầm là sửa đơn của người khác.
+
+Rà các công cụ còn lại: khi rỗng, agent có phân biệt được “không có”, “không có quyền” và “hỏi sai cách” không? Lỗi quyền thì dùng thông báo chung nếu nói rõ sẽ lộ dữ liệu.
+
+<ExpectedOutput>
+
+`find_order("DH 10482")` trả `SAI_DINH_DANG` kèm dạng đúng; `find_order("DH-99999")` trả `KHONG_CO_DON`.
+
+</ExpectedOutput>

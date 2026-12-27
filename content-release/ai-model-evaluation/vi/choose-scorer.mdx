@@ -4,3 +4,11 @@
 - Chọn **Chấm theo rubric** nếu ít nhất một tiêu chí cần đánh giá ngữ nghĩa như tính trung thành với đầu vào hoặc độ rõ ràng. Vẫn giữ các kiểm tra máy xác định cho cấu trúc nếu có.
 
 Không dùng điểm của một mô hình đánh giá làm bằng chứng duy nhất cho tiêu chí rủi ro cao. Ghi lý do chọn nhánh để người review hiểu độ tin cậy của phép đo.
+
+Trợ lý tóm tắt lỗi trong ví dụ thuộc nhánh rubric, vì máy không tự biết câu tóm tắt có thêm nguyên nhân không có căn cứ hay không. Nếu đầu ra chỉ là một nhãn `severity` trong tập cho trước và đã có đáp án, quy tắc là đủ.
+
+Nếu dùng một mô hình để chấm, hãy đảo thứ tự A/B và so với người chấm trên một mẫu nhỏ. Mô hình chấm có thể thiên về vị trí, câu trả lời dài hoặc đầu ra giống của chính nó.
+
+## Tham khảo
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): mô tả thiên lệch vị trí, độ dài và tự ưu ái của mô hình chấm.

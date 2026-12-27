@@ -1,7 +1,7 @@
 {
   "id": "content-calendar",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Lập lịch nội dung kỹ thuật khả thi",
   "summary": "Xây lịch sản xuất theo quỹ thời gian thật, ưu tiên câu hỏi có giá trị, phân bổ công việc và cơ chế điều chỉnh khi phát sinh.",
@@ -29,7 +29,7 @@
       "checklist": [
         {
           "id": "capacity",
-          "label": "Có quỹ thời gian, tệp người đọc và danh sách câu hỏi",
+          "label": "Có quỹ thời gian, nhóm người đọc và danh sách câu hỏi",
           "required": true
         }
       ]

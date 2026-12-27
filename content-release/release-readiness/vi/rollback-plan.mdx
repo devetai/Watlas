@@ -1,8 +1,16 @@
 ## Lập kế hoạch thay thế phiên bản
 
+Bản 2.4.0 trong ví dụ có thêm cột `labels` nên phải đi nhánh dữ liệu. Để minh họa nhánh này, giả sử 2.4.0 chỉ đổi giao diện danh sách ghi chú và thêm tham số `view` khi gọi API, không đổi schema và không ghi dữ liệu mới.
+
 Chọn artifact hiện chạy tốt và xác minh còn truy cập được. Ghi bước đưa artifact cũ trở lại theo công cụ dự án, ai có quyền và cách xác thực phiên bản sau khi khôi phục.
 
 Diễn tập trên môi trường thử được phép: deploy candidate thử, khôi phục artifact tham chiếu, chạy smoke test; lưu ID phiên bản và kết quả. Nếu chưa thể diễn tập thì ghi blocker, không giả lập kết quả thành đã làm.
+
+Khôi phục ở server không khôi phục những gì đã nằm ở phía người dùng. Kiểm tra thêm:
+
+- Tab đang mở và ứng dụng đã cài vẫn chạy giao diện 2.4.0 trong khi API đã về 2.3.2. API cũ phải bỏ qua hoặc từ chối rõ ràng tham số mới, không lỗi 500.
+- CDN và cache trình duyệt có thể còn giữ HTML của 2.4.0 trỏ tới tệp JavaScript không còn trên server. Giữ tệp tĩnh có hash của cả hai phiên bản trong thời gian chuyển đổi, và ghi thao tác xóa cache HTML vào kế hoạch.
+- Service worker, nếu có, cần được thử riêng: mở ứng dụng ở 2.4.0, khôi phục server, tải lại và xem phiên bản nào đang chạy.
 
 <ExpectedOutput>
 Kế hoạch khôi phục có phiên bản, thao tác, người thực hiện và bằng chứng diễn tập hoặc phần bị chặn.

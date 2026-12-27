@@ -1,0 +1,35 @@
+## Khi không có phép ghép, lỗi nấp trong WHERE
+
+Lấy phiên bản chỉ hỏi doanh thu, đọc một bảng `orders`. Thay lần lượt điều kiện trên tập nhỏ:
+
+```text
+Điều kiện                                       Đơn  Doanh thu
+status = 'paid', nửa mở, +07                    3    410.000
+status <> 'cancelled', nửa mở, +07              3    410.000
+status IS DISTINCT FROM 'cancelled', như trên   4    480.000
+status = 'paid', BETWEEN không múi giờ (UTC)    2    160.000
+```
+
+Ba điều rút ra:
+
+- `status <> 'cancelled'` âm thầm bỏ đơn 4, vì so sánh với NULL không cho kết quả đúng. Hãy viết thẳng `status = 'paid'` để chủ ý lộ rõ.
+- Hằng ngày tháng không có múi giờ được hiểu theo múi giờ của phiên. Phiên chạy ở UTC, nên đơn 2 (17:30 ngày 31/10 UTC) bị đẩy sang tháng trước.
+- `BETWEEN … AND '2026-11-30'` dừng ở 00:00 ngày 30/11, mất gần trọn ngày cuối. Dùng `>=` đầu tháng và `<` đầu tháng sau.
+
+Truy vấn chốt của nhánh này, nối ngay sau `tiny.sql`, cho 3 đơn và 410.000 đồng:
+
+```sql
+SELECT COUNT(*) AS orders, SUM(total) AS revenue
+FROM orders
+WHERE status = 'paid'
+  AND created_at >= timestamptz '2026-11-01 00:00+07'
+  AND created_at <  timestamptz '2026-12-01 00:00+07';
+```
+
+Đếm đơn NULL bằng một câu riêng, giữ điều kiện thời gian nhưng **bỏ** `status = 'paid'` (để lại thì luôn ra 0) và thay bằng `status IS NULL`. Trên tập nhỏ phải ra 1.
+
+<ExpectedOutput>
+
+Truy vấn một bảng có trạng thái tường minh, khoảng thời gian nửa mở kèm múi giờ và số đơn NULL.
+
+</ExpectedOutput>

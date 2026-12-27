@@ -1,0 +1,38 @@
+## Hỏi ít, nhưng mỗi câu phải loại được một khả năng
+
+Bạn chưa biết nguyên nhân, nên chưa được công bố cách sửa. Hãy công bố bộ câu hỏi. Mỗi câu, ghi riêng cho mình câu trả lời sẽ loại điều gì:
+
+```text
+Gửi người hỏi
+1. Dán nguyên văn thông báo lỗi, dạng chữ, từ dòng "Error:".
+2. Hệ điều hành, và kết quả của: node -v
+3. Dán kết quả của lệnh xem ai giữ cổng.
+   macOS, Linux: lsof -nP -iTCP:3000 -sTCP:LISTEN
+   Nếu trống, chạy lại với sudo trên máy của chính bạn.
+   Windows (PowerShell):
+   Get-NetTCPConnection -LocalPort 3000 -State Listen |
+     Select-Object OwningProcess
+4. Server có chạy trong container hoặc WSL không?
+5. Đổi sang cổng 3001 thì có lỗi không?
+   macOS, Linux: PORT=3001 node server.mjs
+   PowerShell: $env:PORT=3001; node server.mjs
+Xóa tên đăng nhập và token trước khi gửi.
+
+Ghi chú của bạn
+1 khác EADDRINUSE: sự cố khác, tách hồ sơ
+2 trùng máy thử: bỏ giả thuyết do hệ điều hành hoặc Node.js
+3 có PID: biết chương trình giữ cổng;
+  vẫn trống khi dùng sudo: lúc kiểm, cổng không bận trên máy này
+4 "không": bỏ giả thuyết cổng do container hoặc WSL giữ
+5 vẫn lỗi ở 3001: nguyên nhân không nằm riêng ở cổng 3000
+```
+
+Câu 3 có thêm `sudo` vì trong lần thử của ví dụ, cổng do root giữ, tài khoản thường chạy `lsof` không thấy gì. Không yêu cầu `sudo` trên máy công ty nếu người hỏi không được phép.
+
+Đặt hạn xem lại, như sau hai trả lời mới, rồi quay về bước tái hiện.
+
+<ExpectedOutput>
+
+Bộ câu hỏi tối đa sáu mục, mỗi mục có lý do; nội dung công khai ghi rõ nguyên nhân chưa xác định.
+
+</ExpectedOutput>

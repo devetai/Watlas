@@ -6,11 +6,14 @@ Tự kiểm tra repository trước khi đưa nó cho agent. Với dự án dùn
 
 ```sh
 git status --short
+git status --short --ignored
 git branch --show-current
 git log -1 --oneline
 git diff --stat
 git diff --cached --stat
 ```
+
+Lệnh thứ hai liệt kê thêm tệp bị Git bỏ qua (dòng bắt đầu bằng `!!`). Đây thường là chỗ có `.env`, bản dump hoặc tệp cấu hình riêng cần loại khỏi bản sao. Nếu `git branch --show-current` không in gì, repository đang ở trạng thái detached HEAD chứ lệnh không lỗi; ghi SHA từ `git log` làm mốc.
 
 Đọc README và quy tắc đóng góp hoặc hướng dẫn dành cho agent. Kiểm tra manifest, CI và tài liệu để xác minh lệnh lint, test, build; không đoán lệnh dựa trên tên framework.
 
@@ -19,3 +22,8 @@ Nếu working tree có thay đổi chưa commit, ghi nhận chúng và bảo v�
 <ExpectedOutput>
 Một bản ghi nhánh, commit gốc, danh sách thay đổi đang có, lệnh quality gate của dự án và một tác vụ thử nhỏ có tiêu chí đo được.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [Tài liệu git status: tùy chọn --ignored](https://git-scm.com/docs/git-status)
+- [Tài liệu git branch: --show-current khi detached HEAD](https://git-scm.com/docs/git-branch)

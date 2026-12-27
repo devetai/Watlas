@@ -1,0 +1,48 @@
+## Ghép thẳng, cắt có báo trước
+
+Các cảnh cùng kích thước, tốc độ khung hình và bộ mã hóa thì ghép được không cần nén lại. Liệt kê theo thứ tự trong `ds.txt`:
+
+```text
+file 'doan-01.mp4'
+file 'doan-02.mp4'
+```
+
+Nếu thu lời riêng, liệt kê các tệp `co-loi-01.mp4`, `co-loi-02.mp4`...; tệp `doan-` ở nhánh đó không có tiếng. Trộn hai cách thì xuất mọi cảnh về cùng thông số trước.
+
+```bash
+ffmpeg -f concat -safe 0 -i ds.txt -c copy ban-nhap.mp4
+```
+
+Ghép xong mà lệch tiếng hoặc hình giật ở chỗ nối thì các đoạn không cùng thông số; dùng trình dựng video và xuất lại một lần.
+
+Bỏ thời gian chờ được, nhưng phải nói "tôi cắt bớt khoảng một phút cài đặt" hoặc ghi chữ trên hình. Không cắt lúc kết quả lệnh vừa hiện.
+
+Trong lúc xem bản nháp, chép lại từng lệnh thành `lenh.md`. Tách thành hai khối, vì khối sau cần một mã đọc từ khối trước:
+
+```bash
+git log --oneline
+git reset --hard HEAD~1    # bỏ commit cuối, chỉ làm trong kho thử
+git reflog --no-decorate
+# DỪNG: chép mã ở dòng thứ hai trên máy bạn
+```
+
+```bash
+git branch cuu MA_COMMIT   # thay MA_COMMIT bằng mã vừa chép
+git log --oneline cuu
+git merge --ff-only cuu
+git log --oneline
+```
+
+Chạy cả hai khối trong một kho vừa dựng lại, thay `MA_COMMIT` trước khi dán khối thứ hai; để nguyên thì Git báo `not a valid object name`. Lịch sử cuối phải trở về đủ ba commit, với "Thêm bước khôi phục" ở trên cùng.
+
+<ExpectedOutput>
+
+Tệp `ban-nhap.mp4` dài 4–7 phút, chỗ cắt có báo, và `lenh.md` đã chạy từ kho thử mới ra đúng kết quả trong video.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Nói "bấm vào đây, dòng này".** Người chỉ nghe hoặc xem màn hình nhỏ bị lạc. Gọi tên lệnh, tên nút, số thứ tự dòng.
+- **Quay cả màn hình độ phân giải cao.** Trên máy bạn sắc nét, trên điện thoại chữ thành vệt xám. Quay một cửa sổ và tính lại cỡ chữ.
+- **Cắt lúc chờ mà không báo.** Người làm theo thấy lệnh của mình đứng lâu, tưởng hỏng rồi bấm hủy.

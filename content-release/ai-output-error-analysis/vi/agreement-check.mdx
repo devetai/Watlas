@@ -1,0 +1,29 @@
+## Thử xem định nghĩa có đứng vững với người khác
+
+Chọn 10 dòng có đủ các nhóm và vài dòng "đạt". Đưa đồng nghiệp đầu vào, đầu ra và trang định nghĩa; giấu cột nhóm và ghi chú của bạn. Không giải thích miệng, vì điều cần thử chính là chữ viết.
+
+Kết quả giả lập, OK nghĩa là đạt:
+
+```text
+Mẫu   1   2   3   4   5   6   7   8   9   10
+Bạn   BO  OK  PB  BO  UT  OK  BO  PB  DA  TT
+Họ    BO  OK  PB  BO  OK  OK  OK  PB  DA  TT
+```
+
+Khớp 8/10. Hai ca lệch:
+
+- Mẫu 5: ticket không nói mức gấp, tóm tắt ghi "Trung bình". Định nghĩa UT được bổ sung: *thiếu dấu hiệu thì mức mặc định Trung bình không phải lỗi*. Nhãn của bạn đổi thành OK.
+- Mẫu 7: khách "đã xóa bộ nhớ đệm", tóm tắt ghi "đã thử xử lý cơ bản". Hai người thống nhất tính là BO vì kỹ thuật viên không biết thao tác nào đã làm.
+
+Ngưỡng dùng trong ví dụ:
+
+- **Đạt:** khớp từ 8/10 và mọi ca lệch đã có câu chữ mới.
+- **Chưa đạt:** khớp dưới 8/10, hoặc hai ca lệch cùng rơi vào một cặp nhóm. Sửa định nghĩa rồi thử trên 10 dòng **khác**, vì 10 dòng cũ đã được bàn.
+
+Sau khi định nghĩa đổi, rà lại cả 50 dòng. Ở ví dụ có hai nhãn đổi: mẫu 5 từ UT thành đạt; một dòng "đạt" thành UT, vì khi soi lại các mức Trung bình mới thấy ticket viết "cả công ty không vào được". Tổng vẫn là 28 lỗi.
+
+<ExpectedOutput>
+
+Bảng 10 nhãn đôi, số ca khớp, câu định nghĩa đã sửa cho từng ca lệch và kết luận Đạt hoặc Chưa đạt.
+
+</ExpectedOutput>

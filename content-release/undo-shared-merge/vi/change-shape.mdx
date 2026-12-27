@@ -1,0 +1,17 @@
+## Đếm số cha của commit
+
+```bash
+git show -s --format='%h cha: %p' fc45317
+```
+
+```text
+fc45317 cha: 24595e9 2c418c8
+```
+
+- **Một cha:** commit thường hoặc squash. Nút “Squash and merge” tạo loại này, dù giao diện web gọi đó là merge. Đi nhánh revert một commit.
+- **Hai cha, bước trước không tìm thấy phụ thuộc:** merge commit thật. Đi nhánh revert merge.
+- **Có mã hoặc dữ liệu phụ thuộc:** đi nhánh sửa tiến, bất kể số cha.
+
+Rebase merge là trường hợp riêng: PR để lại nhiều commit một cha liền nhau. Coi như nhánh thứ nhất và revert cả dãy.
+
+Kho thử in hai cha và không có phụ thuộc, nên đi nhánh revert merge.

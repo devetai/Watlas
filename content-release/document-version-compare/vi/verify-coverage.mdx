@@ -1,0 +1,43 @@
+## Bảng có khớp một đối một với kết quả so không?
+
+Đọc lại bằng mắt không phát hiện được dòng thiếu. Lưu `kiem.py`:
+
+```python
+import csv
+def doc(ten):
+    with open(ten, newline="", encoding="utf-8-sig") as f:
+        ds = list(csv.DictReader(f))
+    ma = [d["ma"] for d in ds]
+    print(ten, len(ds), "dòng, mã trùng:",
+          sorted({m for m in ma if ma.count(m) > 1}))
+    return {d["ma"]: d for d in ds}
+goc, bang = doc("thay-doi.csv"), doc("bang.csv")
+print("Thiếu trong bảng:", sorted(goc.keys() - bang.keys()))
+print("Không có trong kết quả so:", sorted(bang.keys() - goc.keys()))
+print("Câu bị chép sai:", [m for m in goc.keys() & bang.keys()
+      if (goc[m]["cu"], goc[m]["moi"]) != (bang[m]["cu"], bang[m]["moi"])])
+print("Chưa phân loại:", [m for m, d in bang.items()
+      if d["muc"] not in ("chuyen", "ghi-nhan")])
+```
+
+Chạy `python3 kiem.py`. Khi cố ý bỏ T07, thêm mã lạ T22 và chép T01 hai lần, kết quả là:
+
+```text
+thay-doi.csv 21 dòng, mã trùng: []
+bang.csv 22 dòng, mã trùng: ['T01']
+Thiếu trong bảng: ['T07']
+Không có trong kết quả so: ['T22']
+Câu bị chép sai: []
+Chưa phân loại: []
+```
+
+- **Đạt:** không có mã trùng, bốn danh sách rỗng, hai file cùng số dòng (mẫu là 21).
+- **Không đạt:** có mã thiếu thì bổ sung từ `thay-doi.csv`; mã trùng thì giữ một dòng với mức nặng hơn; có mã lạ thì xóa, trừ khi tìm được câu đó thật sự khác giữa hai file; câu chép sai thì dán lại nguyên văn.
+
+Kiểm thêm chất lượng: nhờ đồng nghiệp đọc các dòng `ghi-nhan` trong nhóm `chu` (mẫu là T15 và T18; nếu nhiều thì chọn ngẫu nhiên mười dòng), không kèm lời giải thích. Nếu họ cho rằng một dòng làm đổi việc phải làm, quay lại phân loại toàn bộ nhóm đó. Làm bằng Word thì so số dòng với số thay đổi Word liệt kê.
+
+<ExpectedOutput>
+
+Không mã trùng, bốn danh sách rỗng, và phần đọc chéo không tìm ra dòng xếp nhầm.
+
+</ExpectedOutput>

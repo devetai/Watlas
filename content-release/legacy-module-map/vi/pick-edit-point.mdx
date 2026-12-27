@@ -1,0 +1,35 @@
+## Sửa ở chỗ có ít thứ đi qua nhất
+
+Bản đồ đã đoán đúng ca mới, giờ dùng nó để trả lời nửa sau của câu hỏi. Quay lại câu hỏi ban đầu và liệt kê các nơi có thể sửa, kèm phần bị ảnh hưởng. Muốn vùng Z4 miễn phí 2 kg đầu:
+
+- Đổi `freeKg` của Z4 trong `rates.json`: chỉ đơn Z4 thay đổi. Đơn mẫu giảm từ 51.000 xuống 43.000.
+- Thêm `if (zone === "Z4")` trong hàm: cùng kết quả, nhưng thêm một ngoại lệ mà người sau phải tra lịch sử.
+- Đổi công thức chung: chạm mọi vùng, không cần cho việc này.
+
+Điểm sửa là dữ liệu dùng chung thì tìm cả nơi đọc dữ liệu đó, không chỉ nơi gọi hàm:
+
+```bash
+git grep -n "rates"
+```
+
+Ở ví dụ chỉ `shipping.js` nạp tệp này. Trang quản trị bảng giá nằm ngoài phạm vi đọc, nên hỏi người giữ nó: nếu trang đó ghi đè tệp, thay đổi của bạn sẽ mất ở lần lưu sau.
+
+Chọn cách đầu. Chưa sửa ngay; ghi trước những ca phải giữ nguyên:
+
+```csv
+ca,zone,tổng,kg,phí hiện tại,sau khi sửa
+đơn thường,Z4,300000,2.1,51000,43000
+vùng khác,Z1,100000,3.1,30000,30000
+miễn phí có phụ thu,Z7,800000,1.2,30000,30000
+sát ngưỡng,Z4,700000,2.1,0,0
+```
+
+Bảng này là đầu vào cho bước viết test. Nếu phải sửa hơn hai nơi mới đạt mục tiêu, có thể bạn đã chọn sai ranh giới hoặc việc được giao lớn hơn dự kiến; báo lại trước khi viết mã.
+
+Bản đồ cuối vừa một trang: câu hỏi, nơi gọi, luồng của một ca, side effect, quy tắc kèm nhãn, điều chưa biết, điểm sửa. Ghi mã commit đã đọc để người sau biết nó còn đúng không.
+
+<ExpectedOutput>
+
+Một điểm sửa, lý do loại các điểm khác, bảng ca trước/sau và bản đồ một trang gắn với một mã commit.
+
+</ExpectedOutput>

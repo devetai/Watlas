@@ -1,0 +1,25 @@
+## Đọc những cuộc trò chuyện đã làm khách bực
+
+Lấy khoảng 20 hội thoại gần đây: một nửa khách bỏ đi hoặc than phiền, một nửa đã sang nhân viên. Che thông tin cá nhân trước khi chép ra ngoài. Chưa có bot thì dùng yêu cầu gửi qua email.
+
+Với từng cuộc, đánh dấu hai thời điểm: câu mà đáng ra bot phải dừng, và câu mà bot thật sự dừng.
+
+Ví dụ xuyên suốt là cửa hàng phụ kiện giả lập, bot trả lời bằng bài trợ giúp:
+
+```text
+Khách: tôi bị trừ tiền hai lần          <- đáng ra dừng ở đây
+Bot:   Chính sách hoàn tiền gồm 5 bước...
+Khách: không, tôi bị trừ HAI LẦN
+Bot:   Bạn muốn xem chính sách hoàn tiền?
+Khách: cho gặp người
+Bot:   Bạn vui lòng mô tả vấn đề
+Khách: thôi                              <- khách bỏ đi
+```
+
+Ghi lại nguyên văn cách khách diễn đạt. “bị charge 2 lần”, “trừ tiền x2” sẽ dùng để viết quy tắc.
+
+<ExpectedOutput>
+
+Khoảng 20 hội thoại đã che thông tin, mỗi cuộc có câu đáng ra phải dừng và lý do.
+
+</ExpectedOutput>

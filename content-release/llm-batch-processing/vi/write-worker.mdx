@@ -1,0 +1,50 @@
+## Mỗi lời gọi trả về một trạng thái rõ ràng
+
+Tệp `goi.py` không chạm vào cơ sở dữ liệu:
+
+```python
+import random, time
+
+LABELS = {"gia_dung", "thoi_trang", "sach", "khac"}
+MAX_TRIES = 3
+
+class Transient(Exception):  # 429, 5xx, mất kết nối
+    pass
+
+class BadInput(Exception):  # 400, nội dung bị từ chối
+    pass
+
+def call_model(text, seed):  # giả lập; thay bằng lời gọi thật
+    time.sleep(0.02)
+    r = random.Random(seed).random()
+    if r < 0.05:
+        raise Transient("429")
+    if r > 0.99:
+        return "Đây là hàng gia dụng"
+    first = {"Nồi": "gia_dung", "Áo": "thoi_trang", "Sách": "sach"}
+    return first.get(text.split()[0], "khac")
+
+def work(rid, text, tries):  # trả về: id, trạng thái, nhãn, lỗi
+    if tries > 1:
+        time.sleep(random.uniform(0, 0.05 * 2 ** tries))
+    try:
+        out = call_model(text, f"{rid}/{tries}")
+    except Transient as e:
+        status = "pending" if tries < MAX_TRIES else "failed"
+        return rid, status, None, str(e)
+    except BadInput as e:
+        return rid, "failed", None, "từ chối: " + str(e)[:80]
+    if out not in LABELS:
+        return rid, "failed", None, "nhãn lạ: " + out[:40]
+    return rid, "done", out, None
+```
+
+Lỗi tạm thời quay về `pending`, tối đa ba lần gọi, chờ tăng dần và ngẫu nhiên. Nhãn lạ và dòng bị từ chối vào `failed` ngay, đợt vẫn chạy tiếp.
+
+Với lời gọi thật, đổi lỗi của SDK sang hai lớp trên; để 401, 403 làm dừng cả đợt. Đặt timeout, trần độ dài đầu ra và **tắt tự gọi lại của SDK**, nếu không `tries` đếm thiếu.
+
+<ExpectedOutput>
+
+`work("P0001", "Áo khoác", 1)` trả `('P0001', 'done', 'thoi_trang', None)`.
+
+</ExpectedOutput>

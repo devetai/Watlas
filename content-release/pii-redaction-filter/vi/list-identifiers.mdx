@@ -1,0 +1,35 @@
+## Đọc dữ liệu thật tại chỗ, viết yêu cầu che
+
+Đọc 30 dòng gần nhất của trường định gửi. Ghi mọi thứ giúp nhận ra một người, kể cả mã đơn, vì ai tra được đơn đều lần ra khách.
+
+Ví dụ xuyên suốt là ghi chú tổng đài giả lập: "Chị Hạnh gọi từ 0912 345 678, đơn DH-001234 chưa tới."
+
+```text
+Loại                Nhãn       Bắt buộc   Có mẫu cố định
+Email               EMAIL      có         có
+Điện thoại Việt Nam SDT        có         có
+Mã khách KH-20417   MA_KH      có         có
+Mã đơn DH-001234    MA_DON     có         có
+Tên người           TEN        có         không
+Địa chỉ kể tự do    DIA_CHI    có         không
+```
+
+"Bắt buộc" nghĩa là lọt một ca thì chưa được dùng. Bộ lọc này chưa xử lý ngày sinh, bệnh tật hay giấy tờ tùy thân; hãy hỏi người phụ trách dữ liệu.
+
+Đặt bộ lọc trước cả lời gọi AI lẫn log của lời gọi đó.
+
+<Warning>
+
+Đừng nhờ mô hình bên ngoài "tìm giúp thông tin cá nhân": dữ liệu đã rời hệ thống ngay lúc đó.
+
+</Warning>
+
+<ExpectedOutput>
+
+Bảng loại thông tin có nhãn, mức bắt buộc và vị trí đặt bộ lọc.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [NIST SP 800-122: hướng dẫn bảo vệ thông tin nhận dạng cá nhân](https://csrc.nist.gov/pubs/sp/800/122/final)

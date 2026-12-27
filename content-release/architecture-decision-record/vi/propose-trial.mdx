@@ -1,0 +1,38 @@
+## Mua đúng một mẩu thông tin
+
+Giữ trạng thái “Đề xuất” và ghi thử nghiệm ngay trong ADR. Đặt ngưỡng trước khi chạy, nếu không kết quả nào cũng sẽ “tạm ổn”:
+
+```md
+- Trạng thái: Đề xuất, chờ kết quả thử trước 2027-01-08
+
+## Thử nghiệm
+- Câu hỏi: nhiều worker có lấy trùng việc không?
+- Cách làm: 2.000 việc, 4 worker, mỗi lần gửi giả 100 ms,
+  10 lần giả lập worker chết giữa chừng.
+- Đạt nếu: không mất việc, không trùng khi worker không chết,
+  xong trong 5 phút.
+- Không đạt: chuyển sang phương án message broker.
+- Giới hạn: 1 ngày, một người, trên máy thử.
+```
+
+Kết quả chạy thật với PostgreSQL 16 trên một máy:
+
+```text
+Worker chết trước khi gửi: 2.000 lần gửi, 2.000 việc, 51 giây
+Worker chết sau khi gửi:   2.010 lần gửi, 2.000 việc, 51 giây
+```
+
+Đạt ngưỡng, đồng thời xác nhận hệ quả xấu đã dự đoán trong bản nháp: 10 email gửi lặp đúng ở 10 lần worker chết sau khi gửi. Bổ sung con số này vào phần Hệ quả.
+
+Có kết quả thì ghi số đo và ngày thử vào chính ADR này, đừng để nó nằm mãi ở “Đề xuất”:
+
+- **Đạt:** quay lại bước hỏi đã đủ để chốt chưa, rồi đi nhánh chốt, hoặc nhánh thay thế nếu có ADR cũ. Trạng thái chỉ đổi khi người duyệt xác nhận.
+- **Không đạt:** viết lại phần Quyết định theo phương án thay thế rồi xét lại.
+
+Hết hạn mà chưa có kết quả thì chốt với rủi ro ghi rõ, hoặc gia hạn đúng một lần.
+
+<ExpectedOutput>
+
+ADR “Đề xuất” có câu hỏi, cách thử, ngưỡng, hạn chót, người làm và phương án khi không đạt; khi đã chạy xong, có thêm kết quả và trạng thái mới.
+
+</ExpectedOutput>

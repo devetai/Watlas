@@ -1,0 +1,265 @@
+{
+  "id": "translate-technical-article",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dịch bài kỹ thuật sang tiếng Việt đúng giấy phép",
+  "summary": "Dịch một bài kỹ thuật sang tiếng Việt sau khi xác nhận quyền dịch, giữ nguyên ý kỹ thuật và mã nguồn, dùng thuật ngữ nhất quán và ghi công đúng giấy phép.",
+  "domain": "content-creation",
+  "estimatedMinutes": 120,
+  "aliases": [
+    "dịch bài kỹ thuật",
+    "dịch blog tiếng Anh",
+    "Creative Commons",
+    "bản quyền bản dịch",
+    "technical translation",
+    "bảng thuật ngữ"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "inspect-license",
+      "type": "action",
+      "label": "Tìm quyền dịch của đúng bài này",
+      "contentFile": "inspect-license.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Đã lưu liên kết và ngày xem của điều khoản áp dụng cho bài",
+          "required": true
+        },
+        {
+          "id": "parts",
+          "label": "Đã kiểm riêng hình ảnh và mã nguồn trong bài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rights-gate",
+      "type": "decision",
+      "label": "Có được công bố bản dịch không?",
+      "contentFile": "rights-gate.mdx",
+      "options": [
+        {
+          "id": "allowed",
+          "label": "Có, kèm điều kiện"
+        },
+        {
+          "id": "forbidden",
+          "label": "Không được chia sẻ bản dịch"
+        },
+        {
+          "id": "unclear",
+          "label": "Chưa rõ"
+        }
+      ]
+    },
+    {
+      "id": "build-glossary",
+      "type": "action",
+      "label": "Chốt bảng thuật ngữ trước khi dịch",
+      "contentFile": "build-glossary.mdx",
+      "checklist": [
+        {
+          "id": "terms",
+          "label": "Mỗi thuật ngữ có một cách dịch và lý do giữ hoặc dịch",
+          "required": true
+        },
+        {
+          "id": "modals",
+          "label": "Đã quy định cách dịch may, must, should và can",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "translate-text",
+      "type": "action",
+      "label": "Dịch theo từng đoạn",
+      "contentFile": "translate-text.mdx",
+      "checklist": [
+        {
+          "id": "draft",
+          "label": "Đã dịch đủ các đoạn và giữ nguyên khối mã",
+          "required": true
+        },
+        {
+          "id": "differences",
+          "label": "Đã ghi mọi chỗ khác bản gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-attribution",
+      "type": "action",
+      "label": "Thêm ghi công và giấy phép",
+      "contentFile": "add-attribution.mdx",
+      "checklist": [
+        {
+          "id": "credit",
+          "label": "Có tác giả, liên kết gốc, giấy phép và ghi chú đã dịch",
+          "required": true
+        },
+        {
+          "id": "language",
+          "label": "Trang khai báo tiếng Việt và đánh dấu đoạn tiếng Anh dài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-introduction",
+      "type": "action",
+      "label": "Viết bài giới thiệu bằng lời mình",
+      "contentFile": "write-introduction.mdx",
+      "checklist": [
+        {
+          "id": "original",
+          "label": "Bài giới thiệu có ý kiến riêng và không đi theo từng đoạn gốc",
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": "Liên kết bản gốc nằm trong hai câu đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ask-permission",
+      "type": "action",
+      "label": "Gửi thư xin phép và chờ",
+      "contentFile": "ask-permission.mdx",
+      "checklist": [
+        {
+          "id": "letter",
+          "label": "Thư nêu rõ bài, nơi đăng, cách ghi công và phần thay đổi",
+          "required": true
+        },
+        {
+          "id": "hold",
+          "label": "Đã ghi trạng thái chưa được đăng và ngày nhắc lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-and-verify",
+      "type": "checkpoint",
+      "label": "Đối chiếu quyền và nội dung",
+      "contentFile": "compare-and-verify.mdx",
+      "checklist": [
+        {
+          "id": "rights",
+          "label": "Bằng chứng về quyền khớp với thứ sắp công bố",
+          "required": true
+        },
+        {
+          "id": "meaning",
+          "label": "Đã đối chiếu từng đoạn, không mất điều kiện hay phủ định",
+          "required": true
+        },
+        {
+          "id": "code",
+          "label": "Mã, con số và liên kết khớp bản gốc hoặc có lý do",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-or-hold",
+      "type": "action",
+      "label": "Công bố hoặc giữ lại có hồ sơ",
+      "contentFile": "publish-or-hold.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu bằng chứng về quyền, bảng thuật ngữ và danh sách khác biệt",
+          "required": true
+        },
+        {
+          "id": "status",
+          "label": "Trạng thái công bố khớp với kết quả đối chiếu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "inspect-license"
+    },
+    {
+      "id": "edge-2",
+      "source": "inspect-license",
+      "target": "rights-gate"
+    },
+    {
+      "id": "edge-3",
+      "source": "rights-gate",
+      "target": "build-glossary",
+      "option": "allowed"
+    },
+    {
+      "id": "edge-4",
+      "source": "rights-gate",
+      "target": "write-introduction",
+      "option": "forbidden"
+    },
+    {
+      "id": "edge-5",
+      "source": "rights-gate",
+      "target": "ask-permission",
+      "option": "unclear"
+    },
+    {
+      "id": "edge-6",
+      "source": "build-glossary",
+      "target": "translate-text"
+    },
+    {
+      "id": "edge-7",
+      "source": "translate-text",
+      "target": "add-attribution"
+    },
+    {
+      "id": "edge-8",
+      "source": "add-attribution",
+      "target": "compare-and-verify"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-introduction",
+      "target": "compare-and-verify"
+    },
+    {
+      "id": "edge-10",
+      "source": "ask-permission",
+      "target": "compare-and-verify"
+    },
+    {
+      "id": "edge-11",
+      "source": "compare-and-verify",
+      "target": "publish-or-hold"
+    },
+    {
+      "id": "edge-12",
+      "source": "publish-or-hold",
+      "target": "end"
+    }
+  ]
+}

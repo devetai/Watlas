@@ -1,0 +1,22 @@
+## Mỗi động từ là một ứng viên, chưa phải một bước
+
+Gạch chân động từ trong prompt. Với từng việc, ghi nó cần gì, trả ra gì, kiểm thế nào, có thật cần mô hình không.
+
+```text
+việc            cần              trả ra            kiểm bằng   ai làm
+lấy trường      báo giá gốc      JSON có nguồn     mã          mô hình
+kiểm đủ trường  JSON             danh sách thiếu   mã          mã
+so giá          JSON đã đủ       thứ tự giá        mã          mã
+viết nhận xét   bảng đã kiểm     5 câu             người/mã    mô hình
+chọn            bảng, nhận xét   quyết định        người       người
+```
+
+Năm việc nhưng chỉ hai việc cần gọi mô hình. Gộp hai việc cạnh nhau nếu đầu ra ở giữa không ai kiểm được.
+
+Lỗi "kết luận dù thiếu dữ kiện" nảy ra giữa lấy trường và viết, nên cổng kiểm đặt ở đó.
+
+<ExpectedOutput>
+
+Bảng công việc có đầu ra, cách kiểm, ai làm, và ranh giới gắn với lỗi mục tiêu.
+
+</ExpectedOutput>

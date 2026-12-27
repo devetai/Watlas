@@ -1,14 +1,37 @@
 ## Đầu ra cần có ý nghĩa, không chỉ đúng JSON
 
-Ví dụ trích xuất lịch demo từ ghi chú tổng hợp: tên buổi, ngày giờ theo nguồn, trạng thái xác nhận và đoạn trích bằng chứng. Nếu ghi chú nói “tuần sau” nhưng thiếu ngày tham chiếu, không tự tạo ngày.
+Ví dụ trích xuất lịch demo từ ghi chú giả lập: tên buổi, ngày diễn ra, trạng thái xác nhận và đoạn trích bằng chứng. Nếu ghi chú nói “tuần sau” nhưng thiếu ngày tham chiếu, không tự tạo ngày. Nếu ghi chú có nhiều ngày mâu thuẫn, `date` là `null`, `status` là `unknown` và `evidence` trích đoạn chứa các ngày đó.
 
 - Phân biệt bắt buộc có trường với bắt buộc có giá trị. Cho phép giá trị null khi dữ kiện thiếu.
 - Định nghĩa kiểu, tập giá trị, độ dài, trường thừa và quy tắc giữa các trường.
 - Quy định trích đoạn bằng chứng nguyên văn và trạng thái chưa xác định; tránh dùng điểm tự tin của mô hình để thay thế xác minh.
-- Tạo bảng ví dụ hợp lệ, thiếu trường và thông tin mâu thuẫn từ dữ liệu tổng hợp.
+- Tạo bảng ví dụ hợp lệ, thiếu trường và thông tin mâu thuẫn từ dữ liệu giả lập.
+
+Ví dụ contract viết bằng JSON Schema:
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "date", "status", "evidence"],
+  "properties": {
+    "title": {"type": ["string", "null"], "maxLength": 120},
+    "date": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "status": {"enum": ["confirmed", "tentative", "unknown"]},
+    "evidence": {"type": ["string", "null"]}
+  }
+}
+```
+
+Bốn trường luôn phải có mặt, nhưng ba trường được nhận `null`. Mẫu ngày chỉ kiểm hình thức, nên `2026-02-31` vẫn qua; quy tắc nghiệp vụ phải kiểm ngày có thật.
+
+Schema này cũng cho qua `date` có giá trị nhưng `evidence` là `null`. Thêm quy tắc nghiệp vụ: nếu `title` hoặc `date` khác `null`, hoặc `status` khác `unknown`, thì `evidence` phải là đoạn trích không rỗng có trong nguồn.
 
 <ExpectedOutput>
 
-Schema cùng quy tắc nghiệp vụ, mapping bằng chứng và tập ví dụ mong đợi.
+Schema cùng quy tắc nghiệp vụ, cách mỗi giá trị trỏ về đoạn trích trong nguồn và tập ví dụ mong đợi.
 
 </ExpectedOutput>

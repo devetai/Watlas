@@ -1,7 +1,7 @@
 {
   "id": "rag-design",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết kế RAG cho tra cứu tài liệu",
   "summary": "Thiết kế truy xuất và sinh câu trả lời có dẫn nguồn trên một bộ tài liệu nhỏ, kiểm chứng độ bao phủ, từ chối khi thiếu bằng chứng và quyền truy cập.",

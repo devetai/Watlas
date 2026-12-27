@@ -5,8 +5,27 @@
 - Tự tái hiện ví dụ nhỏ hoặc xác định rõ nguồn tài liệu cần kiểm tra.
 - Kiểm tra thời gian, công cụ, kiến thức của người đọc và độ lớn của ví dụ.
 - Kiểm tra quyền dùng dữ liệu, trích dẫn, ảnh hoặc mã. Ưu tiên ví dụ tự tạo.
-- Chỉ qua checkpoint khi brief phản ánh chính xác độ chắc chắn và không có tư liệu không được phép sử dụng.
+- Bỏ mọi tư liệu mà bạn chưa được phép sử dụng.
+
+Nhãn cho ví dụ mảng rỗng:
+
+```text
+reduce với giá trị khởi tạo 0 trả về 0 cho mảng rỗng
+  | đã kiểm chứng: vừa chạy lại, sổ có ghi
+Người mới có thể bỏ sót mảng rỗng
+  | giả thuyết: chờ thử với 3 người
+Lỗi này gây nhiều sự cố
+  | không đủ thông tin: bỏ khỏi brief
+```
+
+Đạt khi luận điểm nào cũng có nhãn, mỗi nhãn “đã kiểm chứng” chỉ được tới một dòng trong sổ và không giả thuyết nào được viết như sự thật. Không đạt nếu tiêu đề là “Lỗi mảng rỗng ai cũng mắc”; ở nhánh còn thiếu bằng chứng, giữ tiêu đề ở dạng câu hỏi.
 
 <ExpectedOutput>
 Brief có danh sách luận điểm và trạng thái xác minh, phạm vi khả thi và thông tin được phép sử dụng.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chọn chủ đề trước, tìm bằng chứng sau.** Sổ nguồn chỉ có thứ ủng hộ ý ban đầu. Buộc mình ghi ít nhất một trường hợp ngược lại hoặc ngoại lệ.
+- **Lấy một bình luận nhiều lượt thích làm nhu cầu.** Brief mở đầu bằng “ai cũng gặp” mà không có số liệu. Viết đúng điều đã thấy: một câu hỏi, ở đâu, ngày nào.
+- **Phạm vi phình ra khi viết brief.** Từ hàm tính tổng lan sang toàn bộ kiểm thử mảng. Nếu ví dụ không chạy xong trong thời gian đã định, bỏ bớt đầu vào thay vì thêm mục.

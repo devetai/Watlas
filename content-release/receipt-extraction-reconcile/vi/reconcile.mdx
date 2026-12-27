@@ -1,0 +1,32 @@
+## Cân số chứng từ và cân số tiền
+
+Hai phép cân độc lập: số chứng từ phát hiện bản bị rơi mất, số tiền phát hiện dòng nhân đôi hoặc cộng nhầm trạng thái. Tổng các hóa đơn được nhận phải lấy từ **ảnh gốc**, cộng riêng, không chép từ bảng.
+
+```python
+import csv
+from collections import Counter
+
+bang = list(csv.DictReader(open("chi_phi.csv", encoding="utf-8-sig")))
+dem = Counter(r["trang_thai"] for r in bang)
+tong = sum(int(r["tong"]) for r in bang if r["trang_thai"] == "nhận")
+print(dict(dem), "tổng nhận", tong)
+assert {r["ma"] for r in bang} == {f"CT{i:02}" for i in range(1, 7)}
+assert len(bang) == dem["nhận"] + dem["cần xem"] + dem["loại"] == 6
+assert tong == 270_000 + 1_674_000 + 66_500
+```
+
+Kết quả:
+
+```text
+{'nhận': 3, 'loại': 2, 'cần xem': 1} tổng nhận 2010500
+```
+
+**Đạt** khi hai phép cân đúng, tập mã trong bảng trùng danh mục ban đầu và thử đổi CT04 thành "nhận" trên một bản sao thì phép kiểm báo lỗi.
+
+**Chưa đạt** khi còn lệch dù một đồng. Tìm theo thứ tự: mã thiếu hoặc lặp, dòng có trạng thái viết khác chính tả, rồi mới đến từng số tiền. Không thêm dòng "điều chỉnh" cho khớp.
+
+<ExpectedOutput>
+
+Số chứng từ và số tiền đều cân, phép thử cố ý làm sai bị phát hiện, danh sách cần xem có số lượng cụ thể.
+
+</ExpectedOutput>

@@ -1,0 +1,35 @@
+## Tách dữ kiện khỏi ý kiến
+
+Đọc lại chat, ticket, biên bản và chép ra những câu có ảnh hưởng tới lựa chọn. Đánh dấu từng câu: **đo được**, **ràng buộc** hay **giả định**. Lời khẳng định không nguồn thì ghi là giả định.
+
+```text
+Đo được     2.000 email/ngày, 40% dồn vào 8–9 giờ sáng
+Đo được     Mỗi lần gửi mất khoảng 100 ms ở nhà cung cấp
+Ràng buộc   Nhóm 4 người, chưa ai từng vận hành message broker
+Ràng buộc   PostgreSQL đã có sao lưu và cảnh báo
+Giả định    Lượng email tăng không quá 5 lần trong 2 năm
+```
+
+Biến số liệu thành phép tính. Giờ cao điểm có 800 email, tức `800 / 3600`, khoảng 0,22 email mỗi giây. Một worker gửi tuần tự được khoảng 10 email mỗi giây. Kể cả tăng 5 lần, đỉnh vẫn chỉ 1,1 email mỗi giây, nên thông lượng không phải thứ quyết định ở đây.
+
+Chọn tiêu chí **trước** khi xếp hạng phương án, để tiêu chí không chạy theo phương án mình thích: không mất email khi tiến trình chết; tạo đơn và tạo email cùng thành công hoặc cùng thất bại; nhóm tự vận hành được; chi phí thêm hằng tháng.
+
+<PromptBlock title="Lọc dữ kiện từ cuộc thảo luận">
+
+```text
+Dưới đây là đoạn thảo luận đã bỏ tên người và thông tin mật.
+Liệt kê các câu ảnh hưởng tới câu hỏi: [câu hỏi của ADR].
+Xếp mỗi câu vào: đo được, ràng buộc, giả định, ý kiến.
+Trích nguyên văn câu gốc cho từng mục.
+Không thêm dữ kiện, không đề xuất phương án.
+```
+
+</PromptBlock>
+
+Đối chiếu từng câu trích với bản gốc trước khi dùng, và chỉ dán nội dung mà chính sách công ty cho phép đưa vào công cụ AI.
+
+<ExpectedOutput>
+
+Năm đến tám dòng bối cảnh có nhãn và nguồn, một phép tính quy mô và ba đến bốn tiêu chí.
+
+</ExpectedOutput>

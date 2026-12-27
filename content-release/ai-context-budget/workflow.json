@@ -1,7 +1,7 @@
 {
   "id": "ai-context-budget",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết kế ngân sách ngữ cảnh cho AI",
   "summary": "Phân bổ dung lượng ngữ cảnh giữa chỉ dẫn, dữ liệu, lịch sử và đầu ra; đo lỗi mất thông tin khi giảm ngữ cảnh.",

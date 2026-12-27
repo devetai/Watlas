@@ -1,0 +1,24 @@
+## Trả bài test về chỗ cũ
+
+Gỡ mọi thứ tạm thời dành cho riêng bài này: nhãn bỏ qua, danh sách cách ly, số lần tự chạy lại. Xóa các tệp `fail-*.log` trên máy sau khi đã chép đoạn cần thiết.
+
+Mô tả PR ngắn mà kiểm lại được:
+
+```text
+Sửa test chập chờn: phiếu hết hạn
+Nguồn: test ngủ 100 ms rồi so với giờ hệ thống
+Sửa: dùng giờ giả, kiểm ở 99 ms và 100 ms
+Trước: 8/200 hỏng   Sau: 0/300 hỏng
+Lệnh: ./measure.sh 300 node --test coupon.test.js
+Thử phá: đổi >= thành > trong isExpired, test đỏ
+```
+
+Tìm bài khác có cùng mẫu lỗi bằng `git grep -n "sleep(" -- "*.test.js"`. Liệt kê thành việc riêng, đừng sửa hết trong PR này.
+
+Theo dõi lịch sử CI của bài trong một tuần. Còn đỏ thì cách ly nó sang nhóm không chặn merge, kèm tên người nhận và hạn sửa. Một bài bị cách ly không hạn gần như đã bị xóa, chỉ là chưa ai nói ra.
+
+<ExpectedOutput>
+
+PR có nguồn bất định, số liệu trước/sau, lệnh đo; bài test chặn merge trở lại và danh sách bài nghi có cùng lỗi.
+
+</ExpectedOutput>

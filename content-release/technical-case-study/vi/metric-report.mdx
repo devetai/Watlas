@@ -7,6 +7,16 @@ Dùng phép đo bạn đã thực hiện hoặc có thể tự thực hiện tr�
 - Chỉ tính thay đổi phần trăm nếu mốc gốc khác 0 và có ý nghĩa; giữ giá trị gốc, đơn vị và phạm vi bên cạnh.
 - Nếu dữ liệu không được quyền chia sẻ, quay sang dạng giải thích định tính thay vì bịa số.
 
+Bảng đã điền cho ví dụ dữ liệu mẫu (số minh họa, đơn vị phút; fixture là bộ dữ liệu mẫu dùng chung cho nhiều ca kiểm thử):
+
+```csv
+cách làm,lần 1,lần 2,lần 3,lần 4,lần 5,trung vị
+trước: sửa ba nơi,14,12,15,13,12,13
+sau: một fixture,5,4,6,5,9,5
+```
+
+Lần 5 mất 9 phút vì quên nạp lại fixture: giữ số đó và ghi lý do. Trung vị giảm từ 13 xuống 5 phút, tức khoảng 62% trong bộ thử này. Nếu cả năm lần “sau” đều làm sau năm lần “trước”, một phần mức giảm có thể do đã quen tay; hãy xen kẽ hai cách hoặc nêu điều này trong phần giới hạn.
+
 <ExpectedOutput>
 Bảng phép đo, điều kiện và ghi chú độ tin cậy/phạm vi.
 </ExpectedOutput>

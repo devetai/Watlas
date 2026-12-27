@@ -1,0 +1,28 @@
+## Bước nào không giảm lỗi thì bỏ
+
+Chỉ thử bỏ bước nào tốn thêm lượt gọi mô hình: gộp nó vào bước cạnh, chạy lại bộ ca, kết quả không đổi thì bỏ.
+
+Ba kết cục:
+
+- **Giữ chuỗi**: đạt ngưỡng và chi phí xứng với lỗi tránh được.
+- **Rút gọn**: cho prompt cũ trả một JSON gồm mảng trích có bằng chứng và phần nhận xét, chạy cổng trên mảng trích, bỏ nhận xét nếu có báo giá phải hỏi lại. Chọn nếu đạt cùng ngưỡng.
+- **Quay về**: không cải thiện rõ. Lưu bảng số.
+
+Hồ sơ của ví dụ:
+
+```text
+so-bao-gia, chuỗi v1 (thay prompt v7)
+[trích JSON] -> [cổng cong.mjs] -> [so-gia.mjs] -> [nhận xét]
+                      | lỗi: trích lại 1 lần, rồi chuyển người
+                      | thiếu: ghi vào danh sách hỏi lại
+Lý do giữ: kết luận khi thiếu dữ kiện 5/12 -> 0/12
+Giá phải trả: +1 lượt gọi, +900 token, +5 giây mỗi ca
+Quay về: bật lại prompt v7, giữ trong kho mã
+Chạy lại 12 ca khi: đổi mô hình, mẫu báo giá hoặc một bước
+```
+
+<ExpectedOutput>
+
+Hồ sơ một trang: sơ đồ bước, đường xử lý lỗi, số liệu, quyết định và cách quay về.
+
+</ExpectedOutput>

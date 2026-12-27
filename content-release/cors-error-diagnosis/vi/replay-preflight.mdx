@@ -1,0 +1,28 @@
+## Hỏi API đúng câu mà trình duyệt đã hỏi
+
+Lệnh curl bạn từng chạy thành công không nói lên gì về CORS. curl không phải trình duyệt nên không kiểm quyền giữa các nguồn, và nó cũng không tự gửi `OPTIONS`.
+
+`PUT` hoặc `Content-Type: application/json` khiến trình duyệt hỏi trước một câu, gọi là preflight. Gửi lại câu đó:
+
+```bash
+curl -si -X OPTIONS http://localhost:8080/profile \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: PUT' \
+  -H 'Access-Control-Request-Headers: content-type'
+```
+
+API mẫu lúc chưa sửa:
+
+```text
+HTTP/1.1 405 Method Not Allowed
+```
+
+Không có header `Access-Control-*` nào, và mã cũng không phải 2xx. Đối chiếu với tab Network: hai nơi phải giống nhau. Nếu khác, có một lớp đứng giữa như CDN, gateway hoặc máy chủ phát triển đang trả lời thay. Header `Server`, `Via` và log của API giúp biết ai trả lời.
+
+Trang gửi yêu cầu đơn giản, chẳng hạn `GET` không header riêng, thì không có preflight. Khi đó gửi thẳng request chính với header `Origin` và đọc phản hồi.
+
+<ExpectedOutput>
+
+Mã trả về, danh sách header `Access-Control-*` và nơi đã tạo ra phản hồi.
+
+</ExpectedOutput>

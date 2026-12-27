@@ -1,0 +1,30 @@
+## Chặn lỗi mà không rút nền móng
+
+Biến thể của kho thử: sau thay đổi, một đồng nghiệp thêm `ngay.mjs` để tính ngày giao dự kiến, có dòng `import { zone } from './vung.mjs'`. Revert vẫn chạy không xung đột, nhưng `vung.mjs` biến mất và `ngay.mjs` hỏng ngay khi nạp:
+
+```text
+ERR_MODULE_NOT_FOUND
+```
+
+Trong trường hợp này, viết bản vá nhỏ nhất trả lại hành vi cũ cho nơi gọi cũ:
+
+```js
+// Trước: export const ship = (kg, z) => ...
+export const ship = (kg, z = 'noi') =>
+  (20000 + kg * 5000) * zone[z];
+```
+
+`ship(2)` lại trả 30.000, `ngay.mjs` không bị đụng tới. Làm trên nhánh `fix/tinh-phi-mac-dinh`, đừng kèm dọn dẹp hay tính năng.
+
+Các hướng khác, theo thứ tự nên thử:
+
+1. Tắt bằng cờ tính năng nếu thay đổi đã nằm sau cờ.
+2. Revert cả thay đổi lẫn phần phụ thuộc, từ mới đến cũ, khi tác giả của cả hai đồng ý.
+
+Đặt giới hạn cho việc viết bản vá, ví dụ 30 phút. Quá hạn mà chưa có bản vá chắc chắn thì chuyển sang phương án 2; sửa vội trên nhánh chung dễ sinh lỗi thứ hai.
+
+<ExpectedOutput>
+
+Một bản vá nhỏ trên nhánh riêng, có lời giải thích vì sao không revert và mã phụ thuộc vẫn chạy.
+
+</ExpectedOutput>

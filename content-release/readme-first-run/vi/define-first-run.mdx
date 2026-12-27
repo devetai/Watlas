@@ -1,0 +1,31 @@
+## Viết ra ba dòng trước khi mở README
+
+Kết quả bạn cần là một README mà người lạ làm theo được từ dòng đầu tới lúc thấy chương trình chạy. Trả lời ngắn trong ghi chú:
+
+- **Người đọc:** họ đã cài sẵn gì, chưa biết gì.
+- **Việc dự án giải quyết:** một câu có đầu vào và đầu ra, không nhắc công nghệ.
+- **Dấu hiệu thành công:** một dòng chữ, một tệp hoặc một trang mà họ nhìn thấy được.
+
+Ví dụ xuyên suốt là `csv-clean`, một công cụ dòng lệnh giả lập. README hiện tại chỉ có chừng này:
+
+```text
+# csv-clean
+Built with Node.js, ES modules, PapaParse.
+npm install && npm start
+```
+
+Ba dòng cho dự án này:
+
+```text
+Người đọc:  đồng nghiệp vận hành, biết dùng terminal, chưa cài Node.js
+Giải quyết: cắt khoảng trắng, bỏ ký tự rác, xóa dòng trùng trong CSV danh bạ
+Thành công: lệnh in "ghi 2 dòng vào out/khach-sach.csv"
+```
+
+Chọn lần chạy nhỏ nhất có ý nghĩa. Với `csv-clean` là một tệp mẫu ba dòng nằm sẵn trong repository, không phải tệp khách hàng thật.
+
+<ExpectedOutput>
+
+Ba dòng ghi chú; dấu hiệu thành công là thứ quan sát được, không phải "ứng dụng hoạt động bình thường".
+
+</ExpectedOutput>

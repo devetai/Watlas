@@ -1,0 +1,19 @@
+## Cố tình nhập sai và chép lại điều nhận được
+
+Trên môi trường thử, với mỗi ô, gửi ba kiểu dữ liệu: bỏ trống, sai định dạng, đúng định dạng nhưng vô lý. Chép nguyên văn điều trang nói, kể cả khi nó im lặng.
+
+Ví dụ dùng suốt bài là biểu mẫu đăng ký hội thảo giả định có hai ô. Nhập `an@` và `31/02/1998` rồi gửi, trang chỉ đổi viền hai ô sang đỏ:
+
+```csv
+ô,nhãn hiện có,nhập thử,trang báo gì
+email,chỉ có placeholder,(trống),viền đỏ
+email,chỉ có placeholder,an@,viền đỏ
+ngày sinh,chỉ có placeholder,(trống),viền đỏ
+ngày sinh,chỉ có placeholder,31/02/1998,viền đỏ
+```
+
+Người đang nghe trang sẽ thấy nút Đăng ký như bị hỏng. Ghi thêm hai điều: focus nằm ở đâu sau khi gửi, và ô nào bị xóa trắng.
+
+<ExpectedOutput>
+Bảng có ít nhất hai dòng cho mỗi ô, kèm vị trí focus sau khi gửi và những ô bị mất dữ liệu.
+</ExpectedOutput>

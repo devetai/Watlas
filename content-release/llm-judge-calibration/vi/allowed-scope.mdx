@@ -1,0 +1,27 @@
+## Ghi rõ AI chấm được dùng vào việc gì
+
+Tập kiểm có một nửa bài kém, còn thực tế thường ít hơn. Giả sử trong 1.000 câu trả lời chỉ 10% là kém, giữ nguyên hai tỷ lệ lỗi trên: AI bỏ lọt khoảng 7 bài và đánh oan khoảng 120 bài. Trong số bị đánh trượt, hơn một nửa (56%) thật ra tốt. Đừng báo "tỷ lệ trượt của AI" như chất lượng thật.
+
+```text
+Được dùng: xếp hàng cho người đọc; so xu hướng giữa các tuần
+  khi cùng cham-v2 và cùng mô hình chấm.
+Không dùng: tự gửi câu trả lời về hoàn tiền; đánh giá nhân viên.
+Người đọc: mọi ca trượt, ca không chắc, ca hoàn tiền,
+  và 5% ngẫu nhiên số ca AI cho đạt.
+Hiệu chỉnh lại khi: đổi mô hình chấm, prompt, chính sách,
+  loại câu hỏi; hoặc mẫu 5% có từ 3 bài kém
+  trong 4 tuần gần nhất.
+```
+
+Với 500 câu mỗi tuần, mẫu 5% là khoảng 80 câu trong 4 tuần; trung bình chưa tới 1 bài kém, nên ví dụ lấy mốc 3. Đừng so mẫu này với 6,7%: mẫu số ở đây là bài AI cho đạt, không phải bài kém. Lưu nhãn của mẫu này cho tập giữ lại lần sau.
+
+<ExpectedOutput>
+
+Một trang gồm phiên bản prompt và mô hình, bốn ô, các chỉ số, việc được dùng, việc bị cấm, phần người đọc và điều kiện hiệu chỉnh lại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685): nêu thiên lệch theo vị trí, độ dài và ưu ái bài của chính mô hình.
+- [scikit-learn: cohen_kappa_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html): công thức kappa và ý nghĩa giá trị 0.

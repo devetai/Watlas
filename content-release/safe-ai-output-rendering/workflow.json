@@ -1,0 +1,255 @@
+{
+  "id": "safe-ai-output-rendering",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Hiển thị nội dung AI trên web mà không mở lỗ hổng",
+  "summary": "Rà đường đi từ phản hồi AI đến trang web, chặn HTML, liên kết và ảnh nguy hiểm bằng làm sạch và CSP, rồi khóa lại bằng tám mẫu độc giả lập chạy trong trình duyệt thật.",
+  "domain": "ai",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "XSS từ đầu ra AI",
+    "render Markdown an toàn",
+    "DOMPurify",
+    "Content Security Policy",
+    "rò dữ liệu qua ảnh Markdown",
+    "LLM output sanitization"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "trace-output-path",
+      "type": "action",
+      "label": "Vẽ đường từ phản hồi AI đến trang",
+      "contentFile": "trace-output-path.mdx",
+      "checklist": [
+        {
+          "id": "sinks",
+          "label": "Đã tìm mọi chỗ đưa chữ của AI vào DOM",
+          "required": true
+        },
+        {
+          "id": "sources",
+          "label": "Đã ghi nguồn không tin cậy mà AI đọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-hostile-samples",
+      "type": "action",
+      "label": "Viết tám mẫu độc và một mẫu tốt",
+      "contentFile": "write-hostile-samples.mdx",
+      "checklist": [
+        {
+          "id": "eight",
+          "label": "Tám mẫu phủ script, sự kiện, liên kết, ảnh, CSS và form",
+          "required": true
+        },
+        {
+          "id": "good",
+          "label": "Mẫu hợp lệ có đủ định dạng sản phẩm cần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "observe-raw-output",
+      "type": "action",
+      "label": "Xem đường hiện tại làm gì với mẫu",
+      "contentFile": "observe-raw-output.mdx",
+      "checklist": [
+        {
+          "id": "result",
+          "label": "Đã ghi mẫu nào chạy script hoặc tự gửi yêu cầu",
+          "required": true
+        },
+        {
+          "id": "local",
+          "label": "Yêu cầu ra ngoài bị chặn và ghi lại trong lúc thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-format",
+      "type": "decision",
+      "label": "Cần định dạng hay chỉ cần chữ?",
+      "contentFile": "choose-format.mdx",
+      "options": [
+        {
+          "id": "plain-text",
+          "label": "Chỉ cần chữ"
+        },
+        {
+          "id": "needs-markdown",
+          "label": "Cần Markdown"
+        }
+      ]
+    },
+    {
+      "id": "render-plain-text",
+      "type": "action",
+      "label": "Hiển thị thuần chữ",
+      "contentFile": "render-plain-text.mdx",
+      "checklist": [
+        {
+          "id": "textcontent",
+          "label": "Chữ của AI chỉ đi qua textContent hoặc cơ chế tương đương",
+          "required": true
+        },
+        {
+          "id": "wrap",
+          "label": "Xuống dòng vẫn hiển thị đúng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "render-safe-markdown",
+      "type": "action",
+      "label": "Chuyển Markdown rồi làm sạch",
+      "contentFile": "render-safe-markdown.mdx",
+      "checklist": [
+        {
+          "id": "order",
+          "label": "Làm sạch HTML ngay trước khi đưa vào DOM",
+          "required": true
+        },
+        {
+          "id": "images",
+          "label": "Ảnh ngoài danh sách miền không còn src",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "add-csp",
+      "type": "action",
+      "label": "Thêm CSP làm lớp dự phòng",
+      "contentFile": "add-csp.mdx",
+      "checklist": [
+        {
+          "id": "header",
+          "label": "CSP được gửi trong header của trang thật",
+          "required": true
+        },
+        {
+          "id": "report",
+          "label": "Đã xem lỗi vi phạm trước khi bật chặn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-render-tests",
+      "type": "checkpoint",
+      "label": "Chạy tám mẫu trong trình duyệt thật",
+      "contentFile": "run-render-tests.mdx",
+      "checklist": [
+        {
+          "id": "hostile",
+          "label": "Tám mẫu không chạy script, không gửi yêu cầu ra miền lạ",
+          "required": true
+        },
+        {
+          "id": "valid",
+          "label": "Mẫu tốt vẫn hiển thị đúng",
+          "required": true
+        },
+        {
+          "id": "sensitive",
+          "label": "Bài thử đỏ khi cố tình bỏ một lớp bảo vệ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "lock-in-ci",
+      "type": "action",
+      "label": "Đưa vào CI và ghi chính sách",
+      "contentFile": "lock-in-ci.mdx",
+      "checklist": [
+        {
+          "id": "ci",
+          "label": "Bài thử chạy khi đổi mã hiển thị hoặc nâng thư viện",
+          "required": true
+        },
+        {
+          "id": "policy",
+          "label": "Trang chính sách ghi miền cho phép và người duyệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "trace-output-path"
+    },
+    {
+      "id": "edge-2",
+      "source": "trace-output-path",
+      "target": "write-hostile-samples"
+    },
+    {
+      "id": "edge-3",
+      "source": "write-hostile-samples",
+      "target": "observe-raw-output"
+    },
+    {
+      "id": "edge-4",
+      "source": "observe-raw-output",
+      "target": "choose-format"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-format",
+      "target": "render-plain-text",
+      "option": "plain-text"
+    },
+    {
+      "id": "edge-6",
+      "source": "choose-format",
+      "target": "render-safe-markdown",
+      "option": "needs-markdown"
+    },
+    {
+      "id": "edge-7",
+      "source": "render-plain-text",
+      "target": "add-csp"
+    },
+    {
+      "id": "edge-8",
+      "source": "render-safe-markdown",
+      "target": "add-csp"
+    },
+    {
+      "id": "edge-9",
+      "source": "add-csp",
+      "target": "run-render-tests"
+    },
+    {
+      "id": "edge-10",
+      "source": "run-render-tests",
+      "target": "lock-in-ci"
+    },
+    {
+      "id": "edge-11",
+      "source": "lock-in-ci",
+      "target": "end"
+    }
+  ]
+}

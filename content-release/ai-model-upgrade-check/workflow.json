@@ -1,0 +1,255 @@
+{
+  "id": "ai-model-upgrade-check",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chuyển sang phiên bản mô hình mới có đường quay lại",
+  "summary": "Kiểm kê mọi nơi gọi mô hình cũ, so hai phiên bản trên các ca quan trọng, sửa tích hợp hoặc prompt, rồi chuyển dần với công tắc quay lại đã diễn tập trước ngày bản cũ ngừng.",
+  "domain": "ai",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "nâng cấp mô hình AI",
+    "đổi phiên bản LLM",
+    "model deprecation",
+    "model migration",
+    "mô hình bị ngừng",
+    "rollback mô hình"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "find-callers",
+      "type": "action",
+      "label": "Kiểm kê nơi đang gọi mô hình",
+      "contentFile": "find-callers.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Danh sách nơi gọi khớp thống kê sử dụng",
+          "required": true
+        },
+        {
+          "id": "aliases",
+          "label": "Bí danh như latest đã được ghim về bản cụ thể",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-notice",
+      "type": "action",
+      "label": "Đọc thông báo và lập lịch lùi",
+      "contentFile": "read-notice.mdx",
+      "checklist": [
+        {
+          "id": "deadline",
+          "label": "Đã ghi ngày ngừng từ nguồn chính thức",
+          "required": true
+        },
+        {
+          "id": "last-rollback",
+          "label": "Đã ghi ngày cuối còn quay lại được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-versions",
+      "type": "action",
+      "label": "Chạy cùng ca trên hai phiên bản",
+      "contentFile": "compare-versions.mdx",
+      "checklist": [
+        {
+          "id": "raw",
+          "label": "Đã lưu phản hồi thô của bản cũ và bản mới",
+          "required": true
+        },
+        {
+          "id": "table",
+          "label": "Bảng tách lỗi gọi, lỗi đọc và lỗi nội dung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "kind-of-difference",
+      "type": "decision",
+      "label": "Khác biệt nằm ở đâu?",
+      "contentFile": "kind-of-difference.mdx",
+      "options": [
+        {
+          "id": "interface",
+          "label": "Giao diện: tham số, định dạng, giới hạn"
+        },
+        {
+          "id": "content",
+          "label": "Nội dung: nhãn, giọng, độ dài, từ chối"
+        }
+      ]
+    },
+    {
+      "id": "fix-integration",
+      "type": "action",
+      "label": "Sửa mã tích hợp cho cả hai bản",
+      "contentFile": "fix-integration.mdx",
+      "checklist": [
+        {
+          "id": "both",
+          "label": "Mã đọc được phản hồi đã lưu của cả hai bản",
+          "required": true
+        },
+        {
+          "id": "cache",
+          "label": "Khóa bộ nhớ đệm có mã mô hình và bản prompt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "adjust-prompt",
+      "type": "action",
+      "label": "Chỉnh prompt và chạy lại cả bộ ca",
+      "contentFile": "adjust-prompt.mdx",
+      "checklist": [
+        {
+          "id": "versioned",
+          "label": "Prompt mới có phiên bản gắn với mô hình mới",
+          "required": true
+        },
+        {
+          "id": "rerun",
+          "label": "Đã chạy lại toàn bộ ca sau mỗi thay đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rehearse-rollback",
+      "type": "checkpoint",
+      "label": "Kiểm ca quan trọng và tập quay lại",
+      "contentFile": "rehearse-rollback.mdx",
+      "checklist": [
+        {
+          "id": "pinned",
+          "label": "Mọi nơi gọi đều ghim phiên bản",
+          "required": true
+        },
+        {
+          "id": "critical",
+          "label": "Mọi ca quan trọng đạt trên bản mới",
+          "required": true
+        },
+        {
+          "id": "rollback",
+          "label": "Đã quay lại bản cũ trong diễn tập và đo thời gian",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "shift-traffic",
+      "type": "action",
+      "label": "Chuyển lưu lượng từng mức",
+      "contentFile": "shift-traffic.mdx",
+      "checklist": [
+        {
+          "id": "triggers",
+          "label": "Điều kiện quay lại được viết trước mức đầu tiên",
+          "required": true
+        },
+        {
+          "id": "jobs",
+          "label": "Tác vụ nền và script được chuyển riêng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "close-migration",
+      "type": "action",
+      "label": "Đặt đường lui mới rồi gỡ bản cũ",
+      "contentFile": "close-migration.mdx",
+      "checklist": [
+        {
+          "id": "fallback",
+          "label": "Đường lui không phụ thuộc bản cũ đã được thử",
+          "required": true
+        },
+        {
+          "id": "zero",
+          "label": "Thống kê không còn lượt gọi bản cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "find-callers"
+    },
+    {
+      "id": "edge-2",
+      "source": "find-callers",
+      "target": "read-notice"
+    },
+    {
+      "id": "edge-3",
+      "source": "read-notice",
+      "target": "compare-versions"
+    },
+    {
+      "id": "edge-4",
+      "source": "compare-versions",
+      "target": "kind-of-difference"
+    },
+    {
+      "id": "edge-5",
+      "source": "kind-of-difference",
+      "target": "fix-integration",
+      "option": "interface"
+    },
+    {
+      "id": "edge-6",
+      "source": "kind-of-difference",
+      "target": "adjust-prompt",
+      "option": "content"
+    },
+    {
+      "id": "edge-7",
+      "source": "fix-integration",
+      "target": "rehearse-rollback"
+    },
+    {
+      "id": "edge-8",
+      "source": "adjust-prompt",
+      "target": "rehearse-rollback"
+    },
+    {
+      "id": "edge-9",
+      "source": "rehearse-rollback",
+      "target": "shift-traffic"
+    },
+    {
+      "id": "edge-10",
+      "source": "shift-traffic",
+      "target": "close-migration"
+    },
+    {
+      "id": "edge-11",
+      "source": "close-migration",
+      "target": "end"
+    }
+  ]
+}

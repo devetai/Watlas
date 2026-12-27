@@ -1,0 +1,52 @@
+## Chạy đủ sáu tình huống và đo thời gian
+
+Lưu `test.mjs`:
+
+```js
+import { once } from "./once.mjs";
+import { STATE } from "./state.mjs";
+const mode = process.argv[2]; // trống, "stop" hoặc "all"
+const stop = mode === "stop";
+let call = stop ? (u, b) => once(u, b, 8000)
+  : (await import("./call-ai.mjs")).callAI;
+if (mode) call = (await import("./guard.mjs")).guard(call, console.log);
+const want = {
+  limit: ["ok", 2], down: ["down", 3], hang: ["timeout", 3],
+  reset: ["ok", 2], "too-long": ["input", 1], "bad-key": ["config", 1],
+};
+if (stop) Object.assign(want, { limit: ["limit", 1], down: ["down", 1],
+  hang: ["timeout", 1], reset: ["network", 1] });
+for (const [name, [kind, tries]] of Object.entries(want)) {
+  const t = Date.now();
+  const r = await call(`http://127.0.0.1:8787/${name}`, { text: "x" });
+  const s = (Date.now() - t) / 1000;
+  const pass = r.kind === kind && r.tries === tries
+    && s < 20.5 && STATE[kind]
+    && (stop || name !== "limit" || s >= 2);
+  console.log(pass ? "ĐẠT  " : "TRƯỢT", name, r.kind, r.tries, s.toFixed(1));
+}
+```
+
+Khởi động lại `node fake-ai.mjs`, rồi chạy `node test.mjs` cho nhánh thử lại, `node test.mjs stop` cho nhánh dừng, hoặc `node test.mjs all` khi đã có cả hai. Một lần chạy của nhánh thử lại:
+
+```text
+ĐẠT   limit ok 2 2.3
+ĐẠT   down down 3 1.7
+ĐẠT   hang timeout 3 20.0
+ĐẠT   reset ok 2 1.0
+ĐẠT   too-long input 1 0.0
+ĐẠT   bad-key config 1 0.0
+```
+
+Cột cuối là số giây, có phần ngẫu nhiên. Chế độ `all` cho sáu dòng tương tự, thêm hai dòng cảnh báo `input` và `config`. Ở chế độ `stop`, mọi ca chỉ gọi một lần và `hang` dừng ở 8 giây.
+
+- **Đạt:** sáu dòng ĐẠT, không ca nào quá 20,5 giây.
+- **Không đạt:** `too-long` gọi hơn một lần, `hang` vượt hạn, `limit` chờ dưới 2 giây ở nhánh thử lại.
+
+Gặp dòng TRƯỢT, xem đã khởi động lại máy chủ giả chưa.
+
+<ExpectedOutput>
+
+Bản ghi sáu dòng ĐẠT của nhánh đang làm.
+
+</ExpectedOutput>

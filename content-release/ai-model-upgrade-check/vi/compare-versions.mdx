@@ -1,0 +1,28 @@
+## Chạy cùng ca trên hai bản khi bản cũ còn sống
+
+Lưu đầu ra của bản cũ ngay hôm nay; sau ngày ngừng sẽ không tạo lại được. Chọn 20–50 ca từ dữ liệu được phép dùng, đã bỏ thông tin cá nhân: ca phổ biến, ca từng gây sự cố, đầu vào dài nhất, câu mơ hồ và câu đáng bị từ chối.
+
+Giữ nguyên prompt, chỉ đổi mã mô hình. Với mỗi ca, lưu phản hồi thô, lý do dừng, số token, thời gian và lỗi. Kết quả giả lập với 20 ticket:
+
+```text
+                            bản 03    bản 11
+đọc được bằng parser cũ     20/20      0/20
+đúng nhãn, chấm bằng mắt    17/20     19/20
+token đầu ra trung vị          9         17
+```
+
+Theo dòng đầu, bản mới hỏng hoàn toàn; theo dòng thứ hai, nó tốt hơn. Cả hai đều đúng: phản hồi mới bọc JSON trong khối mã:
+
+````text
+```json
+{"nhan": "ky_thuat"}
+```
+````
+
+Ca nào kết quả thay đổi giữa hai lần chạy thì chạy ba lần và ghi số lần đạt.
+
+<ExpectedOutput>
+
+Bảng khác biệt theo từng ca, tách ba phần: gọi được hay không, đọc được hay không, đúng nội dung hay không.
+
+</ExpectedOutput>

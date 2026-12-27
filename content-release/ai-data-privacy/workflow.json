@@ -1,7 +1,7 @@
 {
   "id": "ai-data-privacy",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Kiểm tra dữ liệu trước khi đưa vào AI",
   "summary": "Phân loại dữ liệu, giảm thông tin nhận dạng và quyết định dùng dữ liệu tối thiểu hay chỉ dùng dữ liệu giả lập trong công cụ AI.",
@@ -50,7 +50,7 @@
         },
         {
           "id": "synthetic",
-          "label": "Chỉ dùng dữ liệu tổng hợp"
+          "label": "Chỉ dùng dữ liệu giả lập"
         }
       ]
     },

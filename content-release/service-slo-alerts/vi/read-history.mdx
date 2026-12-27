@@ -1,0 +1,28 @@
+## Xem dịch vụ thực sự chạy ra sao
+
+Lấy số lỗi và tổng request của bốn tuần. Với Prometheus, chạy truy vấn sau tại cuối mỗi tuần:
+
+```promql
+sum(increase(http_requests_total{job="search",code=~"5.."}[7d]))
+sum(increase(http_requests_total{job="search"}[7d]))
+```
+
+Ở ví dụ, `job="search"` là số đếm tại bộ cân bằng tải, chỉ gồm `/search` và đã loại health check cùng request kiểm thử. Số liệu gộp nhiều đường dẫn thì thêm nhãn lọc vào cả hai dòng. Prometheus mặc định chỉ giữ 15 ngày: kiểm tra thời hạn lưu trước khi tin hai tuần đầu.
+
+Số liệu giả định của API tìm kiếm:
+
+```csv
+tuần,request,lỗi 5xx,tỷ lệ tốt
+1,700000,350,99.95%
+2,700000,490,99.93%
+3,700000,280,99.96%
+4,700000,1120,99.84%
+```
+
+Cả bốn tuần: 2.240 lỗi trên 2.800.000 request, đạt 99,92%. Số lỗi tuần 4 tăng đúng lúc có một sự cố đã biết, nên số liệu dùng được.
+
+Luôn đối chiếu một sự cố và một ngày yên ả với log hoặc phiếu hỗ trợ. Biểu đồ đứng yên trong lúc người dùng kêu lỗi nghĩa là đo sai chỗ.
+
+<ExpectedOutput>
+Bảng bốn tuần kèm một sự cố đã đối chiếu, hoặc danh sách khoảng trống khiến số liệu chưa dùng được.
+</ExpectedOutput>

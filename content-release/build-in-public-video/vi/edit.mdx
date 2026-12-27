@@ -2,9 +2,9 @@
 
 - Đặt cảnh theo thứ tự kịch bản. Chỉ giữ cảnh làm rõ vấn đề; cắt đoạn chờ và thao tác lặp.
 - Đồng bộ lời thoại hoặc phụ đề với hình đang hiển thị; tránh cắt nhanh làm người đọc chưa kịp hiểu.
-- Viết phụ đề ngắn, đúng chính tả, có tương phản và không che phần thông tin chính. Xem thử ở kích thước màn hình nhỏ.
+- Viết phụ đề ngắn, đúng chính tả và không che phần thông tin chính. Xem thử ở kích thước màn hình nhỏ.
+- Đo tương phản thay vì ước lượng: chụp khung hình có nền gần màu chữ nhất rồi dùng công cụ kiểm tra màu. Có thể lấy mức AA của WCAG 2.2 làm mốc: ít nhất 4,5:1 với chữ thường, 3:1 với chữ lớn (từ khoảng 24 px, hoặc 18,5 px nếu in đậm, tính ở kích thước hiển thị thật). Không chắc thì dùng mức 4,5:1. Nền thay đổi liên tục thì đặt chữ trên dải màu đặc.
 - Kiểm tra âm thanh thoại có thể nghe rõ và nhất quán. Nếu không thu thoại, bảo đảm thông điệp có thể hiểu chỉ bằng chữ và hình.
-- Không thêm tư liệu âm thanh, hình hoặc clip bên ngoài nếu quyền sử dụng chưa rõ. Không dùng âm nhạc chỉ để lấp khoảng trống.
 - Xuất một bản xem thử theo tỷ lệ khung hình đã chọn; chọn định dạng và chất lượng theo khả năng công cụ và nơi bạn định chia sẻ.
 
 <Tip>
@@ -14,3 +14,13 @@ Xem bản dựng một lần không tiếng để rà soát phụ đề và câu
 <ExpectedOutput>
 Bản video xem thử cùng kịch bản phụ đề đã rà soát, không có tài sản không được phép.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Cắt mất khoảnh khắc trước khi tải lại trang.** Người xem chỉ thấy bộ lọc đang bật, không thấy nó được khôi phục. Giữ liền mạch trạng thái trước, thao tác và trạng thái sau.
+- **Lời nói đi trước bằng chứng.** Kịch bản nói “đã chạy trên mọi trình duyệt” trong khi bạn mới thử một. Đối chiếu từng câu thoại với mục “chưa kiểm tra” trong brief.
+- **Sửa hình mà quên sửa phụ đề.** Sau khi rút ngắn cảnh, chữ hiện lệch vài giây. Rà lại toàn bộ mốc phụ đề sau lần cắt cuối.
+
+## Tham khảo
+
+- [W3C: giải thích tiêu chí 1.4.3 về độ tương phản tối thiểu](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)

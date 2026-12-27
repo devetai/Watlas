@@ -1,0 +1,31 @@
+## Quay tay trước, để hình dẫn lời
+
+Tắt micro, thao tác chậm hơn bình thường, để mỗi kết quả đứng yên ít nhất năm giây. Cảnh 3–6 quay liền trên một kho thử để mã commit không đổi. Lưu mỗi cảnh thành `doan-04.mp4`.
+
+Mở hình, viết lời theo những gì thật sự hiện ra và ghi mốc giây:
+
+```text
+doan-04, dài 75 giây
+00-15  "Tôi gõ git reflog, hai gạch no-decorate, để xem HEAD đã đi qua những đâu."
+15-45  "Dòng đầu là lần reset vừa rồi. Dòng thứ hai ghi commit,
+        Thêm bước khôi phục: đó là commit bị mất."
+45-75  "Tôi sao chép bảy ký tự đầu dòng thứ hai để dùng ngay sau đây."
+```
+
+Đọc to một lượt khi hình đang chạy, cắt câu cho đến khi vừa. Thu mỗi cảnh thành một tệp `loi-04.wav`, cùng khoảng cách tới micro.
+
+Lời dài hơn hình thì giữ khung hình cuối lại, đừng đọc nhanh lên. Lệnh sau kéo dài khung cuối thêm tối đa 10 giây và dừng khi hết tiếng:
+
+```bash
+ffmpeg -i doan-04.mp4 -i loi-04.wav -map 0:v -map 1:a \
+  -vf tpad=stop_mode=clone:stop_duration=10 \
+  -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest co-loi-04.mp4
+```
+
+Thử với hình 4 giây và lời 6,5 giây, tệp ra dài đúng 6,5 giây. Lời dài hơn hình quá 10 giây thì phần cuối bị cắt mà không báo; tăng `stop_duration` hoặc quay lại cảnh. Lời ngắn hơn hình thì `-shortest` cắt mất phần hình cuối; hãy thêm khoảng lặng vào tệp lời trước.
+
+<ExpectedOutput>
+
+Mỗi cảnh có kịch bản lời theo mốc giây và tệp `co-loi` mà lời nhắc tới dòng nào thì dòng đó đang hiện.
+
+</ExpectedOutput>

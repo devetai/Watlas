@@ -1,0 +1,28 @@
+## Tạo commit ngược trên nhánh riêng
+
+Giả sử cùng thay đổi vào `main` bằng squash, thành commit `bf95450`:
+
+```bash
+git switch -c revert/tinh-phi main
+git revert --no-edit bf95450
+```
+
+```text
+[revert/tinh-phi a1f948d] Revert "Tinh phi theo vung (#42)"
+```
+
+Với dãy commit từ rebase merge, revert từ mới đến cũ. Cú pháp khoảng làm đúng thứ tự đó, trong đó `A` là commit ngay **trước** commit đầu tiên của PR và `B` là commit cuối:
+
+```bash
+git revert --no-edit A..B
+```
+
+Gặp xung đột nghĩa là đã có người sửa cùng vùng mã. Mở từng tệp, giữ phần của họ và bỏ phần của thay đổi lỗi, rồi `git add` và `git revert --continue`. Nếu không chắc phần nào của ai, `git revert --abort` đưa bạn về trước lệnh; hỏi tác giả của commit kia rồi làm lại.
+
+Nhánh riêng có hai lợi ích: CI chạy trước khi vào `main`, và muốn bỏ thì chỉ cần xóa nhánh.
+
+<ExpectedOutput>
+
+Một hoặc nhiều commit “Revert” trên nhánh riêng, `git status` chỉ còn tệp test chưa commit, chưa có gì trên nhánh chung thay đổi.
+
+</ExpectedOutput>

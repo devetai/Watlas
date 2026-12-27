@@ -1,10 +1,14 @@
 ## Định nghĩa tác vụ trước khi chọn nhà cung cấp
 
-Ví dụ: tạo tiêu đề ngắn cho ghi chú phát triển tổng hợp bằng tiếng Việt. Ghi chiều dài đầu vào thường gặp, định dạng đầu ra và tình huống không trả lời được.
+Ví dụ: tạo tiêu đề ngắn cho ghi chú phát triển giả lập bằng tiếng Việt. Ghi chiều dài đầu vào thường gặp, định dạng đầu ra và tình huống không trả lời được.
 
 - Chốt yêu cầu cứng: quyền xử lý dữ liệu, môi trường, ngôn ngữ, định dạng và khả năng tích hợp.
 - Chốt mục tiêu đo: tỷ lệ đạt rubric, độ trễ, chi phí theo lượt và giới hạn sử dụng.
 - Tách ngân sách thử nghiệm khỏi ngân sách vận hành. Ghi đơn vị tiền và phạm vi tính (cả lần thử lại).
+
+Một tiêu đề đạt khi đủ bốn điều: không có dữ kiện ngoài ghi chú; nêu đúng thay đổi chính; tối đa 70 ký tự trên một dòng; khi ghi chú không đủ ý thì trả `Không đủ thông tin`. Lỗi chặn: nêu tên phiên bản hoặc kết quả không có trong ghi chú. Ví dụ với ghi chú "Sửa lỗi nút Xuất không phản hồi trên bản web": "Sửa nút Xuất trên bản web" đạt; "Tăng tốc xuất báo cáo" không đạt.
+
+Ví dụ ngưỡng minh họa: ít nhất 18/20 ca đạt rubric, không có lỗi chặn, trung vị độ trễ không quá 3 giây và chi phí không quá 250 đồng cho mỗi kết quả đạt.
 
 <ExpectedOutput>
 

@@ -2,8 +2,34 @@
 
 Trên cơ sở dữ liệu thử độc lập, chạy migration theo đúng công cụ dự kiến. Đối chiếu số lượng bản ghi, giá trị biên, khóa/ràng buộc và invariant nghiệp vụ. Chạy ứng dụng cũ và mới trên schema phù hợp; thử việc gián đoạn bằng fixture riêng nếu công cụ hỗ trợ.
 
+Nhật ký diễn tập cho bảng `customers` thử; bước này đạt khi mọi dòng đúng như cột mong đợi:
+
+```text
+Việc thử                            Mong đợi
+Nhánh bổ sung
+  phiên khác BEGIN; SELECT bảng,    lệnh dừng theo lock_timeout,
+    rồi chạy migration                bảng chưa có cột note
+  phiên kia COMMIT, chạy lại        có cột note, số dòng không đổi
+  mã cũ đọc và thêm một dòng        thành công, note là NULL
+Nhánh nhiều đợt
+  ngắt sau lô 1, chạy lại           tới UPDATE 0, lech = 0
+  mã cũ sửa một full_name           lech = 1
+  chạy lô sửa lệch                  lech = 0
+  đổi tên qua mã ghi kép, rồi       tên vừa đổi hiển thị đúng
+    chuyển đọc về full_name
+Cả hai nhánh
+  restore bản sao lưu               số dòng và truy vấn đối chiếu khớp
+```
+
 Đo thời gian, tài nguyên và khóa ở quy mô test; nêu rõ không đại diện production nếu khác quy mô. Thử restore bản sao thử bằng quy trình đã được phép, xác minh đọc/ghi sau restore. Ghi phần chưa thể thử.
 
 <ExpectedOutput>
 Nhật ký diễn tập, kết quả đối chiếu dữ liệu và ma trận tương thích, bằng chứng khôi phục cùng giới hạn.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ diễn tập khi không có ai truy cập:** migration chạy vài mili giây ở bản thử nhưng treo ở production vì phải chờ khóa. Mở một phiên khác giữ giao dịch đọc trên bảng trong lúc chạy và xem lệnh dừng đúng `lock_timeout` không.
+- **Backfill cả bảng trong một câu `UPDATE`:** giao dịch dài giữ khóa dòng và lỗi ở cuối sẽ hoàn tác tất cả. Chia lô nhỏ, commit từng lô và ghi tiến độ.
+- **Chỉ đối chiếu số dòng:** số dòng khớp nhưng giá trị sai hoặc bị cắt. So từng giá trị bằng biểu thức chuyển đổi, và thử truy vấn đó với một dòng cố ý làm lệch.
+- **Đổi tên cột trong một đợt:** trong lúc triển khai, instance cũ vẫn truy vấn tên cũ và báo lỗi. Đi theo nhiều đợt mở rộng, chuyển đổi, thu gọn hoặc xin thời gian bảo trì.

@@ -1,0 +1,8 @@
+## Xét hậu quả của một lời gọi thừa
+
+Agent lỡ gọi thêm một lần thì có gì ngoài cuộc hội thoại bị đổi không?
+
+- **Chỉ đọc** khi gọi một hay mười lần thì dữ liệu nghiệp vụ vẫn y nguyên. `find_order` đi nhánh này.
+- **Thay đổi dữ liệu hoặc gửi ra ngoài** khi lời gọi tạo, sửa, xóa, đặt chỗ, thanh toán hoặc gửi tin. `propose_cancel` để hủy đơn đi nhánh này.
+
+Đừng dựa vào tên: `check_stock` mà giữ hàng trong 15 phút là công cụ thay đổi dữ liệu.

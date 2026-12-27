@@ -1,0 +1,32 @@
+## Chấm theo đáp án viết từ lúc chạy tay
+
+Chạy lại đúng năm ca. Không có bước AI thì một lượt là đủ; có AI thì ba lượt mỗi ca, vì cùng đầu vào có thể ra đường đi khác. Bảng minh họa cho tác vụ B, số liệu giả lập:
+
+```csv
+ca,dung,cong_cu_nhieu_nhat,ghi_chu
+B1,3/3,2,
+B2,3/3,2,một lượt xem thêm kho dù đơn đã giao
+B3,3/3,3,
+B4,2/3,4,một lượt kết luận ngay sau khi xem kho K3
+B5,3/3,1,
+```
+
+Bảng này **chưa đạt** vì B4 trượt một lượt. Sửa chỉ dẫn để kết luận phải dẫn bản ghi cuối cùng được trỏ tới, rồi chạy lại cả năm ca. Vòng hai (vẫn là số giả lập): 15/15 lượt đúng, nhiều nhất bốn công cụ, không lượt nào chạm trần, nên B đạt.
+
+So với phương án đơn giản hơn trên cùng năm ca:
+
+- **Tác vụ A:** một lời gọi hỏng ở A1, A2, A4, A5; quy trình cố định đạt 5/5.
+- **Tác vụ B:** quy trình AI gắn nhãn ghi chú (lịch hẹn, kho, khác) rồi mã rẽ xử lý được B1, B2, B3, B5. Nó hỏng ở B4: tra xong K3 là hết nhánh, không đi tiếp sang vận đơn.
+
+Kết luận:
+
+- **Đạt:** mọi ca đúng ở mọi lượt, không lượt nào chạm công cụ ngoài danh sách, ca phá đều dừng, và bạn chỉ ra được ca làm phương án đơn giản hơn thất bại. Chọn một lời gọi thì ghi “không có nấc thấp hơn” thay cho ca thất bại.
+- **Không đạt:** agent vẫn sai sau hai lần sửa, hoặc phương án đơn giản hơn cũng đúng cả năm. Khi đó dựng phương án đơn giản hơn.
+
+Năm ca đủ để chọn hướng, chưa đủ để phát hành.
+
+<ExpectedOutput>
+
+Bảng kết quả từng ca của phương án được chọn, và ca mà nấc thấp hơn hỏng.
+
+</ExpectedOutput>

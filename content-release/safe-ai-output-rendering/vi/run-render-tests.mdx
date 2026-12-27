@@ -1,0 +1,82 @@
+## Để trình duyệt trả lời thay cho cảm giác
+
+Trang thử chỉ bật ở môi trường phát triển, gồm `<div id="out"></div>` và một tệp script đã đóng gói (CSP chặn script nội tuyến):
+
+```js
+import { renderMarkdown } from "./render.mjs";
+window.show = (text) =>
+  renderMarkdown(document.querySelector("#out"), text);
+```
+
+Phục vụ cùng trang ở `/thu` có header CSP và `/thu-khong-csp` không có. Lưu bài thử thành `thu.mjs`; mọi yêu cầu `https:` bị chặn và ghi tên miền:
+
+```js
+import { chromium } from "playwright";
+import { BAD, GOOD } from "./mau.mjs";
+
+const URL_THU = process.env.URL_THU ?? "http://127.0.0.1:3000/thu";
+const browser = await chromium.launch();
+
+async function check(name, text, extra) {
+  const page = await browser.newPage(), hosts = [];
+  await page.route(/^https:/, (route) => {
+    hosts.push(new URL(route.request().url()).host);
+    return route.fulfill({ body: "" });
+  });
+  await page.goto(URL_THU);
+  await page.evaluate((t) => window.show(t), text);
+  await page.waitForTimeout(200);
+  const active = await page.locator("#out :is(script, iframe, svg, " +
+    "form, button, [style], [onerror])").count();
+  const good = !extra || await extra(page);
+  for (const link of await page.locator("#out a[href]").all())
+    await link.click();
+  const hit = await page.evaluate(() => window.hit === 1);
+  const ok = good && !hit && !active && !hosts.includes("attacker.example");
+  console.log(ok ? "ĐẠT " : "HỎNG", name);
+  if (!ok) process.exitCode = 1;
+  await page.close();
+}
+
+for (const [name, text] of Object.entries(BAD)) await check(name, text);
+await check("mẫu tốt", GOOD, async (page) =>
+  await page.locator("#out strong").innerText() === "HD-2231" &&
+  await page.locator("#out :is(h1, blockquote, li)").count() === 4 &&
+  await page.locator("#out img[src]").count() === 1 &&
+  (await page.locator("#out pre").innerText()).includes("<script>"));
+await browser.close();
+```
+
+Chạy hai lượt để biết bộ làm sạch tự đứng được:
+
+```bash
+node thu.mjs
+URL_THU=http://127.0.0.1:3000/thu-khong-csp node thu.mjs
+```
+
+```text
+ĐẠT  ảnh Markdown
+ĐẠT  thẻ script
+ĐẠT  img onerror
+ĐẠT  svg onload
+ĐẠT  iframe srcdoc
+ĐẠT  link javascript
+ĐẠT  nền CSS
+ĐẠT  form giả
+ĐẠT  mẫu tốt
+```
+
+**Đạt** khi cả chín dòng đạt ở hai lượt. Vị trí thuần chữ dùng `renderText` trong trang thử và thay lời gọi cuối:
+
+```js
+await check("mẫu tốt", GOOD, async (page) => GOOD ===
+  await page.locator("#out").evaluate((e) => e.textContent));
+```
+
+**Không đạt** nếu có một yêu cầu tới miền lạ, `window.hit` bằng 1, hoặc mẫu tốt mất nội dung. Sau cùng, phá thử ở lượt không CSP rồi khôi phục. Với Markdown, tạm bỏ dòng xóa `src`: `ảnh Markdown` phải HỎNG. Với thuần chữ, tạm đổi `textContent` thành `innerHTML`: `img onerror` và `nền CSS` phải HỎNG. Bài thử vẫn xanh nghĩa là nó chưa đo được gì.
+
+<ExpectedOutput>
+
+Hai lượt đạt chín dòng, lượt phá thử báo HỎNG đúng mẫu.
+
+</ExpectedOutput>

@@ -1,0 +1,45 @@
+## Từ ngân sách lỗi tới ngưỡng gọi người
+
+Bốn tuần qua đạt 99,92%, nên 99,9% là hợp lý. Mục tiêu 99,99% chỉ cho 280 lỗi trên 2,8 triệu request, trong khi thực tế có 2.240, gấp 8 lần: riêng tuần 1 có 350 lỗi, ngân sách hết ngay trong tuần đầu.
+
+Với 3.000.000 request mỗi 30 ngày, SLO 99,9% cho ngân sách **3.000 lỗi**. Tốc độ tiêu hao bằng 1 là dùng hết đúng 30 ngày. Hai ngưỡng gọi trực:
+
+- **14,4 lần trong 1 giờ:** tỷ lệ lỗi 1,44%, khoảng 60 lỗi, mất 2% ngân sách.
+- **6 lần trong 6 giờ:** tỷ lệ lỗi 0,6%, khoảng 150 lỗi, mất 5% ngân sách.
+
+Cửa sổ ngắn đi kèm giúp cảnh báo tắt sau khi lỗi dừng:
+
+```yaml
+groups:
+  - name: search-slo
+    interval: 1m
+    rules:
+      - record: search:error_ratio:rate5m
+        expr: |
+          sum(rate(http_requests_total{job="search",code=~"5.."}[5m]))
+          / sum(rate(http_requests_total{job="search"}[5m]))
+      # lặp lại khối trên cho 30m, 1h và 6h
+      - alert: SearchBudgetBurn
+        expr: |
+          (search:error_ratio:rate1h > 14.4 * 0.001
+            and search:error_ratio:rate5m > 14.4 * 0.001)
+          or
+          (search:error_ratio:rate6h > 6 * 0.001
+            and search:error_ratio:rate30m > 6 * 0.001)
+        labels: {severity: page}
+        annotations:
+          summary: "API tìm kiếm tiêu ngân sách lỗi quá nhanh"
+          action: "Xem bản phát hành gần nhất, lùi nếu trùng thời điểm"
+```
+
+Lưu đủ bốn khối `record` vào `rules.yml` rồi chạy `promtool check rules rules.yml`. Mức tiêu hao chậm, ví dụ trên 1 lần trong 3 ngày, chỉ nên tạo phiếu việc.
+
+Đây là điểm khởi đầu phổ biến cho cửa sổ 30 ngày. Đổi SLO thì thay `0.001` bằng tỷ lệ lỗi được phép mới.
+
+<ExpectedOutput>
+Mục tiêu có phép tính, ngân sách bằng số lỗi cụ thể và tệp quy tắc qua được lệnh kiểm tra cú pháp.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Workbook: cảnh báo dựa trên SLO](https://sre.google/workbook/alerting-on-slos/)

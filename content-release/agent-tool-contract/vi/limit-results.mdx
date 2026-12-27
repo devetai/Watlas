@@ -1,0 +1,36 @@
+## Trả vừa đủ để trả lời
+
+Mọi trường trả về có thể bị nhắc lại cho người dùng.
+
+```text
+Bản ghi trong hệ thống    find_order trả về
+order_code, status        order_code, status
+eta                       eta
+tên, số điện thoại        (bỏ)
+địa chỉ, ghi chú nội bộ   (bỏ)
+```
+
+Lọc bằng danh sách trường được phép; danh sách cấm sẽ để lộ cột mới thêm sau này.
+
+Với công cụ trả nhiều bản ghi, đặt giới hạn cứng ở máy chủ và báo khi bị cắt:
+
+```python
+def page(rows, limit):
+    limit = max(1, min(limit, 20))
+    return {"items": rows[:limit], "total": len(rows),
+            "truncated": len(rows) > limit}
+
+print(page(list(range(57)), 500)["truncated"])
+```
+
+Đoạn này in `True`: xin 500 chỉ được 20 trên 57. Thiếu `truncated`, agent dễ kết luận "bạn có 20 đơn".
+
+Với dữ liệu thật, giới hạn ngay trong truy vấn nhưng lấy dư một dòng (`LIMIT 21` khi trả 20): có dòng thứ 21 nghĩa là `truncated = true`. Cần `total` thì chạy `COUNT(*)` riêng với cùng điều kiện lọc, đừng dùng `len(rows)`.
+
+Ghi chú do người ngoài nhập có thể chứa câu ra lệnh cho mô hình. Bỏ trường đó nếu không cần.
+
+<ExpectedOutput>
+
+Danh sách trường được phép và kết quả thử có báo bị cắt.
+
+</ExpectedOutput>

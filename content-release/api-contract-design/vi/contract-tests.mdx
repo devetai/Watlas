@@ -1,8 +1,22 @@
 ## Dùng test để làm rõ đặc tả
 
-Tạo ca success, thiếu trường bắt buộc, sai kiểu, biên kích thước, trang rỗng, ID không tồn tại và tài khoản A truy cập tài nguyên giả của tài khoản B. Mong đợi truy cập chéo bị từ chối mà không tiết lộ tồn tại tài nguyên nếu chính sách yêu cầu.
+Tạo ca success, thiếu trường bắt buộc, sai kiểu, biên kích thước, trang rỗng, bản ghi trùng thời điểm tạo và hai tài khoản A, B cùng có dữ liệu giả. Mong đợi A không bao giờ nhận được dữ liệu của B.
 
 Với API đang dùng, chạy fixture phản hồi cũ qua client hoặc mock client hiện có. Với API mới, thử fixture bằng schema validation trước khi viết handler.
+
+```text
+Ca                       Request                    Mong đợi
+trang đầu                GET /v1/notes?limit=2      200, 2 mục, có nextCursor
+trang cuối               cursor của trang trước     200, nextCursor = null
+tài khoản chưa có gì     GET /v1/notes              200, items = [], không 404
+biên trên                limit=100 / limit=101      200 / 400 INVALID_LIMIT
+sai kiểu                 limit=abc                  400 INVALID_LIMIT
+không có token           GET /v1/notes              401, có WWW-Authenticate
+trùng giờ tạo            limit=1, đi hết các trang  mỗi id xuất hiện đúng một lần
+A và B đều có ghi chú    GET /v1/notes (token A)    200, chỉ id của A, không note-b01
+```
+
+Nếu hợp đồng của bạn có thêm endpoint chi tiết `GET /v1/notes/{id}`, thêm ca A đọc `note-b01` của B: khi chính sách là che sự tồn tại, mong đợi 404 giống hệt ID không có thật.
 
 <PromptBlock title="Tạo ca contract test">
 
@@ -17,3 +31,10 @@ Không bịa policy chưa xác định; đánh dấu open question. Không gọi
 <ExpectedOutput>
 Ma trận ca có đầu vào và kỳ vọng kiểm tra được, cùng kết quả fixture/test đã chạy hoặc kế hoạch test chưa chạy.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ đặc tả ca thành công:** mỗi client tự đoán định dạng lỗi rồi phụ thuộc vào câu chữ. Bắt buộc mỗi mã lỗi có một ví dụ và một ca trong ma trận.
+- **Phân trang không có thứ tự duy nhất:** hai ghi chú cùng thời điểm tạo làm mục bị lặp hoặc mất giữa hai trang. Sắp theo thời gian rồi theo ID, và thêm ca có hai bản ghi trùng thời điểm.
+- **Test phân quyền bằng đúng một tài khoản:** mọi ca đều xanh dù server không kiểm tra chủ sở hữu. Luôn có tài khoản B sở hữu dữ liệu mà A thử đọc.
+- **Sinh schema từ code rồi coi là đã duyệt:** đặc tả chép lại cả lỗi của bản cài đặt. Đối chiếu từng trường với yêu cầu trước khi dùng schema làm chuẩn.

@@ -1,0 +1,24 @@
+## So hai cách: cắt câu chữ và bật cache
+
+In phần cố định ra và hỏi từng đoạn: bỏ nó thì ca thử nào hỏng? Trong ví dụ, giữ hai trong sáu câu trả lời mẫu và gộp các quy tắc trùng ý thì 1.800 còn 900 token.
+
+Cách kia là giữ nguyên và dùng cache: nhiều dịch vụ tính rẻ hơn cho phần đầu prompt vừa gửi gần đây. Tra ba điều: độ dài tối thiểu, thời gian giữ, phí ghi cache. Có nơi đòi ít nhất 1.024 token, nên bản 900 token không được cache và hai khoản giảm không cộng lại được.
+
+Giả sử phần đọc cache tính 10% giá thường, chưa kể phí ghi:
+
+```text
+cách                          giảm mỗi tháng
+cắt còn 900 token             9,45 USD
+cache, trúng 80%              18,90 x 0,8 x 0,9 = 13,61 USD
+cache, trúng 40%              18,90 x 0,4 x 0,9 =  6,80 USD
+```
+
+Tỷ lệ trúng dưới khoảng 56% thì cắt lợi hơn. Hãy đo thật, vì lượt gọi thưa khiến cache hết hạn. Muốn trúng, đặt phần cố định lên đầu; ngày giờ hay tên người dùng ở dòng đầu sẽ làm hỏng phần trùng.
+
+Ví dụ giả định đo được 40% nên chọn cắt: 48,30 − 9,45 = 38,85 USD. Chạy lại các ca đã đo ở trước và so chất lượng cạnh nhau.
+
+<ExpectedOutput>
+
+Phép so hai cách, số token trước và sau của cách đã chọn, chi phí cơ sở mới.
+
+</ExpectedOutput>

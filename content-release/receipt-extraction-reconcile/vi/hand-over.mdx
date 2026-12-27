@@ -1,0 +1,23 @@
+## Bàn giao bảng cùng phần chưa xong
+
+Gửi người nhận bảng, thư mục chứng từ gốc và một đoạn ngắn:
+
+```text
+Kỳ: 01/2027. Nhận 3 hóa đơn, tổng 2.010.500 đồng.
+Cần xem 1: CT05 ảnh mờ, chờ An chụp lại trước 05/02.
+Loại 2: CT04 trùng CT02; CT06 là phiếu giao hàng.
+Đã sửa 1 số so với AI đọc: CT01 dòng 3, 46.000 thành 45.000.
+Chưa kiểm: tính hợp lệ và cách hạch toán, nhờ kế toán xem.
+```
+
+Lưu prompt, script và số chứng từ phải sửa của kỳ này. Nạp thêm khóa của các kỳ trước vào phép kiểm trùng, vì hóa đơn tháng này có thể đã nộp tháng trước.
+
+<ExpectedOutput>
+
+Người nhận biết tổng đã nhận, tờ nào còn treo, ai xử lý và phần nào chưa được kiểm.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180.txt): quy ước đặt trường có dấu phẩy, ngoặc kép hoặc xuống dòng vào ngoặc kép trong CSV.

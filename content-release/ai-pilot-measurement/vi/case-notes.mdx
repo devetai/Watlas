@@ -1,0 +1,25 @@
+## Kể từng ca, không gộp thành phần trăm
+
+Với hai hay ba ca, tỷ lệ phần trăm che mất việc các ca khác nhau. Thay vào đó, lập hồ sơ cho từng ca và viết dự đoán **trước** khi mở AI, để không sửa ký ức theo kết quả.
+
+Ví dụ báo cáo quý giả lập:
+
+```text
+Ca: báo cáo quý 4, phần độ ổn định
+Làm tay lần trước: 180 phút (quý 3, 9 trang)
+Dự đoán nếu làm tay lần này: 200 phút, vì thêm 1 dịch vụ
+Có AI: soạn 70, soát và sửa 95, tổng 165 phút
+AI làm tốt: gom sự cố theo dịch vụ
+AI làm hỏng: gộp nhầm hai sự cố cùng ngày
+Khác biệt không do AI: mẫu báo cáo đã có sẵn từ quý 3
+```
+
+Kết luận được phép: "Ở ca này tổng thời gian thấp hơn dự đoán 35 phút, và phải bắt một lỗi gộp." Không viết "AI nhanh hơn 17,5%": dự đoán là ước lượng của một người, mẫu có một ca.
+
+Nếu quyết định cần chắc hơn, kéo dài đợt thử hoặc chọn một tác vụ lặp lại nhiều hơn.
+
+<ExpectedOutput>
+
+Mẫu hồ sơ cho từng ca có dự đoán ghi trước, hai cột thời gian, lỗi bắt được và ít nhất một khác biệt không do AI.
+
+</ExpectedOutput>

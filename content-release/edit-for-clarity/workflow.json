@@ -1,0 +1,225 @@
+{
+  "id": "edit-for-clarity",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Biên tập bài kỹ thuật dài thành bản dễ đọc",
+  "summary": "Biên tập một bản nháp kỹ thuật theo hai tầng, cấu trúc trước rồi câu chữ sau, để người đọc gặp câu trả lời sớm mà điều kiện kỹ thuật không bị mất.",
+  "domain": "content-creation",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "biên tập bài viết",
+    "reverse outline",
+    "dàn ý ngược",
+    "plain language",
+    "sửa bài khó đọc",
+    "technical editing"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-target",
+      "type": "action",
+      "label": "Chốt câu hỏi và câu trả lời của bài",
+      "contentFile": "set-target.mdx",
+      "checklist": [
+        {
+          "id": "answer",
+          "label": "Đã viết câu hỏi chính và câu trả lời một câu, tác giả đồng ý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "lock-meaning",
+      "type": "action",
+      "label": "Khóa điều kiện, số liệu và thuật ngữ",
+      "contentFile": "lock-meaning.mdx",
+      "checklist": [
+        {
+          "id": "claims",
+          "label": "Đã liệt kê điều kiện và số liệu không được mất",
+          "required": true
+        },
+        {
+          "id": "terms",
+          "label": "Mỗi khái niệm có đúng một tên",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reverse-outline",
+      "type": "action",
+      "label": "Lập dàn ý ngược cho từng đoạn",
+      "contentFile": "reverse-outline.mdx",
+      "checklist": [
+        {
+          "id": "outline",
+          "label": "Mỗi đoạn có một câu, số chữ và vai trò",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "main-problem",
+      "type": "decision",
+      "label": "Vấn đề chính nằm ở đâu?",
+      "contentFile": "main-problem.mdx",
+      "options": [
+        {
+          "id": "structure",
+          "label": "Thứ tự hoặc phạm vi sai"
+        },
+        {
+          "id": "sentences",
+          "label": "Cấu trúc ổn, câu khó đọc"
+        }
+      ]
+    },
+    {
+      "id": "restructure",
+      "type": "action",
+      "label": "Di chuyển, gộp và cắt đoạn",
+      "contentFile": "restructure.mdx",
+      "checklist": [
+        {
+          "id": "moves",
+          "label": "Câu trả lời nằm trong mở bài, phần cắt đã lưu riêng",
+          "required": true
+        },
+        {
+          "id": "second-outline",
+          "label": "Dàn ý ngược mới không còn đoạn lạc chỗ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "line-edit",
+      "type": "action",
+      "label": "Biên tập câu và thuật ngữ",
+      "contentFile": "line-edit.mdx",
+      "checklist": [
+        {
+          "id": "sentences",
+          "label": "Câu dài đã tách, thuật ngữ đã thống nhất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-meaning",
+      "type": "action",
+      "label": "Lập danh sách thay đổi có thể đổi nghĩa",
+      "contentFile": "compare-meaning.mdx",
+      "checklist": [
+        {
+          "id": "diff",
+          "label": "Đã so hai bản và ghi mọi điều kiện, số liệu bị chạm tới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reader-check",
+      "type": "checkpoint",
+      "label": "Thử với người đọc và tác giả",
+      "contentFile": "reader-check.mdx",
+      "checklist": [
+        {
+          "id": "reader",
+          "label": "Người đọc nói lại đúng câu trả lời sau mở bài",
+          "required": true
+        },
+        {
+          "id": "author",
+          "label": "Tác giả đã duyệt từng thay đổi có thể đổi nghĩa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "deliver-edit",
+      "type": "action",
+      "label": "Giao bản cuối và phần đã cắt",
+      "contentFile": "deliver-edit.mdx",
+      "checklist": [
+        {
+          "id": "handoff",
+          "label": "Bản cuối, danh sách thay đổi và phần cắt đã giao",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-target"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-target",
+      "target": "lock-meaning"
+    },
+    {
+      "id": "edge-3",
+      "source": "lock-meaning",
+      "target": "reverse-outline"
+    },
+    {
+      "id": "edge-4",
+      "source": "reverse-outline",
+      "target": "main-problem"
+    },
+    {
+      "id": "edge-5",
+      "source": "main-problem",
+      "target": "restructure",
+      "option": "structure"
+    },
+    {
+      "id": "edge-6",
+      "source": "main-problem",
+      "target": "line-edit",
+      "option": "sentences"
+    },
+    {
+      "id": "edge-7",
+      "source": "restructure",
+      "target": "line-edit"
+    },
+    {
+      "id": "edge-8",
+      "source": "line-edit",
+      "target": "compare-meaning"
+    },
+    {
+      "id": "edge-9",
+      "source": "compare-meaning",
+      "target": "reader-check"
+    },
+    {
+      "id": "edge-10",
+      "source": "reader-check",
+      "target": "deliver-edit"
+    },
+    {
+      "id": "edge-11",
+      "source": "deliver-edit",
+      "target": "end"
+    }
+  ]
+}

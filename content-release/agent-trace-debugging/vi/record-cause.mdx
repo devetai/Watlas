@@ -1,0 +1,20 @@
+## Ghi phiếu để lần sau tìm nhanh hơn
+
+```text
+Ca: loi-goc (đơn DH 10482)
+Bước sai đầu tiên: 2, find_order trả [] cho mã sai định dạng
+Loại: thông tin thiếu, không phải lựa chọn sai
+Sửa: công cụ trả SAI_DINH_DANG kèm dạng cần có
+Phát lại: [n]/20 với agent thật, mô hình [tên], ngày [ngày]
+Còn mở: câu trả lời khi hết lượt vẫn khẳng định quá mạnh
+```
+
+Nếu đa số phiếu thuộc loại thiếu thông tin, hãy rà lại công cụ thay vì viết thêm chỉ dẫn.
+
+Thêm cảnh báo khi một phiên gọi cùng công cụ với cùng tham số từ 2 lần. Chạy lại các ca khi đổi mô hình hoặc công cụ; xóa vết chạy gốc theo hạn đã đặt.
+
+<ExpectedOutput>
+
+Phiếu nguyên nhân có số liệu phát lại thật, ca hồi quy trong kho mã, một cảnh báo lặp.
+
+</ExpectedOutput>

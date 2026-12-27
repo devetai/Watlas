@@ -1,0 +1,11 @@
+## So số đo với số đã duyệt
+
+Lấy tổng thời gian từ lúc phát hiện tới lúc ứng dụng dùng được, không lấy riêng thời gian của `pg_restore`.
+
+- **Đạt cả hai:** tổng thời gian và khoảng mất đều trong mức đã duyệt.
+- **Khôi phục quá lâu:** tổng thời gian vượt RTO, hoặc sẽ vượt khi dữ liệu lớn thêm trong vài tháng tới.
+- **Mất dữ liệu quá nhiều:** khoảng giữa bản sao dùng được gần nhất và sự cố vượt RPO.
+
+Ví dụ rơi vào nhóm thứ ba: tổng 80 phút (giả định) nằm trong mức 2 giờ, nhưng mất 12 giờ so với mức 1 giờ.
+
+Trượt cả hai thì xử lý phần mất dữ liệu trước rồi đo lại thời gian, vì cách khôi phục cũng đổi theo. Mục tiêu quá đắt thì để người duyệt quyết định.

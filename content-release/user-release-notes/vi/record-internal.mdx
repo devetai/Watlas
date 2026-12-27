@@ -1,0 +1,19 @@
+## Chứng minh là không ai thấy, rồi mới bỏ qua
+
+Với bản 2.0.1 giả định, chạy cùng vài tệp mẫu trên hai bản và so đầu ra. Kiểm thêm yêu cầu phiên bản Python, dependency và `--help`. Bất cứ thứ gì khác đi thì quay lại câu hỏi trước và chọn nhánh khác.
+
+Khi đã chắc, ghi lý do vào bảng nối thay vì xóa dòng:
+
+```csv
+a1b2c3d,nội bộ,đổi cache; đầu ra giống hệt trên 5 tệp mẫu,ci: đổi cache pip
+```
+
+Người dùng vẫn thấy phiên bản mới xuất hiện và sẽ thắc mắc. Một câu trung thực là đủ: “2.0.1: thay đổi trong quy trình đóng gói, cách dùng và đầu ra không đổi. Bạn không cần làm gì.”
+
+Bản vá bảo mật không thuộc nhánh này dù giao diện y nguyên, vì người dùng cần biết để nâng cấp sớm: quay lại câu hỏi trước và chọn nhánh “Có”.
+
+<ExpectedOutput>
+
+Bằng chứng đầu ra không đổi, lý do bỏ qua cho từng commit và một câu ghi chú ngắn.
+
+</ExpectedOutput>

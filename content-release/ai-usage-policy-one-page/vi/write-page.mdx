@@ -1,0 +1,59 @@
+## Viết cho người đang có con trỏ ở ô chat
+
+Đặt phần dữ liệu gần đầu, bỏ lời mở đầu về tầm nhìn. Đây là trang của nhóm giả lập:
+
+```text
+QUY ĐỊNH DÙNG AI - NHÓM SẢN PHẨM          Bản 1, tạm thời
+Áp dụng từ 18/01/2027. Hết hiệu lực 18/04/2027 nếu không gia hạn.
+
+1. CÔNG CỤ: chỉ dùng công cụ trong danh sách của nhóm, đăng nhập
+   bằng tài khoản công việc. Tài khoản cá nhân: không.
+
+2. DỮ LIỆU quyết định câu trả lời. Có hai loại thì theo loại chặt hơn.
+   ĐƯỢC   Nội dung đã công khai, hoặc nội dung tự viết không nhắc
+          tới khách hàng, dự án hay hệ thống của nhóm.
+   HỎI    Nội dung nội bộ: tài liệu, mã nguồn, log đã lọc theo mục 3.
+   KHÔNG  Dữ liệu của người cụ thể (tên, email, số điện thoại, mã
+          khách), hợp đồng, giá riêng, mật khẩu, khóa, token.
+
+3. LOG ĐÃ LỌC nghĩa là đã bỏ mọi thứ thuộc mức KHÔNG ở mục 2 (tên,
+   email, số điện thoại, mã khách, mật khẩu, khóa, token) và cả địa
+   chỉ IP, cookie, mã phiên. Log chưa lọc luôn là KHÔNG.
+
+4. KẾT QUẢ: người gửi hoặc người merge chịu trách nhiệm như tự làm.
+   Mã do AI sinh vẫn qua review và test. Số liệu phải có nguồn.
+
+5. NGƯỜI TRẢ LỜI: Hà, kênh #hoi-ve-ai, trong một ngày làm việc.
+   Hà vắng: Nam. Chưa có trả lời nghĩa là chưa được làm.
+
+6. LỠ DÁN NHẦM: báo Hà ngay, kèm công cụ và loại dữ liệu. Mật khẩu,
+   khóa, token: thu hồi trước, báo sau. Báo sớm không bị phạt.
+
+Xác nhận: Mai (phụ trách bảo mật), 15/01/2027
+```
+
+Trang này dài khoảng 250 từ, in ra chưa đầy một mặt giấy. Tên công cụ nằm ở danh sách riêng vì hay đổi; danh sách chỉ gồm công cụ đã được xác nhận, kèm tên gói và ngày duyệt.
+
+Đi từ nhánh đã có quy định thì đổi ba chỗ:
+
+- Bỏ “tạm thời” và ngày hết hiệu lực, thay bằng ngày xem lại.
+- Chuyển “tài liệu” sang ĐƯỢC, kèm điều kiện “chỉ với công cụ đã có thỏa thuận xử lý dữ liệu”.
+- Ghi số điều khoản sau mỗi loại và câu dẫn về bản gốc ở cuối trang.
+
+Tìm chữ mà hai người có thể hiểu khác nhau: “nhạy cảm”, “cẩn thận”, “khi cần thiết”. Thay bằng danh sách cụ thể như mục 3.
+
+## Lỗi thường gặp
+
+- **Viết nguyên tắc thay cho câu trả lời.** Trang có “đảm bảo an toàn thông tin” nhưng T1 không tra ra đáp án. Tự tra trước năm tình huống.
+- **Liệt kê công cụ, quên dữ liệu.** Công cụ được duyệt bị hiểu là dán gì cũng được. Phải thỏa cả hai mục.
+- **Không có người trả lời.** Mức “hỏi” không có nơi hỏi, mọi người tự quyết. Ghi tên, kênh, thời hạn trả lời và người thay.
+
+<ExpectedOutput>
+
+Một trang có đủ công cụ, ba mức dữ liệu, trách nhiệm với kết quả, người trả lời, cách báo khi dán nhầm và ngày hết hiệu lực hoặc ngày xem lại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [NIST AI RMF, chức năng Govern](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/): mục 1.5 về xem lại định kỳ, mục 2.1 về vai trò và kênh liên lạc rõ ràng.

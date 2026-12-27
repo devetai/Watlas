@@ -1,0 +1,34 @@
+## Mỗi phần trả lời được “để làm gì”
+
+Đọc diff và gán từng thay đổi vào một câu mục đích. Câu nào phải có chữ “và” thường là hai phần.
+
+```text
+1. Đổi tên getData thành listOrders      166 tệp   992 dòng
+   Hành vi: không đổi. Cần: không
+2. Thêm cột ghi chú cho đơn hàng           3 tệp     7 dòng
+   Hành vi: dữ liệu trả về có thêm note. Cần: không
+3. Màn hình lọc đơn hàng                   2 tệp   357 dòng
+   Hành vi: màn hình mới. Cần: 1 (listOrders) và 2 (note)
+```
+
+Phần 1 vẫn dài, nhưng thuần cơ học và đọc rất nhanh.
+
+Thứ tự thường hợp lý là dọn đường (đổi tên, di chuyển, tách hàm), rồi dữ liệu và hợp đồng, cuối cùng mới tới hành vi người dùng thấy. Test đi cùng phần mã mà nó kiểm.
+
+Dừng ở mức mỗi phần còn có nghĩa khi đứng một mình. Phần chỉ thêm một hàm chưa ai gọi khiến người review không đánh giá được cách dùng.
+
+## Lỗi thường gặp
+
+- **Cắt theo số dòng hoặc theo thư mục:** phần đầu gọi hàm nằm ở phần sau nên không build được. Cắt theo mục đích, rồi chạy test từng phần.
+- **Để đổi tên hàng loạt chung với đổi hành vi:** một dòng logic nằm lẫn giữa 992 dòng cơ học và dễ lọt review. Tách phần cơ học ra trước.
+- **Xóa nhánh gốc khi vừa tách xong:** thiếu một tệp mà không còn gì để so. Giữ tag tới khi mọi phần đã vào nhánh chính.
+
+<ExpectedOutput>
+
+Danh sách phần theo thứ tự, mỗi phần có mục đích, tệp, số dòng và phần nó cần.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google Engineering Practices: thay đổi nhỏ, tách refactor và xếp chồng](https://google.github.io/eng-practices/review/developer/small-cls.html)

@@ -5,6 +5,7 @@ import { relatedWorkflows } from "@watlas/search";
 import DiscoveryList from "../../../components/DiscoveryList";
 import Bookmark from "../../../components/Bookmark";
 import Workspace from "../../../components/Workspace";
+import { packWorkspace } from "../../../lib/workspace-data";
 import Shell from "../../../layouts/Shell.astro";
 import Metadata from "../../../components/Metadata.astro";
 
@@ -40,7 +41,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
       </section>
     </div>
     <div id="workflow-workspace" tabindex="-1">
-    <Workspace client:load workflow={workflow} content={content} />
+    <Workspace client:load data={packWorkspace(workflow, content)} />
     <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>
     <details open class="static-steps">
     <summary>Các bước trong quy trình</summary>

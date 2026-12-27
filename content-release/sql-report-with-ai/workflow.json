@@ -1,0 +1,255 @@
+{
+  "id": "sql-report-with-ai",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết SQL báo cáo với AI và kiểm chứng con số",
+  "summary": "Nhờ AI soạn truy vấn chỉ đọc cho một câu hỏi báo cáo, rồi chứng minh con số đúng bằng tập dữ liệu nhỏ tính tay trước khi gửi cho người cần.",
+  "domain": "ai",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "AI viết SQL",
+    "text to SQL",
+    "SQL báo cáo doanh thu",
+    "kiểm tra truy vấn SQL",
+    "JOIN bị nhân đôi",
+    "đối chiếu số liệu"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-metric",
+      "type": "action",
+      "label": "Chốt định nghĩa con số cần báo cáo",
+      "contentFile": "define-metric.mdx",
+      "checklist": [
+        {
+          "id": "definition",
+          "label": "Định nghĩa nêu rõ trạng thái, mốc thời gian và múi giờ",
+          "required": true
+        },
+        {
+          "id": "requester",
+          "label": "Người yêu cầu đã xác nhận định nghĩa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-tiny-set",
+      "type": "action",
+      "label": "Dựng tập nhỏ và tính tay đáp án",
+      "contentFile": "build-tiny-set.mdx",
+      "checklist": [
+        {
+          "id": "traps",
+          "label": "Tập nhỏ có đơn nhiều dòng, NULL và ca ở ranh giới",
+          "required": true
+        },
+        {
+          "id": "hand-answer",
+          "label": "Đáp án tính tay được ghi trước khi có truy vấn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "readonly-access",
+      "type": "action",
+      "label": "Chuẩn bị kết nối chỉ đọc",
+      "contentFile": "readonly-access.mdx",
+      "checklist": [
+        {
+          "id": "write-denied",
+          "label": "Đã thử một lệnh ghi trên môi trường thử và thấy bị từ chối",
+          "required": true
+        },
+        {
+          "id": "timeout",
+          "label": "Phiên làm việc có giới hạn thời gian chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "draft-query",
+      "type": "action",
+      "label": "Nhờ AI soạn truy vấn từ schema",
+      "contentFile": "draft-query.mdx",
+      "checklist": [
+        {
+          "id": "schema-only",
+          "label": "Prompt chỉ có schema và định nghĩa, không có dữ liệu khách",
+          "required": true
+        },
+        {
+          "id": "read",
+          "label": "Đã tự đọc từng mệnh đề của truy vấn nhận về",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "join-before-sum",
+      "type": "decision",
+      "label": "Có ghép bảng một–nhiều trước khi cộng?",
+      "contentFile": "join-before-sum.mdx",
+      "options": [
+        {
+          "id": "fan-out",
+          "label": "Có, một đơn thành nhiều dòng"
+        },
+        {
+          "id": "one-row",
+          "label": "Không, mỗi đơn giữ một dòng"
+        }
+      ]
+    },
+    {
+      "id": "aggregate-first",
+      "type": "action",
+      "label": "Gộp từng cấp rồi mới ghép",
+      "contentFile": "aggregate-first.mdx",
+      "checklist": [
+        {
+          "id": "grain",
+          "label": "Mỗi bảng con chỉ còn một dòng cho mỗi đơn",
+          "required": true
+        },
+        {
+          "id": "row-count",
+          "label": "Số dòng sau khi ghép bằng số đơn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-filters",
+      "type": "action",
+      "label": "Soi bộ lọc, NULL và mốc thời gian",
+      "contentFile": "check-filters.mdx",
+      "checklist": [
+        {
+          "id": "nulls",
+          "label": "Đã đếm riêng các dòng có trạng thái NULL",
+          "required": true
+        },
+        {
+          "id": "bounds",
+          "label": "Khoảng thời gian nửa mở và ghi rõ múi giờ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "type": "checkpoint",
+      "label": "Đối chiếu với đáp án tính tay",
+      "contentFile": "reconcile.mdx",
+      "checklist": [
+        {
+          "id": "match",
+          "label": "Mọi cột khớp chính xác với đáp án tính tay",
+          "required": true
+        },
+        {
+          "id": "plan",
+          "label": "Đã xem kế hoạch thực thi bằng tài khoản chỉ đọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "deliver-number",
+      "type": "action",
+      "label": "Chạy thật và gửi số kèm định nghĩa",
+      "contentFile": "deliver-number.mdx",
+      "checklist": [
+        {
+          "id": "cross-check",
+          "label": "Con số thật đã qua một phép đối chiếu độc lập",
+          "required": true
+        },
+        {
+          "id": "missing-status",
+          "label": "Đã đếm và báo riêng đơn thiếu trạng thái",
+          "required": true
+        },
+        {
+          "id": "record",
+          "label": "Đã lưu truy vấn, thời điểm chạy và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-metric"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-metric",
+      "target": "build-tiny-set"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-tiny-set",
+      "target": "readonly-access"
+    },
+    {
+      "id": "edge-4",
+      "source": "readonly-access",
+      "target": "draft-query"
+    },
+    {
+      "id": "edge-5",
+      "source": "draft-query",
+      "target": "join-before-sum"
+    },
+    {
+      "id": "edge-6",
+      "source": "join-before-sum",
+      "target": "aggregate-first",
+      "option": "fan-out"
+    },
+    {
+      "id": "edge-7",
+      "source": "join-before-sum",
+      "target": "check-filters",
+      "option": "one-row"
+    },
+    {
+      "id": "edge-8",
+      "source": "aggregate-first",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-9",
+      "source": "check-filters",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-10",
+      "source": "reconcile",
+      "target": "deliver-number"
+    },
+    {
+      "id": "edge-11",
+      "source": "deliver-number",
+      "target": "end"
+    }
+  ]
+}

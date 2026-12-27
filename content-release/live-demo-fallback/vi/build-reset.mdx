@@ -1,0 +1,63 @@
+## Làm cho mọi lần diễn bắt đầu giống nhau
+
+Ví dụ dùng hai thư mục làm hàng đợi để người xem nhìn thấy từng tin: `cho/` và `xong/`.
+
+`nhan.mjs` nhận webhook và ghi thành tệp:
+
+```js
+import http from "node:http";
+import { writeFileSync } from "node:fs";
+let so = 0;
+http.createServer((req, res) => {
+  const ten = `don-${String(++so).padStart(2, "0")}.json`;
+  let than = "";
+  req.on("data", (d) => (than += d));
+  req.on("end", () => {
+    writeFileSync(`cho/${ten}`, than);
+    res.writeHead(202).end(`đã nhận ${ten}\n`);
+  });
+}).listen(4000, "127.0.0.1", () => console.log("Chờ ở cổng 4000"));
+```
+
+`worker.mjs` lấy từng tin, cố ý chậm nửa giây để mắt theo kịp:
+
+```js
+import { readdirSync, renameSync } from "node:fs";
+setInterval(() => {
+  const [ten] = readdirSync("cho").sort();
+  if (!ten) return;
+  renameSync(`cho/${ten}`, `xong/${ten}`);
+  console.log("xử lý", ten);
+}, 500);
+```
+
+<Warning>
+
+Lệnh đặt lại dưới đây xóa hẳn hai thư mục `cho` và `xong` nằm cạnh nó, không khôi phục được. Đặt nó trong thư mục riêng của demo và đừng để dữ liệu thật ở đó.
+
+</Warning>
+
+```bash
+#!/usr/bin/env bash
+# dat-lai.sh
+cd "$(dirname "$0")" || exit 1
+rm -rf ./cho ./xong
+mkdir cho xong
+echo "chờ: $(ls cho | wc -l), xong: $(ls xong | wc -l)"
+```
+
+Thứ tự khởi động: dừng hai tiến trình cũ, `bash dat-lai.sh`, rồi `node nhan.mjs` và `node worker.mjs` ở hai cửa sổ. Dừng trước thì số thứ tự tin mới quay về `don-01`. Lưu dòng `echo` cuối thành `dem.sh` để gõ một lệnh ngắn trên sân khấu.
+
+Gửi tin thử ở cửa sổ thứ ba, chưa cần dịch vụ thật:
+
+```bash
+curl -sS -X POST localhost:4000 -d '{"su_kien":"don_moi"}'
+```
+
+Lệnh in `đã nhận don-01.json`. Đi hết kịch bản: gửi một tin, dừng worker bằng Ctrl+C, gửi hai tin, bật lại worker; sau mỗi mốc chạy `bash dem.sh`.
+
+<ExpectedOutput>
+
+Lệnh đặt lại in `chờ: 0, xong: 0` ở mọi lần chạy, và kịch bản đi hết một lượt với đúng các con số trong bảng bước.
+
+</ExpectedOutput>

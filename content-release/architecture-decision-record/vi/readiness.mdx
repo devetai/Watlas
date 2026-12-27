@@ -1,0 +1,19 @@
+## Hỏi: còn thông tin nào có thể lật kết quả?
+
+Tìm ADR cũ về cùng chủ đề:
+
+```bash
+grep -rniE "email|hàng đợi" docs/adr/ | head
+```
+
+- **Còn ẩn số:** bạn nêu được một câu hỏi mà câu trả lời xấu sẽ đổi phương án, và có thể trả lời nó trong vài giờ đến vài ngày. Xét điều này trước, kể cả khi đang thay ADR cũ: đi nhánh thử nghiệm và để ADR cũ nguyên hiệu lực.
+- **Thay quyết định cũ:** có ADR đã chấp nhận trả lời cùng câu hỏi, bản mới nói khác đi và đã đủ thông tin để chốt.
+- **Đủ thông tin, không có ADR cũ:** mọi điều chưa biết còn lại chỉ ảnh hưởng tới cách làm, không ảnh hưởng tới lựa chọn. “Thấy chưa yên tâm” mà không gọi tên được ẩn số thì thuộc nhóm này.
+
+Ba thời điểm của ví dụ:
+
+```text
+Tuần 1   Chưa chắc nhiều worker không lấy trùng việc   -> thử nghiệm
+Tuần 2   Đã thử, đạt ngưỡng, không có ADR cũ           -> chốt
+Năm 3    Đỉnh lên 60 email/giây, đã rõ cách thay 0012  -> thay thế
+```

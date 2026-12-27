@@ -2,6 +2,13 @@
 
 Nếu đã có nguyên nhân và quyền sửa, tạo bản vá nhỏ trên nhánh thử. Chạy ca tái hiện trước và sau bản vá với cùng điều kiện. Chạy thêm ca đối chứng và test liên quan để tìm hồi quy. Nếu chưa tái hiện được, không thêm bản vá chỉ vì trùng thời điểm.
 
+Với lỗi gián đoạn, một lần chạy đạt không nói lên gì. Nếu tỷ lệ lỗi trước khi sửa là p và các lần chạy độc lập, xác suất cả n lần đều đạt dù lỗi vẫn còn là `(1 - p)^n`. Muốn xác suất này dưới 5%, cần khoảng `3 / p` lần:
+
+- p = 20% (4 trên 20): 14 lần cho 4,4%; chạy 15 lần.
+- p = 10%: 29 lần cho 4,7%; chạy 30 lần.
+
+Tỷ lệ p đo từ ít lần thử có sai số lớn, nên lấy dư số lần. Bằng chứng mạnh hơn là test ép đúng thứ tự gây lỗi: trước bản vá luôn đỏ, sau bản vá luôn xanh.
+
 <PromptBlock title="Đánh giá giả thuyết lỗi">
 
 ```text
@@ -15,3 +22,10 @@ Ghi kết quả nào có thể bác bỏ bản sửa. Không khẳng định ngu
 <ExpectedOutput>
 Bảng trước/sau, test hồi quy, giả thuyết được ủng hộ hoặc bác bỏ và phần còn chưa biết.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Sửa trước, viết test sau:** test xanh nhưng không ai biết nó có bắt được lỗi không. Tạm bỏ bản vá trong bản sao và xác nhận test đỏ với đúng thông báo lỗi.
+- **Đổi nhiều thứ trong một lần thử:** lỗi hết nhưng không rõ nhờ nâng thư viện, đổi cấu hình hay sửa code. Hoàn tác từng thay đổi một để tìm thay đổi có tác dụng.
+- **Thêm thời gian chờ để lỗi biến mất:** tỷ lệ lỗi giảm trên máy bạn rồi quay lại khi hệ thống tải cao. Chờ một điều kiện cụ thể hoặc loại bỏ tranh chấp, không chờ một số mili giây cố định.
+- **Chặn triệu chứng ở nơi hiển thị:** số trên màn hình đúng nhưng dữ liệu lưu vẫn sai. Kiểm tra giá trị tại điểm đầu tiên nó bị sai, không chỉ ở đầu ra cuối.

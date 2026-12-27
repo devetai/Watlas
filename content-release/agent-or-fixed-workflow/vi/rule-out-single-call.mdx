@@ -1,0 +1,24 @@
+## Phương án rẻ nhất phải bị loại bằng một ca cụ thể
+
+Ba mức tự chủ, xếp từ ít đến nhiều:
+
+- **Một lời gọi:** đưa hết thông tin vào prompt, nhận câu trả lời.
+- **Quy trình cố định:** mã của bạn quyết định thứ tự bước; AI làm một vài bước trong đó.
+- **Agent:** mô hình tự chọn công cụ kế tiếp dựa trên kết quả vừa nhận.
+
+Mỗi nấc thêm độ trễ, chi phí và số kiểu hỏng. Xét nấc đầu với năm ca: dán tin nhắn vào mô hình, không cho công cụ nào.
+
+- **Tác vụ A:** A1, A2, A4, A5 không thể đúng, vì tin nhắn không cho biết đơn có tồn tại hay đang ở đâu. Tra sẵn đơn của khách rồi mới gọi AI thì được, nhưng đó đã là quy trình cố định hai bước.
+- **Tác vụ B:** tra sẵn mọi nguồn theo mã đơn rồi gọi một lần. Cách này hụt B4: đơn chỉ ghi kho xuất K2, còn K3 và vận đơn VD77 chỉ lộ ra khi đọc tiếp.
+
+Một lời gọi là đủ (như phân loại email) thì chọn nhánh quy trình cố định ở bước sau, với đúng một bước AI.
+
+<ExpectedOutput>
+
+Một dòng cho mỗi tác vụ: ca nào một lời gọi không làm được và thiếu gì, hoặc một lời gọi là đủ.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents): phân biệt workflow (gồm Routing) với agent, khuyên bắt đầu từ giải pháp đơn giản nhất.

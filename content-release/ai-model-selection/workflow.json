@@ -1,7 +1,7 @@
 {
   "id": "ai-model-selection",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Chọn mô hình AI phù hợp cho một tác vụ",
   "summary": "So sánh ứng viên trên dữ liệu đại diện và ngân sách thực tế thay vì chọn theo bảng xếp hạng chung.",

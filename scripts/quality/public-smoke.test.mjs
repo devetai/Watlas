@@ -31,7 +31,7 @@ async function fixture() {
     ["index.html", html], ["404.html", html.replace("Fixture", "Missing")],
     ["vi/explore/index.html", html.replace("Fixture", "Explore")],
     ["vi/my-workflows/index.html", html.replace("Fixture", "Workflows")],
-    ["vi/data/catalog.json", '{"workflows":[{"id":"demo"}]}'],
+    ["vi/data/catalog.json", '{"workflows":{"id":["demo"]}}'],
     ["vi/data/search/core.json", '{"documentCount":1}'],
     ["vi/data/execution/demo.json", '{"id":"demo"}'],
     ["robots.txt", "User-agent: *\nDisallow: /\n"],

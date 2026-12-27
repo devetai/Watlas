@@ -1,0 +1,35 @@
+## Sửa câu cho vừa với bằng chứng
+
+Viết lại từ bảng, không vá từng chữ trên bản của AI. Mỗi trạng thái có một cách xử lý:
+
+- **Đúng:** giữ, đặt nguồn ngay cạnh.
+- **Sai:** viết lại theo nguồn, kiểm luôn những câu suy ra từ nó. K2 sai thì chữ “vì vậy” dẫn tới K4 cũng mất chỗ dựa.
+- **Không có nguồn:** xóa. Đổi “87%” thành “nhiều API” chỉ che lỗi đi.
+- **Chưa chắc:** bỏ, hoặc nói thẳng điều chưa biết và cách biết.
+
+Bản dùng cho tài liệu đối tác:
+
+```text
+Theo RFC 9110, mục 10.2.3, máy chủ dùng Retry-After để báo client nên chờ
+bao lâu; header này có thể đi kèm nhiều mã, chẳng hạn 503 hoặc phản hồi 3xx.
+RFC 6585 cũng cho phép gửi nó cùng 429. Giá trị là số giây (120 là 2 phút)
+hoặc một mốc HTTP-date.
+Theo RFC 9110, mục 9.2.2, chỉ nên tự động gửi lại khi request idempotent;
+với POST, phải biết chắc request đó an toàn để lặp hoặc request trước chưa
+được áp dụng.
+https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3
+```
+
+Bản sổ tay cá nhân có thể ngắn hơn và ghi: “Chưa chắc: thư viện đang dùng có tự đọc Retry-After không, xem tài liệu của nó.”
+
+## Lỗi thường gặp
+
+- **Hỏi lại chính mô hình “bạn chắc không?”.** Nó có thể đổi ý hoặc khẳng định mạnh hơn mà không có thêm bằng chứng nào. Cột nguồn phải là tài liệu, dữ liệu hoặc lần chạy thử, không phải câu trả lời khác của AI.
+- **Thấy liên kết mở được là đánh dấu đúng.** Trang tồn tại nhưng nói chuyện khác, như mục 10.2.4 ở trên. Ghi lại ý chính của đoạn đã đọc, không chỉ ghi URL.
+- **Kiểm câu dễ, bỏ câu khó.** Bảng có nhiều dòng đúng nhưng con số và từ “mọi” vẫn trống. Làm dòng nặng nhất trước.
+
+<ExpectedOutput>
+
+Bản trả lời mới không còn khẳng định sai hay vô nguồn; phần chưa chắc được viết ra thành lời.
+
+</ExpectedOutput>

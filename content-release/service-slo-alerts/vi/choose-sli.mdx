@@ -1,0 +1,26 @@
+## Bắt đầu từ lúc người dùng bực mình
+
+Hỏi: họ nhận ra dịch vụ hỏng bằng cách nào? Với API tìm kiếm thử trong bài, đó là lúc bấm tìm mà nhận thông báo lỗi. CPU 95% mà kết quả vẫn đúng thì họ không hề biết.
+
+Viết chỉ số (SLI) thành một phép chia:
+
+```text
+SLI = request /search không trả mã 5xx / tổng request /search
+Đo tại: bộ cân bằng tải, nơi gần người dùng nhất đang có số liệu
+Không tính: health check, request của bộ kiểm thử nội bộ
+Mã 4xx: tính là tốt; hay trả nhầm 429 thì thêm 429 vào phần lỗi
+```
+
+Đo tại chính ứng dụng sẽ bỏ sót lúc nó không chạy; bộ cân bằng tải vẫn đếm những request đó.
+
+Chỉ làm một chỉ số. Nếu người dùng phàn nàn vì chậm nhiều hơn vì lỗi, đổi tử số thành “trả lời dưới 800 ms và không lỗi”. Cách làm ở các bước sau giữ nguyên nhưng mọi truy vấn phải đổi, và cần histogram có mốc 0,8 giây. Tỷ lệ lỗi khi đó là:
+
+```promql
+1 - sum(rate(http_request_duration_seconds_bucket{
+      job="search",code!~"5..",le="0.8"}[5m]))
+  / sum(rate(http_request_duration_seconds_count{job="search"}[5m]))
+```
+
+<ExpectedOutput>
+Một định nghĩa SLI bốn dòng: sự kiện tốt, tổng sự kiện, nơi đo và phần loại trừ.
+</ExpectedOutput>

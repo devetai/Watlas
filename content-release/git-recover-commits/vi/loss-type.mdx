@@ -1,0 +1,13 @@
+## Chọn nơi tìm theo lần cuối Git nhìn thấy nội dung
+
+Xét từng mục trong danh sách, không xét cả sự cố một lần. Dấu hiệu nhận biết:
+
+- **Đã commit:** bạn nhớ dòng thông báo sau `git commit`, hoặc `git reflog` có mục `commit:` với tiêu đề của mình. Rebase hỏng, xóa nhầm nhánh và `reset` lùi nhánh đều thuộc nhóm này.
+- **Mới git add:** tệp từng ở mục “Changes to be committed” nhưng chưa có commit nào chứa bản đó. Git đã lưu nội dung dưới dạng blob, chỉ không giữ tên tệp.
+- **Chưa từng add:** Git chưa bao giờ nhận nội dung, nên không lệnh Git nào lấy lại được. Chỉ còn trình soạn thảo, bản sao lưu hoặc cửa sổ đang mở.
+
+Áp dụng vào ví dụ: ba commit bộ lọc đi nhánh đầu, `export.js` đi nhánh giữa, dòng `first` trong `orders.js` đi nhánh cuối.
+
+Khi mất nhiều loại cùng lúc, bắt đầu với phần đã commit vì chắc ăn nhất. Có mã commit rồi thì quay lại đây tìm loại tiếp theo; tìm xong hết mới sang bước tạo nhánh cứu hộ, và chỉ tạo nhánh một lần.
+
+Phần đã `git stash` rồi lỡ `drop` cũng là commit, nhưng không hiện trong reflog của HEAD; tìm bằng `git fsck --no-reflogs` và xem những commit có tiêu đề bắt đầu bằng `WIP on` hoặc, nếu bạn từng đặt tên cho stash, `On <tên nhánh>:`.

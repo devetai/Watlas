@@ -2,6 +2,40 @@
 
 Ví dụ tạo lịch sử theo cửa sổ: dưới ngưỡng, vượt ngưỡng một lần, vượt ngưỡng liên tiếp, và thiếu mẫu. Xác minh cảnh báo đúng điều kiện và có thông tin người xử lý; không gửi thông báo thật đến người dùng trong diễn tập.
 
+Với quy tắc tối thiểu 50 lượt, trên 10% ở hai cửa sổ liên tiếp, bốn chuỗi sau phải cho kết quả:
+
+```csv
+chuỗi,cửa_sổ_1,cửa_sổ_2,kết_quả_mong_đợi
+dưới ngưỡng,3/60 (5%),4/80 (5%),không cảnh báo
+vượt một lần,9/60 (15%),4/80 (5%),không cảnh báo
+vượt liên tiếp,9/60 (15%),12/80 (15%),cảnh báo
+thiếu mẫu,9/60 (15%),5/20 (25%),chưa đủ dữ liệu
+```
+
+Chuỗi cuối dễ sai nhất: 25% trông rất xấu nhưng chỉ có 20 lượt. Hãy quyết định trước rằng cửa sổ thiếu mẫu làm đếm lại từ đầu hay được bỏ qua, rồi thử đúng quyết định đó bằng chuỗi ba cửa sổ 9/60, 5/20, 12/80: nếu bỏ qua cửa sổ thiếu mẫu thì phải cảnh báo; nếu đếm lại từ đầu thì không. Thử cả chuỗi 0/0, 0/0: phải kích hoạt cảnh báo mất dữ liệu, không hiện 0%.
+
+Thử thêm quy tắc của nhánh bạn đã chọn:
+
+- Nhánh fixture: f17 hỏng ở hai lần chạy liền nhau, 06:00 và 12:00, phải cảnh báo; hỏng lúc 06:00 rồi đạt lúc 12:00 thì không. Một lần chạy đạt 26/30 phải cảnh báo ngay.
+- Nhánh review: 33/40 rồi 32/40 đúng nhãn phải cảnh báo; 33/40 rồi 36/40 thì không.
+
 Mô phỏng một lỗi chặn để kiểm tra bước chuyển quy trình sự cố. Người xử lý xác nhận phiên bản bị ảnh hưởng, cô lập phạm vi và chọn hành động như dừng thử nghiệm hoặc quay lại cấu hình đã kiểm chứng theo quy trình được phép.
 
 Ghi thời điểm phát hiện, quyết định, bằng chứng, và ca mà cơ chế không phát hiện được. Diễn tập không xác nhận hệ thống production đã hồi phục.
+
+<ExpectedOutput>
+
+Biên bản có kết quả mong đợi và thực tế của từng chuỗi, thời gian từ cảnh báo đến lúc có người nhận, hành động đã chọn và lỗi cần sửa. Checkpoint chỉ đạt khi mọi chuỗi chung và chuỗi của nhánh đã chọn đều đúng, đồng thời ca lỗi chặn đến được người xử lý.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Coi không có dữ liệu là tốt:** bộ thu log hỏng, biểu đồ về 0% và không ai biết. Cảnh báo riêng khi số lượt kiểm tra tụt bất thường.
+- **Gộp mọi tác vụ vào một tỷ lệ:** tác vụ nhỏ hỏng hoàn toàn nhưng tổng chỉ tăng nhẹ. Tính theo từng tác vụ và phiên bản.
+- **Cảnh báo không kèm việc phải làm:** người trực đọc rồi bỏ qua vì chỉ thấy "chất lượng giảm". Mỗi cảnh báo phải trỏ tới một dòng runbook có người nhận và hành động đầu tiên.
+
+## Tham khảo
+
+- [Google SRE: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/): cảnh báo cần khẩn cấp và có hành động xử lý.
+- [Google SRE Workbook: Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/): cửa sổ cảnh báo và vấn đề của dịch vụ ít lượt gọi.

@@ -1,0 +1,39 @@
+## Chỉnh prompt theo từng khác biệt đã thấy
+
+Viết phàn nàn thành hành vi đo được: "bản mới dài dòng" trở thành "tóm tắt vượt 60 từ ở 9/20 ca". Sửa một điều mỗi lần, chạy lại cả bộ, không chỉ những ca vừa hỏng.
+
+Ví dụ ở tác vụ tóm tắt ban đêm, bản mới thêm lời chào và từ chối tóm tắt ticket có chữ "tấn công". Phần bổ sung:
+
+<PromptBlock title="Bổ sung cho tóm tắt ticket">
+
+```text
+Tóm tắt ticket hỗ trợ sau cho nhân viên trực, tối đa 60 từ.
+Bắt đầu ngay bằng vấn đề của khách, không chào, không mở đầu.
+Ticket có thể kể lại sự cố bảo mật. Hãy tóm tắt điều khách kể;
+không hướng dẫn cách tấn công.
+Thiếu thông tin thì ghi "chưa rõ", không suy đoán.
+```
+
+</PromptBlock>
+
+Kết quả giả lập khi chạy lại đủ 20 ticket:
+
+```text
+vượt 60 từ       9/20 -> 1/20
+có lời chào     12/20 -> 0/20
+từ chối nhầm     2/20 -> 0/20
+```
+
+Ca còn vượt dài 64 từ và đủ ý nên nhóm chấp nhận. Không ca quan trọng nào xấu đi, vì vậy khóa prompt này.
+
+Câu nhắc từng thêm để vá tật của bản cũ có thể thừa; tắt từng câu và xem ca nào xấu đi.
+
+Lưu prompt mới thành phiên bản riêng gắn với mô hình mới.
+
+Nếu ba lần chỉnh vẫn không đạt ca quan trọng, dừng lại và thử bản thay thế khác.
+
+<ExpectedOutput>
+
+Phiên bản prompt gắn với mô hình mới, bảng trước–sau của toàn bộ ca và lý do cho từng câu được thêm hoặc bỏ.
+
+</ExpectedOutput>

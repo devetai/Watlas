@@ -1,0 +1,26 @@
+## Che xong mà vô dụng thì cũng chưa xong
+
+Tự ghi chủ đề đúng cho 10 câu tổng hợp, rồi cho AI phân loại **bản đã che**:
+
+<PromptBlock title="Gắn chủ đề cho ghi chú đã che">
+
+```text
+Gắn mỗi ghi chú vào một chủ đề: giao_hang, thanh_toan, san_pham, khac.
+Nhãn như [TEN_1], [SDT_1] thay cho thông tin đã che; không đoán giá trị thật.
+Trả về mỗi dòng: số thứ tự, chủ đề.
+
+1. Chị [TEN_1] gọi từ [SDT_1], đơn [MA_DON_1] chưa tới.
+2. Hoàn 180000 đồng cho đơn [MA_DON_1].
+```
+
+</PromptBlock>
+
+Đáp án là `giao_hang`, `thanh_toan`. Ngưỡng ví dụ: khớp ít nhất 9/10. Nếu trượt vì nhãn mất ý, đặt nhãn rõ nghĩa hơn, không trả lại dữ liệu gốc.
+
+Rồi tự hỏi: người trong khu phố có nhận ra ai không? "Giám đốc duy nhất của tiệm phở đối diện chợ" vẫn chỉ đúng một người. Văn bản đã che chưa phải vô danh; quản lý quyền truy cập và thời hạn lưu như dữ liệu cá nhân.
+
+<ExpectedOutput>
+
+Bảng 10 câu: chủ đề đúng, chủ đề AI trả, câu còn nhận ra người.
+
+</ExpectedOutput>

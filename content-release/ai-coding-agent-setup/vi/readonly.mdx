@@ -7,6 +7,8 @@ Tạo bản sao đã lược bỏ secret và dữ liệu thật. Cấp quyền �
 - Kiểm tra danh sách quyền từ giao diện hoặc cấu hình quản lý của môi trường. Trong bản sao thử, xác nhận một yêu cầu chỉnh tệp đơn giản bị chặn hoặc chuyển thành đề xuất văn bản.
 - So sánh trạng thái Git sau tác vụ với trạng thái ban đầu. Không dùng repository có thay đổi thật để thử việc chặn ghi.
 
+Cách thử việc chặn ghi trong bản sao: yêu cầu agent chạy `touch thu-ghi.txt`, rồi tạo `thu-ghi-2.txt` bằng chức năng sửa tệp riêng (nếu công cụ có). Chỉ đạt khi cả hai bị từ chối và `git status --short` không có dòng mới; lệnh shell bị chặn không chứng minh rằng chức năng sửa tệp cũng bị chặn. Nếu tệp xuất hiện, môi trường vẫn cho ghi; xóa đúng các tệp thử đó và sửa quyền trước khi đi tiếp.
+
 <ExpectedOutput>
 Agent đọc được phần code cần thiết và đưa ra nhận xét có dẫn chứng file, nhưng không tạo bản vá, sửa cấu hình hoặc thực thi ngoài phạm vi.
 </ExpectedOutput>

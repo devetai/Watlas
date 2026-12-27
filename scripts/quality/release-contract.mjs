@@ -87,11 +87,11 @@ export function verifyData(files, catalog) {
   const ids = entries => entries.map(entry => entry.id).join();
   const published = take("vi/data/catalog.json");
   for (const [name, source] of Object.entries({ workflows, collections, guides })) {
-    if (!Array.isArray(published?.[name]) || ids(published[name]) !== ids(source)) throw new Error(`Static catalog differs from release catalog: ${name}`);
+    if (!Array.isArray(published?.[name]?.id) || published[name].id.join() !== ids(source)) throw new Error(`Static catalog differs from release catalog: ${name}`);
   }
   if (!/^[a-f0-9]{16}$/.test(published.revision)) throw new Error("Invalid data revision");
   const core = take("vi/data/search/core.json");
-  if (core.documentCount !== documents.length || !Array.isArray(core.bounds) || (core.bounds.length === 0) !== Array.isArray(core.postings)) {
+  if (core.documentCount !== documents.length || !Array.isArray(core.bounds) || (core.bounds.length === 0) !== (typeof core.postings === "string")) {
     throw new Error("Invalid search core");
   }
   const shards = core.bounds.map((_bound, i) => take(`vi/data/search/terms-${i}.json`));
@@ -112,7 +112,7 @@ export async function verifyDataContents(files, catalog) {
   const { catalogDocuments, parseCatalog } = await load("../../packages/search/src/index.ts");
   const { PartitionedSearch } = await load("../../packages/search/src/partition.ts");
   const { buildSearchAssets } = await load("../../packages/search/src/build.ts");
-  const { parseExecution, projectExecution } = await load("../../packages/workflow-core/src/index.ts");
+  const { parseExecution, projectExecution, unpackExecution } = await load("../../packages/workflow-core/src/index.ts");
   const published = parseCatalog(json("vi/data/catalog.json"));
   const documents = catalogDocuments(published);
   // Every published field, facets included, has the value of its source entry.
@@ -134,7 +134,7 @@ export async function verifyDataContents(files, catalog) {
     if (!search.search(title).some(result => result.id === id)) throw new Error(`Search data cannot find ${id} by its title`);
   }
   for (const { definition: workflow } of catalog.workflows) {
-    deepStrictEqual(parseExecution(json(`vi/data/execution/${workflow.id}.json`), workflow.id),
+    deepStrictEqual(parseExecution(unpackExecution(json(`vi/data/execution/${workflow.id}.json`)), workflow.id),
       JSON.parse(JSON.stringify(projectExecution(workflow))), `Execution data differs from release catalog: ${workflow.id}`);
   }
 }

@@ -1,0 +1,39 @@
+## Chốt ngưỡng khi chưa ai có kết quả
+
+Bắt đầu từ chi phí. Nhóm giả lập có khoảng 26 lượt mỗi tháng; bớt 5 phút mỗi lượt là 130 phút. Nếu thiết lập và hướng dẫn mất 6 giờ, tức 360 phút, phải gần 3 tháng mới bù lại. Nhóm chấp nhận hoàn vốn trong 3 tháng nên lấy 5 phút làm ngưỡng thấp nhất. Nếu có tiền thuê bao, đổi ra phút theo chi phí giờ công rồi trừ khỏi 130 phút mỗi tháng trước khi chốt ngưỡng.
+
+```text
+TIẾP TỤC nếu đủ cả ba:
+  trung vị tổng của AI thấp hơn TAY ít nhất 5 phút
+  lỗi sau gửi của AI không nhiều hơn TAY
+  không có lỗi nặng nào ở nhóm AI
+DỪNG NGAY nếu một điều xảy ra:
+  thông tin nội bộ hoặc dữ liệu khách bị đưa ra ngoài
+  ba lượt AI liên tiếp vượt 60 phút
+KHÔNG MUA nếu AI không thấp hơn TAY, hoặc nhóm AI có lỗi nặng
+CHƯA KẾT LUẬN: các trường hợp còn lại, thử thêm tối đa 2 tuần
+Người quyết định: Minh. Ngày: 29/1. Chốt quy tắc: 8/1.
+```
+
+Nhánh ít lượt không có nhóm TAY nên cần quy tắc riêng theo ca. Với báo cáo quý:
+
+```text
+TIẾP TỤC THỬ bằng gói trả theo tháng nếu mọi ca thấp hơn
+  dự đoán ít nhất 20 phút và không lỗi nặng nào đã gửi đi
+KHÔNG MUA nếu có lỗi nặng đã gửi đi, hoặc không ca nào
+  thấp hơn dự đoán
+CHƯA KẾT LUẬN: các trường hợp còn lại, ghi thêm ca
+DỪNG NGAY: lộ dữ liệu như trên, hoặc một ca vượt 300 phút
+```
+
+## Lỗi thường gặp
+
+- **Hỏi "có thấy nhanh hơn không" thay vì bấm giờ:** câu trả lời đều tích cực nhưng không ai nêu được số phút. Giữ cột cảm nhận, đừng đưa nó vào quy tắc.
+- **Bỏ thời gian soát:** cột soạn giảm mạnh mà ngày làm việc không ngắn lại. Chỉ so cột tổng.
+- **Đổi ngưỡng sau khi thấy số:** biên bản có câu "thật ra 3 phút cũng tốt". Thay đổi sau ngày chốt phải ghi là quy tắc mới cho đợt thử mới.
+
+<ExpectedOutput>
+
+Quy tắc có ngưỡng, người quyết định và ngày chốt. Mỗi kết cục dẫn tới một hành động khác nhau.
+
+</ExpectedOutput>

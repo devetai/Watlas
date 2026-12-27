@@ -1,0 +1,38 @@
+## Sửa mã đọc phản hồi, giữ chạy được với cả hai bản
+
+Trong giai đoạn chuyển, hai bản cùng phục vụ, nên mã mới phải đọc được cả hai. Nếu nhà cung cấp có chế độ đầu ra theo schema, dùng nó và vẫn kiểm giá trị. Nếu không, bóc đúng một lớp vỏ đã quan sát rồi kiểm chặt phần bên trong:
+
+```python
+import json, re
+
+NHAN = ("thanh_toan", "ky_thuat", "tai_khoan")
+
+def doc_nhan(raw):
+    m = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n\s*```\s*", raw, re.S)
+    data = json.loads(m.group(1) if m else raw)
+    if (not isinstance(data, dict) or list(data) != ["nhan"]
+            or data["nhan"] not in NHAN):
+        raise ValueError(f"ngoài hợp đồng: {data}")
+    return data["nhan"]
+```
+
+Chạy lại trên 20 phản hồi đã lưu của mỗi bản:
+
+```text
+bản 03: đọc được 20/20, đúng nhãn 17/20
+bản 11: đọc được 20/20, đúng nhãn 19/20
+```
+
+Hàm vẫn báo lỗi với `{"nhan":"khac"}`, với JSON bị cắt và với câu dẫn đứng trước JSON.
+
+Rà thêm các chỗ phụ thuộc bản cũ:
+
+- **Bộ nhớ đệm:** khóa phải chứa mã mô hình và phiên bản prompt.
+- **Giới hạn token:** cùng câu trả lời nay tốn 17 thay vì 9 token đầu ra; giới hạn sát nút sẽ cắt JSON.
+- **Ngưỡng:** thời gian chờ, cảnh báo chi phí và ngưỡng điểm đã đo trên bản cũ cần đo lại.
+
+<ExpectedOutput>
+
+Một thay đổi mã đọc được phản hồi đã lưu của cả hai bản, có test cho phản hồi hỏng, chưa đổi mô hình đang phục vụ.
+
+</ExpectedOutput>

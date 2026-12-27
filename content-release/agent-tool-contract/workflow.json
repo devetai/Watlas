@@ -1,0 +1,250 @@
+{
+  "id": "agent-tool-contract",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thiết kế công cụ để agent gọi đúng",
+  "summary": "Viết tên, mô tả, schema đầu vào và thông báo lỗi cho một công cụ, rồi chạy 10 câu thử để biết agent có chọn đúng và lời gọi sai có bị từ chối không.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "thiết kế tool cho agent",
+    "function calling",
+    "tool schema",
+    "agent gọi sai công cụ",
+    "mô tả công cụ LLM",
+    "MCP tool"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-bad-calls",
+      "type": "action",
+      "label": "Gom các lời gọi sai thực tế",
+      "contentFile": "collect-bad-calls.mdx",
+      "checklist": [
+        {
+          "id": "calls",
+          "label": "Mỗi lời gọi sai có câu người dùng, tham số và kết quả mong đợi",
+          "required": true
+        },
+        {
+          "id": "one-tool",
+          "label": "Đã chọn đúng một công cụ để thiết kế lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "name-and-boundary",
+      "type": "action",
+      "label": "Viết tên và ranh giới sử dụng",
+      "contentFile": "name-and-boundary.mdx",
+      "checklist": [
+        {
+          "id": "when",
+          "label": "Mô tả nói rõ khi nào dùng và khi nào không dùng",
+          "required": true
+        },
+        {
+          "id": "missing-input",
+          "label": "Mô tả nói phải làm gì khi thiếu tham số",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "input-schema",
+      "type": "action",
+      "label": "Siết schema và kiểm lại ở máy chủ",
+      "contentFile": "input-schema.mdx",
+      "checklist": [
+        {
+          "id": "strict",
+          "label": "Schema từ chối trường lạ và giá trị sai mẫu",
+          "required": true
+        },
+        {
+          "id": "server-side",
+          "label": "Máy chủ tự kiểm tham số và quyền sở hữu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "error-table",
+      "type": "action",
+      "label": "Viết lỗi để agent biết bước kế tiếp",
+      "contentFile": "error-table.mdx",
+      "checklist": [
+        {
+          "id": "actionable",
+          "label": "Mỗi lỗi nêu cách sửa hoặc yêu cầu dừng",
+          "required": true
+        },
+        {
+          "id": "no-leak",
+          "label": "Lỗi không tiết lộ dữ liệu của người khác",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-or-write",
+      "type": "decision",
+      "label": "Công cụ chỉ đọc hay đổi dữ liệu?",
+      "contentFile": "read-or-write.mdx",
+      "options": [
+        {
+          "id": "read-only",
+          "label": "Chỉ đọc"
+        },
+        {
+          "id": "changes-data",
+          "label": "Thay đổi dữ liệu hoặc gửi ra ngoài"
+        }
+      ]
+    },
+    {
+      "id": "limit-results",
+      "type": "action",
+      "label": "Giới hạn phạm vi và cỡ kết quả",
+      "contentFile": "limit-results.mdx",
+      "checklist": [
+        {
+          "id": "fields",
+          "label": "Kết quả chỉ có trường cần cho câu trả lời",
+          "required": true
+        },
+        {
+          "id": "size",
+          "label": "Có giới hạn số bản ghi và dấu hiệu bị cắt bớt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "guard-changes",
+      "type": "action",
+      "label": "Thêm xác nhận và khóa chống lặp",
+      "contentFile": "guard-changes.mdx",
+      "checklist": [
+        {
+          "id": "confirm",
+          "label": "Thay đổi chỉ xảy ra sau xác nhận trong giao diện ứng dụng",
+          "required": true
+        },
+        {
+          "id": "idempotent",
+          "label": "Gọi lặp không tạo thay đổi thứ hai",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prompt-test",
+      "type": "checkpoint",
+      "label": "Chạy 10 câu thử có kết quả định trước",
+      "contentFile": "prompt-test.mdx",
+      "checklist": [
+        {
+          "id": "selection",
+          "label": "Công cụ được gọi khi cần và không gọi khi không cần",
+          "required": true
+        },
+        {
+          "id": "rejection",
+          "label": "Mọi lời gọi sai bị từ chối kèm hướng sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-contract",
+      "type": "action",
+      "label": "Lưu định nghĩa và theo dõi lời gọi",
+      "contentFile": "publish-contract.mdx",
+      "checklist": [
+        {
+          "id": "versioned",
+          "label": "Định nghĩa, bảng lỗi và 10 câu thử nằm cùng kho mã",
+          "required": true
+        },
+        {
+          "id": "signals",
+          "label": "Đã chọn số liệu báo hiệu công cụ bị gọi sai",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-bad-calls"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-bad-calls",
+      "target": "name-and-boundary"
+    },
+    {
+      "id": "edge-3",
+      "source": "name-and-boundary",
+      "target": "input-schema"
+    },
+    {
+      "id": "edge-4",
+      "source": "input-schema",
+      "target": "error-table"
+    },
+    {
+      "id": "edge-5",
+      "source": "error-table",
+      "target": "read-or-write"
+    },
+    {
+      "id": "edge-6",
+      "source": "read-or-write",
+      "target": "limit-results",
+      "option": "read-only"
+    },
+    {
+      "id": "edge-7",
+      "source": "read-or-write",
+      "target": "guard-changes",
+      "option": "changes-data"
+    },
+    {
+      "id": "edge-8",
+      "source": "limit-results",
+      "target": "prompt-test"
+    },
+    {
+      "id": "edge-9",
+      "source": "guard-changes",
+      "target": "prompt-test"
+    },
+    {
+      "id": "edge-10",
+      "source": "prompt-test",
+      "target": "publish-contract"
+    },
+    {
+      "id": "edge-11",
+      "source": "publish-contract",
+      "target": "end"
+    }
+  ]
+}

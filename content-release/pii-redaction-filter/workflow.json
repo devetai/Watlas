@@ -1,0 +1,250 @@
+{
+  "id": "pii-redaction-filter",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dựng bộ lọc che thông tin cá nhân trước khi gửi AI",
+  "summary": "Viết bộ lọc chạy nội bộ thay email, số điện thoại, tên và mã khách bằng nhãn trước khi gửi AI, giữ lại câu không chắc và đo số mục bị lọt trên tập câu có đáp án.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "che thông tin cá nhân",
+    "PII redaction",
+    "ẩn danh dữ liệu trước khi gửi AI",
+    "data masking",
+    "lọc số điện thoại email",
+    "de-identification"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "list-identifiers",
+      "type": "action",
+      "label": "Lập danh sách thứ phải che",
+      "contentFile": "list-identifiers.mdx",
+      "checklist": [
+        {
+          "id": "types",
+          "label": "Mỗi loại có nhãn thay thế và mức bắt buộc",
+          "required": true
+        },
+        {
+          "id": "local",
+          "label": "Bộ lọc chạy trước mọi lời gọi ra ngoài và mọi nơi ghi log",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-labeled-set",
+      "type": "action",
+      "label": "Soạn 60 câu có gắn nhãn",
+      "contentFile": "build-labeled-set.mdx",
+      "checklist": [
+        {
+          "id": "labels",
+          "label": "60 câu tự viết, đánh dấu đúng từng mục phải che",
+          "required": true
+        },
+        {
+          "id": "split",
+          "label": "20 câu giữ lại không dùng khi sửa bộ lọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "mask-patterns",
+      "type": "action",
+      "label": "Che các loại có mẫu cố định",
+      "contentFile": "mask-patterns.mdx",
+      "checklist": [
+        {
+          "id": "variants",
+          "label": "Các cách viết trong tập phát triển đều bị che",
+          "required": true
+        },
+        {
+          "id": "normalize",
+          "label": "Văn bản được chuẩn hóa Unicode và khoảng trắng trước khi so mẫu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "free-text-check",
+      "type": "decision",
+      "label": "Còn loại nào không có mẫu cố định?",
+      "contentFile": "free-text-check.mdx",
+      "options": [
+        {
+          "id": "patterns-only",
+          "label": "Không, chỉ loại có mẫu"
+        },
+        {
+          "id": "has-free-text",
+          "label": "Có tên hoặc địa chỉ kể tự do"
+        }
+      ]
+    },
+    {
+      "id": "guard-format",
+      "type": "action",
+      "label": "Khóa định dạng và chặn phần còn sót",
+      "contentFile": "guard-format.mdx",
+      "checklist": [
+        {
+          "id": "format",
+          "label": "Dòng lệch khuôn bị giữ lại thay vì gửi đi",
+          "required": true
+        },
+        {
+          "id": "lookalike",
+          "label": "Số gần giống không bị che nhầm hoặc được giữ để xem",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "names-and-hold",
+      "type": "action",
+      "label": "Che tên, giữ lại câu không chắc",
+      "contentFile": "names-and-hold.mdx",
+      "checklist": [
+        {
+          "id": "rules",
+          "label": "Tên sau từ xưng hô và địa chỉ có số nhà được che tại máy nội bộ",
+          "required": true
+        },
+        {
+          "id": "hold",
+          "label": "Câu còn dấu hiệu nghi ngờ không được gửi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-leaks",
+      "type": "checkpoint",
+      "label": "Đếm số mục lọt trên tập giữ lại",
+      "contentFile": "measure-leaks.mdx",
+      "checklist": [
+        {
+          "id": "zero-leak",
+          "label": "Không loại bắt buộc nào lọt trong 20 câu giữ lại",
+          "required": true
+        },
+        {
+          "id": "report",
+          "label": "Báo cáo ghi số lọt trên tổng theo từng loại và số câu bị giữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-meaning",
+      "type": "checkpoint",
+      "label": "Thử tác vụ trên văn bản đã che",
+      "contentFile": "check-meaning.mdx",
+      "checklist": [
+        {
+          "id": "same-result",
+          "label": "Kết quả trên câu đã che khớp nhãn người gán",
+          "required": true
+        },
+        {
+          "id": "no-link",
+          "label": "Đã tìm phần mô tả vẫn đủ nhận ra một người",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "wire-and-record",
+      "type": "action",
+      "label": "Gắn vào luồng gọi và ghi giới hạn",
+      "contentFile": "wire-and-record.mdx",
+      "checklist": [
+        {
+          "id": "fail-closed",
+          "label": "Bộ lọc nghi ngờ hoặc lỗi thì không gửi",
+          "required": true
+        },
+        {
+          "id": "log",
+          "label": "Log chỉ có số đếm, không có văn bản gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "list-identifiers"
+    },
+    {
+      "id": "edge-2",
+      "source": "list-identifiers",
+      "target": "build-labeled-set"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-labeled-set",
+      "target": "mask-patterns"
+    },
+    {
+      "id": "edge-4",
+      "source": "mask-patterns",
+      "target": "free-text-check"
+    },
+    {
+      "id": "edge-5",
+      "source": "free-text-check",
+      "target": "guard-format",
+      "option": "patterns-only"
+    },
+    {
+      "id": "edge-6",
+      "source": "free-text-check",
+      "target": "names-and-hold",
+      "option": "has-free-text"
+    },
+    {
+      "id": "edge-7",
+      "source": "guard-format",
+      "target": "measure-leaks"
+    },
+    {
+      "id": "edge-8",
+      "source": "names-and-hold",
+      "target": "measure-leaks"
+    },
+    {
+      "id": "edge-9",
+      "source": "measure-leaks",
+      "target": "check-meaning"
+    },
+    {
+      "id": "edge-10",
+      "source": "check-meaning",
+      "target": "wire-and-record"
+    },
+    {
+      "id": "edge-11",
+      "source": "wire-and-record",
+      "target": "end"
+    }
+  ]
+}

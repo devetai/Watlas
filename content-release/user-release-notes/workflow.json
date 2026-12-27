@@ -1,0 +1,265 @@
+{
+  "id": "user-release-notes",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết ghi chú phát hành cho người dùng",
+  "summary": "Chuyển danh sách thay đổi giữa hai phiên bản thành ghi chú phát hành để người đang dùng biết điều gì khác đi, họ có phải làm gì không và làm thế nào.",
+  "domain": "content-creation",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "release notes",
+    "changelog",
+    "ghi chú phát hành",
+    "breaking change",
+    "có gì mới trong phiên bản",
+    "nhật ký thay đổi"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "list-changes",
+      "type": "action",
+      "label": "Lấy danh sách thay đổi giữa hai bản",
+      "contentFile": "list-changes.mdx",
+      "checklist": [
+        {
+          "id": "range",
+          "label": "Đã xác định đúng tag cũ và commit sẽ phát hành",
+          "required": true
+        },
+        {
+          "id": "list",
+          "label": "Mọi commit trong khoảng đã nằm trong bảng nối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "classify-changes",
+      "type": "action",
+      "label": "Phân loại theo ảnh hưởng tới người dùng",
+      "contentFile": "classify-changes.mdx",
+      "checklist": [
+        {
+          "id": "impact",
+          "label": "Mỗi commit có nhãn ảnh hưởng, không chỉ dựa vào tiền tố",
+          "required": true
+        },
+        {
+          "id": "observed",
+          "label": "Thay đổi nhìn thấy được đã được quan sát trên hai bản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-impact",
+      "type": "decision",
+      "label": "Người dùng có phải làm gì không?",
+      "contentFile": "choose-impact.mdx",
+      "options": [
+        {
+          "id": "must-act",
+          "label": "Có, phải sửa cách dùng hoặc nâng cấp gấp"
+        },
+        {
+          "id": "behaves-differently",
+          "label": "Không, nhưng có thứ khác đi"
+        },
+        {
+          "id": "internal-only",
+          "label": "Không ai bên ngoài nhận thấy"
+        }
+      ]
+    },
+    {
+      "id": "write-migration",
+      "type": "action",
+      "label": "Viết và chạy thử bước chuyển đổi",
+      "contentFile": "write-migration.mdx",
+      "checklist": [
+        {
+          "id": "who",
+          "label": "Đã ghi ai bị ảnh hưởng, triệu chứng và cách nhận biết",
+          "required": true
+        },
+        {
+          "id": "tested",
+          "label": "Đã chạy lệnh cũ và lệnh mới, chép đúng kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "describe-difference",
+      "type": "action",
+      "label": "Mô tả trước và sau",
+      "contentFile": "describe-difference.mdx",
+      "checklist": [
+        {
+          "id": "before-after",
+          "label": "Mỗi thay đổi có câu trước/sau bằng lời của người dùng",
+          "required": true
+        },
+        {
+          "id": "optout",
+          "label": "Đã ghi cách giữ hành vi cũ hoặc nói rõ là không có",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-internal",
+      "type": "action",
+      "label": "Ghi nội bộ, giữ ghi chú thật ngắn",
+      "contentFile": "record-internal.mdx",
+      "checklist": [
+        {
+          "id": "proof",
+          "label": "Đã xác nhận đầu ra và yêu cầu môi trường không đổi",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Mỗi thay đổi bị bỏ qua có lý do trong bảng nối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "assemble-notes",
+      "type": "action",
+      "label": "Ráp ghi chú theo thứ tự cần đọc",
+      "contentFile": "assemble-notes.mdx",
+      "checklist": [
+        {
+          "id": "order",
+          "label": "Việc phải làm đứng đầu, lỗi đã biết đứng cuối",
+          "required": true
+        },
+        {
+          "id": "mapped",
+          "label": "Mỗi dòng trong ghi chú nối được với PR hoặc commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-notes",
+      "type": "checkpoint",
+      "label": "Đối chiếu ghi chú với bản phát hành",
+      "contentFile": "verify-notes.mdx",
+      "checklist": [
+        {
+          "id": "coverage",
+          "label": "Mọi commit có dòng ghi chú hoặc lý do bỏ qua",
+          "required": true
+        },
+        {
+          "id": "upgrade",
+          "label": "Đã đi từ bản cũ sang bản mới chỉ bằng ghi chú",
+          "required": true
+        },
+        {
+          "id": "exists",
+          "label": "Mọi cờ và tính năng được nhắc đều có trong bản phát hành",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-notes",
+      "type": "action",
+      "label": "Đăng cùng bản phát hành",
+      "contentFile": "publish-notes.mdx",
+      "checklist": [
+        {
+          "id": "same-time",
+          "label": "Ghi chú xuất hiện cùng lúc với bản tải về",
+          "required": true
+        },
+        {
+          "id": "followup",
+          "label": "Đã phân công người nhận câu hỏi và cập nhật lỗi đã biết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "list-changes"
+    },
+    {
+      "id": "edge-2",
+      "source": "list-changes",
+      "target": "classify-changes"
+    },
+    {
+      "id": "edge-3",
+      "source": "classify-changes",
+      "target": "choose-impact"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-impact",
+      "target": "write-migration",
+      "option": "must-act"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-impact",
+      "target": "describe-difference",
+      "option": "behaves-differently"
+    },
+    {
+      "id": "edge-6",
+      "source": "choose-impact",
+      "target": "record-internal",
+      "option": "internal-only"
+    },
+    {
+      "id": "edge-7",
+      "source": "write-migration",
+      "target": "assemble-notes"
+    },
+    {
+      "id": "edge-8",
+      "source": "describe-difference",
+      "target": "assemble-notes"
+    },
+    {
+      "id": "edge-9",
+      "source": "record-internal",
+      "target": "assemble-notes"
+    },
+    {
+      "id": "edge-10",
+      "source": "assemble-notes",
+      "target": "verify-notes"
+    },
+    {
+      "id": "edge-11",
+      "source": "verify-notes",
+      "target": "publish-notes"
+    },
+    {
+      "id": "edge-12",
+      "source": "publish-notes",
+      "target": "end"
+    }
+  ]
+}

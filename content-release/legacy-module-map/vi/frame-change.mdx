@@ -1,0 +1,40 @@
+## Đọc để trả lời một câu hỏi
+
+Đổi việc được giao thành câu hỏi về hành vi. “Sửa phí giao hàng” quá rộng. “Vì sao đơn 600.000 đồng vẫn bị tính phí, và nâng cân nặng miễn phí của vùng Z4 lên 2 kg thì chạm vào đâu?” đủ hẹp để biết khi nào dừng.
+
+Ví dụ của bài là hàm tính phí giao hàng trong một ứng dụng thử. Hãy hình dung bản thật dài 300 dòng; phần dưới đây rút còn những dòng quyết định kết quả:
+
+```js
+function shippingFee(order) {
+  let kg = 0;
+  for (const it of order.items) kg += it.kg * it.qty;
+  kg = Math.ceil(kg);
+  const zone = order.zone || "Z1";
+  const r = rates[zone] || rates.Z1;
+  let fee = r.base + Math.max(0, kg - r.freeKg) * r.perKg;
+  // Đơn từ 500k được miễn phí
+  if (order.total >= 700000) fee = 0;
+  if (zone === "Z7") {
+    fee += 30000;
+  }
+  db.log.push({ id: order.id, zone, kg, fee });
+  return fee;
+}
+```
+
+Bảng giá trong `rates.json`:
+
+```csv
+vùng,base,perKg,freeKg
+Z1,20000,5000,2
+Z4,35000,8000,1
+Z7,45000,9000,1
+```
+
+Tự đặt hai giới hạn. Thời gian: 60 phút, hết giờ thì ghi điều chưa biết rồi hỏi người khác. Phạm vi: chỉ mở tệp nằm trên đường đi của ca đang xét; mã in nhãn vận đơn hay trang quản trị bảng giá để ngoài.
+
+<ExpectedOutput>
+
+Một câu hỏi, giới hạn thời gian và danh sách phần chủ động không đọc.
+
+</ExpectedOutput>

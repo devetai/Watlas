@@ -1,0 +1,21 @@
+## Nhận dạng chữ với đúng ngôn ngữ
+
+Kiểm hai thứ trước khi chạy. `tesseract --list-langs` phải có `vie`; trên Ubuntu, gói cần cài là `tesseract-ocr-vie`. Rồi xem độ phân giải bằng `pdfimages -list phu-luc.pdf`, cột `x-ppi`: tài liệu Tesseract khuyên ảnh từ 300 DPI trở lên. Bản quét 150 DPI thì xin quét lại, phóng to ảnh cũ không tạo thêm nét.
+
+Giả sử bạn chỉ nhận phần phụ lục quét ba trang:
+
+```bash
+ocrmypdf -l vie --deskew --output-type pdf phu-luc.pdf quy-che-co-chu.pdf
+```
+
+`--deskew` xoay thẳng trang quét lệch. Lệnh tạo file mới, file đầu vào giữ nguyên.
+
+Trang có sẵn vài chục ký tự hoặc lớp chữ rác làm lệnh dừng với `page already has text!` và không tạo file. Ở nhánh này không có chữ tốt nào để mất, nên thêm `--force-ocr` vào chính lệnh trên. Thử trên bản quét đóng sẵn số trang: 17 ký tự mỗi trang tăng lên 1033, 249 và 1027.
+
+Gói ngôn ngữ quyết định phần lớn chất lượng: cùng trang 11, gói tiếng Anh cho "Phu luc 1. Mttc chi" và "ap dung ttr ngay"; gói tiếng Việt giữ được dấu, chỉ còn nhầm vài chữ như "Mức chỉ" thay cho "Mức chi". Lỗi này đúng chính tả nên trình soát lỗi không bắt được.
+
+<ExpectedOutput>
+
+File `quy-che-co-chu.pdf` tìm kiếm được chữ trên mọi trang, dấu tiếng Việt còn nguyên ở đoạn đọc thử.
+
+</ExpectedOutput>

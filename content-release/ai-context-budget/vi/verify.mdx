@@ -4,6 +4,38 @@ Chọn mẫu còn nằm trong giới hạn để chạy cả hai cách. Dùng c�
 
 - Đo số token thực tế của cả request và đầu ra; ghi số ca vượt giới hạn.
 - Đối chiếu câu trả lời với nguồn, không chỉ so hai câu trả lời có giống nhau hay không.
+- Đặt cùng một dữ kiện quyết định ở đầu, giữa và cuối phần dữ liệu rồi so kết quả; thông tin ở giữa ngữ cảnh dài có thể bị bỏ sót.
 - Kiểm tra giới hạn đầu ra, phần cần bảo toàn và trạng thái báo thiếu thay vì âm thầm cắt.
 
 Đặt hành vi rõ khi vẫn quá ngân sách: yêu cầu đầu vào hẹp hơn, chia tác vụ có kiểm chứng hoặc từ chối lượt gọi; không bỏ chỉ dẫn bảo vệ dữ liệu.
+
+<ExpectedOutput>
+
+Một dòng cho mỗi ca và cách chạy. Số liệu minh họa:
+
+```csv
+ca,cách,token_đầu_vào,đúng_nguồn,kết_luận
+hỏi-thường,gốc,13400,có,đạt
+hỏi-thường,đã lọc,6200,có,đạt
+cần-ngoại-lệ,gốc,13900,có,đạt
+cần-ngoại-lệ,đã lọc,6100,không,mất đoạn refund-05
+đổi-quyết-định,gốc,13300,có,đạt: ngày giao theo lượt 14
+đổi-quyết-định,đã tóm tắt,4100,không,dùng lại ngày giao cũ ở lượt 6
+quá-ngân-sách,đã lọc,16800,không gọi,báo thiếu chỗ: đạt
+```
+
+Trần cho cả request trong ví dụ là 13.000 token: 12.000 dữ liệu động và 1.000 chỉ dẫn. Ba ca gốc 13.400, 13.900 và 13.300 vượt trần này nhưng vẫn chạy được vì ăn vào phần dự phòng; cột kết luận của chúng chỉ nói về nội dung, chưa phải đạt ngân sách.
+
+Bản lọc v1 chưa đạt dù giảm hơn một nửa token. Danh sách ở bước chọn đoạn giữ `refund-05` cho câu hỏi thường; với câu cần-ngoại-lệ, bộ lọc xếp hạng lại và loại mất đoạn này. Sửa quy tắc: khi giữ `refund-02` thì luôn kéo theo `refund-05`, rồi chạy lại mọi ca của nhánh. Dòng từng hỏng thành `cần-ngoại-lệ,đã lọc v2,6410,có,đạt`. Bản tóm tắt được thử ở đây cũng chưa đạt: nó giữ lượt 6 mà bỏ lượt 14 đã thay thế. Mỗi nhánh chỉ cần chạy các ca của mình cùng ca quá ngân sách.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ đo phần tài liệu:** phép đếm nằm trong ngân sách nhưng request vẫn bị từ chối. Đếm cả chỉ dẫn, schema, định nghĩa công cụ và lịch sử.
+- **Cắt từ cuối chuỗi khi quá dài:** câu hỏi hoặc ngoại lệ biến mất mà không có lỗi nào. Loại theo đơn vị nguồn và báo rõ phần đã loại.
+- **Tóm tắt lại từ bản tóm tắt:** sau vài vòng, đề xuất trở thành quyết định. Mỗi lần rút gọn phải đối chiếu với lượt gốc.
+
+## Tham khảo
+
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172): nghiên cứu năm 2023 về ảnh hưởng của vị trí thông tin. Hãy đo lại trên mô hình bạn dùng.

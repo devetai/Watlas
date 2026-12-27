@@ -1,0 +1,37 @@
+## Nói ngay dòng đầu bài này dành cho ai
+
+Cảnh báo phải đứng trước ví dụ đầu tiên và trả lời đủ ba điều: đúng với phiên bản nào, rủi ro khi còn dùng, người khác nên đi đâu. Ví dụ cho bài "Gọi API trên Node.js 16":
+
+```text
+Bài này chỉ dành cho Node.js 16, phiên bản đã hết hỗ trợ và không
+còn nhận bản vá bảo mật. Từ Node.js 18, bạn không cần gói bên ngoài:
+xem "Gọi API bằng Node.js". Kiểm tra lần cuối: 12/01/2027.
+```
+
+Tới đây vì bài vẫn cần nhưng chưa kịp sửa thì dùng câu khác, và ghi cạnh từng lệnh hỏng rằng nó không chạy; không cần dựng lại phiên bản cũ:
+
+```text
+Bài này đang được sửa. Với Node.js 24, bước nạp node-fetch báo lỗi
+và ví dụ chưa kiểm mã HTTP. Tạm thời dùng fetch có sẵn trong Node.js.
+Kiểm tra ngày 12/01/2027, dự kiến sửa xong 20/01.
+```
+
+Với bài dành cho bản cũ, ghim phiên bản trong mọi lệnh còn giữ. Trên Node.js 16.20.2, `typeof fetch` cho ra `undefined`, và bản 2 của gói vẫn nạp được bằng `require`:
+
+```bash
+npm install node-fetch@2
+```
+
+Chạy lại ví dụ gốc trên đúng Node.js 16 trong container hoặc bằng trình quản lý phiên bản; kết quả mong đợi là "Bài một". Lệnh nào không thử lại được thì xóa khỏi bài hoặc ghi "chưa kiểm tra lại" ngay cạnh lệnh.
+
+Đừng chỉ dùng màu nền để báo bài cũ. Câu chữ mới là thứ còn lại khi người ta chép đoạn văn, đọc bằng trình đọc màn hình hoặc xem qua RSS.
+
+<ExpectedOutput>
+
+Đoạn cảnh báo ở đầu bài, liên kết tới lối đi mới và các lệnh đã ghim phiên bản, đã chạy trên môi trường cũ; hoặc cảnh báo "đang sửa" có ngày hẹn và nhãn cạnh từng lệnh hỏng.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: các bản hết hỗ trợ và hệ quả](https://nodejs.org/en/about/eol)

@@ -1,0 +1,255 @@
+{
+  "id": "mcp-readonly-server",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Dựng MCP server chỉ đọc cho dữ liệu nội bộ",
+  "summary": "Cho ứng dụng AI tra ghi chú nội bộ qua một MCP server có đúng một công cụ tìm kiếm, bị chặn ghi ở hệ điều hành, có giới hạn phạm vi và bảy ca thử qua giao thức thật.",
+  "domain": "ai",
+  "estimatedMinutes": 120,
+  "aliases": [
+    "MCP server",
+    "Model Context Protocol",
+    "kết nối AI với dữ liệu nội bộ",
+    "MCP chỉ đọc",
+    "read-only MCP tool",
+    "MCP stdio"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "narrow-the-source",
+      "type": "action",
+      "label": "Chọn một nguồn và một câu hỏi",
+      "contentFile": "narrow-the-source.mdx",
+      "checklist": [
+        {
+          "id": "one-tool",
+          "label": "Đã chốt một thư mục, một công cụ và người được đọc",
+          "required": true
+        },
+        {
+          "id": "exclude",
+          "label": "Tệp bí mật và dữ liệu khách nằm ngoài thư mục",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "remove-write-access",
+      "type": "action",
+      "label": "Bỏ quyền ghi ở hệ điều hành",
+      "contentFile": "remove-write-access.mdx",
+      "checklist": [
+        {
+          "id": "user",
+          "label": "Server chạy bằng tài khoản riêng không có quyền ghi",
+          "required": true
+        },
+        {
+          "id": "tested",
+          "label": "Đã thử tạo và sửa tệp, cả hai bị từ chối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-search-core",
+      "type": "action",
+      "label": "Viết hàm tìm kiếm có giới hạn",
+      "contentFile": "write-search-core.mdx",
+      "checklist": [
+        {
+          "id": "resolve",
+          "label": "Đường dẫn được kiểm sau khi giải .. và liên kết mềm",
+          "required": true
+        },
+        {
+          "id": "caps",
+          "label": "Có trần số tệp, cỡ tệp, số dòng và độ dài dòng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "wrap-as-tool",
+      "type": "action",
+      "label": "Đóng gói thành công cụ MCP",
+      "contentFile": "wrap-as-tool.mdx",
+      "checklist": [
+        {
+          "id": "schema",
+          "label": "Độ dài query và khoảng limit nằm trong schema",
+          "required": true
+        },
+        {
+          "id": "version",
+          "label": "Đã ghi phiên bản SDK cài đặt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-audience",
+      "type": "decision",
+      "label": "Ai sẽ dùng server?",
+      "contentFile": "choose-audience.mdx",
+      "options": [
+        {
+          "id": "only-me",
+          "label": "Chỉ bạn, trên một máy"
+        },
+        {
+          "id": "over-network",
+          "label": "Nhiều người qua mạng"
+        }
+      ]
+    },
+    {
+      "id": "run-over-stdio",
+      "type": "action",
+      "label": "Nối client qua stdio",
+      "contentFile": "run-over-stdio.mdx",
+      "checklist": [
+        {
+          "id": "config",
+          "label": "Client khởi động server bằng tài khoản mcpdoc",
+          "required": true
+        },
+        {
+          "id": "stdout",
+          "label": "Không có dòng nào ngoài giao thức trên stdout",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-over-http",
+      "type": "action",
+      "label": "Chạy HTTP có xác thực",
+      "contentFile": "run-over-http.mdx",
+      "checklist": [
+        {
+          "id": "reject",
+          "label": "Thiếu token hoặc sai token nhận 401",
+          "required": true
+        },
+        {
+          "id": "local",
+          "label": "Bản thử chỉ nghe ở 127.0.0.1",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-refusals",
+      "type": "checkpoint",
+      "label": "Thử ca hợp lệ và ca bị chặn",
+      "contentFile": "test-refusals.mdx",
+      "checklist": [
+        {
+          "id": "valid",
+          "label": "Ca hợp lệ trả dòng đúng nguồn",
+          "required": true
+        },
+        {
+          "id": "refused",
+          "label": "Năm ca vượt phạm vi đều bị từ chối",
+          "required": true
+        },
+        {
+          "id": "write",
+          "label": "Phép thử ghi bằng tài khoản server vẫn thất bại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-handover",
+      "type": "action",
+      "label": "Ghi biên bản và cách tắt",
+      "contentFile": "record-handover.mdx",
+      "checklist": [
+        {
+          "id": "versions",
+          "label": "Biên bản có phiên bản SDK, giao thức và ngày thử",
+          "required": true
+        },
+        {
+          "id": "off",
+          "label": "Có người phụ trách và cách ngắt server",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "narrow-the-source"
+    },
+    {
+      "id": "edge-2",
+      "source": "narrow-the-source",
+      "target": "remove-write-access"
+    },
+    {
+      "id": "edge-3",
+      "source": "remove-write-access",
+      "target": "write-search-core"
+    },
+    {
+      "id": "edge-4",
+      "source": "write-search-core",
+      "target": "wrap-as-tool"
+    },
+    {
+      "id": "edge-5",
+      "source": "wrap-as-tool",
+      "target": "choose-audience"
+    },
+    {
+      "id": "edge-6",
+      "source": "choose-audience",
+      "target": "run-over-stdio",
+      "option": "only-me"
+    },
+    {
+      "id": "edge-7",
+      "source": "choose-audience",
+      "target": "run-over-http",
+      "option": "over-network"
+    },
+    {
+      "id": "edge-8",
+      "source": "run-over-stdio",
+      "target": "test-refusals"
+    },
+    {
+      "id": "edge-9",
+      "source": "run-over-http",
+      "target": "test-refusals"
+    },
+    {
+      "id": "edge-10",
+      "source": "test-refusals",
+      "target": "record-handover"
+    },
+    {
+      "id": "edge-11",
+      "source": "record-handover",
+      "target": "end"
+    }
+  ]
+}

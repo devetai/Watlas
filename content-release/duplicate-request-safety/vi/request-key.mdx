@@ -1,0 +1,88 @@
+## Ghi khóa, đơn và kết quả trong một transaction
+
+```sql
+create table request_keys (
+  customer_id text not null,
+  key text not null,
+  body_hash text not null,
+  status int,
+  response jsonb,
+  created_at timestamptz not null default now(),
+  primary key (customer_id, key)
+);
+```
+
+Khóa chính phân xử khi hai yêu cầu đến cùng lúc:
+
+```js
+import { createHash } from 'node:crypto';
+
+export async function createOrder(pool, customerId, key, body,
+  work = async () => {}) {
+  const hash = createHash('sha256')
+    .update(JSON.stringify([body.sku, body.qty])).digest('hex');
+  const db = await pool.connect();
+  try {
+    await db.query('begin');
+    const claim = await db.query(
+      `insert into request_keys (customer_id, key, body_hash)
+       values ($1, $2, $3) on conflict do nothing`,
+      [customerId, key, hash]);
+    if (claim.rowCount === 0) {
+      const { rows: [old] } = await db.query(
+        `select body_hash, status, response from request_keys
+         where customer_id = $1 and key = $2`, [customerId, key]);
+      await db.query('commit');
+      return old.body_hash === hash
+        ? { status: old.status, body: old.response }
+        : { status: 422, body: { error: 'key_reused' } };
+    }
+    const { rows: [order] } = await db.query(
+      `insert into orders (customer_id, sku, qty)
+       values ($1, $2, $3) returning id`,
+      [customerId, body.sku, body.qty]);
+    await work(); // việc chậm trong cùng transaction
+    const response = { orderId: Number(order.id) };
+    await db.query(
+      `update request_keys set status = 201, response = $3
+       where customer_id = $1 and key = $2`,
+      [customerId, key, response]);
+    await db.query('commit');
+    return { status: 201, body: response };
+  } catch (error) {
+    await db.query('rollback');
+    throw error;
+  } finally {
+    db.release();
+  }
+}
+```
+
+Yêu cầu thứ hai dừng ở câu `insert` cho đến khi yêu cầu đầu commit hoặc rollback, rồi đọc kết quả hoặc giành khóa. Mã này cần mức cô lập mặc định Read Committed; ở Repeatable Read phải bắt lỗi 40001 và chạy lại.
+
+Phía client, tạo khóa **một lần cho một ý định**, không tạo trong hàm bấm nút:
+
+```js
+const key = crypto.randomUUID(); // tạo khi mở màn hình xác nhận
+const send = () => fetch('/orders', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+  body: JSON.stringify(order),
+  signal: AbortSignal.timeout(3000),
+});
+const res = await send().catch(() => send());
+```
+
+Giữ khóa (ví dụ trong `sessionStorage`) tới khi có kết quả rõ ràng. Cả hai lần gửi đều hết giờ, khách bấm lại vẫn dùng khóa cũ; chỉ tạo khóa mới khi đã biết kết quả lần trước. Khách sửa nội dung cũng vậy.
+
+Chạy thử: lần đầu hết giờ ở giây 3, lần hai nhận 201 ở khoảng giây 4, một đơn.
+
+<ExpectedOutput>
+
+Bảng khóa, hàm một transaction, client giữ khóa.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: Mức cô lập transaction](https://www.postgresql.org/docs/current/transaction-iso.html)

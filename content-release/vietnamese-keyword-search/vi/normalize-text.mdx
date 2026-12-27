@@ -1,0 +1,35 @@
+## Bỏ dấu và đổi đ thành d ở cả hai phía
+
+Tùy chọn bỏ dấu của FTS5 không chạm tới chữ đ. Unicode tách `ơ` thành `o` cộng dấu móc, nhưng `đ` là một ký tự riêng, không có dạng tách. Vì vậy `don` không khớp `đơn`, còn `viec` khớp `việc`. Kiểm ngay:
+
+```bash
+python3 -c "import unicodedata as u
+for c in 'ơệđ': print(c, u.decomposition(c) or 'không tách')"
+```
+
+Hàm `chuan` trong `tim.py` làm đủ ba việc: chữ thường, tách rồi bỏ dấu, đổi `đ` thành `d`. Nó được gọi cả khi nạp đoạn lẫn khi nhận truy vấn. Bật bằng cờ:
+
+```bash
+python3 tim.py --bo-dau | tee ket-qua-2.txt
+```
+
+Nhóm `do` tăng từ 6/11 lên 9/11: ba câu không dấu đều trúng, câu có dấu không mất. Nếu bạn đã có bảng đồng nghĩa, thêm `--dn` vào cùng lệnh.
+
+Cái giá là nhập nhằng: “bạn”, “bán”, “bàn” cùng thành “ban”. Với kho lớn, hãy giữ thêm một chỉ mục có dấu và ưu tiên kết quả của nó khi người dùng gõ dấu.
+
+<ExpectedOutput>
+
+`ket-qua-2.txt` không còn câu nào trượt chỉ vì dấu hoặc chữ đ; các câu đã trúng ở lượt đầu vẫn trúng.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Tin rằng tùy chọn bỏ dấu lo luôn chữ đ.** “viec” ra kết quả nên bạn tưởng xong, còn “don” thì không. Luôn có ít nhất hai truy vấn chứa đ gõ không dấu.
+- **Chuẩn hóa chỉ mục, quên truy vấn.** Câu có dấu đang trúng bỗng trượt với các từ chứa đ. Dùng chung một hàm cho hai phía.
+- **Kết luận cần vector từ một câu thất bại.** Tốn hạ tầng mà lỗi vẫn còn. Phân loại câu trượt trước.
+
+## Tham khảo
+
+- [Unicode UAX 15: các dạng chuẩn hóa](https://unicode.org/reports/tr15/)
+- [Python: unicodedata](https://docs.python.org/3/library/unicodedata.html)

@@ -1,0 +1,19 @@
+## Nối vào tính năng thật và theo dõi số lần gọi
+
+Làm xong cả hai nhánh thì ghép lại: `const call = guard(callAI, alertTeam)`. Khởi động lại máy chủ giả và chạy `node test.mjs all` trước khi phát hành.
+
+Gọi dịch vụ thật từ phía máy chủ, giữ khóa trong biến môi trường. Phát hành cho nhóm nhỏ trước, kèm cờ tắt.
+
+Với mỗi cú bấm, ghi một dòng:
+
+```json
+{"id":"r-0192","kind":"ok","tries":2,"ms":2310,"model":"ten-mo-hinh"}
+```
+
+Sau ngày đầu, xem ba số: tỷ lệ kết quả khác `ok`, trung bình `tries` và số lần gọi trên hóa đơn chia cho số cú bấm. Số cuối lớn hơn hẳn `tries` nghĩa là còn tầng khác đang thử lại. Lỗi chủ yếu là `limit` thì giảm lời gọi đồng thời hoặc xin tăng hạn mức.
+
+<ExpectedOutput>
+
+Tính năng chạy qua lớp bọc, có cờ tắt, log ghi `kind`, `tries`, `ms`.
+
+</ExpectedOutput>

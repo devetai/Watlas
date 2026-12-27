@@ -6,6 +6,16 @@ Tạo dữ liệu giả với ba trường hợp: kết quả bình thường, d
 - Tự chạy phần mã nào bạn mô tả là đã chạy.
 - Nếu không thể chạy phần tích hợp thật, nêu rõ điều gì chưa được kiểm chứng; không sử dụng ảnh hay kết quả mô phỏng như bằng chứng vận hành thực tế.
 
+Ba trường hợp cho hàm `byTag` ở bước sau:
+
+```text
+Bình thường: ba bản ghi, chọn X -> 2 bản ghi
+Rỗng: danh sách [], chọn X -> []
+Sai định dạng: thêm một bản ghi thiếu tag, chọn X -> vẫn 2 bản ghi,
+  bản ghi thiếu tag bị bỏ qua, không báo lỗi
+Chưa kiểm chứng: gọi API thật, phân trang
+```
+
 <ExpectedOutput>
 Ví dụ đủ dữ liệu để học, kết quả dự kiến và ranh giới giữa phần thực hành với mô phỏng.
 </ExpectedOutput>

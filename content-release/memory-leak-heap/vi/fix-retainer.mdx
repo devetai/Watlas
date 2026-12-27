@@ -1,0 +1,25 @@
+## Gỡ ở nơi vòng đời kết thúc
+
+Listener phục vụ một request thì phải biến mất cùng request. Trong mẫu, bản sửa là:
+
+```js
+res.once("close", () => bus.off("reload", onReload));
+```
+
+Chọn `close` thay cho `finish`: `finish` không xảy ra khi khách ngắt giữa chừng, còn `close` có ở cả hai trường hợp. `bus.off` phải nhận đúng hàm đã đăng ký; truyền một hàm mũi tên mới viết giống hệt thì không gỡ được gì.
+
+Đường giữ khác có cách cắt tương ứng:
+
+- `setInterval` tạo theo phiên: gọi `clearInterval` khi phiên đóng.
+- `Map` toàn cục dùng làm cache: thêm số mục tối đa và quy tắc loại bỏ.
+- Mảng gom log hoặc lỗi: ghi ra ngoài theo lô rồi làm rỗng.
+
+Sau đó xóa luôn `setMaxListeners(0)`. Khi bỏ dòng này ở bản lỗi, Node.js in `MaxListenersExceededWarning: Possible EventEmitter memory leak detected` ngay từ listener thứ 11.
+
+<ExpectedOutput>
+Một thay đổi nhỏ gỡ đúng tham chiếu đã tìm thấy, kèm lý do chọn sự kiện kết thúc và cảnh báo mặc định được bật lại.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: cảnh báo số listener và setMaxListeners](https://nodejs.org/api/events.html)

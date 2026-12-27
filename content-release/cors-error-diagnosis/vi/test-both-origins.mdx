@@ -1,0 +1,42 @@
+## Ba phép thử trong trình duyệt
+
+Chạy trang ở cổng 5173, thêm một bản ở cổng 5174 để làm nguồn lạ. Dán lời gọi `fetch` vào Console của từng trang, với phiên đăng nhập thử.
+
+```text
+1. 5173, tên "Lan"    -> đọc được {"name":"Lan"}
+2. 5174, tên "Lan"    -> Failed to fetch, Console báo CORS
+3. 5173, tên rỗng     -> đọc được 422 {"error":"thiếu tên"}
+```
+
+Đó là kết quả của API mẫu trên Chromium. Dùng dữ liệu thử, vì phép thử 1 ghi thật.
+
+Rồi giả làm nguồn lạ bằng curl, thay cookie bằng cookie của phiên thử:
+
+```bash
+curl -si -X PUT http://localhost:8080/profile \
+  -H 'Origin: http://localhost:5174' \
+  -H 'Content-Type: application/json' \
+  -b 'sid=demo' -d '{"name":"Lan"}'
+```
+
+API vẫn trả 200 và ghi dữ liệu, chỉ thiếu header cho phép. CORS quyết định trang nào **đọc được phản hồi** trong trình duyệt; nó không thay cho đăng nhập, phân quyền hay chống giả mạo yêu cầu (CSRF).
+
+Chạy lại lệnh này nhưng bỏ `-b 'sid=demo'`: API phải trả 401 và không ghi gì.
+
+**Đạt:** cả ba phép thử đúng như trên, API vẫn từ chối request không đăng nhập.
+
+**Đạt ở nhánh máy chủ trung gian:** trang đọc được dữ liệu qua đường dẫn cùng nguồn; gọi đường dẫn đó từ trang ở cổng khác thì bị chặn, vì bạn không thêm header CORS; tắt đối tác giả thì trang nhận 502 có nội dung; tìm khóa API trong tab Network và mã nguồn trang không thấy.
+
+**Chưa đạt:** nguồn lạ đọc được dữ liệu thì danh sách đang quá rộng. Phép thử 3 báo CORS thì đường xử lý lỗi còn thiếu header.
+
+## Lỗi thường gặp
+
+- **Thêm `mode: "no-cors"`:** Console hết báo CORS nhưng phản hồi có `type` là `opaque`, mã 0, nội dung rỗng. Bỏ tùy chọn này và sửa máy chủ.
+- **Đặt nguồn là `*` khi có cookie:** trình duyệt từ chối. Trả lại đúng nguồn nằm trong danh sách, không chép lại mọi nguồn được gửi tới.
+- **Tắt bảo mật trình duyệt hoặc cài tiện ích bỏ qua CORS:** máy bạn chạy, máy người dùng vẫn lỗi. Thử bằng hồ sơ trình duyệt sạch.
+
+<ExpectedOutput>
+
+Kết quả từng phép thử, có nguồn, mã trả về và nội dung hoặc câu báo lỗi.
+
+</ExpectedOutput>

@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import type { Workflow } from "@watlas/contracts";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { WorkflowDiagram } from "@watlas/diagram";
 import {
   type Action, type Session, canComplete, itemKey, nodeOf, progressSummary,
   start, transition, wouldInvalidate,
 } from "@watlas/workflow-core";
-import type { CatalogEntry } from "../catalog";
 import { readProgress, saveProgress } from "../lib/progress";
+import { unpackWorkspace } from "../lib/workspace-data";
 import { Content } from "./Content";
 import "./workspace.css";
 
-type Props = { workflow: Workflow; content: CatalogEntry["content"] };
 const unavailable = "Trình duyệt không cho phép lưu tiến độ. Bạn vẫn có thể tiếp tục trong trang này.";
 
-export default function Workspace({ workflow, content }: Props) {
+export default function Workspace({ data }: { data: string }) {
+  const { workflow, content } = useMemo(() => unpackWorkspace(data), [data]);
   const [session, setSession] = useState<Session | null>(null);
   const [view, setView] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);

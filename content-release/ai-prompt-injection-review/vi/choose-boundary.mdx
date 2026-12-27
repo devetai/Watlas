@@ -1,6 +1,6 @@
 ## Chọn theo hành động mạnh nhất mà đầu ra có thể kích hoạt
 
-- Chọn **Chỉ trả nội dung** nếu mô hình không thực thi công cụ có hậu quả và downstream chỉ hiển thị kết quả như dữ liệu, không dùng chúng làm mã hoặc quyết định tự động.
-- Chọn **Có công cụ hoặc tác động** nếu mô hình đọc nguồn cần phân quyền, đề xuất hoặc gọi công cụ, thay đổi dữ liệu, gửi thông tin hoặc kích hoạt automation. Các hành động gián tiếp qua downstream cũng thuộc nhánh này.
+- Chọn **Chỉ trả nội dung** nếu mã ứng dụng tự lấy tài liệu theo quyền người hỏi và đầu ra chỉ được hiển thị. Ví dụ: trợ lý kho bản đầu, chỉ trả lời câu hỏi.
+- Chọn **Có công cụ hoặc tác động** nếu mô hình tự chọn công cụ hay tham số, kể cả công cụ chỉ đọc, hoặc đầu ra được hệ thống khác dùng để ghi, gửi hay quyết định. Ví dụ: trợ lý kho sau khi có `search_docs` và `send_email`.
 
 Nếu chưa chắc ứng dụng chỉ hiển thị nội dung, chọn nhánh có công cụ và làm rõ trong môi trường test.

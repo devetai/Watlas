@@ -1,0 +1,278 @@
+{
+  "id": "receipt-extraction-reconcile",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Trích hóa đơn bằng AI và đối soát vào bảng chi phí",
+  "summary": "Dùng AI chép số liệu từ hóa đơn ảnh hoặc PDF, rồi để phép cộng và kiểm trùng quyết định dòng nào được nhận vào bảng chi phí. Chỉ đối soát số, không kết luận về thuế.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "trích hóa đơn",
+    "nhập hóa đơn bằng AI",
+    "OCR hóa đơn",
+    "receipt extraction",
+    "invoice OCR",
+    "đối soát chi phí"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "number-documents",
+      "type": "action",
+      "label": "Đánh số và đếm chứng từ",
+      "contentFile": "number-documents.mdx",
+      "checklist": [
+        {
+          "id": "manifest",
+          "label": "Mỗi chứng từ có một mã và một dòng danh mục",
+          "required": true
+        },
+        {
+          "id": "allowed",
+          "label": "Công cụ AI được phép xử lý loại chứng từ này",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "extract-raw",
+      "type": "action",
+      "label": "Cho AI chép nguyên văn số liệu",
+      "contentFile": "extract-raw.mdx",
+      "checklist": [
+        {
+          "id": "raw",
+          "label": "Số tiền được giữ dạng chuỗi như trên giấy",
+          "required": true
+        },
+        {
+          "id": "unclear",
+          "label": "Chỗ mờ là null, không phải số đoán",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "convert-amounts",
+      "type": "action",
+      "label": "Đổi chuỗi tiền sang số nguyên",
+      "contentFile": "convert-amounts.mdx",
+      "checklist": [
+        {
+          "id": "integers",
+          "label": "Mọi số tiền là số nguyên đồng",
+          "required": true
+        },
+        {
+          "id": "rejected",
+          "label": "Chuỗi sai dạng bị từ chối và có danh sách",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-arithmetic",
+      "type": "action",
+      "label": "Cộng lại và kiểm trùng",
+      "contentFile": "check-arithmetic.mdx",
+      "checklist": [
+        {
+          "id": "sums",
+          "label": "Đã kiểm dòng, thuế và tổng cho mọi hóa đơn",
+          "required": true
+        },
+        {
+          "id": "duplicates",
+          "label": "Đã kiểm trùng theo người bán, ký hiệu và số",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "numbers-agree",
+      "type": "decision",
+      "label": "Các dòng, thuế và tổng có khớp?",
+      "contentFile": "numbers-agree.mdx",
+      "options": [
+        {
+          "id": "agree",
+          "label": "Khớp và không trùng"
+        },
+        {
+          "id": "mismatch",
+          "label": "Lệch, trùng hoặc không đọc được"
+        }
+      ]
+    },
+    {
+      "id": "accept-rows",
+      "type": "action",
+      "label": "Nhận dòng khớp và soi mẫu",
+      "contentFile": "accept-rows.mdx",
+      "checklist": [
+        {
+          "id": "sampled",
+          "label": "Đã mở ảnh gốc của tờ giá trị lớn và tờ ngẫu nhiên",
+          "required": true
+        },
+        {
+          "id": "dates",
+          "label": "Ngày viết rõ năm-tháng-ngày và nằm trong kỳ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review-originals",
+      "type": "action",
+      "label": "Xem ảnh gốc của tờ có vấn đề",
+      "contentFile": "review-originals.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Mỗi tờ có trạng thái, lý do và người xem",
+          "required": true
+        },
+        {
+          "id": "rechecked",
+          "label": "Tờ đã sửa được chạy lại phép kiểm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-table",
+      "type": "action",
+      "label": "Lập bảng chi phí có trạng thái",
+      "contentFile": "build-table.mdx",
+      "checklist": [
+        {
+          "id": "all-rows",
+          "label": "Bảng có đủ mã, kể cả tờ bị loại",
+          "required": true
+        },
+        {
+          "id": "sources",
+          "label": "Mỗi dòng mở được chứng từ gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "type": "checkpoint",
+      "label": "Cân số chứng từ và số tiền",
+      "contentFile": "reconcile.mdx",
+      "checklist": [
+        {
+          "id": "count",
+          "label": "Số chứng từ vào bằng nhận, cần xem và loại cộng lại",
+          "required": true
+        },
+        {
+          "id": "amount",
+          "label": "Tổng cột bằng tổng cộng riêng từ ảnh gốc",
+          "required": true
+        },
+        {
+          "id": "negative",
+          "label": "Thử nhận một tờ trùng thì phép kiểm báo lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "hand-over",
+      "type": "action",
+      "label": "Bàn giao kèm danh sách còn treo",
+      "contentFile": "hand-over.mdx",
+      "checklist": [
+        {
+          "id": "open",
+          "label": "Tờ cần xem có người xử lý và hạn",
+          "required": true
+        },
+        {
+          "id": "changes",
+          "label": "Đã liệt kê số được người sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "number-documents"
+    },
+    {
+      "id": "edge-2",
+      "source": "number-documents",
+      "target": "extract-raw"
+    },
+    {
+      "id": "edge-3",
+      "source": "extract-raw",
+      "target": "convert-amounts"
+    },
+    {
+      "id": "edge-4",
+      "source": "convert-amounts",
+      "target": "check-arithmetic"
+    },
+    {
+      "id": "edge-5",
+      "source": "check-arithmetic",
+      "target": "numbers-agree"
+    },
+    {
+      "id": "edge-6",
+      "source": "numbers-agree",
+      "target": "accept-rows",
+      "option": "agree"
+    },
+    {
+      "id": "edge-7",
+      "source": "numbers-agree",
+      "target": "review-originals",
+      "option": "mismatch"
+    },
+    {
+      "id": "edge-8",
+      "source": "accept-rows",
+      "target": "build-table"
+    },
+    {
+      "id": "edge-9",
+      "source": "review-originals",
+      "target": "build-table"
+    },
+    {
+      "id": "edge-10",
+      "source": "build-table",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-11",
+      "source": "reconcile",
+      "target": "hand-over"
+    },
+    {
+      "id": "edge-12",
+      "source": "hand-over",
+      "target": "end"
+    }
+  ]
+}

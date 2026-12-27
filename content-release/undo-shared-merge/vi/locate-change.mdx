@@ -1,0 +1,54 @@
+## Tìm đúng commit đã đưa thay đổi vào
+
+Mọi người đã kéo nhánh về, nên cách an toàn là thêm một commit làm ngược lại. Lịch sử cũ vẫn nguyên, đồng nghiệp chỉ cần `git pull`. Báo nhóm tạm ngừng merge trong lúc bạn xử lý; nếu bản lỗi đang chạy trên production và triển khai lại phiên bản trước nhanh hơn, làm việc đó trước.
+
+```bash
+git fetch origin
+git switch main && git pull --ff-only
+git log --oneline --graph -8
+```
+
+Kho thử của ví dụ có nhánh `feature/tinh-phi` thêm phụ phí theo vùng, được merge vào `main`; sau đó hai commit của người khác đi tiếp:
+
+```text
+* a252701 Them trang gio hang
+* 9df8615 Them log
+*   fc45317 Merge feature/tinh-phi
+|\
+| * 2c418c8 Tinh phi theo vung
+| * 74a73b0 Them bang vung
+* | 24595e9 Cap nhat README
+|/
+* f898555 Tinh phi co ban
+```
+
+Lỗi: `ship(2)` trước đây trả 30.000, nay trả `NaN` vì nơi gọi cũ không truyền vùng. Viết ca test cho đúng triệu chứng trong `phi.test.mjs`:
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ship } from './phi.mjs';
+
+test('không truyền vùng', () => assert.equal(ship(2), 30000));
+```
+
+`node --test` lúc này báo `fail 1`. Chưa commit tệp này: nó phải nằm ngoài thay đổi sắp revert để không bị gỡ theo, và sẽ được commit riêng sau bước kiểm tra.
+
+Xem commit đã đụng gì so với nhánh chung ngay trước đó:
+
+```bash
+git diff --stat fc45317^1 fc45317
+```
+
+```text
+ phi.mjs  | 3 ++-
+ vung.mjs | 1 +
+```
+
+Lưu `a252701`, vị trí của `main` lúc này. Bạn cần nó ở bước kiểm tra cuối.
+
+<ExpectedOutput>
+
+Mã commit đưa lỗi vào, danh sách tệp nó đụng, một test đang đỏ và vị trí nhánh chung trước khi can thiệp.
+
+</ExpectedOutput>

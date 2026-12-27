@@ -2,8 +2,28 @@
 
 Chọn 2–3 ứng viên có quyền sử dụng và khả năng phù hợp. Ghi phiên bản, cấu hình, môi trường và tài liệu chính thức tại thời điểm kiểm tra.
 
-- Xác minh khả năng cần thiết theo tài liệu hiện hành và thử tối thiểu trên dữ liệu tổng hợp.
+- Xác minh khả năng cần thiết theo tài liệu hiện hành và thử tối thiểu trên dữ liệu giả lập.
 - Với dịch vụ từ xa, kiểm tra điều khoản xử lý dữ liệu theo quy trình nội bộ và cơ chế cấp quyền. Không dựa vào lời quảng cáo.
-- Với mô hình chạy trong môi trường quản lý, ghi bộ nhớ, thiết bị, phụ thuộc và quyền truy cập.
+- Với mô hình tự vận hành trên máy hoặc hạ tầng của bạn, ghi bộ nhớ, thiết bị, phụ thuộc và quyền truy cập.
+- Với mô hình trọng số mở, đọc giấy phép của đúng phiên bản: có cho dùng thương mại không, có giới hạn mục đích hoặc điều kiện ghi nguồn không. Tải được không có nghĩa là được dùng tự do. Điều khoản khó hiểu thì hỏi người phụ trách pháp lý.
+- Ưu tiên mã phiên bản cố định thay vì tên bí danh có thể trỏ sang bản mới, và ghi ngày ngừng hỗ trợ nếu nhà cung cấp đã công bố.
 
 Ghi lý do loại và tình trạng chưa xác minh. Nếu không có ứng viên hợp lệ, dừng thử nghiệm thực tế và chỉ thu thập yêu cầu còn thiếu.
+
+<ExpectedOutput>
+
+Một dòng cho mỗi ứng viên, kể cả ứng viên bị loại:
+
+```text
+A  dịch vụ từ xa  phiên bản cố định  quyền dữ liệu: đạt    vào vòng đo
+B  dịch vụ từ xa  phiên bản cố định  quyền dữ liệu: đạt    vào vòng đo
+C  tự vận hành    giấy phép: đạt     đủ bộ nhớ: đạt        vào vòng đo
+D  dịch vụ từ xa  chỉ có bí danh     quyền: chưa xác minh  không đo
+```
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Hugging Face: Licenses](https://huggingface.co/docs/hub/repositories-licenses): cách giấy phép được khai báo trên kho mô hình. Luôn mở toàn văn giấy phép đi kèm.
+- [Claude: Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): ví dụ một trang công bố vòng đời mô hình; tìm trang tương đương của nhà cung cấp bạn xét.

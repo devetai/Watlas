@@ -1,0 +1,9 @@
+## Nhìn vào điều xảy ra khi bấm gửi
+
+Mở tab Network, gửi biểu mẫu sai một lần rồi so với ba dấu hiệu:
+
+- **Sau khi gửi, trang tải lại:** có một yêu cầu loại document và cả trang được vẽ mới. Focus về đầu tài liệu, nên lỗi phải nằm ở đó.
+- **Sau khi gửi, không tải lại:** không có yêu cầu nào hoặc chỉ có fetch/XHR. Bạn phải chủ động đưa focus tới lỗi.
+- **Trong lúc nhập:** ô cần phản hồi trước khi gửi, chẳng hạn tên tài khoản đã có người dùng hoặc biểu mẫu dài. Lời báo xuất hiện khi focus đã sang chỗ khác, nên cần vùng thông báo.
+
+Có cả hai kiểu thì chọn kiểu ai cũng gặp: lúc gửi. Trang đăng ký hội thảo gửi bằng fetch nên đi nhánh thứ hai; bản không có JavaScript của nó đi nhánh đầu.

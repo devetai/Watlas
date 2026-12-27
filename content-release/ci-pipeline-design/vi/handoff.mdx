@@ -2,8 +2,26 @@
 
 Đối chiếu job bắt buộc với tiêu chí nghiệm thu. Xác nhận quy tắc bảo vệ nhánh yêu cầu các checks phù hợp cùng commit, không chỉ thấy một pipeline bất kỳ màu xanh. Chủ repository mới có quyền thay đổi protection hoặc quyền job.
 
+Kiểm tra riêng trường hợp job bắt buộc **không chạy**, vì mỗi kiểu bỏ qua cho một kết quả khác nhau. Trên GitHub:
+
+- Cả workflow bị bỏ qua do lọc đường dẫn hoặc nhánh: check nằm ở trạng thái chờ và PR bị chặn mãi. Không đặt bộ lọc này cho workflow chứa check bắt buộc.
+- Một job bị bỏ qua bởi điều kiện `if`: check được báo là thành công dù chưa kiểm tra gì.
+- Job phụ thuộc vào job đã lỗi: bị bỏ qua và có thể không chặn merge. Job tổng hợp cần chạy với `always()` và tự báo lỗi khi có job con không thành công.
+
+Mở các PR thử sau và ghi trạng thái check cùng nút merge của từng PR:
+
+- PR chỉ sửa README: check bắt buộc phải thực sự chạy và xanh, không treo ở trạng thái chờ.
+- PR có test hỏng: nút merge phải bị khóa, kể cả khi có job tổng hợp phía sau.
+- Nếu job bắt buộc có điều kiện `if`, PR làm điều kiện đó sai: nếu nút merge mở dù job không chạy, bỏ điều kiện hoặc chuyển nó vào từng bước trong job.
+
+Nền tảng khác có quy tắc riêng, cần thử lại tương tự.
+
 Nếu pipeline mắc lỗi, thiếu chất lượng log, quyền quá rộng hoặc chưa có test thất bại, ghi trạng thái chưa sẵn sàng áp dụng.
 
 <ExpectedOutput>
 Báo cáo CI có gate, bằng chứng thử thành công/thất bại, quyền, thời gian và các việc cần owner duyệt.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [GitHub: xử lý sự cố với required status checks, gồm check bị bỏ qua](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)

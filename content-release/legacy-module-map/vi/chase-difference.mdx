@@ -1,0 +1,27 @@
+## Tìm biến đầu tiên lệch khỏi dự đoán
+
+Đừng đọc lại cả hàm. So giá trị thật với bảng giá trị bạn đã viết, theo thứ tự chạy, và dừng ở chỗ lệch đầu tiên. Dùng `node inspect probe.js '...'` với điểm dừng, hoặc thêm log tạm ở ba vị trí: sau khi tính cân nặng, sau công thức, trước khi trả về.
+
+Với đơn Z7 800.000 đồng:
+
+```text
+              dự đoán   thật
+kg            2         2
+fee sau giá   54000     54000
+fee sau 700k  0         0
+fee trả về    0         30000   <- lệch từ đây
+```
+
+Ba dòng đầu khớp, nên lỗi hiểu nằm giữa bước miễn phí và lệnh `return`: nhánh Z7 chạy **sau** bước đặt phí về 0. Thứ tự này là một quy tắc nghiệp vụ, không phải chi tiết trình bày. Ai đó “dọn” nhánh Z7 lên trước sẽ làm mất phụ thu.
+
+Sửa bản đồ bằng một câu mới, sau đó gỡ log tạm. Lệnh `git diff` xem còn gì sót; `git restore shipping.js` bỏ **mọi** thay đổi chưa commit của tệp đó, nên chỉ dùng khi tệp chỉ chứa log tạm.
+
+Kết quả thật trông vô lý? Ghi vào mục “chưa biết” và hỏi. Đừng gọi nó là bug chỉ vì nó khác điều bạn chờ đợi.
+
+Bản đồ đã sửa thì chạy lại đơn vừa lệch cho khớp, rồi mới sang ca chưa từng chạy ở bước sau.
+
+<ExpectedOutput>
+
+Vị trí lệch đầu tiên, câu giải thích đã thêm vào bản đồ và mã nguồn trở lại nguyên trạng.
+
+</ExpectedOutput>

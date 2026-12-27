@@ -1,0 +1,23 @@
+## Không cho chuỗi cơ hội trở thành HTML
+
+```js
+export function renderText(target, text) {
+  target.textContent = text;
+}
+```
+
+```css
+.ai-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+```
+
+Trong React, viết `{text}` giữa hai thẻ là đủ; trong Vue dùng `{{ text }}`. Gỡ `dangerouslySetInnerHTML`, `v-html` và cả bộ chuyển Markdown ở vị trí này.
+
+Kiểm thêm hai chỗ hay lách qua: thuộc tính `href` hoặc `src` ghép từ chữ của AI, và thư viện tự biến URL thành liên kết. Ở vị trí thuần chữ, tắt cả hai.
+
+Với mẫu ảnh, người dùng thấy nguyên dòng `![tóm tắt](https://attacker.example/…)` và không có yêu cầu nào rời trình duyệt.
+
+<ExpectedOutput>
+
+Tám mẫu hiện thành chữ, mẫu tốt giữ nguyên từng ký tự và chỗ xuống dòng.
+
+</ExpectedOutput>

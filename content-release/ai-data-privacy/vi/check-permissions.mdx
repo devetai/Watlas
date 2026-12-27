@@ -1,6 +1,14 @@
 ## Đối chiếu theo nơi xử lý và mục đích cụ thể
 
 - Chọn **Dùng dữ liệu tối thiểu đã được phép** nếu quyền xử lý, mục đích, dịch vụ, cấu hình lưu giữ và phạm vi truy cập đều được người có thẩm quyền xác nhận cho loại dữ liệu cần thiết.
-- Chọn **Chỉ dùng dữ liệu tổng hợp** nếu quyền chưa rõ, một loại dữ liệu bị cấm, cấu hình chưa được xác minh hoặc không cần dữ liệu thật để thử nghiệm.
+- Chọn **Chỉ dùng dữ liệu giả lập** (tự soạn, không lấy từ bản ghi thật) nếu quyền chưa rõ, một loại dữ liệu bị cấm, cấu hình chưa được xác minh hoặc không cần dữ liệu thật để thử nghiệm.
 
 Nếu một số trường được phép và một số trường chưa rõ, chỉ xét nhánh dữ liệu tối thiểu sau khi loại bỏ hoàn toàn các trường chưa rõ và xác minh rằng phần còn lại vẫn được phép.
+
+Ví dụ: chủ hệ thống đã xác nhận được gửi `device_type`, `symptom` và một `case_id` ngẫu nhiên tới dịch vụ đang xét, còn ảnh màn hình chưa ai xác nhận. Bạn có thể đi nhánh dữ liệu tối thiểu với ba trường này và loại hẳn ảnh. Nếu chưa biết dịch vụ lưu đầu vào bao lâu, chọn dữ liệu giả lập cho cả tác vụ.
+
+Quyền kỹ thuật khác với căn cứ pháp lý. Khi có dữ liệu cá nhân, hãy hỏi người phụ trách pháp lý hoặc bảo vệ dữ liệu của tổ chức về văn bản đang áp dụng tại nơi bạn hoạt động, gồm cả việc chuyển dữ liệu ra nước ngoài.
+
+## Tham khảo
+
+- [Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15](https://vanban.chinhphu.vn/?pageid=27160&docid=214590): văn bản của Việt Nam, có hiệu lực từ ngày 01/01/2026.

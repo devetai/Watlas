@@ -1,0 +1,222 @@
+{
+  "id": "lcp-improvement",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Rút ngắn thời gian hiện nội dung chính của trang (LCP)",
+  "summary": "Đo Largest Contentful Paint nhiều lần trong cùng điều kiện, tách thành bốn giai đoạn, sửa đúng giai đoạn chậm nhất rồi chứng minh bằng trung vị trước và sau.",
+  "domain": "development",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "LCP",
+    "Largest Contentful Paint",
+    "trang tải chậm",
+    "Core Web Vitals",
+    "tối ưu ảnh bìa",
+    "tăng tốc trang web"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "fix-conditions",
+      "type": "action",
+      "label": "Cố định trang và điều kiện đo",
+      "contentFile": "fix-conditions.mdx",
+      "checklist": [
+        {
+          "id": "page",
+          "label": "Đã chọn một trang và ghi điều kiện mạng, CPU, màn hình",
+          "required": true
+        },
+        {
+          "id": "field",
+          "label": "Đã ghi số liệu người dùng thật hoặc ghi rõ là chưa có",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "split-phases",
+      "type": "action",
+      "label": "Đo 5 lần và tách bốn giai đoạn",
+      "contentFile": "split-phases.mdx",
+      "checklist": [
+        {
+          "id": "runs",
+          "label": "Đã có 5 lần đo cùng cấu hình và dòng trung vị",
+          "required": true
+        },
+        {
+          "id": "element",
+          "label": "Đã ghi phần tử LCP là gì",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "slowest-phase",
+      "type": "decision",
+      "label": "Giai đoạn nào chiếm nhiều thời gian nhất?",
+      "contentFile": "slowest-phase.mdx",
+      "options": [
+        {
+          "id": "server",
+          "label": "Phản hồi đầu tiên của máy chủ"
+        },
+        {
+          "id": "resource",
+          "label": "Bắt đầu tải trễ hoặc tải tài nguyên lâu"
+        },
+        {
+          "id": "render",
+          "label": "Tải xong nhưng hiển thị trễ"
+        }
+      ]
+    },
+    {
+      "id": "fix-server",
+      "type": "action",
+      "label": "Rút ngắn phản hồi đầu tiên",
+      "contentFile": "fix-server.mdx",
+      "checklist": [
+        {
+          "id": "server-cause",
+          "label": "Đã tìm ra chuyển hướng hoặc bước xử lý gây chậm và sửa nó",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-resource",
+      "type": "action",
+      "label": "Tải ảnh chính sớm hơn và nhỏ hơn",
+      "contentFile": "fix-resource.mdx",
+      "checklist": [
+        {
+          "id": "priority",
+          "label": "Ảnh LCP không còn lazy và có ưu tiên cao",
+          "required": true
+        },
+        {
+          "id": "size",
+          "label": "Ảnh được phát đúng kích thước hiển thị",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-render",
+      "type": "action",
+      "label": "Gỡ thứ chặn hiển thị",
+      "contentFile": "fix-render.mdx",
+      "checklist": [
+        {
+          "id": "blocker",
+          "label": "Đã xác định và gỡ tài nguyên chặn hiển thị",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-median",
+      "type": "checkpoint",
+      "label": "So trung vị trước và sau",
+      "contentFile": "compare-median.mdx",
+      "checklist": [
+        {
+          "id": "median",
+          "label": "Trung vị giảm vượt mức dao động giữa các lần đo",
+          "required": true
+        },
+        {
+          "id": "same-element",
+          "label": "Phần tử LCP sau khi sửa vẫn là nội dung mong muốn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-result",
+      "type": "action",
+      "label": "Ghi kết quả và hẹn xem số thực tế",
+      "contentFile": "record-result.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Đã lưu bảng trước/sau, thay đổi và ngày xem lại số thực tế",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "fix-conditions"
+    },
+    {
+      "id": "edge-2",
+      "source": "slowest-phase",
+      "target": "fix-server",
+      "option": "server"
+    },
+    {
+      "id": "edge-3",
+      "source": "slowest-phase",
+      "target": "fix-resource",
+      "option": "resource"
+    },
+    {
+      "id": "edge-4",
+      "source": "slowest-phase",
+      "target": "fix-render",
+      "option": "render"
+    },
+    {
+      "id": "edge-5",
+      "source": "fix-conditions",
+      "target": "split-phases"
+    },
+    {
+      "id": "edge-6",
+      "source": "split-phases",
+      "target": "slowest-phase"
+    },
+    {
+      "id": "edge-7",
+      "source": "fix-server",
+      "target": "compare-median"
+    },
+    {
+      "id": "edge-8",
+      "source": "fix-resource",
+      "target": "compare-median"
+    },
+    {
+      "id": "edge-9",
+      "source": "fix-render",
+      "target": "compare-median"
+    },
+    {
+      "id": "edge-10",
+      "source": "compare-median",
+      "target": "record-result"
+    },
+    {
+      "id": "edge-11",
+      "source": "record-result",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+## Tiến độ nằm trong bảng, không nằm trong biến
+
+Tiến trình chết thì trạng thái vẫn còn trên đĩa. Lưu thành `bang.py`:
+
+```python
+import csv, sqlite3
+
+def open_db():
+    db = sqlite3.connect("lo.db", isolation_level=None)  # ghi là lưu
+    db.execute("""CREATE TABLE IF NOT EXISTS job (
+        record_id TEXT, prompt_version TEXT, input TEXT NOT NULL,
+        status TEXT, tries INTEGER DEFAULT 0, output TEXT, error TEXT,
+        PRIMARY KEY (record_id, prompt_version))""")
+    return db
+
+def load(db, version):
+    with open("san_pham.csv", encoding="utf-8", newline="") as f:
+        rows = [(r["id"], version, r["text"],
+                 "pending" if r["text"].strip() else "skipped")
+                for r in csv.DictReader(f)]
+    db.execute("BEGIN")
+    db.executemany("INSERT OR IGNORE INTO job (record_id, prompt_version,"
+                   " input, status) VALUES (?, ?, ?, ?)", rows)
+    db.execute("COMMIT")
+
+def save(db, rid, version, status, out, err):
+    return db.execute("UPDATE job SET status=?, output=?, error=? WHERE "
+        "record_id=? AND prompt_version=? AND status='running'",
+        (status, out, err, rid, version)).rowcount
+
+def report(db):
+    for row in db.execute("SELECT prompt_version, status, count(*), "
+                          "sum(tries) FROM job GROUP BY 1, 2"):
+        print(*row)
+
+if __name__ == "__main__":
+    report(open_db())
+```
+
+- `running` nghĩa là đã gửi, chưa có kết quả.
+- Khóa `(record_id, prompt_version)` cho `v2` nằm cạnh `v1`, đổi prompt không đè kết quả cũ.
+- `INSERT OR IGNORE` khiến nạp lại vô hại. CSV đã sửa thì dùng phiên bản mới.
+
+<ExpectedOutput>
+
+Nạp hai lần vẫn đúng 2.000 dòng, 5 `skipped`.
+
+</ExpectedOutput>
