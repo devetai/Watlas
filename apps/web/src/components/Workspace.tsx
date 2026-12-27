@@ -111,9 +111,16 @@ export default function Workspace({ data, outputs = [], next }: Props) {
     focusGuide();
   }
 
+  const unsavedBox = useRef<HTMLDivElement>(null);
   /** The buttons that settle unsaved work disappear with the problem. */
   function settle(action: () => boolean) {
-    if (!action()) return;
+    if (!action()) {
+      // A failed choice is replaced by the retry button: keep the reader's place.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) unsavedBox.current?.querySelector("button")?.focus();
+      });
+      return;
+    }
     setView(null);
     focusGuide();
   }
@@ -292,7 +299,7 @@ export default function Workspace({ data, outputs = [], next }: Props) {
               aria-describedby={ready ? undefined : "workflow-gate-help"}
               onClick={() => { if (ready) dispatch({ type: "complete", nodeId: node.id }); }}>Hoàn thành bước này</button>
           </>}
-          {unsaved && session && <div className="workspace-unsaved">
+          {unsaved && session && <div className="workspace-unsaved" ref={unsavedBox}>
             <output>{warning}</output>
             {canRetry && !diverged && <button type="button" className="button" onClick={() => settle(retry)}>Thử lưu lại</button>}
             {diverged && <div className="completion-links">

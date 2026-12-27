@@ -70,7 +70,8 @@ test("a tab offering to reset damaged progress keeps progress that became valid"
 test("a page the browser kept for Back shows current progress", async ({ baseURL }) => {
   // Playwright turns the back/forward cache off, which would hide this case.
   const browser = await chromium.launch({
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    // The full browser: the default headless shell never keeps a page for Back.
+    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : { channel: "chromium" }),
     chromiumSandbox: process.env.WATLAS_ALLOW_UNSANDBOXED_TEST_BROWSER !== "1",
     ignoreDefaultArgs: ["--disable-back-forward-cache"],
   });
@@ -267,8 +268,43 @@ test("progress deleted in another tab is not described as a stored copy", async 
   await second.getByRole("button", { name: `Xóa tiến độ: ${blogTitle}` }).click();
   await expect(first.getByText(/Tiến độ đã bị xóa ở tab khác/)).toBeVisible();
   await expect(first.getByRole("button", { name: "Dùng bản đã lưu" })).toHaveCount(0);
+  // Still no room: the choice turns into a retry and focus follows it.
+  await first.getByRole("button", { name: "Giữ bản ở tab này" }).press("Enter");
+  await expect(first.getByRole("button", { name: "Thử lưu lại" })).toBeFocused();
   await first.evaluate(() => Reflect.set(window, "__full", false));
-  await first.getByRole("button", { name: "Giữ bản ở tab này" }).click();
+  await first.getByRole("button", { name: "Thử lưu lại" }).click();
   await expect(first.getByText("Đã lưu tiến độ.")).toBeVisible();
   expect(JSON.parse((await stored(first)) ?? "{}").checklist["outline.outline"]).toBe(true);
 });
+
+for (const [width, height] of [[375, 667], [360, 640], [320, 640], [1280, 600]]) {
+  test(`the unsaved notice never covers the focused control at ${width}x${height}`, async ({ page }) => {
+    await limitStorage(page);
+    await page.setViewportSize({ width, height });
+    await page.goto("/vi/workflows/prompt-improvement/");
+    await begin(page).click();
+    await page.evaluate(() => Reflect.set(window, "__full", true));
+    const guide = page.locator(".workspace-guide");
+    await guide.getByRole("checkbox").first().click();
+    await expect(page.locator(".workspace-unsaved")).toBeVisible();
+    await guide.getByRole("heading", { level: 2 }).focus();
+    let checked = 0;
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press("Tab");
+      const seen = await page.evaluate(() => {
+        const e = document.activeElement;
+        if (!e?.closest(".workspace-guide") || e.closest(".workspace-unsaved")) return null;
+        const r = e.getBoundingClientRect();
+        // At least one of a grid of points belongs to the control.
+        return { name: e.textContent, visible: [.1, .5, .9].some(x => [.1, .5, .9].some(y => {
+          const hit = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y);
+          return hit !== null && (e.contains(hit) || hit.contains(e) && !hit.matches(".workspace-unsaved, .workspace-bar"));
+        })) };
+      });
+      if (!seen) continue;
+      checked++;
+      expect(seen.visible, `${seen.name}`).toBe(true);
+    }
+    expect(checked).toBeGreaterThan(2);
+  });
+}

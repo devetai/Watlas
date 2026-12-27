@@ -4,8 +4,9 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
-/* Focused controls must not end up under the sticky progress bar. */
+/* Focused controls must not end up under the sticky bar or the unsaved box. */
 html:has(.workspace) { scroll-padding-top: 5rem; }
+html:has(.workspace-unsaved) { scroll-padding-bottom: 16rem; }
 .workspace { scroll-margin-top: -4rem; }
 /* Keep the static step summary below the initial viewport while the
    interactive diagram and persisted progress are restored. */
@@ -73,6 +74,7 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
 /* Large text or a zoomed page: a bar that stays would cover the step. */
 @media (max-width: 19rem), (max-height: 22rem) {
   .workspace-bar, .workspace-unsaved { position: static; }
+  html:has(.workspace) { scroll-padding: 0; }
   .workspace-bar, .workspace-bar .workspace-actions { flex-wrap: wrap; flex-shrink: 1; }
 }
 .step-nav { display: flex; gap: var(--space-3); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); }

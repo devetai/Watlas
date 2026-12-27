@@ -43,13 +43,13 @@ Transfer size at 100 workflows (gzip bytes). No limit was raised:
 
 | | Before | After | Limit |
 | --- | ---: | ---: | ---: |
-| CSS per page | 7,075 | 8,068 | 8,192 |
+| CSS per page | 7,075 | 8,083 | 8,192 |
 | Explore HTML | 8,970 | 9,055 | 9,728 |
 | JavaScript, home | 73,983 | 81,341 | 94,208 |
-| JavaScript, workflow | 179,269 | 182,865 | 204,800 |
-| JavaScript, total | 198,536 | 206,761 | 235,520 |
+| JavaScript, workflow | 179,269 | 183,089 | 204,800 |
+| JavaScript, total | 198,536 | 207,091 | 235,520 |
 
-CSS has about 1.5% left: the next visual change must remove rules or split the file. JavaScript and
+CSS has about 1.3% left: the next visual change must remove rules or split the file. JavaScript and
 other totals can differ by some bytes in the released build.
 
 ## Verification
@@ -58,7 +58,7 @@ other totals can differ by some bytes in the released build.
 | --- | --- |
 | Lint, governance, boundaries, typecheck | Passed |
 | Unit tests | 611 passed |
-| End-to-end, journeys, five widths, accessibility rules | 102 passed |
+| End-to-end, journeys, five widths, accessibility rules | 106 passed |
 | Scale rehearsal at 100 and 300 workflows, with browser | Passed, 11 browser tests |
 | Release budget, manifest, staging and public rehearsal, Vercel build | Passed |
 | Dependency audit | No known vulnerability |
@@ -71,18 +71,21 @@ rule that every button needs a 3:1 outline now excludes `quiet` buttons, whose t
 
 ## Independent review
 
-Agents that did not write the code reviewed it in three rounds. Counts are per report, so a defect
+Agents that did not write the code reviewed it in three rounds; a fourth checked the last two fixes. Counts are per report, so a defect
 found by two reviewers counts twice.
 
 | Round | Blocker | Major | Minor |
 | --- | ---: | ---: | ---: |
 | First | 0 | 7 | 15 |
 | Second, on the fixes | 0 | 1 | 8 |
-| Third, on those fixes | pending | pending | pending |
+| Third, on those fixes | 0 | 1 | 1 |
 
 Notable: a tab opened before a release offered to delete progress of a newer workflow; at 200% text
 the sticky bar covered the step; a locked button lost its label under the pointer. All are fixed and
 tested, except the scroll position after Back to a result list, recorded as open in the audit.
+
+The first CI run failed on one new test: CI's default headless shell never keeps a page for Back, which
+that test needs. The test now starts the full Chromium that CI also installs; its checks are unchanged.
 
 ## Limits of the evidence
 
