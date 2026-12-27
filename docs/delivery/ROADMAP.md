@@ -37,3 +37,7 @@ the library fits the reviewed 100 tier. No companion publication or license chan
 Phase 14 UX and product polish: audited reader journeys, protection of progress across tabs, step
 navigation, readable map, completion summary, backup file, one button component, accessibility and
 layout stability from 320 px. No redesign, content change or new dependency.
+
+Phase 15 production reliability: pinned and faster CI, reproducible builds, production check after
+every release and daily, recorded known-good releases, rehearsed rollback, stricter content security
+policy, tested failure states, runbooks. No change to hosting, privacy or repository settings.

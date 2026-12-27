@@ -17,7 +17,7 @@
     "build": "pnpm content:build && pnpm --filter @watlas/web build",
     "test:e2e": "playwright test",
     "check": "pnpm check:source && pnpm check:release",
-    "check:source": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm content:lint && node --test scripts/quality/workflow-policy.test.mjs scripts/quality/cleanup-branch.test.mjs scripts/quality/secret-scan.test.mjs scripts/quality/production-check.test.mjs scripts/release/version.test.mjs",
+    "check:source": "pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm content:lint && node --test scripts/quality/workflow-policy.test.mjs scripts/quality/cleanup-branch.test.mjs scripts/quality/secret-scan.test.mjs scripts/quality/production-check.test.mjs scripts/release/version.test.mjs scripts/quality/preload-islands.test.mjs",
     "check:release": "pnpm build && pnpm security:svg && pnpm test:e2e && pnpm release:budget && node --test scripts/release/artifact.test.mjs scripts/quality/scale-budgets.test.mjs && pnpm release:manifest && pnpm release:verify && pnpm release:staging-checks && pnpm release:rehearse-public && pnpm release:verify",
     "content:build": "node --import tsx packages/content-pipeline/src/cli.ts build",
     "content:import": "node --import tsx scripts/content/import-reviewed.ts",

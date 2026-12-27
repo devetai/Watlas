@@ -37,6 +37,8 @@ const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/40
         const theme = localStorage.getItem("watlas:theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch {}
+      // A script file that stays missing, for example after a new release, leaves controls dead.
+      addEventListener("astro:hydration-error", () => { document.getElementById("load-error").hidden = false; });
     </script>
   </head>
   <body>
@@ -57,6 +59,9 @@ const metadata = pageMetadata(readReleaseSettings(process.env), errorPage ? "/40
         </nav>
       </div>
     </header>
-    <main class="wrap" id="main" tabindex="-1"><slot /></main>
+    <main class="wrap" id="main" tabindex="-1">
+      <p id="load-error" role="alert" hidden>Một phần trang chưa tải được. Dữ liệu đã lưu không bị ảnh hưởng. <a href="">Tải lại trang</a></p>
+      <slot />
+    </main>
   </body>
 </html>

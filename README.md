@@ -12,7 +12,7 @@ production architecture starts only after review.
 
 ## Local development
 
-Use Node 24, pnpm 11.25.0 and OpenSSL CLI on PATH (private TLS rehearsal). From the platform root:
+Use the Node.js version in `.node-version`, pnpm 11.25.0 and OpenSSL CLI on PATH (private TLS rehearsal). From the platform root:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -45,7 +45,10 @@ See [Phase 4 report](docs/delivery/reports/PHASE-04.md), [Phase 3 report](docs/d
 
 ## Release preparation
 
-See [release and rollback runbook](docs/development/RELEASE_RUNBOOK.md) and [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. Keep the manifest private; publish only dist after owner approval.
+**Running the site:** [release runbook](docs/development/RELEASE_RUNBOOK.md),
+[incident and rollback runbook](docs/development/INCIDENT_RUNBOOK.md),
+[operations](docs/development/OPERATIONS.md), [Phase 15 report](docs/delivery/reports/PHASE-15.md).
+For the origin of the release artifact see [Phase 5 report](docs/delivery/reports/PHASE-05.md). After the production build, run `pnpm release:manifest` then `pnpm release:verify` to verify the exact static artifact. Keep the manifest private; publish only dist after owner approval.
 
 ## Dependency security
 
@@ -60,7 +63,7 @@ See [Phase 7 report](docs/delivery/reports/PHASE-07.md) for built-browser journe
 
 ## Staging readiness
 
-Phase 8 prepares private candidate CI, authenticated local HTTPS rehearsal and Vercel static-only output. See [Vercel staging handoff](docs/development/VERCEL_STAGING.md) and [Phase 8 report](docs/delivery/reports/PHASE-08.md). No automatic deploy or public launch.
+Historical: Phase 8 prepares private candidate CI, authenticated local HTTPS rehearsal and Vercel static-only output. See [Vercel staging handoff](docs/development/VERCEL_STAGING.md) and [Phase 8 report](docs/delivery/reports/PHASE-08.md). No automatic deploy or public launch.
 
 Phase 12 prepares the static library for 100–300 workflows without a backend. See
 [scaling and budgets](docs/development/SCALE_READINESS.md) and the

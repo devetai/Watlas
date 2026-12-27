@@ -1,5 +1,7 @@
 # Vercel private staging handoff
 
+> Historical (Phase 8). The site is public now; releases follow [RELEASE_RUNBOOK](RELEASE_RUNBOOK.md).
+
 Owner selected Vercel on 25 December 2026. No project, deployment, account
 credential, public domain or public content release created by Phase 8.
 This procedure is staging-only, not a launch approval.

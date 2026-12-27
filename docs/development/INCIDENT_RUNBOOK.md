@@ -61,6 +61,13 @@ Open a pull request, wait for `verify`, merge. This takes about ten minutes.
 ### Readers' data
 
 - Never remove or rewrite `watlas:*` keys to repair a release.
+- **Fix forward instead of rolling back** if the broken release added workflows or changed a
+  `progressVersion` or a workflow's graph, unless readers are being harmed. After a rollback the older
+  version cannot use that new progress. It keeps it, and says that it may work again later, but a reader
+  can still choose to delete it. See what a release changed with
+  `git diff --stat <known-good tag> <broken commit> -- content-release`.
+- `1b2aeda` (Phase 13) and older lack the protection against two tabs overwriting each other and the
+  backup file. Prefer `46d2729` or newer.
 - Before going back past a change of a stored format, check that the older version keeps the newer
   data untouched. CI rehearses this for the last known-good release; for an older one run
   `pnpm release:rehearse-rollback <revision>`.

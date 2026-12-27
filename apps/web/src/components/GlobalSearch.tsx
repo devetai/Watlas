@@ -12,6 +12,7 @@ const kindLabels = { workflow: "Workflow", collection: "Bộ sưu tập", guide:
 function Resume() {
   const [ids, setIds] = useState<string[]>([]);
   const [titles, setTitles] = useState<ReadonlyMap<string, string>>();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const read = () => {
       try { setIds(sortByRecent(unfinishedIds(localStorage), id => id, readRecent(localStorage))); } catch { /* Nothing to resume without storage. */ }
@@ -22,12 +23,14 @@ function Resume() {
   }, []);
   const waiting = ids.length > 0;
   useEffect(() => {
-    if (waiting) dataClient.catalog().then(catalog => setTitles(new Map(catalog.workflows.map(({ id, title }) => [id, title]))), () => {});
+    if (waiting) dataClient.catalog().then(catalog => setTitles(new Map(catalog.workflows.map(({ id, title }) => [id, title]))), () => setFailed(true));
   }, [waiting]);
   // Progress for a workflow the library no longer has leads nowhere.
   const known = titles ? ids.filter(id => titles.has(id)) : ids;
   const [latest] = known;
   if (!latest) return null;
+  // Without the catalog nobody knows whether that page still exists.
+  if (failed) return <p className="resume"><a className="button" href="/vi/my-workflows/">Tiếp tục workflow đang làm</a></p>;
   return (
     <p className="resume">
       <a className="button" href={`/vi/workflows/${latest}/#workflow-workspace`}>Tiếp tục: {titles?.get(latest) ?? "workflow gần nhất"}</a>
@@ -125,6 +128,8 @@ export default function GlobalSearch() {
             <div>
               <p role="alert">Không tải được chỉ mục tìm kiếm. Bạn vẫn có thể duyệt thư viện bên dưới.</p>
               <button type="button" className="button" onClick={() => { search.retry(); heading.current?.focus(); }}>Thử lại</button>
+              {/* After a new release only a fresh page knows the current script names. */}
+              <button className="button quiet" type="button" onClick={() => location.reload()}>Tải lại trang</button>
             </div>
           )}
           {search.status === "ready" && (

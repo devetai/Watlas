@@ -24,3 +24,11 @@
 - Phase 10 owner authorized expansion of workflow content in the existing public
   platform repository/site; companion publication/licensing remains pending.
   No analytics, visitor tracking or feedback data collection authorized.
+
+- Phase 15, waiting for the owner; reasons and steps in [OPERATIONS](OPERATIONS.md):
+  1. Protect `main` and require `verify`.
+  2. Vercel Deployment Checks, so that production waits for `verify`.
+  3. GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting;
+     then a `SECURITY.md` that names the channel.
+  4. Browser cache for hashed files under `/_astro/`.
+  5. An uptime service, when the site has readers.

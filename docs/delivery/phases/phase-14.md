@@ -14,6 +14,6 @@ Goal: a better experience for real readers without a redesign or a broad refacto
 - [x] WTL-P14-006 Accessibility toward WCAG 2.2 AA from 320 px.
 - [x] No serious clipping, overflow, layout shift or accessibility error in the tested journeys;
       no lost progress; no limit raised; static first.
-- [ ] Pull request and main CI, Vercel, production smoke and branch deletion.
+- [x] Pull request and main CI, Vercel, production smoke and branch deletion.
 
 Out of scope: content changes, backend, accounts, new dependencies, web fonts, indexing, analytics.

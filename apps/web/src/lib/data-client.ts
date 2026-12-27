@@ -10,6 +10,13 @@ import type { ExecutionWorkflow } from "@watlas/workflow-core";
 const base = "/vi/data";
 const timeoutMs = 15_000;
 
+/** A script that never answers would otherwise leave the search loading for ever. */
+function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("Script unavailable")), timeoutMs); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
   const cache = new Map<string, Promise<unknown>>();
 
@@ -36,7 +43,7 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
     if (searcher) return searcher;
     const pending = (async () => {
       const [{ PartitionedSearch }, data, core] = await Promise.all([
-        import("@watlas/search/partition"), catalog(), load("search/core", raw => raw),
+        inTime(import("@watlas/search/partition")), catalog(), load("search/core", raw => raw),
       ]);
       return new PartitionedSearch(core, catalogDocuments(data), data.revision);
     })();
@@ -70,7 +77,7 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
     catalog,
     // Imported on use: only My Workflows, which already loads this module, needs it.
     execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw => {
-      const { parseExecution, unpackExecution } = await import("@watlas/workflow-core");
+      const { parseExecution, unpackExecution } = await inTime(import("@watlas/workflow-core"));
       return parseExecution(unpackExecution(raw), id);
     }),
     /** Asks the site itself, past every cache. Throws unless the answer is certain. */

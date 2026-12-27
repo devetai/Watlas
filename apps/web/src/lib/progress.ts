@@ -5,6 +5,7 @@ const key = progressKey;
 const maxBytes = 2_000_000;
 const damaged = "Tiến độ đã lưu bị lỗi hoặc không tương thích. Hãy xác nhận trước khi thay thế.";
 const outdated = "Workflow đã được cập nhật nên tiến độ cũ không còn khớp. Dữ liệu cũ được giữ nguyên cho đến khi bạn đặt lại.";
+const newer = "Tiến độ này được lưu bằng bản workflow mới hơn bản đang mở, nên chưa dùng được. Dữ liệu được giữ nguyên và có thể dùng lại sau; chỉ đặt lại nếu bạn muốn làm lại từ đầu.";
 function checkSize(raw: string) {
   if (raw.length > maxBytes || new TextEncoder().encode(raw).length > maxBytes) {
     throw new Error("Oversized session");
@@ -36,7 +37,9 @@ export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem
     // Intact, but saved for an earlier shape of this workflow: not the reader's fault.
     const older = data?.storageVersion === 1 && data.workflowId === w.id &&
       (data.progressVersion !== w.progressVersion || data.graphSignature !== start(w).graphSignature);
-    return { session: null, warning: older ? outdated : damaged, requiresReset: true };
+    // The site went back to an earlier release: this progress is ahead, not behind.
+    const ahead = older && Number(data?.progressVersion) > w.progressVersion;
+    return { session: null, warning: ahead ? newer : older ? outdated : damaged, requiresReset: true };
   }
 }
 
@@ -47,13 +50,18 @@ export function storedProgressIds(store: Pick<Storage, "key" | "length">): strin
     .filter(name => name.startsWith(prefix) && name.length > prefix.length).map(name => name.slice(prefix.length));
 }
 
-/** Workflows that say they are under way. Only for pointing back to them: the
+/** What the stored progress says about itself. Only for pointing to it: the
  * workflow page itself decides whether the progress is usable. */
-export function unfinishedIds(store: Pick<Storage, "key" | "length" | "getItem">): string[] {
-  return storedProgressIds(store).filter(id => {
-    try { return JSON.parse(readRawProgress(id, store) ?? "null")?.status === "in-progress"; } catch { return false; }
-  });
+export function claimedStatus(id: string, store: Pick<Storage, "getItem">): Session["status"] | null {
+  try {
+    const status = JSON.parse(readRawProgress(id, store) ?? "null")?.status;
+    return status === "in-progress" || status === "completed" ? status : null;
+  } catch { return null; }
 }
+
+/** Workflows that say they are under way. */
+export const unfinishedIds = (store: Pick<Storage, "key" | "length" | "getItem">): string[] =>
+  storedProgressIds(store).filter(id => claimedStatus(id, store) === "in-progress");
 
 /** Deletes the stored progress of one workflow. Throws when storage refuses. */
 export const removeProgress = (id: string, store: Pick<Storage, "removeItem">) => store.removeItem(key(id));

@@ -58,3 +58,8 @@ Progress of a workflow this page does not know is deleted only if the site itsel
 workflow at that moment: a page opened before a release does not know newer workflows.
 
 Deleting progress removes one workflow's key after confirmation; bookmarks are not affected.
+
+Phase 15 ([report](../delivery/reports/PHASE-15.md)): keys, format and replay are unchanged. Progress
+with a **newer** `progressVersion` than the page, as after a rollback, is kept and described as newer,
+not as outdated. Before deleting progress of an unknown workflow the page says that the workflow may
+have been withdrawn only for a time.

@@ -238,6 +238,7 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
           <div>
             <p role="alert">Không tải được dữ liệu để lọc. Hãy thử lại hoặc xóa bộ lọc để tiếp tục duyệt.</p>
             <button className="button" type="button" onClick={retry}>Thử lại</button>
+            <button className="button quiet" type="button" onClick={() => location.reload()}>Tải lại trang</button>
           </div>
         ) : (
           <output className="result-count">{waiting ? "Đang tải kết quả…" : `${filtering ? results.length : total} workflow`}</output>
