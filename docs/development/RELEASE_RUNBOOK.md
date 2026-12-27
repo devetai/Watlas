@@ -52,7 +52,7 @@ revision. Nothing else gets a tag.
 
 The release notes list the merged changes since the previous release. The attached `manifest.json`
 holds the SHA-256 of every published file. Preview the notes with `pnpm release:version` after
-`pnpm build:vercel`; it writes to `release-output/` and publishes nothing.
+`VERCEL_ENV=production pnpm build:vercel`; it writes to `release-output/` and publishes nothing.
 
 ## Known-good releases
 
@@ -71,7 +71,7 @@ production check depends on it. A release therefore needs no stored copy of the 
 | Command | Purpose |
 | --- | --- |
 | `pnpm check` | All local gates |
-| `pnpm build:vercel` | The build that Vercel runs; needs `apps/web/.vercel/output` to be absent |
+| `VERCEL_ENV=production pnpm build:vercel` | The build that Vercel runs for `main`; needs `apps/web/.vercel/output` to be absent |
 | `pnpm release:reproduce` | Build again elsewhere and compare; run after `pnpm build` and `pnpm release:manifest` |
 | `pnpm release:rehearse-rollback <revision>` | Practise a rollback on this machine |
 | `pnpm production:check https://watlas.devet.dev --revision=<tag>` | Is production serving this release? |

@@ -50,8 +50,9 @@ copies. None would have merged the first version. Corrected:
   gate was run once in a copy with the switch open.
 - The copy button lacked its styles on collections, showed without JavaScript, and stayed silent when used
   twice.
-- Rebuilding an indexed release for the production check and the reproducibility check lacked the host setting
-  that indexing needs. Found by the gate run with the switch open.
+- Rebuilding an indexed release for the production check, the release record and the reproducibility check lacked the host setting
+  that indexing needs. Found by the gate run with the switch open and by a second review; a test now covers every
+  workflow.
 - One launch instruction promised too much about going back; one pillar page left out two links.
 
 ## Limits
