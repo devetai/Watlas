@@ -18,6 +18,8 @@ const real = buildDiscovery(catalog, metadata);
 const text = catalog.flatMap(({ id }) => readdirSync(new URL(`${id}/vi/`, root)).map(name =>
   readFileSync(new URL(`${id}/vi/${name}`, root), "utf8")));
 const scale = (count: number) => count === real.workflows.length ? real : growDiscovery(real, text, count);
+// The published library and the larger reviewed tiers.
+const sizes = [real.workflows.length, ...[100, 300].filter(count => count > real.workflows.length)];
 const gzip = (value: string) => gzipSync(value, { level: 9 }).length;
 
 const queries = [
@@ -66,7 +68,7 @@ function quantile(samples: number[], q: number) {
 const layouts = { production: undefined, sharded: { inline: 0, shard: 8_192 }, tiny: { inline: 0, shard: 256 } };
 
 describe("partitioned search keeps Phase 11 results", () => {
-  test.each([30, 100, 300].flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
+  test.each(sizes.flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
     "%i workflows, %s layout: same results in the same order", (count, layout) => {
       const { documents } = scale(count);
       const baseline = openBaseline(documents);
@@ -101,7 +103,7 @@ describe("partitioned search keeps Phase 11 results", () => {
   });
 
   test("reports payload and latency evidence for each corpus", () => {
-    for (const count of [30, 100, 300]) {
+    for (const count of sizes) {
       const { documents } = scale(count);
       const baseline = gzip(openBaseline(documents).serialized);
       const { assets } = openPartitioned(documents);
@@ -177,7 +179,7 @@ describe("partitioned search never returns partial or damaged results", () => {
 });
 
 describe("related workflows at scale", () => {
-  test.each([30, 100, 300])("related ordering matches Phase 10 at %i workflows", count => {
+  test.each(sizes)("related ordering matches Phase 10 at %i workflows", count => {
     const { workflows } = scale(count);
     const sample = count === real.workflows.length ? workflows : workflows.filter((_w, i) => i % 13 === 0);
     for (const source of sample) {

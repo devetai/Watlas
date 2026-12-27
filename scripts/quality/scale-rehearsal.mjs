@@ -34,13 +34,15 @@ const reviewedText = baseline.workflows.flatMap(({ definition: { id } }) => {
 const args = process.argv.slice(2);
 const browser = args.includes("--browser");
 const requested = args.filter(arg => arg !== "--browser");
-const available = tiers.map(tier => String(tier.workflows));
+// The tier of the published corpus is built from exactly that corpus. Smaller
+// tiers no longer describe a build that can be released.
+const published = baseline.workflows.length;
+const available = [published, ...tiers.map(tier => tier.workflows).filter(size => size > published)].map(String);
 assert.ok(new Set(args).size === args.length && requested.length <= 1 && requested.every(arg => available.includes(arg)),
   `Usage: scale-rehearsal.mjs [${available.join("|")}] [--browser]`);
 const sizes = (requested.length ? requested : available).map(Number);
 const browserSize = 300;
 assert.ok(!browser || sizes.includes(browserSize), `--browser needs the ${browserSize} build`);
-assert.equal(baseline.workflows.length, tiers[0].workflows, "The published corpus grew: review tiers and lab sizes");
 
 const packageBin = (from, name, bin) => {
   const path = createRequire(join(from, "package.json")).resolve(`${name}/package.json`);
@@ -84,7 +86,7 @@ function writeSource(source, size) {
     writeFileSync(join(target, "workflow.json"), JSON.stringify({ ...original, ...text }));
     discovery.workflows[text.id] = structuredClone(metadata.workflows[original.id]);
   }
-  // The 30 tier is the published corpus itself, byte for byte.
+  // The published size is the corpus itself, byte for byte.
   if (size > baseline.workflows.length) writeFileSync(join(content, "discovery.json"), JSON.stringify(discovery));
 }
 

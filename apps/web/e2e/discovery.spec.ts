@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { CatalogData } from "@watlas/search";
+import { firstPage, inDomain, library, pageCount, pageSize, withTopic } from "./library";
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
 const explore = "/vi/explore/";
+const total = library.length;
+const inAI = inDomain("ai").length;
+const inDevelopment = inDomain("development").length;
 
 const searchData = ["/vi/data/catalog.json", "/vi/data/search/core.json"];
 
@@ -41,7 +45,7 @@ test("global search lazy-loads index, matches VI without accents and navigates",
 
 test("Explore keyword and domain filters intersect and preserve URL across reload and history", async ({ page }) => {
   await page.goto(explore);
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
   await page.locator(".advanced-filters summary").click();
   const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
   const domain = page.getByRole("combobox", { name: "Lĩnh vực" });
@@ -67,7 +71,7 @@ test("Explore keyword and domain filters intersect and preserve URL across reloa
   await expect(keyword).toHaveValue("kiem thu");
   await expect(page.locator(".entry")).toHaveCount(1);
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
 });
 
@@ -86,10 +90,10 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".entry")).toHaveCount(10);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(inDevelopment));
   await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
   await page.goto("/vi/explore/content-creation/");
-  await expect(page.locator(".entry")).toHaveCount(10);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(inDomain("content-creation").length));
   await expect(page.locator(`.entry[href="${blog}"]`)).toBeVisible();
   await page.close();
 });
@@ -178,24 +182,24 @@ test("mobile Explore shows results before optional facets and keeps applied cons
   await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
   await expect(page.locator(".applied-filters")).toHaveCount(0);
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
 });
 
 test("expanded taxonomy routes and URL filters help find new topics", async ({ page }) => {
   await page.goto("/");
   const domain = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" });
-  await expect(domain.getByRole("link", { name: "AI (10)", exact: true })).toHaveAttribute("href", "/vi/explore/ai/");
-  await domain.getByRole("link", { name: "Development (10)", exact: true }).click();
-  await expect(page.locator(".entry")).toHaveCount(10);
+  await expect(domain.getByRole("link", { name: `AI (${inAI})`, exact: true })).toHaveAttribute("href", "/vi/explore/ai/");
+  await domain.getByRole("link", { name: `Development (${inDevelopment})`, exact: true }).click();
+  await expect(page.locator(".entry")).toHaveCount(firstPage(inDevelopment));
   await page.locator(".advanced-filters summary").click();
   await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("debugging");
   await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
   await expect(page).toHaveURL(/topic=debugging/);
-  await expect(page.locator(".entry")).toHaveCount(1);
-  await expect(page.locator(".entry")).toHaveAttribute("href", "/vi/workflows/debug-reproduction/");
+  await expect(page.locator(".entry")).toHaveCount(withTopic("debugging").length);
+  await expect(page.locator('.entry[href="/vi/workflows/debug-reproduction/"]')).toBeVisible();
   await page.reload();
   await expect(page.locator(".applied-filters")).toContainText("Chủ đề: Debug và tái hiện lỗi");
-  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(page.locator(".entry")).toHaveCount(withTopic("debugging").length);
 });
 
 
@@ -226,7 +230,7 @@ test("filtered Explore paginates 50 of 100 results, keeps history and recovers d
   const next = pagination.getByRole("button", { name: "Trang sau" });
   const previous = pagination.getByRole("button", { name: "Trang trước" });
   const heading = page.getByRole("heading", { name: "Workflow phù hợp" });
-  await expect(page.locator(".result-count")).toHaveText("30 workflow");
+  await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
   await expect(pagination).toHaveCount(0);
   await page.locator(".advanced-filters summary").click();
   await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
@@ -264,8 +268,8 @@ test("filtered Explore paginates 50 of 100 results, keeps history and recovers d
   await page.goBack();
   await page.goBack();
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
-  await expect(page.locator(".result-count")).toHaveText("30 workflow");
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
   await expect(page.locator('.entry[href*="synthetic"]')).toHaveCount(0);
 
   await page.goto(`${explore}?difficulty=advanced&page=999`);
@@ -296,17 +300,19 @@ test("a generic domain filter pages 100 of 300 results without leaving its stati
   await expect(page.locator(".entry")).toHaveCount(10);
 });
 
-test("static browsing needs no data, stays on one page at 30 workflows and rejects unknown pages", async ({ page, browser, baseURL }) => {
+test("static browsing needs no data, pages the library and rejects unknown pages", async ({ page, browser, baseURL }) => {
   const requests = watchData(page);
   for (const query of ["", "?page=2", "?page=0", "?page=abc"]) {
     await page.goto(explore + query);
     await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
-    await expect(page).toHaveURL(new RegExp(`/vi/explore/${query.replace("?", "\\?")}$`));
-    await expect(page.locator(".entry")).toHaveCount(30);
-    await expect(page.locator(".result-count")).toHaveText("30 workflow");
+    // A page link from Phase 11 moves to the static page, if the library has it.
+    const moved = query === "?page=2" && pageCount(total) > 1;
+    await expect(page).toHaveURL(url => url.pathname + url.search === (moved ? `${explore}page/2/` : explore + query));
+    await expect(page.locator(".entry")).toHaveCount(moved ? firstPage(total - pageSize) : firstPage(total));
+    await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".result-count")).toHaveText("10 workflow");
+  await expect(page.locator(".result-count")).toHaveText(`${inDevelopment} workflow`);
   expect(requests).toEqual([]);
   await page.getByRole("searchbox", { name: "Từ khóa" }).focus();
   await expect.poll(() => requests).toEqual(["/vi/data/catalog.json"]);
@@ -317,11 +323,16 @@ test("static browsing needs no data, stays on one page at 30 workflows and rejec
   expect([...requests].sort()).toEqual(searchData);
 
   expect((await page.goto("/vi/explore/page/99/"))?.status()).toBe(404);
-  expect((await page.goto("/vi/explore/page/2/"))?.status()).toBe(404);
+  expect((await page.goto(`${explore}page/${pageCount(total) + 1}/`))?.status()).toBe(404);
   const fallback = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await fallback.goto(explore);
-  await expect(fallback.locator(".entry")).toHaveCount(30);
-  await expect(fallback.getByRole("navigation", { name: "Trang kết quả" })).toHaveCount(0);
+  await expect(fallback.locator(".entry")).toHaveCount(firstPage(total));
+  await expect(fallback.getByRole("navigation", { name: "Trang kết quả" })).toHaveCount(pageCount(total) > 1 ? 1 : 0);
+  if (pageCount(total) > 1) {
+    const last = pageCount(total);
+    await fallback.goto(`${explore}page/${last}/`);
+    await expect(fallback.locator(".entry")).toHaveCount(total - (last - 1) * pageSize);
+  }
   await fallback.close();
 });
 
@@ -363,15 +374,15 @@ test("filters show loading, then an error with retry; clearing them returns to s
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
   await expect(alert).toHaveCount(0);
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
-  await expect(page.locator(".entry")).toHaveCount(30);
+  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
 });
 
 test("Explore island receives no workflow entries", async ({ page }) => {
-  for (const [path, domain, total] of [[explore, "", 30], ["/vi/explore/ai/", "ai", 10]] as const) {
+  for (const [path, domain, count] of [[explore, "", total], ["/vi/explore/ai/", "ai", inAI]] as const) {
     await page.goto(path);
     const island = page.locator('astro-island[component-url*="Explore"]');
     const props = JSON.parse((await island.getAttribute("props")) ?? "{}");
-    expect(props).toEqual({ initialDomain: [0, domain], page: [0, 1], total: [0, total] });
+    expect(props).toEqual({ initialDomain: [0, domain], page: [0, 1], total: [0, count] });
   }
 });
 

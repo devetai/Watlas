@@ -10,6 +10,7 @@ import { loadRelease, releaseRoot } from "../src/index";
 import release from "../release.json" with { type: "json" };
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
+const published = Object.keys(release.files).filter(file => file.endsWith("/workflow.json")).length;
 const temp: string[] = [];
 const git = (source: string, ...args: string[]) => execFileSync("git", ["-C", source, ...args], {
   env: { ...process.env, GIT_AUTHOR_NAME: "Test", GIT_AUTHOR_EMAIL: "test@example.invalid",
@@ -54,7 +55,7 @@ afterEach(() => {
 
 function unchanged(root: string, manifest: string) {
   expect(JSON.parse(readFileSync(manifest, "utf8"))).toEqual(release);
-  expect(loadRelease(join(root, "content-release")).workflows).toHaveLength(30);
+  expect(loadRelease(join(root, "content-release")).workflows).toHaveLength(published);
   expect(existsSync(join(root, ".reviewed-content-backup"))).toBe(false);
 }
 
@@ -72,10 +73,10 @@ it("ignores ambient Git repository context and imports the reviewed object", () 
   vi.stubEnv("GIT_DIR", join(root, "nonexistent-repo"));
   vi.stubEnv("GIT_WORK_TREE", root);
   vi.stubEnv("GIT_OBJECT_DIRECTORY", join(root, "nonexistent-objects"));
-  expect(importReviewedContent(root, source, revision)).toBe(30);
+  expect(importReviewedContent(root, source, revision)).toBe(published);
   const pin = JSON.parse(readFileSync(manifest, "utf8"));
   expect(pin).toEqual({ ...release, sourceRevision: revision });
-  expect(loadRelease(join(root, "content-release"), pin).workflows).toHaveLength(30);
+  expect(loadRelease(join(root, "content-release"), pin).workflows).toHaveLength(published);
   expect(existsSync(join(root, ".reviewed-content-lock"))).toBe(false);
 });
 
@@ -120,7 +121,7 @@ it("cannot replace the reviewed commit with local replacement refs", () => {
   git(source, "commit", "-qm", "bad replacement");
   const replacement = git(source, "rev-parse", "HEAD");
   git(source, "replace", revision, replacement);
-  expect(importReviewedContent(root, source, revision)).toBe(30);
+  expect(importReviewedContent(root, source, revision)).toBe(published);
   expect(JSON.parse(readFileSync(manifest, "utf8"))).toEqual({ ...release, sourceRevision: revision });
 });
 

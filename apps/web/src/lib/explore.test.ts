@@ -34,10 +34,12 @@ describe("small Explore catalog projection", () => {
 const filtersOf = (query: string) => parseFilters(new URLSearchParams(query));
 
 describe("static Explore routes", () => {
-  it("adds no route to the published library", () => {
-    expect(explorePaths(workflows, TAXONOMY.domains)).toEqual([
-      "/vi/explore/", "/vi/explore/ai/", "/vi/explore/development/", "/vi/explore/content-creation/"
-    ]);
+  it("gives each published scope one route per 30 workflows", () => {
+    const expected = ["", ...TAXONOMY.domains.map(domain => `${domain.id}/`)].flatMap(scope => {
+      const count = workflows.filter(workflow => !scope || `${workflow.domain}/` === scope).length;
+      return Array.from({ length: Math.ceil(count / 30) }, (_, i) => `/vi/explore/${scope}${i ? `page/${i + 1}/` : ""}`);
+    });
+    expect(explorePaths(workflows, TAXONOMY.domains)).toEqual(expected);
   });
   it.each([[30, 1, 1], [100, 4, 2], [300, 10, 4]])("lists each of %i workflows once per scope", (count, generic, perDomain) => {
     const rows = Array.from({ length: count }, (_, index) => ({ id: `w-${index}`, domain: TAXONOMY.domains[index % 3].id }));
