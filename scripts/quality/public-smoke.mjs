@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRobots, createSitemap, readReleaseSettings } from "../../apps/web/src/release-site.ts";
-import { staticHeaders } from "./static-headers.mjs";
+import { publicCacheControl, staticHeaders } from "./static-headers.mjs";
 
 const artifactScript = fileURLToPath(new URL("../release/artifact.mjs", import.meta.url));
 const noindexPolicy = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "0" });
@@ -50,8 +50,8 @@ async function verifiedFiles(root) {
   return files;
 }
 
-function assertPolicy(response, path, html) {
-  const headers = { ...staticHeaders(html), "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+function assertPolicy(response, path, html, file) {
+  const headers = { ...staticHeaders(html), "Cache-Control": publicCacheControl(file?.path), "X-Robots-Tag": "noindex, nofollow" };
   for (const [name, value] of Object.entries(headers)) assert.equal(response.headers.get(name), value, `${path}: ${name}`);
 }
 
@@ -97,7 +97,7 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
   };
   const verify = (path, file, method = "GET", status = 200) => probe(path, method, async response => {
     assert.equal(response.status, status, `${method} ${path}`);
-    assertPolicy(response, path, file.path.endsWith(".html") ? file.bytes.toString("utf8") : undefined);
+    assertPolicy(response, path, file.path.endsWith(".html") ? file.bytes.toString("utf8") : undefined, file);
     assertMime(response, path, file);
     if (method === "GET") await readExactBody(response, file, path);
     else assert.equal(response.body, null, `${path}: unexpected HEAD body`);
@@ -129,7 +129,8 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
     if (failure) throw failure.reason;
   }
   const notFound = files.get("404.html");
-  for (const path of ["/missing-route/", "/release-output/manifest.json", "/.git/config", "/package.json", "/config.json", "/static/index.html",
+  // A missing asset must not be remembered: the next release may bring it back.
+  for (const path of ["/missing-route/", "/_astro/missing.AAAAAAAA.js", "/release-output/manifest.json", "/.git/config", "/package.json", "/config.json", "/static/index.html",
     "/vi/search-index.json", "/vi/data/", "/vi/data/search/terms-999.json"]) {
     await verify(path, notFound, "GET", 404);
   }

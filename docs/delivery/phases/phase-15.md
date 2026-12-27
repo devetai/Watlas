@@ -14,7 +14,7 @@ Goal: every release is reproducible, checked in production, recorded and can be 
 - [x] WTL-P15-005 Reliability and performance: slow network, offline and failure states, layout
       stability, lab values kept apart from real-user values.
 - [x] WTL-P15-006 Operations: incident runbook, dependency updates, release checklist, monitoring options.
-- [ ] Pull request and main CI, Vercel, production check, first recorded release, branch deletion.
+- [x] Pull request and main CI, Vercel, production check, first recorded release, branch deletion.
 
 Out of scope: changes to hosting or privacy policy, GitHub or Vercel settings, visitor measurement,
 paid services, new runtime dependencies, content changes, indexing, a rollback of the live site.

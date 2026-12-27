@@ -41,7 +41,7 @@ for (const [mode, expectedCache] of [[undefined, "private, no-store"], ["public-
         const expectedHeaders = staticHeaders(path.endsWith(".html") ? bytes.toString("utf8") : undefined);
         const rule = route(`/${path}`);
         assert.equal(rule.dest, `/${path}`);
-        assert.deepEqual(rule.headers, { ...expectedHeaders, "Cache-Control": expectedCache, "X-Robots-Tag": "noindex, nofollow" });
+        assert.deepEqual(rule.headers, { ...expectedHeaders, "Cache-Control": mode === "public-access" && path.startsWith("_astro/") ? "public, max-age=31536000, immutable" : expectedCache, "X-Robots-Tag": "noindex, nofollow" });
         assert.deepEqual(route(`/${path}`, "HEAD"), rule);
         if (path === "index.html") assert.deepEqual(route("/"), rule);
         if (path.endsWith("/index.html")) {
@@ -51,16 +51,18 @@ for (const [mode, expectedCache] of [[undefined, "private, no-store"], ["public-
           assert.equal(route(directory.slice(0, -1)).headers.Location, directory);
         }
       }
-      for (const path of ["/.env", "/release-output/manifest.json", "/src/main.ts", "/not-a-route", "/VI/explore/"]) {
+      for (const path of ["/.env", "/release-output/manifest.json", "/src/main.ts", "/not-a-route", "/_astro/gone.AAAAAAAA.js", "/VI/explore/"]) {
         assert.equal(route(path).status, 404);
         assert.equal(route(path).dest, "/404.html");
+        assert.equal(route(path).headers["Cache-Control"], expectedCache);
         const errorHtml = await readFile(join(output, "static/404.html"), "utf8");
         assert.equal(route(path).headers["Content-Security-Policy"], staticHeaders(errorHtml)["Content-Security-Policy"]);
       }
       assert.equal(route("/", "POST").status, 405);
       assert.equal(route("/", "POST").headers.Allow, "GET, HEAD");
       for (const rule of config.routes) {
-        assert.equal(rule.headers["Cache-Control"], expectedCache);
+        const asset = mode === "public-access" && rule.dest?.startsWith("/_astro/");
+        assert.equal(rule.headers["Cache-Control"], asset ? "public, max-age=31536000, immutable" : expectedCache);
         assert.equal(rule.headers["X-Robots-Tag"], "noindex, nofollow");
         assert(!rule.headers["Content-Security-Policy"].includes("unsafe-"));
       }

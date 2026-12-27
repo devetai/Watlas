@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runPublicSmoke } from "./public-smoke.mjs";
-import { staticHeaders } from "./static-headers.mjs";
+import { publicCacheControl, staticHeaders } from "./static-headers.mjs";
 
 const artifactScript = fileURLToPath(new URL("../release/artifact.mjs", import.meta.url));
 const origin = "https://example.com";
@@ -69,7 +69,7 @@ async function fixture() {
       headers: {
         ...staticHeaders(html),
         "Content-Type": mime[name],
-        "Cache-Control": "no-store",
+        "Cache-Control": files.has(file) && file.startsWith("_astro/") ? "public, max-age=31536000, immutable" : "no-store",
         "X-Robots-Tag": "noindex, nofollow",
         ...(redirect ? { Location: `${path}/` } : {})
       }
@@ -81,12 +81,19 @@ async function fixture() {
   } catch (error) { await rm(root, { recursive: true, force: true }); throw error; }
 }
 
+test("only files named by their content may be kept by browsers", () => {
+  for (const path of ["_astro/client.VZ68w18L.js", "_astro/_id_.lNjUr-6n.css"]) assert.equal(publicCacheControl(path), "public, max-age=31536000, immutable");
+  for (const path of [undefined, "index.html", "404.html", "vi/data/catalog.json", "robots.txt", "_astro/client.js", "vi/_astro/client.VZ68w18L.js", "_astro/page.VZ68w18L.html"]) {
+    assert.equal(publicCacheControl(path), "no-store", path);
+  }
+});
+
 test("public smoke matches exact manifest bytes, MIME, anonymous security policy, routes and HEAD", async () => {
   const { root, manifest, fetch, calls } = await fixture();
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 11, pages: 4, requests: 27 });
+    assert.deepEqual(result, { files: 11, pages: 4, requests: 28 });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
@@ -121,6 +128,8 @@ test("public smoke fails closed on wrong bytes, unsafe response policy, redirect
       ["/", () => ({ body: html.replace("Fixture", "Changed") }), /differs from manifest/],
       ["/", headers => { headers.delete("content-security-policy"); }, /Content-Security-Policy/],
       ["/", headers => { headers.set("cache-control", "public, max-age=600"); }, /Cache-Control/],
+      ["/_astro/demo.abc123xy.js", headers => { headers.set("cache-control", "no-store"); }, /Cache-Control/],
+      ["/_astro/missing.AAAAAAAA.js", headers => { headers.set("cache-control", "public, max-age=31536000, immutable"); }, /Cache-Control/],
       ["/", headers => { headers.set("x-robots-tag", "index"); }, /X-Robots-Tag/],
       ["/", headers => { headers.set("content-type", "text/plain"); }, /Content-Type/],
       ["/vi/explore", headers => { headers.set("location", "https://wrong.example/vi/explore/"); }, /unexpected Location/],
@@ -155,7 +164,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 27 });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 28 });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }
