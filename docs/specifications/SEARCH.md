@@ -43,3 +43,7 @@ Focus on the search field may prefetch the core and catalog. A query runs only w
 shards it needs are present. Missing, malformed or mixed-deployment data is an error with a
 retry. The scale lab now uses non-repeating synthetic text. A page left open since before
 this release requests the removed file and shows the retry error until it is reloaded.
+
+Phase 13 ([ADR-017](../decisions/ADR-017-compact-wire-data.md)) encodes the same data more
+compactly. Fields, normalization, weights, results and order are unchanged. The library of 100
+is above the inline threshold, so a query also loads the shards it needs.

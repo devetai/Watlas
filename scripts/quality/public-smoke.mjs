@@ -120,7 +120,7 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
     }
   };
   // At most three concurrent requests. Keep the existing wall-clock timeout
-  // and per-request timeout while scaling to the 30-workflow corpus. Settle
+  // and per-request timeout while scaling with the published corpus. Settle
   // each batch before reporting failure; do not start additional batches.
   const inventory = [...files.values()];
   for (let index = 0; index < inventory.length; index += 3) {

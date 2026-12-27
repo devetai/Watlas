@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -34,6 +35,9 @@ describe("published content", () => {
 describe("editorial checks", () => {
   it.each<[string, string, (source: string) => string]>([
     ["placeholder", step, source => `${source}\nTODO viết tiếp\n`],
+    ["placeholder", step, source => `${source}\n- Commit\n- TODO viết tiếp\n`],
+    ["placeholder", step, source => `${source}\n<Tip>\n\nMục tiêu\n\nTODO viết tiếp\n\n</Tip>\n`],
+    ["placeholder", step, source => `${source}\n<Tip title="TODO">\n\nMục tiêu\n\n</Tip>\n`],
     ["link", step, source => `${source}\n[xem](/vi/workflows/missing/)\n`],
     ["link", step, source => `${source}\n[xem](http://example.org/)\n`],
     ["mdx", step, source => `${source}\n<script>alert(1)</script>\n`],
@@ -50,6 +54,12 @@ describe("editorial checks", () => {
     const { edit, lint } = copy();
     edit(file, change);
     expect(ruleOf(lint())).toContain(rule);
+  });
+
+  it.each(["prerequisites", "outputs", "paragraphs"])("reports a placeholder in %s of discovery.json", field => {
+    const { edit, lint } = copy();
+    edit("discovery.json", source => source.replace(new RegExp(`("${field}": \\[\\s*)"`), '$1"TODO: viết sau '));
+    expect(lint().map(issue => issue.rule)).toEqual(["placeholder"]);
   });
 
   it("does not treat code as placeholder text", () => {
@@ -115,7 +125,7 @@ describe("review records", () => {
     if (!review) throw new Error("Missing review");
     expect(checkReviews(files, ids, others)).toHaveLength(1);
     expect(checkReviews(files, ids, { ...recorded, unknown: review })).toHaveLength(1);
-    for (const change of [{ technicalReview: "2026-02-31" }, { reviewBy: review.technicalReview }, { batch: "" }, { exceptions: ["link"] }]) {
+    for (const change of [{ technicalReview: "2026-02-31" }, { reviewBy: review.technicalReview }, { editorialReview: review.reviewBy }, { batch: "" }, { exceptions: ["link"] }]) {
       expect(checkReviews(files, ids, { ...recorded, [sample]: { ...review, ...change } }), JSON.stringify(change)).toHaveLength(1);
     }
   });
@@ -139,3 +149,12 @@ it("scaffolds a valid graph that cannot pass the checks until it is written", ()
   expect(() => scaffoldWorkflow("Bad ID", "development", "x")).toThrow(/Schema/);
   expect(() => scaffoldWorkflow("ok", "unknown", "x")).toThrow(/Schema/);
 });
+
+it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint", "--content="], ["due", "2026-01-01"]])(
+  "the command line rejects %s %s instead of checking the published content", (...args) => {
+    const script = join(releaseRoot, "../scripts/content/author.ts");
+    const result = spawnSync(process.execPath, ["--import", "tsx", script, ...args], { encoding: "utf8", cwd: join(releaseRoot, "..") });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toMatch(/Unknown or empty option|Unexpected argument/);
+  });

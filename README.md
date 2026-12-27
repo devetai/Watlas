@@ -22,8 +22,8 @@ pnpm dev
 ```
 
 The root dev/build/typecheck commands independently validate the reviewed content snapshot
-before invoking Astro. The Vietnamese library includes 30 workflows, nine curated
-collections, guided workspace, search, Explore, guides and local My Workflows. Indexing
+before invoking Astro. The Vietnamese library includes 100 workflows, 18 curated
+collections, four learning paths, guided workspace, search, Explore, guides and local My Workflows. Indexing
 remains disabled until production release. The Phase 0 experiment remains isolated.
 
 The companion local repository owns content, taxonomy and authoring validation. After
@@ -65,3 +65,9 @@ Phase 8 prepares private candidate CI, authenticated local HTTPS rehearsal and V
 Phase 12 prepares the static library for 100–300 workflows without a backend. See
 [scaling and budgets](docs/development/SCALE_READINESS.md) and the
 [Phase 12 report](docs/delivery/reports/PHASE-12.md).
+
+## Content
+
+See the [content strategy](docs/content/CONTENT_STRATEGY.md), [editorial handbook and authoring
+commands](docs/content/EDITORIAL_HANDBOOK.md), [inventory](docs/content/CONTENT_INVENTORY.md) and
+[Phase 13 report](docs/delivery/reports/PHASE-13.md).

@@ -5,6 +5,7 @@ Hầu hết commit “biến mất” vẫn nằm trong `.git`; chỉ là không
 Để tập trước trên dữ liệu giả, dựng đúng tình huống của bài trong một thư mục trống. Ba commit, một tệp đã add và một dòng sửa chưa add cùng mất sau lệnh cuối:
 
 ```bash
+cd "$(mktemp -d)"   # thư mục trống, tách khỏi repository thật
 mkdir don-hang && cd don-hang && git init -q -b main
 echo "export const orders = [];" > orders.js
 git add orders.js && git commit -qm "Khởi tạo danh sách đơn"

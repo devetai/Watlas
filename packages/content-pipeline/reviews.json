@@ -116,7 +116,7 @@
   },
   "ai-output-error-analysis": {
     "batch": "ai-2",
-    "digest": "d7807d8d7537084042d515ae0c634c7a07390ae4fe3ff287f913c43619bc8e8c",
+    "digest": "65c56de62e07eb4fe1b956f8f6326a9bd596ac215f64d03a0defb7ecba527e57",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
@@ -244,7 +244,7 @@
   },
   "container-image-slimming": {
     "batch": "dev-4",
-    "digest": "8cdaf5768cef085b9ca1a66f8e9ad0daa0a3f1ea27267ad75f6832a7bf2d8073",
+    "digest": "8ddd46fa719d232fd9bbaf14abfb3294906afc66f9ebcb206593c581aca748a5",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
@@ -324,7 +324,7 @@
   },
   "form-error-a11y": {
     "batch": "dev-5",
-    "digest": "c723acb7680abc409b1e26c82cfebe20dcc97aefb1dd0170660fbd5e4b8a4874",
+    "digest": "29a5e0075ceb39e82f6cccf87a5b845d15554dd056bf735fb5eb8576ec5089da",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
@@ -332,7 +332,7 @@
   },
   "git-recover-commits": {
     "batch": "dev-1",
-    "digest": "f9145df3fac299bb6a25d569857b2222ed2793e7c00eaaf9427408c9cb3661b4",
+    "digest": "0cef77de1ca8372f42b030f8fde785ebf2987d0c83e97e89bb1e2d9189bbff03",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
@@ -380,7 +380,7 @@
   },
   "lcp-improvement": {
     "batch": "dev-3",
-    "digest": "0ce47bc3d20cb5227f109dc71048ec913dd40722d61d269c90ca77a5228217b8",
+    "digest": "c5aa4eb06fd93a9e76776bed598fb0a30ca2c5224790ec291509750a97efeb16",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
@@ -500,7 +500,7 @@
   },
   "prompt-improvement": {
     "batch": "legacy-ai",
-    "digest": "3515e99e880b70cbf75813af0ebe44530fd0a2b7295ce6f0fcffb895d861fca8",
+    "digest": "6fa284a7e573a79fd250bc67759a92e7cf67bb9ba5d292ec91e5ed7b4e1699f9",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
@@ -508,7 +508,7 @@
   },
   "rag-design": {
     "batch": "legacy-ai",
-    "digest": "8b8c94c11880cb5970b99453449a4e834f69ae4ad229c5600e1b92c83a191e14",
+    "digest": "feaacd98f55be71b51a83e2e2ab4f395ef7a8767d9c82d3758b048cca7f3a222",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
@@ -604,7 +604,7 @@
   },
   "search-snippet-rewrite": {
     "batch": "content-3",
-    "digest": "64393a230126549d0b42efc4c62b7396ae458731d7094c07787fb8f65a8e07e1",
+    "digest": "8992500f9fd8f0df03c19f78ab8a37616a8681570ccd0738b3fcad5964f6650b",
     "technicalReview": "2026-12-27",
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",

@@ -9,7 +9,7 @@ const rules = {
   email(v) {
     if (!v.trim()) return "Nhập email để nhận vé.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()))
-      return "Email cần có dạng ten@tenmien.vn.";
+      return "Email cần có dạng ten@example.com.";
     return "";
   },
   dob(v) {

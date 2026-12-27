@@ -118,9 +118,11 @@ export function loadDraft(root: string): Draft {
 }
 
 const flatten = (blocks: Block[]): Block[] => blocks.flatMap(block => [block, ...flatten(block.children ?? [])]);
+// Keep separate blocks apart: joined without a space, a word boundary disappears.
+const containers = ["root", "list", "listItem", "component"];
 /** Prose only. Code samples may legitimately contain words such as TODO. */
 const prose = (block: Block): string => block.type === "text" ? block.value ?? "" :
-  block.children ? block.children.map(prose).join(block.type === "listItem" || block.type === "root" ? " " : "") : "";
+  block.children ? block.children.map(prose).join(containers.includes(block.type) ? "\n" : "") : "";
 const textOf = (blocks: Block[]) => blocks.map(prose).filter(Boolean).join("\n");
 
 /** Blocks from a heading with this text up to the next heading of the same or a higher level. */
@@ -184,7 +186,7 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
     if (text.length < 200) at("substance", "Less than 200 characters of guidance");
     if (all.some(block => block.type === "heading" && block.depth === 1)) at("heading", "Starts below the page heading: use ## or lower");
     if (all.some(block => block.type === "code" && !block.lang)) at("code-language", "Code block without a language");
-    const placeholder = PLACEHOLDER.exec(text);
+    const placeholder = PLACEHOLDER.exec([text, ...all.map(block => block.title ?? "")].join("\n"));
     if (placeholder) at("placeholder", `Placeholder text "${placeholder[0]}"`);
     for (const url of linksOf(blocks)) {
       if (url.startsWith("http:")) at("link", `Use https: ${url}`);
@@ -235,7 +237,12 @@ export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
       const report = (rule: string, text: string) => issues.push({ workflow: w.id, rule, message: text });
       if (!collected.has(w.id)) report("collection", "Not in any collection");
       if (w.relatedIds.length < 2) report("related", "Needs at least two related workflows");
+      for (const item of [...w.prerequisites, ...w.outputs]) if (PLACEHOLDER.test(item)) report("placeholder", `Placeholder metadata "${item}"`);
       if (w.prerequisites.length < 2 || w.outputs.length < 2) report("metadata", "Needs at least two prerequisites and two outputs");
+    }
+    for (const { id, title, summary, ...entry } of [...discovery.collections, ...discovery.guides]) {
+      const sections = "sections" in entry ? entry.sections.flatMap(part => [part.title, ...part.paragraphs]) : [];
+      for (const item of [title, summary, ...sections]) if (PLACEHOLDER.test(item)) issues.push({ workflow: id, rule: "placeholder", message: `Placeholder text "${item}"` });
     }
     const ids = new Map<string, string>();
     for (const { slug, kind } of discovery.documents) {
@@ -268,7 +275,7 @@ export function checkReviews(files: ReadonlyMap<string, string>, ids: readonly s
     if (!review) { report(id, "No recorded review"); continue; }
     if (review.digest !== contentDigest(files, id)) report(id, "Content changed after its recorded review");
     if (!isDate(review.technicalReview) || !isDate(review.editorialReview) || !isDate(review.reviewBy)) report(id, "Invalid review date");
-    else if (review.reviewBy <= review.technicalReview) report(id, "The next review must be after the last one");
+    else if (review.reviewBy <= review.technicalReview || review.reviewBy <= review.editorialReview) report(id, "The next review must be after the last one");
     if (!review.batch || !["low", "medium", "high"].includes(review.freshnessRisk)) report(id, "Invalid batch or freshness risk");
     if (review.exceptions?.some(rule => !EXEMPTABLE.includes(rule))) report(id, "Exception for a rule that has none");
   }

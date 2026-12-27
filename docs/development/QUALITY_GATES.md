@@ -43,3 +43,9 @@ search core and shards, and no lab workflow. `pnpm scale:rehearse --browser` app
 same limits to isolated builds of 30, 100 and 300 workflows and tests the 300 build in
 Chromium. Run in PR/main CI. This replaces the Phase 11 rehearsal. Limits and measurements:
 [SCALE_READINESS](SCALE_READINESS.md). Never raise a limit without new measurements.
+
+Phase 13: `pnpm content:lint` is part of `pnpm check`. It applies the
+[editorial standard](../content/EDITORIAL_HANDBOOK.md) to the published snapshot and requires a
+technical and an editorial review record whose digest matches the content. Run
+`pnpm content:links` before an import; it needs the network and is not in CI. The rehearsal now
+builds the published library and the larger tiers.

@@ -24,7 +24,7 @@ process.on("SIGTERM", () => server.close(() => process.exit(0)));
 
 Thiếu dòng đó, `docker stop` chờ hết hạn rồi giết tiến trình, mã thoát là 137. Dịch vụ ghi chú đã có sẵn nó: bản mới thoát với mã 0, còn bản cũ thoát với mã 1 vì `npm` đứng giữa.
 
-`node:22-slim` vẫn còn `npm` và shell. Chính sách của bạn cấm cả hai thì đổi nền cuối sang distroless, ví dụ `gcr.io/distroless/nodejs22-debian12`, và viết `CMD ["dist/server.js"]` vì image đó đã đặt sẵn lệnh `node`. Bản thử nặng 209 MB, không có `npm`. Đổi lại, nền này không có shell để chạy `RUN mkdir`, nên thư mục dữ liệu phải chuẩn bị từ giai đoạn trước hoặc từ volume.
+`node:22-slim` vẫn còn `npm` và shell. Chính sách của bạn cấm cả hai thì đổi nền cuối sang distroless, ví dụ `gcr.io/distroless/nodejs22-debian13`, và viết `CMD ["dist/server.js"]` vì image đó đã đặt sẵn lệnh `node`. Bản này không có `npm`. Kiểm tra tag còn được cập nhật trong README của distroless trước khi dùng. Đổi lại, nền này không có shell để chạy `RUN mkdir`, nên thư mục dữ liệu phải chuẩn bị từ giai đoạn trước hoặc từ volume.
 
 <ExpectedOutput>
 

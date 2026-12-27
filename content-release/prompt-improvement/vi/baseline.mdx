@@ -9,7 +9,7 @@ Soạn 20 phản hồi giả lập có nhãn do bạn kiểm tra: 10 ca để ch
 
 Ghi nhãn trước khi chạy mô hình. Xác định nguyên tắc cho ca có nhiều ý: nếu phản hồi mô tả một lỗi cụ thể, gán `bug` dù có kèm đề xuất; nếu không rõ vấn đề là gì, chọn `uncertain`.
 
-Chạy prompt hiện tại trên bộ phát triển, giữ cấu hình mô hình, số lần chạy và cách trích đầu ra nhất quán. Lưu từng hàng theo cấu trúc sau, không ghi dữ liệu nhạy cảm:
+Chạy prompt hiện tại trên tập phát triển, giữ cấu hình mô hình, số lần chạy và cách trích đầu ra nhất quán. Lưu từng hàng theo cấu trúc sau, không ghi dữ liệu nhạy cảm:
 
 ```text
 case_id | expected | observed | evidence_ok | critical_error | note
@@ -18,6 +18,6 @@ dev-01  | bug      | question | no          | no             | nhầm câu mô t
 
 <ExpectedOutput>
 
-Hai bộ mẫu tách biệt và bảng kết quả baseline trên bộ phát triển. Bộ giữ lại chưa được dùng để chỉnh prompt.
+Hai bộ mẫu tách biệt và bảng kết quả baseline trên tập phát triển. Tập giữ lại chưa được dùng để chỉnh prompt.
 
 </ExpectedOutput>

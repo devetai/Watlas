@@ -21,6 +21,16 @@ for (const arg of rest) {
   if (match) options.set(match[1] ?? "", match[2] ?? "");
   else args.push(arg);
 }
+// A mistyped option must not silently check the published content instead.
+const known: Record<string, string[]> = {
+  new: ["content"], lint: ["content"], links: ["content"], preview: ["content", "port"], due: ["date"],
+  stamp: ["content", "batch", "risk", "technical", "editorial", "review-by"],
+};
+for (const [name, value] of options) {
+  if (!known[command ?? ""]?.includes(name) || !value) throw new Error(`Unknown or empty option --${name}`);
+}
+const stray = args.find(arg => arg.startsWith("-") || (command !== "new" && command !== "stamp"));
+if (stray) throw new Error(`Unexpected argument ${stray}. Write options as --name=value`);
 const content = resolve(options.get("content") ?? published);
 const reviews = () => JSON.parse(readFileSync(reviewsPath, "utf8")) as Reviews;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -39,7 +49,8 @@ async function checkLinks(): Promise<Issue[]> {
     if (/^https?:/.test(url)) users.set(url, (users.get(url) ?? new Set()).add(definition.id));
   }
   const queue = [...users.keys()];
-  const issues: Issue[] = [];
+  // Links in a file that cannot be read are not checked, so that is a failure too.
+  const issues: Issue[] = [...draft.issues];
   await Promise.all(Array.from({ length: 8 }, async () => {
     for (let url = queue.pop(); url !== undefined; url = queue.pop()) {
       let problem = "";
@@ -77,7 +88,7 @@ switch (command) {
     const draft = loadDraft(content);
     const issues = lintContent(draft, reviews());
     if (content === published) issues.push(...checkReviews(draft.files, draft.workflows.map(entry => entry.definition.id), reviews()));
-    finish(issues, `Editorial checks passed for ${draft.workflows.length} workflows`);
+    finish(issues, `Editorial checks passed for ${draft.workflows.length} workflows in ${content}`);
     break;
   }
   case "links": finish(await checkLinks(), "No broken external link"); break;
@@ -94,6 +105,7 @@ switch (command) {
     if (!args.length || !batch || !risk || !technicalReview || !editorialReview || !reviewBy) {
       throw new Error("Usage: content:stamp <id...> --batch= --risk=low|medium|high --technical=<date> --editorial=<date> --review-by=<date>");
     }
+    for (const date of [technicalReview, editorialReview]) if (date > today()) throw new Error(`Review date ${date} is in the future`);
     const draft = loadDraft(content);
     const all = reviews();
     for (const id of args) {
