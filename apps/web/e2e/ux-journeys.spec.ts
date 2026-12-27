@@ -98,6 +98,8 @@ test("the whole workflow works from the keyboard, with steps to page through and
   await expect(guide(page).getByRole("heading", { name: "Độ phức tạp?" })).toBeFocused();
   await guide(page).getByRole("button", { name: /^Bước trước/ }).press("Enter");
   await expect(guide(page).getByText(/Bước này đã hoàn thành/)).toBeVisible();
+  // Focus moves one frame after the step changes; a key sent before that lands on the heading.
+  await expect(guide(page).getByRole("heading", { name: "Xác định yêu cầu" })).toBeFocused();
   await guide(page).getByRole("button", { name: /^Bước sau/ }).press("Enter");
   await expect(guide(page).getByRole("heading", { name: "Độ phức tạp?" })).toBeFocused();
   const simple = guide(page).getByRole("button", { name: "Đơn giản", exact: true });
@@ -105,6 +107,7 @@ test("the whole workflow works from the keyboard, with steps to page through and
   await simple.press("Enter");
   await expect(page.getByRole("progressbar", { name: "Tiến độ workflow" })).toHaveAttribute("max", "4");
   while (!(await guide(page).getByRole("heading", { name: "Hoàn thành workflow" }).count())) {
+    await expect(guide(page).getByRole("heading", { level: 2 })).toBeFocused();
     for (const box of await guide(page).getByRole("checkbox").all()) { await box.focus(); await press("Space"); }
     await locked.press("Enter");
   }

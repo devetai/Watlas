@@ -269,8 +269,15 @@ test("progress deleted in another tab is not described as a stored copy", async 
   await expect(first.getByText(/Tiến độ đã bị xóa ở tab khác/)).toBeVisible();
   await expect(first.getByRole("button", { name: "Dùng bản đã lưu" })).toHaveCount(0);
   // Still no room: the choice turns into a retry and focus follows it.
-  await first.getByRole("button", { name: "Giữ bản ở tab này" }).press("Enter");
+  await first.setViewportSize({ width: 375, height: 667 });
+  await heading(first, "Lập dàn ý").scrollIntoViewIfNeeded();
+  const top = await first.evaluate(() => scrollY);
+  // A plain mouse click: locator.click() would scroll the page itself.
+  const keep = await first.getByRole("button", { name: "Giữ bản ở tab này" }).boundingBox();
+  if (!keep) throw new Error("No choice");
+  await first.mouse.click(keep.x + keep.width / 2, keep.y + keep.height / 2);
   await expect(first.getByRole("button", { name: "Thử lưu lại" })).toBeFocused();
+  expect(Math.abs(await first.evaluate(() => scrollY) - top)).toBeLessThan(5);
   await first.evaluate(() => Reflect.set(window, "__full", false));
   await first.getByRole("button", { name: "Thử lưu lại" }).click();
   await expect(first.getByText("Đã lưu tiến độ.")).toBeVisible();

@@ -71,7 +71,7 @@ rule that every button needs a 3:1 outline now excludes `quiet` buttons, whose t
 
 ## Independent review
 
-Agents that did not write the code reviewed it in three rounds; a fourth checked the last two fixes. Counts are per report, so a defect
+Agents that did not write the code reviewed it in four rounds. Counts are per report, so a defect
 found by two reviewers counts twice.
 
 | Round | Blocker | Major | Minor |
@@ -79,6 +79,7 @@ found by two reviewers counts twice.
 | First | 0 | 7 | 15 |
 | Second, on the fixes | 0 | 1 | 8 |
 | Third, on those fixes | 0 | 1 | 1 |
+| Fourth, on the last two: approved | 0 | 0 | 1 |
 
 Notable: a tab opened before a release offered to delete progress of a newer workflow; at 200% text
 the sticky bar covered the step; a locked button lost its label under the pointer. All are fixed and

@@ -117,7 +117,7 @@ export default function Workspace({ data, outputs = [], next }: Props) {
     if (!action()) {
       // A failed choice is replaced by the retry button: keep the reader's place.
       requestAnimationFrame(() => {
-        if (document.activeElement === document.body) unsavedBox.current?.querySelector("button")?.focus();
+        if (document.activeElement === document.body) unsavedBox.current?.querySelector("button")?.focus({ preventScroll: true });
       });
       return;
     }
