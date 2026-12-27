@@ -6,9 +6,12 @@ import { normalize, type DiscoveryDocument, type SearchDocumentResult } from "..
 export const toResult = ({ id, kind, slug, title, summary, href }: DiscoveryDocument): SearchDocumentResult =>
   ({ id, kind, slug, title, summary, href });
 
-/** Loads shards on demand exactly like the browser data client. */
-export function openPartitioned(documents: readonly DiscoveryDocument[], limits?: { inline: number; shard: number }) {
-  const assets = buildSearchAssets(documents, "test-revision", limits);
+type Assets = ReturnType<typeof buildSearchAssets>;
+export const openPartitioned = (documents: readonly DiscoveryDocument[], limits?: { inline: number; shard: number }) =>
+  openClient(documents, buildSearchAssets(documents, "test-revision", limits));
+
+/** A cold client over built assets. Loads shards on demand exactly like the browser data client. */
+export function openClient(documents: readonly DiscoveryDocument[], assets: Assets) {
   const engine = new PartitionedSearch(JSON.parse(assets.core), documents.map(toResult), "test-revision");
   const loaded = new Set<number>();
   const search = (query: string) => {

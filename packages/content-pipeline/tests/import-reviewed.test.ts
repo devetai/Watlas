@@ -9,6 +9,10 @@ import { importReviewedContent } from "../src/import-reviewed";
 import { loadRelease, releaseRoot } from "../src/index";
 import release from "../release.json" with { type: "json" };
 
+// An import starts one real Git process per content file, so its duration follows
+// the size of the library. Same limit as one Git call in the importer.
+vi.setConfig({ testTimeout: 30_000 });
+
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const published = Object.keys(release.files).filter(file => file.endsWith("/workflow.json")).length;
 const temp: string[] = [];

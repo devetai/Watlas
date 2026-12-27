@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { buildDiscovery, normalize, relatedWorkflows, type DiscoveryWorkflow } from "../src/index";
 import { PartitionedSearch, SearchRevisionError } from "../src/partition";
 import { growDiscovery } from "./support/corpus";
-import { openBaseline, openPartitioned, toResult } from "./support/partitioned";
+import { openBaseline, openClient, openPartitioned, toResult } from "./support/partitioned";
 
 // Read the actual reviewed content, not generated artifacts (standalone tests
 // can run before content:build). Match the pipeline's sorted workflow ordering.
@@ -90,7 +90,8 @@ describe("partitioned search keeps Phase 11 results", () => {
   test("each query is correct from a cold client, not only after other shards happen to be loaded", () => {
     const { documents } = scale(300);
     const baseline = openBaseline(documents);
-    for (const query of queries) expect(openPartitioned(documents, layouts.sharded).search(query), query).toEqual(baseline.search(query));
+    const { assets } = openPartitioned(documents, layouts.sharded);
+    for (const query of queries) expect(openClient(documents, assets).search(query), query).toEqual(baseline.search(query));
   });
 
   test("builds are deterministic and small corpora need no second request", () => {
@@ -111,7 +112,7 @@ describe("partitioned search keeps Phase 11 results", () => {
       const transfers: number[] = [];
       const latencies: number[] = [];
       for (const query of queries) {
-        const client = openPartitioned(documents);
+        const client = openClient(documents, assets);
         const started = performance.now();
         client.search(query);
         latencies.push(performance.now() - started);

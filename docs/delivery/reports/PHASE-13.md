@@ -93,7 +93,10 @@ this file is written; their evidence is recorded in the pull request.
 - Two workflows published before the standard keep recorded exceptions, because adding steps
   or checklist items would invalidate saved progress.
 - Browser tests that assumed 30 workflows, one title or an unsharded index now read their
-  expectations from the pinned snapshot. No test was removed or skipped.
+  expectations from the pinned snapshot. No test was removed or skipped. The first CI run failed
+  because four tests passed the default 5 seconds with the larger library: search tests now build
+  the index once instead of once per query, and the import tests, which start one Git process per
+  file, have a 30-second limit. Their assertions are unchanged.
 - The 100 tier is almost full. The next workflow moves the library to the 300 tier.
 - A page left open since before this release must be reloaded before search works.
 - Three workflows describe fast-changing products and are due for review in March 2027.
