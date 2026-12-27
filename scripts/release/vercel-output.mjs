@@ -1,4 +1,4 @@
-// Prepare a static-only Vercel Build Output API v3 directory. Both the default
+// Prepare a static-only Vercel Build Output API v3 directory. The default
 // private profile stays noindex; public-access follows apps/web/src/release-policy.json.
 // No deploy, provider access change, credentials or Git integration is performed.
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";

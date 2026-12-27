@@ -27,7 +27,7 @@ Documents: [architecture](../../architecture/SEO.md),
 
 | Check | Result |
 | --- | --- |
-| Unit tests; browser tests | 634 passed; 121 passed |
+| Unit tests; browser tests | 635 passed; 122 passed |
 | Indexed variant on synthetic `example.com`: build, contract, budgets, host output, smoke | Pass |
 | Page contract, noindex and indexed | 139 pages each |
 | Budgets, unchanged limits | Workflow scripts 180 of 200 KiB, CSS 8,087 of 8,192 bytes, search 26,388 of 26,624, catalog 12,582 of 12,800, files 275 of 290 |
@@ -37,6 +37,19 @@ Documents: [architecture](../../architecture/SEO.md),
 
 An Explore page grew by the image metadata. The space came from simpler markup of the list, not from a
 higher limit. Four bytes are left at 300 workflows.
+
+## Independent review
+
+Three reviewers looked at the switch, at what readers get, and at content and documents, in their own
+copies. None would have merged the first version. Corrected:
+
+- A variable set at Vercel could have opened the site without a commit. It now stops the build
+  ([ADR-019](../../decisions/ADR-019-committed-indexing-policy.md)).
+- With the switch open, tests of the closed parts failed. They now run on a closed build. The whole release
+  gate was run once in a copy with the switch open.
+- The copy button lacked its styles on collections, showed without JavaScript, and stayed silent when used
+  twice.
+- One launch instruction promised too much about going back; one pillar page left out two links.
 
 ## Limits
 

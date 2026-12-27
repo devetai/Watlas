@@ -3966,7 +3966,9 @@
             "long-document-summary",
             "document-version-compare",
             "meeting-notes-to-actions",
-            "receipt-extraction-reconcile"
+            "spreadsheet-cleaning-with-ai",
+            "receipt-extraction-reconcile",
+            "sql-report-with-ai"
           ]
         },
         {

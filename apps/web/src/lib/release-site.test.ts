@@ -5,7 +5,7 @@ import { createRobots, createSitemap, pageMetadata, readReleaseSettings, robotsH
 
 describe("release SEO policy", () => {
   it("keeps preview artifacts private even when an origin was provided", () => {
-    const settings = readReleaseSettings({ WATLAS_SITE_URL: "https://example.com" });
+    const settings = readReleaseSettings({ WATLAS_SITE_URL: "https://example.com" }, { publicIndexing: false, origin: "https://example.com" });
     expect(pageMetadata(settings, "/")).toEqual({ robots: "noindex,nofollow", canonical: null });
     expect(createRobots(settings)).toContain("Disallow: /");
     expect(createSitemap(settings, ["/", "/vi/explore/"])).not.toContain("<loc>");
@@ -53,8 +53,15 @@ describe("release SEO policy", () => {
     expect(readReleaseSettings({}, approved)).toEqual(indexed);
     expect(readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "", VERCEL_ENV: "production" }, approved)).toEqual(indexed);
     expect(readReleaseSettings({ VERCEL_ENV: "preview" }, approved)).toEqual(closed);
+    expect(readReleaseSettings({ VERCEL: "1" }, approved)).toEqual(closed);
     expect(readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "0" }, approved)).toEqual(closed);
     expect(() => readReleaseSettings({}, { publicIndexing: true, origin: "http://example.com" })).toThrow();
+  });
+
+  it("cannot be opened by a setting at the host", () => {
+    for (const host of [{ VERCEL: "1" }, { VERCEL_ENV: "production" }, { VERCEL: "1", VERCEL_ENV: "preview" }]) {
+      expect(() => readReleaseSettings({ ...host, WATLAS_PUBLIC_INDEXING: "1", WATLAS_SITE_URL: "https://example.com" })).toThrow(/local rehearsals/);
+    }
   });
 
   it("sends a robots header that agrees with the page and keeps data out of an indexed site", () => {
@@ -68,7 +75,7 @@ describe("release SEO policy", () => {
   });
 
   it("gives shared links an absolute image of the site they lead to", () => {
-    expect(socialImage(readReleaseSettings({}), "ai")).toBe("https://watlas.devet.dev/social/ai.png");
+    expect(socialImage({ publicIndexing: false, origin: null }, "ai")).toBe("https://watlas.devet.dev/social/ai.png");
     expect(socialImage({ publicIndexing: true, origin: "https://example.com" }, "ai")).toBe("https://example.com/social/ai.png");
   });
 

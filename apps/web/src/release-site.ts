@@ -2,17 +2,20 @@ import policy from "./release-policy.json" with { type: "json" };
 
 // Build-only release policy. release-policy.json is the one switch between noindex and index, so
 // that the host, CI and a later rebuild of the same commit agree. Only the owner decides to turn
-// it on: docs/development/SEARCH_LAUNCH.md. WATLAS_PUBLIC_INDEXING overrides it for rehearsals.
+// it on: docs/development/SEARCH_LAUNCH.md. WATLAS_PUBLIC_INDEXING overrides it for local rehearsals;
+// at the host it can only close the site, so that a setting there never publishes without a commit.
 type Settings = { publicIndexing: boolean; origin: string | null };
 export const privateDashboard = "/vi/my-workflows/";
-type Environment = { WATLAS_PUBLIC_INDEXING?: string; WATLAS_SITE_URL?: string; VERCEL_ENV?: string };
+type Environment = { WATLAS_PUBLIC_INDEXING?: string; WATLAS_SITE_URL?: string; VERCEL?: string; VERCEL_ENV?: string };
 export function readReleaseSettings(env: Environment, committed: { publicIndexing: boolean; origin: string } = policy): Settings {
   const flag = env.WATLAS_PUBLIC_INDEXING;
   if (flag !== undefined && flag !== "" && flag !== "0" && flag !== "1") {
     throw new Error("WATLAS_PUBLIC_INDEXING must be 0 or 1");
   }
+  const host = Boolean(env.VERCEL || env.VERCEL_ENV);
+  if (host && flag === "1") throw new Error("WATLAS_PUBLIC_INDEXING=1 is for local rehearsals; only release-policy.json opens the site");
   // A preview deployment of a pull request is never the public site.
-  const preview = env.VERCEL_ENV !== undefined && env.VERCEL_ENV !== "" && env.VERCEL_ENV !== "production";
+  const preview = host && env.VERCEL_ENV !== "production";
   if (flag !== "1" && (flag === "0" || preview || committed.publicIndexing !== true)) return { publicIndexing: false, origin: null };
   const raw = flag === "1" ? env.WATLAS_SITE_URL : committed.origin;
   if (!raw || raw.trim() !== raw) throw new Error("Public indexing requires a valid HTTPS WATLAS_SITE_URL origin");

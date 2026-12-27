@@ -22,15 +22,17 @@ How it works: [search and sharing architecture](../architecture/SEO.md).
 - [ ] Owner approves decisions 1 and 2; record both in [OPEN_DECISIONS](OPEN_DECISIONS.md).
 - [ ] Read the home page, the eight pillar pages and ten workflows once more as a reader.
 - [ ] `pnpm content:due` lists nothing overdue, and `pnpm content:links` finds no broken source.
+- [ ] In Vercel, system environment variables are exposed to builds. Without `VERCEL_ENV` an indexed build
+      stops. The project sets neither `WATLAS_PUBLIC_INDEXING` nor `WATLAS_SITE_URL`.
 - [ ] Look at the production `vercel.app` address: it should answer `X-Robots-Tag: noindex` or redirect to
       the public origin. Otherwise add the redirect in Vercel (owner setting).
 
 ## The switch
 
 1. On a branch: set `publicIndexing` to `true` in `apps/web/src/release-policy.json`, and change the pinned
-   value in `apps/web/src/lib/release-site.test.ts` in the same commit. Two browser tests in
-   `release-seo.spec.ts` and the release-candidate workflow describe the closed state: update the tests,
-   keep the private candidate closed.
+   value in the test "is committed as noindex" of `apps/web/src/lib/release-site.test.ts` in the same
+   commit. Nothing else changes: the other checks follow the policy, and the private parts keep testing a
+   closed build.
 2. Normal pull request, review, CI and merge.
 3. The production check must report `INDEXED`. Look at one page, `robots.txt`, `sitemap.xml` and
    `/vi/my-workflows/` by hand.
@@ -38,8 +40,9 @@ How it works: [search and sharing architecture](../architecture/SEO.md).
    tag on the site), keep the record, submit `https://watlas.devet.dev/sitemap.xml`, inspect the home page
    and one pillar page.
 
-**Taking it back.** `false` stops crawling and new listings, but it also says `Disallow: /`. A page that may
-not be crawled cannot show its `noindex`, so addresses already listed can stay for a long time. For a real
+**Taking it back.** `false` stops crawling, but not every listing. It also says `Disallow: /`, and a page that
+may not be crawled cannot show its `noindex`: addresses already listed can stay for a long time, and an
+address that others link to can appear without a description. For a real
 withdrawal, release `noindex` with crawling still allowed (a small change in `createRobots`), use the
 removal tool in Search Console for urgent cases, and close crawling once the pages are gone.
 

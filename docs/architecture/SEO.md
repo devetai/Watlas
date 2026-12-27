@@ -16,8 +16,10 @@ output, CI, the production check and a later rebuild of the same commit all read
 | `robots.txt` | `Disallow: /` | `Allow: /` and the sitemap address |
 | `sitemap.xml` | Empty | Exactly the canonical pages |
 
-`WATLAS_PUBLIC_INDEXING=0` or `1` overrides the file for rehearsals. A Vercel preview deployment is always
-closed. A unit test pins the committed value, so the switch cannot move unnoticed.
+`WATLAS_PUBLIC_INDEXING=0` closes any build. `1` opens a local rehearsal only: at Vercel it stops the build,
+so no setting there can publish an indexed site. A deployment is open only with the committed `true` and
+`VERCEL_ENV=production`; previews are always closed. A unit test pins the committed value, so the switch
+cannot move unnoticed. The private candidate and staging stay closed and are tested on a closed build.
 
 ## Addresses
 
