@@ -1,0 +1,24 @@
+## Giữ cho lần nâng thư viện tới không mở lại lỗ
+
+Cho cả hai lượt `node thu.mjs` chạy ở mỗi pull request; mã thoát khác 0 thì chặn gộp. Thêm một luật lint hoặc lệnh `grep` báo lỗi khi `innerHTML` xuất hiện ngoài `render.mjs`, để màn hình mới không tự viết đường riêng.
+
+Ghi chính sách ngắn cạnh mã:
+
+```text
+Vị trí              Kiểu        Hàm
+Khung trả lời       Markdown    renderMarkdown
+Tiêu đề trò chuyện  chữ         renderText
+Miền ảnh            static.shop.example
+Mở thêm miền/thẻ    cần thêm mẫu thử và người duyệt bảo mật
+Còn lại             liên kết https lạ vẫn mở được khi bấm
+```
+
+Nếu AI đọc được dữ liệu nhạy cảm, cân nhắc chỉ cho liên kết tới danh sách miền, hoặc hiện hộp xác nhận với địa chỉ đầy đủ.
+
+Khi gặp một kiểu tấn công mới, thêm mẫu vào `mau.mjs` trước, thấy nó đỏ, rồi mới sửa `render.mjs`.
+
+<ExpectedOutput>
+
+CI chạy bài thử, mã chỉ còn một nơi gán HTML, chính sách nằm cạnh mã.
+
+</ExpectedOutput>

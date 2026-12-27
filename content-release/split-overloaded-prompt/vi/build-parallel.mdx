@@ -1,0 +1,51 @@
+## Mỗi nhánh một góc nhìn, người gộp là quy tắc
+
+Biến thể rà một báo giá theo ba góc dùng chung một khuôn, chỉ đổi phần trong ngoặc:
+
+<PromptBlock title="Prompt cho một nhánh rà">
+
+```text
+Chỉ rà báo giá dưới đây về [GIÁ | PHÁP LÝ | KỸ THUẬT].
+Vấn đề ngoài phạm vi này thì bỏ qua.
+Trả về một JSON: phan (đúng một trong: gia, phap_ly, ky_thuat),
+id, muc (đúng một trong: chặn, hỏi lại, ổn), ly_do,
+bang_chung (chép nguyên văn; thiếu thông tin thì null).
+
+[dán một báo giá]
+```
+
+</PromptBlock>
+
+Viết quy tắc gộp trước khi thấy kết quả: mức nặng nhất thắng, và thiếu nhánh hay sai giá trị thì không kết luận. Kiểm trước, gộp sau.
+
+```javascript
+const ketQua = [
+  { phan: "gia", id: "B", muc: "ổn", ly_do: "đã gồm VAT" },
+  { phan: "phap_ly", id: "B", muc: "chặn", ly_do: "không có bảo hành" },
+  { phan: "ky_thuat", id: "B", muc: "hỏi lại", ly_do: "thiếu phiên bản" },
+];
+const thuTu = ["chặn", "hỏi lại", "ổn"];
+const canCo = ["gia", "phap_ly", "ky_thuat"];
+const sai = ketQua.filter((k) => !thuTu.includes(k.muc) ||
+  !canCo.includes(k.phan) || (k.muc === "chặn" && !k.ly_do));
+if (sai.length) throw new Error("Sai dòng: " + JSON.stringify(sai));
+const thieu = canCo.filter((p) => !ketQua.some((k) => k.phan === p));
+if (thieu.length) throw new Error(`Thiếu phần: ${thieu}`);
+const chung = thuTu.find((m) => ketQua.some((k) => k.muc === m));
+console.log(chung, ketQua.filter((k) => k.muc === chung));
+```
+
+Dữ liệu trên cho kết luận "chặn". Làm hỏng từng chỗ thì mã phải dừng bằng lỗi:
+
+```text
+xóa dòng phap_ly          -> Thiếu phần: phap_ly
+muc của phap_ly: "Chặn"   -> Sai dòng: [{"phan":"phap_ly",...
+```
+
+Thiếu phép kiểm, ca sau lặng lẽ thành "hỏi lại".
+
+<ExpectedOutput>
+
+Khuôn prompt, quy tắc gộp chạy được và hai ca thử hỏng bị chặn.
+
+</ExpectedOutput>

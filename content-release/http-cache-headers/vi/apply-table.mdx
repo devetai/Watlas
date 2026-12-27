@@ -1,0 +1,47 @@
+## Một chỗ quyết định cho mọi URL
+
+Viết bảng trước, rồi chuyển thành cấu hình:
+
+```csv
+loại,ví dụ,Cache-Control,lần tải hai mong đợi
+tệp có mã băm,/app.3f9c1.js,"public, max-age=31536000, immutable",không gửi yêu cầu
+trang HTML,/,no-cache,304
+ảnh tên cố định,/logo.png,no-cache,304
+API cá nhân,/me,no-store,200 đầy đủ
+```
+
+Trong máy chủ thử, bảng thành một hàm. Trường hợp không khớp rơi vào quy tắc thận trọng:
+
+```js
+function rule(url) {
+  if (url === "/me") return "no-store";
+  if (/^\/[\w-]+\.[0-9a-f]{5,}\.(js|css)$/.test(url))
+    return "public, max-age=31536000, immutable";
+  return "no-cache";
+}
+// trong hàm xử lý request, sau khi đã đọc body:
+res.setHeader("Cache-Control", rule(req.url)); // cả 200 lẫn 304
+if (req.url === "/me") res.end(body);
+else sendWithEtag(req, res, body);
+```
+
+Mẫu khớp trên viết cho tên kiểu `app.3f9c1.js`. Nó bắt nhầm ngày tháng như `report.20240101.js` và bỏ sót kiểu `index-BkYz12ab.js`. An toàn hơn là cho build xuất mọi tệp có mã băm vào một thư mục riêng, ví dụ `/assets/`, và khớp theo thư mục.
+
+Áp dụng trên môi trường thử rồi chạy `bash check.sh | tee sau.txt`:
+
+```text
+/ | 200 | no-cache | lần hai: 304 0
+/app.3f9c1.js | 200 | public, max-age=31536000, immutable | lần hai: 304 0
+/logo.png | 200 | no-cache | lần hai: 304 0
+/me | 200 | no-store | lần hai: 200 31
+```
+
+Lệnh curl luôn hỏi máy chủ nên tệp có mã băm hiện 304; trình duyệt sẽ không gửi yêu cầu này. Nếu trước máy chủ có CDN, truyền tên miền công khai cho `check.sh` và so hai kết quả. Khác nhau nghĩa là lớp giữa đang ghi đè.
+
+<ExpectedOutput>
+Bảng quy tắc và log sau khi sửa khớp từng dòng, đo tại máy chủ gốc lẫn qua CDN nếu có.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9111: lưu trữ HTTP và các chỉ thị phản hồi](https://www.rfc-editor.org/rfc/rfc9111.html)

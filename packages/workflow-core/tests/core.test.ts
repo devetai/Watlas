@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  type Session, type Workflow, canComplete, nodeOf, parseExecution, progressSummary, restore,
-  selectedPath, start, transition, wouldInvalidate,
+  type ExecutionWorkflow, type Session, type Workflow, canComplete, nodeOf, packExecution, parseExecution, progressSummary, restore,
+  selectedPath, start, transition, wouldInvalidate, unpackExecution,
 } from "../src/index.ts";
 
 function fixture(id = "ai-assisted-development"): Workflow {
@@ -145,6 +145,21 @@ describe("parseExecution", () => {
   type Graph = ReturnType<typeof graph>;
   it("accepts a valid projection unchanged", () => {
     expect(parseExecution(JSON.parse(JSON.stringify(graph())), "demo")).toEqual(graph());
+  });
+  it("survives the compact file format, including optional and empty checklists", () => {
+    const source = graph() as ExecutionWorkflow;
+    const nodes = source.nodes.map(node => node.type === "action" ? { ...node, checklist: [{ id: "item", required: true }, { id: "extra", required: false }] }
+      : node.type === "checkpoint" ? { ...node, checklist: [] } : node);
+    for (const execution of [source, { ...source, nodes }]) {
+      expect(parseExecution(unpackExecution(JSON.parse(JSON.stringify(packExecution(execution)))), "demo")).toEqual(execution);
+    }
+  });
+  it.each<[string, (packed: { nodes: unknown[][]; edges: unknown[][] }) => unknown]>([
+    ["non-object", () => null], ["object nodes", () => graph()], ["edge outside the graph", p => ({ ...p, edges: [[0, 99], ...p.edges.slice(1)] })],
+    ["text position", p => ({ ...p, edges: [["length", 1], ...p.edges.slice(1)] })], ["null items", p => ({ ...p, nodes: p.nodes.map(([id, type]) => [id, type, null]) })],
+    ["unnamed item", p => ({ ...p, nodes: p.nodes.map(n => n[1] === "action" ? ["work", "action", ["?"]] : n) })],
+  ])("rejects a packed %s", (_name, change) => {
+    expect(() => parseExecution(unpackExecution(change(JSON.parse(JSON.stringify(packExecution(graph() as ExecutionWorkflow))))), "demo")).toThrow(/execution/i);
   });
   it.each<[string, (g: Graph) => unknown]>([
     ["non-object", () => null], ["other workflow", g => ({ ...g, id: "other" })], ["schema version", g => ({ ...g, schemaVersion: 2 })],

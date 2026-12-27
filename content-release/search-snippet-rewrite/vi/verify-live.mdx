@@ -1,0 +1,68 @@
+## Khớp câu trả lời của người, rồi kiểm bằng máy
+
+**Đoán mù.** Chép lại câu trả lời thu được trước khi đăng; chỉ thử lại nếu chữ đã đăng khác bản đã đoán. Với bài mẫu, câu trả lời đạt phải có hai ý: người viết Dockerfile muốn image nhỏ hơn, và ví dụ dùng Node.js. Người ấy nghĩ đây là bài nhập môn Docker thì title chưa đạt.
+
+**Kiểm HTML.** Tải trang đã đăng cùng vài trang gần chủ đề vào thư mục `that`, thay địa chỉ bằng trang của bạn:
+
+```bash
+mkdir -p that
+curl -fsSL https://example.com/image-docker.html -o that/image-docker.html
+curl -fsSL https://example.com/docker-compose.html -o that/docker-compose.html
+python3 kiem_head.py that
+```
+
+Script `kiem_head.py` đếm title và mô tả, đồng thời tìm giá trị trùng:
+
+```python
+import sys
+from collections import defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
+class Head(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.title, self.mota = [], []
+        self.trong_title = self.svg = False
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "svg": self.svg = True
+        if tag == "title" and not self.svg:
+            self.title.append(""); self.trong_title = True
+        if tag == "meta" and (a.get("name") or "").lower() == "description":
+            self.mota.append((a.get("content") or "").strip())
+    def handle_endtag(self, tag):
+        if tag == "svg": self.svg = False
+        if tag == "title": self.trong_title = False
+    def handle_data(self, data):
+        if self.trong_title: self.title[-1] += data
+thay, loi = defaultdict(list), 0
+for tep in sorted(Path(sys.argv[1]).rglob("*.html")):
+    h = Head(); h.feed(tep.read_text(encoding="utf-8"))
+    for ten, ds in (("title", h.title), ("description", h.mota)):
+        if len(ds) != 1 or not ds[0].strip():
+            loi += 1; print("LỖI", tep.name, ten, "có", len(ds))
+        for x in ds: thay[ten, x.strip()].append(tep.name)
+for (ten, x), tep in thay.items():
+    if len(tep) > 1: loi += 1; print("TRÙNG", ten, tep, x)
+print("ĐẠT" if not loi else f"{loi} vấn đề")
+sys.exit(bool(loi))
+```
+
+Trên hai trang mẫu cũ, script báo:
+
+```text
+TRÙNG title ['docker-compose.html', 'image-docker.html'] Mẹo Docker
+TRÙNG description ['docker-compose.html', 'image-docker.html'] Blog về lập trình và DevOps.
+2 vấn đề
+```
+
+Sau khi sửa cả hai trang, script in `ĐẠT`. Nó chỉ đọc HTML mà máy chủ trả về; trang chèn title bằng JavaScript phải kiểm thêm trong DevTools.
+
+- **Đạt:** người đoán nêu đúng hai ý, script in `ĐẠT`, và mở tệp vừa tải thấy đúng chữ mới.
+- **Chưa đạt:** đoán sai thì viết lại title. Vẫn thấy chữ cũ thì kiểm cache và template. Có hai mô tả thì tìm plugin đang chèn thêm.
+
+<ExpectedOutput>
+
+Câu trả lời của người đoán, dòng `ĐẠT` của script và tệp HTML tải từ trang đang chạy.
+
+</ExpectedOutput>

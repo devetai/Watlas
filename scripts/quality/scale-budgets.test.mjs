@@ -14,8 +14,9 @@ const file = (path, content) => {
 const workflows = Array.from({ length: 31 }, (_, i) => ({ id: `w${i}`, domain: i ? "ai" : "development" }));
 const catalog = { discovery: { workflows, collections: [{ id: "c" }], guides: [],
   documents: [...workflows.map(({ id }) => ({ href: `/vi/workflows/${id}/` })), { href: "/vi/collections/c/" }] } };
+const columns = entries => ({ revision, workflows: { id: entries.map(({ id }) => id) }, collections: { id: ["c"] }, guides: { id: [] } });
 const dataFiles = (changes = {}) => Object.entries({
-  "vi/data/catalog.json": { revision, workflows, collections: [{ id: "c" }], guides: [] },
+  "vi/data/catalog.json": columns(workflows),
   "vi/data/search/core.json": { revision, documentCount: 32, bounds: ["a", "m"] },
   "vi/data/search/terms-0.json": { revision, shard: 0 }, "vi/data/search/terms-1.json": { revision, shard: 1 },
   ...Object.fromEntries(workflows.map(({ id }) => [`vi/data/execution/${id}.json`, { id }])), ...changes,
@@ -76,7 +77,7 @@ test("Explore paths cover 30 entries per page and exist only when needed", () =>
 
 test("data files must be exactly the set of one build", () => {
   assert.deepEqual(verifyData(dataFiles(), catalog), { shards: 2, executions: 31 });
-  const inline = { "vi/data/search/core.json": { revision, documentCount: 32, bounds: [], postings: [] } };
+  const inline = { "vi/data/search/core.json": { revision, documentCount: 32, bounds: [], postings: "" } };
   const none = { "vi/data/search/terms-0.json": undefined, "vi/data/search/terms-1.json": undefined };
   assert.equal(verifyData(dataFiles({ ...inline, ...none }), catalog).shards, 0);
   for (const [changes, error] of [
@@ -90,7 +91,7 @@ test("data files must be exactly the set of one build", () => {
     [{ "vi/data/search/core.json": { revision: "f".repeat(16), documentCount: 32, bounds: ["a", "m"] } }, /different revisions/],
     [{ "vi/data/search/core.json": { revision, documentCount: 31, bounds: ["a", "m"] } }, /Invalid search core/],
     [{ ...inline }, /Unexpected data file/],
-    [{ "vi/data/catalog.json": { revision, workflows: workflows.slice(1), collections: [{ id: "c" }], guides: [] } }, /differs from release catalog/],
+    [{ "vi/data/catalog.json": columns(workflows.slice(1)) }, /differs from release catalog/],
     [{ "vi/data/catalog.json": "{" }, /Malformed data file/],
     [{ "vi/search-index.json": {} }, /Unexpected data file/],
   ]) assert.throws(() => verifyData(dataFiles(changes), catalog), error);
@@ -98,6 +99,9 @@ test("data files must be exactly the set of one build", () => {
 
 test("data files a browser could not use are rejected", async () => {
   const { buildSearchAssets } = await tsImport("../../packages/search/src/build.ts", import.meta.url);
+  const { CATALOG_FORMAT, packCatalog } = await tsImport("../../packages/search/src/index.ts", import.meta.url);
+  const { packExecution } = await tsImport("../../packages/workflow-core/src/index.ts", import.meta.url);
+  const published = entry => packCatalog({ format: CATALOG_FORMAT, revision, workflows: [entry], collections: [], guides: [] });
   const definition = { id: "demo", schemaVersion: 1, version: "1.0.0", progressVersion: 1, entryNode: "start",
     nodes: [{ id: "start", type: "start" }, { id: "end", type: "end" }], edges: [{ id: "edge", source: "start", target: "end" }] };
   const entry = { id: "demo", title: "Kiểm thử", summary: "Tóm tắt" };
@@ -106,18 +110,18 @@ test("data files a browser could not use are rejected", async () => {
   const source = { workflows: [{ definition }], discovery: { workflows: [workflow], collections: [], guides: [], documents: [document] } };
   const { core, shards } = buildSearchAssets([document], revision);
   assert.equal(shards.length, 0);
-  const execution = { ...definition, edges: [{ source: "start", target: "end" }] };
+  const execution = packExecution(definition);
   const files = (changes = {}) => Object.entries({
-    "vi/data/catalog.json": { format: 1, revision, workflows: [workflow], collections: [], guides: [] },
+    "vi/data/catalog.json": published(workflow),
     "vi/data/search/core.json": JSON.parse(core),
     "vi/data/execution/demo.json": execution, ...changes,
   }).map(([path, value]) => file(path, value));
   await verifyDataContents(files(), source);
   for (const [path, value, error] of [
-    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, title: "Khác" }], collections: [], guides: [] }, /Static catalog differs/],
-    ["vi/data/catalog.json", { format: 1, revision, workflows: [{ ...workflow, difficulty: "advanced" }], collections: [], guides: [] }, /Static catalog differs/],
+    ["vi/data/catalog.json", published({ ...workflow, title: "Khác" }), /Static catalog differs/],
+    ["vi/data/catalog.json", published({ ...workflow, difficulty: "advanced" }), /Static catalog differs/],
     ["vi/data/search/core.json", { ...JSON.parse(core), format: 9 }, /Search data differs/],
-    ["vi/data/search/core.json", { ...JSON.parse(core), postings: JSON.parse(core).postings.toReversed() }, /Search data differs/],
+    ["vi/data/search/core.json", { ...JSON.parse(core), postings: JSON.parse(core).postings.split(" ").toReversed().join(" ") }, /Search data differs/],
     ["vi/data/execution/demo.json", { id: "demo" }, /Malformed execution/],
     ["vi/data/execution/demo.json", { ...execution, progressVersion: 2 }, /differs from release catalog/],
   ]) await assert.rejects(verifyDataContents(files({ [path]: value }), source), error, path);

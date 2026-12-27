@@ -1,0 +1,21 @@
+## Nhóm lỗi trước, gọi lại sau
+
+Đếm dòng `failed` theo cột `error`. Cả 18 dòng `v1` cùng lỗi "nhãn lạ: Đây là hàng gia dụng"; gọi lại có thể ra khác, nên mở lại một lần. Sao lưu `lo.db` trước; chép về là hoàn tác.
+
+```sql
+UPDATE job SET status = 'pending'
+WHERE prompt_version = 'v1' AND status = 'failed'
+  AND error LIKE 'nhãn lạ%';
+```
+
+Nhánh theo lô: 6 dòng `v2` hết hạn chưa được xử lý. Mở lại bằng cùng lệnh với `'v2'` và `error = 'expired'`, rồi chạy `chay.py` với trần 9.000.
+
+`v1` thêm 18 lời gọi, còn 1.995 `done` và 5 `skipped`. Dòng vẫn lỗi thì giao người gắn nhãn; lỗi "từ chối" thì sửa đầu vào trước.
+
+Xuất kết quả kèm `record_id`, `prompt_version` và báo cáo: "v1: 2.000 vào = 1.995 đạt + 0 lỗi + 5 bỏ qua; 2.121 lời gọi, 4.242 đơn vị; soát mẫu …/50; người điền 5 mô tả trống: …".
+
+<ExpectedOutput>
+
+Tệp kết quả và báo cáo đối soát.
+
+</ExpectedOutput>

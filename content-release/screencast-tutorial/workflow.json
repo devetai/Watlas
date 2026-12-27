@@ -1,0 +1,234 @@
+{
+  "id": "screencast-tutorial",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Quay screencast hướng dẫn một thao tác kỹ thuật",
+  "summary": "Quay một screencast 4–7 phút dạy đúng một thao tác kỹ thuật: có kịch bản, chữ đủ lớn, lời dẫn hiểu được khi chỉ nghe và danh sách lệnh để người xem làm lại.",
+  "domain": "content-creation",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "quay màn hình hướng dẫn",
+    "screencast",
+    "video hướng dẫn lập trình",
+    "thu lời dẫn",
+    "screen recording tutorial"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "write-shot-list",
+      "type": "action",
+      "label": "Chọn một thao tác, viết kịch bản cảnh",
+      "contentFile": "write-shot-list.mdx",
+      "checklist": [
+        {
+          "id": "one-task",
+          "label": "Có một câu nêu việc người xem làm được",
+          "required": true
+        },
+        {
+          "id": "scenes",
+          "label": "Mỗi cảnh có lệnh, kết quả và ý phải nói",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prepare-screen",
+      "type": "action",
+      "label": "Dựng môi trường thử và cỡ chữ",
+      "contentFile": "prepare-screen.mdx",
+      "checklist": [
+        {
+          "id": "repeatable",
+          "label": "Dựng lại môi trường bằng một lệnh, không có dữ liệu thật",
+          "required": true
+        },
+        {
+          "id": "text-size",
+          "label": "Chữ đọc được ở kích thước nhỏ nhất dự kiến",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "trial-minute",
+      "type": "action",
+      "label": "Quay thử một phút và xem lại",
+      "contentFile": "trial-minute.mdx",
+      "checklist": [
+        {
+          "id": "watched",
+          "label": "Đã xem lại bản thử và đếm chỗ vấp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "voice-method",
+      "type": "decision",
+      "label": "Vừa thao tác vừa nói có mạch lạc?",
+      "contentFile": "voice-method.mdx",
+      "options": [
+        {
+          "id": "together",
+          "label": "Có, mạch lạc"
+        },
+        {
+          "id": "separate",
+          "label": "Không, hay vấp hoặc im lặng"
+        }
+      ]
+    },
+    {
+      "id": "record-with-voice",
+      "type": "action",
+      "label": "Thu hình và lời theo từng cảnh",
+      "contentFile": "record-with-voice.mdx",
+      "checklist": [
+        {
+          "id": "takes",
+          "label": "Mỗi cảnh có một bản thu trọn vẹn, đã nghe lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-then-narrate",
+      "type": "action",
+      "label": "Quay thao tác trước, thu lời sau",
+      "contentFile": "record-then-narrate.mdx",
+      "checklist": [
+        {
+          "id": "narration",
+          "label": "Lời viết theo hình đã quay và thu riêng từng cảnh",
+          "required": true
+        },
+        {
+          "id": "matched",
+          "label": "Hình và lời của mỗi cảnh có độ dài khớp nhau",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "assemble",
+      "type": "action",
+      "label": "Ghép cảnh và báo rõ chỗ cắt",
+      "contentFile": "assemble.mdx",
+      "checklist": [
+        {
+          "id": "cuts",
+          "label": "Chỗ cắt bớt thời gian chờ được nói hoặc ghi trên hình",
+          "required": true
+        },
+        {
+          "id": "command-list",
+          "label": "Danh sách lệnh khớp với lệnh trong video",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "listen-shrink-redo",
+      "type": "checkpoint",
+      "label": "Nghe riêng, xem nhỏ, làm lại",
+      "contentFile": "listen-shrink-redo.mdx",
+      "checklist": [
+        {
+          "id": "audio-only",
+          "label": "Nghe phần tiếng vẫn kể lại được các bước",
+          "required": true
+        },
+        {
+          "id": "redo",
+          "label": "Người chưa biết làm lại được bằng danh sách lệnh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "publish-package",
+      "type": "action",
+      "label": "Đăng video cùng lệnh và ghi chú",
+      "contentFile": "publish-package.mdx",
+      "checklist": [
+        {
+          "id": "package",
+          "label": "Đủ video, lệnh, môi trường; chỉ công khai khi có phụ đề",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "write-shot-list"
+    },
+    {
+      "id": "edge-2",
+      "source": "write-shot-list",
+      "target": "prepare-screen"
+    },
+    {
+      "id": "edge-3",
+      "source": "prepare-screen",
+      "target": "trial-minute"
+    },
+    {
+      "id": "edge-4",
+      "source": "trial-minute",
+      "target": "voice-method"
+    },
+    {
+      "id": "edge-5",
+      "source": "voice-method",
+      "target": "record-with-voice",
+      "option": "together"
+    },
+    {
+      "id": "edge-6",
+      "source": "voice-method",
+      "target": "record-then-narrate",
+      "option": "separate"
+    },
+    {
+      "id": "edge-7",
+      "source": "record-with-voice",
+      "target": "assemble"
+    },
+    {
+      "id": "edge-8",
+      "source": "record-then-narrate",
+      "target": "assemble"
+    },
+    {
+      "id": "edge-9",
+      "source": "assemble",
+      "target": "listen-shrink-redo"
+    },
+    {
+      "id": "edge-10",
+      "source": "listen-shrink-redo",
+      "target": "publish-package"
+    },
+    {
+      "id": "edge-11",
+      "source": "publish-package",
+      "target": "end"
+    }
+  ]
+}

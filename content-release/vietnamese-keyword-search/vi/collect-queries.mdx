@@ -1,0 +1,62 @@
+## Viết truy vấn thật trước khi viết mã
+
+Lấy 15 câu từ nhật ký tìm kiếm, tin nhắn hỏi đồng nghiệp hoặc yêu cầu hỗ trợ, bỏ thông tin cá nhân. Giữ nguyên cách gõ, kể cả câu không dấu. Với mỗi câu, tự tìm đoạn trả lời đúng và ghi mã của nó; đó là đáp án để chấm.
+
+Ví dụ xuyên suốt là 24 đoạn quy định nội bộ giả lập. Lưu thành `doan.csv`:
+
+```csv
+ma,noi_dung
+nghi-01,Đơn nghỉ phép phải được trưởng nhóm duyệt trước ba ngày.
+nghi-02,Người bị ốm báo trưởng nhóm qua điện thoại trước 9 giờ sáng.
+nghi-03,Ngày nghỉ phép chưa dùng được chuyển sang quý một năm sau.
+nghi-04,Nghỉ không lương cần giám đốc duyệt.
+hs-01,Đổi địa chỉ nhà thì báo phòng nhân sự để cập nhật hồ sơ.
+hs-02,Đồng phục phát vào tháng ba và tháng chín hằng năm.
+cong-01,Chi phí công tác thanh toán trong mười ngày sau khi nộp hóa đơn.
+cong-02,Đặt vé máy bay qua phòng nhân sự trước bảy ngày.
+cong-03,Chi tiết chi phí ăn uống ghi theo ngày.
+may-01,Máy tính xách tay hỏng được thay tại phòng kỹ thuật tầng hai.
+may-02,Mật khẩu hệ thống phải thay mỗi chín mươi ngày.
+may-03,Quên mật khẩu thì gửi yêu cầu cho phòng kỹ thuật.
+may-04,Phục hồi dữ liệu đã xóa trong vòng bảy ngày.
+luong-01,Lương được trả vào ngày cuối cùng của tháng.
+luong-02,Phiếu lương chỉ người nhận mở được.
+phong-01,Phòng họp giữ chỗ trên lịch chung trước một giờ.
+phong-02,Khách đến văn phòng phải đăng ký tại quầy lễ tân.
+phong-03,Kỳ bảo trì thang máy là thứ Bảy đầu tháng.
+bep-01,Quầy phục vụ cà phê mở từ 8 giờ.
+bep-02,Khôi phục ca trực bếp từ thứ Hai.
+van-01,Chi nhánh mở cửa sáng thứ Bảy.
+van-02,Chữ ký số do giám đốc giữ.
+van-03,Ký túc xá có chỗ gửi xe.
+van-04,Chỉ mặc áo khoác trong kho lạnh.
+```
+
+Và `truy-van.csv`:
+
+```csv
+nhom,cau,dung
+do,duyệt nghỉ phép,nghi-01
+do,duyet nghi phep,nghi-01
+do,đổi địa chỉ,hs-01
+do,doi dia chi,hs-01
+do,đăng ký,phong-02
+do,dang ky,phong-02
+do,dong phuc,hs-02
+do,quen mat khau,may-03
+do,chi phí công tác,cong-01
+do,laptop hư,may-01
+do,xin nghỉ bệnh,nghi-02
+do,wifi cho khách,
+giu,bao giờ trả lương,luong-01
+giu,dat ve may bay,cong-02
+giu,notebook không lên nguồn,may-01
+```
+
+Nhóm `do` gồm 12 câu dùng để chỉnh. Nhóm `giu` gồm 3 câu chỉ dùng để kiểm sau cùng, đừng sửa hệ thống vì chúng. “wifi cho khách” không có đáp án: đây là lỗ hổng tài liệu, không máy tìm kiếm nào sửa được, nên không tính vào tỷ lệ.
+
+<ExpectedOutput>
+
+Hai file CSV, 15 truy vấn có cả câu có dấu và không dấu, mỗi câu ghi mã đoạn đúng hoặc để trống khi tài liệu không có.
+
+</ExpectedOutput>

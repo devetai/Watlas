@@ -1,0 +1,21 @@
+## Làm lỗi xuất hiện theo ý mình
+
+Hết thời gian chờ không cho biết máy chủ đã làm hay chưa, nên client gửi lại là hợp lý.
+
+Ví dụ: `POST /orders` tạo đơn mua nhanh trong hệ thống thử. Máy chủ mất 4 giây, client bỏ cuộc sau 3 giây rồi gửi lại khi yêu cầu đầu vẫn đang chạy. Liệt kê bên có thể gửi lại (nút bấm, thư viện HTTP, proxy, hàng đợi; vì vậy khóa nút là chưa đủ) và hậu quả khi thừa một bản ghi.
+
+Đoạn mã hay gây lỗi:
+
+```js
+const found = await findOrder(input);
+if (found) return found;
+return insertOrder(input);
+```
+
+Hai yêu cầu cùng thấy “chưa có” rồi cùng ghi. Viết test gọi hàm hai lần bằng `Promise.all`, chèn 50 ms giữa đọc và ghi để khe hở lộ ra ổn định. Chạy với PostgreSQL 16: hai lời gọi, hai đơn.
+
+<ExpectedOutput>
+
+Một test đỏ ổn định: một ý định, hai bản ghi.
+
+</ExpectedOutput>

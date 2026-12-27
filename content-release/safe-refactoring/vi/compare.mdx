@@ -2,6 +2,18 @@
 
 So sánh cùng fixture, runtime và lệnh test trên hai phiên bản. Kiểm tra lời gọi cũ, xử lý lỗi, dữ liệu lưu và side effect theo phạm vi. Nếu mục tiêu liên quan hiệu năng, đo thêm đại lượng đã định trong cùng điều kiện; một lần chạy nhanh hơn chưa đủ kết luận.
 
+Với ví dụ nhãn đơn hàng, bảng đối chiếu gồm:
+
+```text
+Bất biến                        Trước      Sau        Kết luận
+listLabel, trạng thái trống     Không rõ   Không rõ   giữ nguyên
+exportLabel, trạng thái trống   (rỗng)     (rỗng)     giữ nguyên
+"shipped" ở cả hai hàm          shipped    shipped    giữ nguyên
+số nơi chứa quy tắc "paid"      2          1          đạt mục tiêu
+```
+
+Nếu dòng thứ hai thành “Không rõ”, bản vá đã đổi hành vi của tệp xuất và chưa đạt.
+
 <PromptBlock title="Review refactor">
 
 ```text
@@ -15,3 +27,10 @@ Không đề nghị mở rộng diff hoặc sửa test để bỏ qua sai khác.
 <ExpectedOutput>
 Danh sách bất biến có kết quả đối chiếu và thay đổi ngoài phạm vi nếu phát hiện.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Gộp hai đoạn “gần giống”:** khác biệt có chủ ý biến mất, ví dụ tệp xuất bỗng có chữ “Không rõ”. So từng nhánh trước khi gộp và đưa phần khác nhau thành tham số có tên.
+- **Tiện tay sửa bug trong lúc refactor:** test đỏ mà không rõ là hồi quy hay bản sửa. Ghi bug lại, hoàn thành refactor rồi sửa trong commit khác.
+- **Sửa giá trị mong đợi để test xanh:** diff của tệp test có thay đổi ở assertion. Với refactor, các assertion phải giữ nguyên; chỉ chấp nhận đổi đường dẫn import hoặc cách dựng dữ liệu.
+- **Test gắn chặt vào cấu trúc bên trong:** tách một hàm riêng tư cũng làm hỏng hàng loạt test. Kiểm tra qua hàm công khai để test còn dùng được cho cả hai phiên bản.

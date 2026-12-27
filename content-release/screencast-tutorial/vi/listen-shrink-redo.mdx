@@ -1,0 +1,31 @@
+## Ba phép thử trên bản nháp
+
+**Nghe riêng.** Tách tiếng rồi gửi cho một người chưa biết thao tác, chưa gửi hình:
+
+```bash
+ffmpeg -i ban-nhap.mp4 -vn -c:a copy tieng.m4a
+```
+
+Đạt khi họ kể lại được chuỗi "reset làm mất, reflog tìm mã, tạo nhánh từ mã đó, ghép về main". Thiếu mắt xích nào thì cảnh tương ứng đang dựa vào hình mà không nói ra.
+
+**Xem nhỏ.** Trích một khung ở cảnh nhiều chữ nhất, thu về bề rộng điện thoại, mở ở mức 100%:
+
+```bash
+ffmpeg -ss 00:02:30 -i ban-nhap.mp4 -frames:v 1 -vf scale=390:-2 nho.png
+```
+
+Đạt khi đọc được mã commit và tên lệnh mà không phóng to.
+
+**Làm lại.** Đưa video, `chuan-bi.sh` và `lenh.md`, ngồi cạnh và im lặng. Đạt khi họ lấy lại được commit mà không phải hỏi bạn; mỗi lần họ dừng quá lâu, ghi mốc video đang mở.
+
+Ví dụ một lượt chưa đạt: người thử gõ theo mã hiện trong video nên `git branch` báo lỗi. Cách sửa là thêm lời vào cảnh 5, "chép mã ở dòng thứ hai của máy bạn, nó khác mã trên màn hình", và quay lại riêng nhóm cảnh dùng chung kho đó. Phép thử nào hỏng thì sửa xong phải thử lại chính phép đó với người khác.
+
+<ExpectedOutput>
+
+Kết quả từng phép thử, mốc thời gian của chỗ vướng và bản video đã sửa vượt qua cả ba.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WAI: đưa mô tả hình ảnh vào ngay lời của người nói](https://www.w3.org/WAI/media/av/description/)

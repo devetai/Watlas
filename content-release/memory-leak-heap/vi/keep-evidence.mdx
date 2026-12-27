@@ -1,0 +1,17 @@
+## Giữ số đo, bỏ tệp nhạy cảm
+
+Mô tả trong pull request gồm bốn dòng: triệu chứng, đường tham chiếu, cách cắt, bảng trước/sau. Đưa phép tải vào bộ test chạy hằng đêm với điều kiện hỏng rõ ràng, ví dụ `listeners` khác 0 hoặc heap tăng quá 1 MB sau năm vòng. Test này chậm, không nên chặn mọi commit.
+
+Xóa snapshot khi không cần nữa. Lệnh sau chỉ liệt kê để bạn xem trước:
+
+```bash
+find . -maxdepth 1 -name '*.heapsnapshot' -print
+```
+
+Thêm `-delete` vào cuối để xóa hẳn; tệp đã xóa không lấy lại được.
+
+Sau phát hành, theo dõi heap thấp nhất mỗi giờ trong thời gian dài hơn chu kỳ khởi động lại cũ. Trước kia hai ngày khởi động lại một lần thì chờ ít nhất bốn ngày mới đóng việc. Đừng gỡ lịch khởi động lại định kỳ trước khi có số liệu đó.
+
+<ExpectedOutput>
+Pull request có bằng chứng trước/sau, bài kiểm tra tải lặp, ngày kiểm tra lại production và không còn snapshot rải rác.
+</ExpectedOutput>

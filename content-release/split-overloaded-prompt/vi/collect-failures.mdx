@@ -1,0 +1,44 @@
+## Bắt đầu từ lỗi, chưa nghĩ tới sơ đồ
+
+Chọn 10–20 đầu vào thật hoặc giống thật, viết đáp án đúng cho từng ca, rồi chạy prompt cũ và chấm.
+
+Prompt sẽ được tách ở đây so sánh ba báo giá thiết bị; dữ liệu là **giả lập**.
+
+<PromptBlock title="Prompt cũ, ôm hết trong một lượt">
+
+```text
+Đọc ba báo giá dưới đây, lấy giá, thuế và thời gian giao,
+kiểm tra xem báo giá nào thiếu thông tin, so sánh, chọn nhà
+cung cấp tốt nhất và viết nhận xét 5 câu cho trưởng phòng.
+```
+
+</PromptBlock>
+
+Một ca trong bộ thử:
+
+```json
+{
+  "A": "Tổng giá 44.000.000 đ, chưa gồm VAT. Giao trong 10 ngày.",
+  "B": "Tổng giá 45.900.000 đ, đã gồm VAT. Giao trong 7 ngày.",
+  "C": "Tổng giá 43.000.000 đ. Giao trong 14 ngày."
+}
+```
+
+Câu trả lời: "C rẻ nhất, nên chọn C". Nhưng C không nói giá đã gồm VAT hay chưa. Nếu đã gồm, C rẻ nhất. Nếu chưa, C là 46.440.000 đ (thuế 8%) hoặc 47.300.000 đ (thuế 10%), đắt hơn B. Đáp án đúng của ca này là hỏi lại C.
+
+Đếm lỗi theo việc bị làm sai, ở đây trên 12 ca giả lập:
+
+```text
+kết luận dù thiếu dữ kiện            5 ca
+chép sai số hoặc gán nhầm báo giá    3 ca
+nhận xét có ý không nằm trong nguồn  2 ca
+sai độ dài hoặc giọng văn            1 ca
+```
+
+Lỗi nhiều nhất hoặc nặng nhất là **lỗi mục tiêu**: kết luận khi thiếu dữ kiện. Nếu chỉ có lỗi độ dài, sửa một câu trong prompt cũ rẻ hơn tách.
+
+<ExpectedOutput>
+
+Bộ ca thử có đáp án, bảng đếm lỗi theo loại và một lỗi mục tiêu.
+
+</ExpectedOutput>

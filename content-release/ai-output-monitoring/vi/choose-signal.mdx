@@ -1,6 +1,8 @@
-## Ưu tiên bằng chứng an toàn và có thể kiểm tra
+## Chọn theo quyền dùng dữ liệu và loại tiêu chí
 
 - Chọn **Kiểm tra tự động bằng fixture** nếu chất lượng có tiêu chí xác định hoặc không được phép thu mẫu đầu vào/đầu ra từ hoạt động thật.
 - Chọn **Review mẫu được phép** nếu cần đánh giá nghĩa và đã có quyền lấy mẫu, phạm vi truy cập, cách lưu giữ và người review phù hợp.
 
-Nếu chưa rõ quyền, chỉ dùng fixture tổng hợp và ghi những thuộc tính chưa thể đo. Kết hợp chỉ số kỹ thuật tối thiểu trong cả hai trường hợp khi được phép.
+Trong ví dụ, nhãn có đáp án cố định và nhóm chưa được phép đọc phản hồi thật nên bắt đầu bằng fixture. Khi chủ dữ liệu duyệt lấy 40 lượt mỗi tuần, chọn review mẫu để phát hiện lý do không có căn cứ mà fixture bỏ sót.
+
+Nếu chưa rõ quyền, chỉ dùng fixture giả lập và ghi những thuộc tính chưa thể đo. Kết hợp chỉ số kỹ thuật tối thiểu trong cả hai trường hợp khi được phép.

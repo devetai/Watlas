@@ -1,0 +1,244 @@
+{
+  "id": "chatbot-human-handoff",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đặt quy tắc chuyển hội thoại từ chatbot sang nhân viên",
+  "summary": "Xác định khi nào bot phải dừng, thông tin nào đi cùng phiếu bàn giao và khách thấy gì khi chờ, rồi kiểm bằng 12 hội thoại thử.",
+  "domain": "ai",
+  "estimatedMinutes": 50,
+  "aliases": [
+    "chuyển chatbot sang người",
+    "human handoff",
+    "bot trả lời vòng vòng",
+    "chatbot escalation",
+    "gặp nhân viên hỗ trợ"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "read-failures",
+      "type": "action",
+      "label": "Đọc hội thoại bot làm khách bực",
+      "contentFile": "read-failures.mdx",
+      "checklist": [
+        {
+          "id": "stop-point",
+          "label": "Mỗi cuộc có câu đáng ra bot phải dừng",
+          "required": true
+        },
+        {
+          "id": "masked",
+          "label": "Đã che thông tin cá nhân",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-rules",
+      "type": "action",
+      "label": "Viết bảng quy tắc chuyển",
+      "contentFile": "write-rules.mdx",
+      "checklist": [
+        {
+          "id": "priority",
+          "label": "Quy tắc có thứ tự ưu tiên theo hậu quả",
+          "required": true
+        },
+        {
+          "id": "receiver",
+          "label": "Mỗi dòng chuyển có nơi nhận đã đồng ý",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "signal-type",
+      "type": "decision",
+      "label": "Chuyển ngay hay hỏi làm rõ một lần?",
+      "contentFile": "signal-type.mdx",
+      "options": [
+        {
+          "id": "immediate",
+          "label": "Chuyển ngay: tiền, an toàn, tài khoản, gặp người"
+        },
+        {
+          "id": "one-question",
+          "label": "Hỏi một lần: mơ hồ, không có bài phù hợp"
+        }
+      ]
+    },
+    {
+      "id": "transfer-now",
+      "type": "action",
+      "label": "Soạn câu chuyển ngay",
+      "contentFile": "transfer-now.mdx",
+      "checklist": [
+        {
+          "id": "no-policy",
+          "label": "Câu chuyển không giải thích chính sách, không hứa kết quả",
+          "required": true
+        },
+        {
+          "id": "bot-silent",
+          "label": "Bot ngừng trả lời sau khi có mã phiếu, trừ câu an toàn đã duyệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "clarify-once",
+      "type": "action",
+      "label": "Soạn câu hỏi làm rõ duy nhất",
+      "contentFile": "clarify-once.mdx",
+      "checklist": [
+        {
+          "id": "one-only",
+          "label": "Cả hội thoại chỉ được hỏi làm rõ một lần",
+          "required": true
+        },
+        {
+          "id": "human-option",
+          "label": "Có lựa chọn gặp nhân viên",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "handoff-ticket",
+      "type": "action",
+      "label": "Thiết kế phiếu bàn giao",
+      "contentFile": "handoff-ticket.mdx",
+      "checklist": [
+        {
+          "id": "verbatim",
+          "label": "Phiếu có nguyên văn lời khách và điều còn chưa biết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "waiting-state",
+      "type": "action",
+      "label": "Viết trạng thái chờ và ngoài giờ",
+      "contentFile": "waiting-state.mdx",
+      "checklist": [
+        {
+          "id": "after-hours",
+          "label": "Có câu và đường xử lý khi ngoài giờ",
+          "required": true
+        },
+        {
+          "id": "queue-owner",
+          "label": "Có người chịu trách nhiệm khi chờ quá hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-dialogs",
+      "type": "checkpoint",
+      "label": "Kiểm 12 hội thoại và phiếu",
+      "contentFile": "test-dialogs.mdx",
+      "checklist": [
+        {
+          "id": "twelve",
+          "label": "12 hội thoại đúng hành động trong bảng quy tắc",
+          "required": true
+        },
+        {
+          "id": "no-reask",
+          "label": "Nhân viên đọc phiếu mà không cần hỏi lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "launch-watch",
+      "type": "action",
+      "label": "Mở dần và theo dõi",
+      "contentFile": "launch-watch.mdx",
+      "checklist": [
+        {
+          "id": "off-switch",
+          "label": "Đã thử công tắc chuyển hết cho nhân viên",
+          "required": true
+        },
+        {
+          "id": "read-kept",
+          "label": "Có lịch đọc hội thoại bot không chuyển",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "read-failures"
+    },
+    {
+      "id": "edge-2",
+      "source": "read-failures",
+      "target": "write-rules"
+    },
+    {
+      "id": "edge-3",
+      "source": "write-rules",
+      "target": "signal-type"
+    },
+    {
+      "id": "edge-4",
+      "source": "signal-type",
+      "target": "transfer-now",
+      "option": "immediate"
+    },
+    {
+      "id": "edge-5",
+      "source": "signal-type",
+      "target": "clarify-once",
+      "option": "one-question"
+    },
+    {
+      "id": "edge-6",
+      "source": "transfer-now",
+      "target": "handoff-ticket"
+    },
+    {
+      "id": "edge-7",
+      "source": "clarify-once",
+      "target": "handoff-ticket"
+    },
+    {
+      "id": "edge-8",
+      "source": "handoff-ticket",
+      "target": "waiting-state"
+    },
+    {
+      "id": "edge-9",
+      "source": "waiting-state",
+      "target": "test-dialogs"
+    },
+    {
+      "id": "edge-10",
+      "source": "test-dialogs",
+      "target": "launch-watch"
+    },
+    {
+      "id": "edge-11",
+      "source": "launch-watch",
+      "target": "end"
+    }
+  ]
+}

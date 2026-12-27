@@ -1,0 +1,37 @@
+## Để Git trả lời thay cho cảm giác
+
+So bản gốc với đỉnh của chuỗi. Ở nhánh song song, thay `split/3-filter` bằng `HEAD` của bản gộp tạm đã chứa mọi phần.
+
+```bash
+git diff --stat goc/order-filter split/3-filter
+git diff --exit-code goc/order-filter split/3-filter; echo $?
+```
+
+Lệnh đầu không in gì, lệnh sau in `0`: hai cây tệp giống hệt nhau. Khi còn thiếu phần 3, cùng lệnh này liệt kê ngay hai tệp với 357 dòng bị mất.
+
+Rồi chạy test ở từng bậc, không chỉ ở đỉnh:
+
+```bash
+git switch split/3-filter
+git rebase --exec "npm test" $BASE
+```
+
+Lệnh dừng ở commit đầu tiên hỏng test; `git rebase --abort` đưa bạn về chỗ cũ. Chuỗi mẫu đi hết, mã commit ở đỉnh không đổi. Với nhánh song song, chạy `npm test` trên từng nhánh.
+
+**Đạt:** diff rỗng và phần nào cũng qua test khi đứng riêng.
+
+**Chưa đạt:**
+
+- Diff còn dòng: xem dòng đó thuộc mục đích nào và bổ sung đúng nhánh, chuyển các bậc trên theo như ở bước xếp chồng (hoặc tạo lại bản gộp tạm), sau đó so lại.
+- Khác biệt có chủ đích, như một lỗi vừa phát hiện khi tách: đưa thành PR riêng. Nếu buộc phải giữ, ghi rõ từng dòng khác vào mô tả.
+- Một bậc hỏng test: có thứ nó cần đang nằm ở bậc trên. Chuyển thứ đó xuống.
+
+<ExpectedOutput>
+
+Đầu ra diff rỗng với mã thoát 0 và kết quả test của từng phần.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: tùy chọn --exec, --onto và --update-refs của rebase](https://git-scm.com/docs/git-rebase)

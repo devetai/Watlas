@@ -2,11 +2,13 @@
 
 Khóa prompt ứng viên trước khi mở bộ giữ lại. Chạy prompt gốc và ứng viên với cùng mô hình, cấu hình, thứ tự ca và số lần lặp. Nếu hệ thống có biến thiên ngẫu nhiên, chạy lặp tối thiểu hai lần và ghi kết quả từng lần; đừng chỉ chọn lần đẹp nhất.
 
-- Điểm đúng nhãn = số lần đúng chia tổng số lần kiểm thử.
+- Một ca được tính là đúng khi đúng nhãn ở mọi lần chạy. Điểm = số ca đúng / 10. Ca chỉ đúng ở một số lần chạy tính là không đạt và ghi thêm `không ổn định`.
 - Đánh dấu riêng lỗi không có căn cứ, lỗi định dạng và lỗi nghiêm trọng đã quy định ban đầu.
 - Ghi chi phí hoặc thời gian nếu có số đo; không suy đoán dựa trên độ dài prompt.
 
-Ví dụ tổng hợp giả lập 10 ca: baseline 6 đúng, ứng viên 9 đúng, không lỗi nghiêm trọng. Đó là căn cứ chọn ứng viên nếu các tiêu chí khác cũng đạt. Nếu ứng viên không đạt, giữ prompt gốc hoặc không sử dụng cả hai nếu có rủi ro nghiêm trọng.
+Ví dụ giả lập 10 ca, mỗi ca chạy hai lần: baseline có 6 ca đúng cả hai lần, ứng viên có 9 ca đúng cả hai lần, không lỗi nghiêm trọng. Ứng viên vượt ngưỡng 8/10 đã đặt, nhưng 10 ca chưa đủ để khẳng định nó tốt hơn. Nếu 3 ca đổi từ sai sang đúng và không ca nào đổi ngược lại, kiểm định dấu hai phía cho p = 0,25: chênh lệch như vậy vẫn dễ xảy ra do ngẫu nhiên. Hãy xem đây là tín hiệu để thử ở phạm vi nhỏ và bổ sung ca giữ lại mới trước khi kết luận.
+
+Đếm cả ca đổi từ đúng sang sai. Hai prompt cùng đạt 8/10 có thể sai ở những ca hoàn toàn khác nhau. Nếu ứng viên không đạt, giữ prompt gốc hoặc không sử dụng cả hai nếu có rủi ro nghiêm trọng.
 
 <Warning>
 
@@ -18,4 +20,20 @@ Không sửa ứng viên dựa trên bộ giữ lại rồi tiếp tục coi b�
 
 Bảng so sánh từng ca, điểm tổng hợp, các lỗi nghiêm trọng và quyết định dùng hay không dùng ứng viên. Chỉ xác nhận checkpoint khi có bằng chứng, kể cả quyết định không triển khai.
 
+Trích bảng của ví dụ; mỗi ô là nhãn giống nhau ở cả hai lần chạy:
+
+```csv
+ca,mong_đợi,prompt_v1,prompt_v2,đổi
+test-01,bug,bug,bug,không
+test-04,question,bug,question,sai thành đúng
+test-07,feature,question,question,không
+tổng,10 ca,6 đúng,9 đúng,3 sai thành đúng / 0 đúng thành sai
+```
+
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ báo điểm tổng:** điểm tăng nhưng nhãn `uncertain` bị đoán bừa thành `bug`. Hãy đếm đúng/sai theo từng nhãn và đọc mọi ca đổi kết quả.
+- **Đổi hai thứ cùng lúc:** vừa sửa prompt vừa đổi mô hình hoặc nhiệt độ nên không biết yếu tố nào tạo ra khác biệt. Mỗi lần so sánh chỉ đổi một yếu tố.
+- **Ca giữ lại trùng ví dụ trong prompt:** điểm rất cao ở đây nhưng tụt khi gặp câu mới. So nội dung few-shot với bộ giữ lại trước khi chạy và thay ca gần giống.

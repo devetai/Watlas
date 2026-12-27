@@ -1,0 +1,33 @@
+## Gỡ thông tin mật rồi đặt file ở nơi dễ lấy
+
+File này sẽ được dán vào nhiều công cụ và gửi cho đồng nghiệp, nên coi như ai trong nhóm cũng đọc được. Không để mật khẩu, khóa API, tên hay số điện thoại khách, giá chưa công bố, kế hoạch nhân sự.
+
+Đọc lại bằng mắt, sau đó quét nhanh:
+
+```bash
+grep -nEi \
+  -e '\bsk-[a-z0-9_-]{8,}|\bgh[a-z]_[a-z0-9]{16,}|\bakia[0-9a-z]{16}' \
+  -e 'mật khẩu|[a-z0-9._-]+@[a-z0-9.-]+|(\+84|0)([ .-]?[0-9]){9}' \
+  ngu-canh.md email-cham-soc.md
+```
+
+Với hai file mẫu, lệnh chỉ in dòng "Không xin mật khẩu" của file email; đó là quy tắc, không phải mật khẩu. Trên một file thử có tám dòng giả gồm khóa của bốn dịch vụ, mật khẩu, email và hai cách viết số điện thoại, nó chỉ ra cả tám. Quét không thấy chưa có nghĩa là sạch: nó không biết "giá mới từ tháng 3" là chuyện mật.
+
+Không dùng terminal thì tìm lần lượt `sk-`, `@`, `mật khẩu` và số điện thoại bằng ô tìm kiếm của trình soạn thảo.
+
+Đặt file ở một nơi duy nhất, rồi chọn cách đưa vào:
+
+- **Dán đầu cuộc trò chuyện:** dùng được với mọi công cụ.
+- **Phần hướng dẫn cố định của dự án trong công cụ AI:** đỡ dán, nhưng phải sửa ở đó mỗi khi file gốc đổi. Ghi ngày cập nhật để biết bản nào mới.
+
+<Tip>
+
+Mở đầu bằng câu: "Dưới đây là ngữ cảnh dự án. Về cách viết, luôn theo file này. Nếu yêu cầu của tôi trái với thông tin sản phẩm, hãy hỏi trước khi làm."
+
+</Tip>
+
+<ExpectedOutput>
+
+File không có thông tin mật, nằm ở một địa chỉ cố định, kèm câu mở đầu và cách đưa vào công cụ đang dùng.
+
+</ExpectedOutput>

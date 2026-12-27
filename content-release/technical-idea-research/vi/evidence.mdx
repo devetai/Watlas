@@ -14,7 +14,11 @@ Câu hỏi: kiểm thử đầu vào mảng rỗng
 Nguồn: thử nghiệm cục bộ do mình tạo
 Quan sát: reduce với giá trị khởi tạo 0 trả về 0 với mảng rỗng
 Giới hạn: chỉ xét mảng số, không suy rộng sang dữ liệu khác
-Cần kiểm tra: tài liệu ngôn ngữ và ví dụ độc lập
+Ngày kiểm tra: 12/03 (minh họa)
+
+Nguồn: trang MDN về Array.prototype.reduce, xem cùng ngày
+Quan sát: mảng rỗng và không có giá trị khởi tạo thì ném TypeError
+Giới hạn: không nói lỗi này phổ biến đến mức nào
 ```
 
 <Warning>
@@ -24,3 +28,7 @@ Không đưa dữ liệu khách hàng, nội dung hợp đồng, bài trao đổ
 <ExpectedOutput>
 Danh sách bằng chứng ghi rõ xuất xứ, ngày kiểm tra, điều quan sát và điều chưa biết; có ít nhất hai góc kiểm tra khi có thể.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: reduce() với mảng rỗng và giá trị khởi tạo](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)

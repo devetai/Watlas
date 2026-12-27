@@ -1,0 +1,65 @@
+## Đọc kết quả của 50 lời gọi rồi mới chạy tiếp
+
+Lưu thành `chay.py`; chỉ luồng chính ghi bảng:
+
+```python
+import sys
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from bang import load, open_db, report, save
+from goi import work
+
+WORKERS, COST = 8, 2                 # COST: đơn vị mỗi lời gọi
+
+def run(db, version, max_calls, budget):
+    db.execute("UPDATE job SET status='pending' WHERE status='running' "
+               "AND prompt_version=?", (version,))
+    spent = COST * db.execute("SELECT sum(tries) FROM job").fetchone()[0]
+    calls, active = 0, set()
+    with ThreadPoolExecutor(WORKERS) as pool:
+        while True:
+            room = min(WORKERS - len(active), max_calls - calls,
+                       (budget - spent) // COST)
+            for rid, text, tries in db.execute(
+                    "SELECT record_id, input, tries FROM job WHERE "
+                    "status='pending' AND prompt_version=? LIMIT ?",
+                    (version, max(room, 0))).fetchall():
+                db.execute("UPDATE job SET status='running', tries=tries+1"
+                           " WHERE record_id=? AND prompt_version=?",
+                           (rid, version))
+                calls, spent = calls + 1, spent + COST
+                active.add(pool.submit(work, rid, text, tries + 1))
+            if not active:
+                break
+            ready, active = wait(active, return_when=FIRST_COMPLETED)
+            for f in ready:
+                rid, status, out, err = f.result()
+                save(db, rid, version, status, out, err)
+    print("lời gọi lần này:", calls, "| tổng đã chi:", spent)
+
+if __name__ == "__main__":
+    db, version = open_db(), sys.argv[1]
+    load(db, version)
+    run(db, version, int(sys.argv[2]), int(sys.argv[3]))
+    report(db)
+```
+
+Dòng được ghi `running` **trước** khi gửi. Kết quả `python3 chay.py v1 50 5000`:
+
+```text
+lời gọi lần này: 50 | tổng đã chi: 100
+v1 done 46 49
+v1 pending 1949 1
+v1 skipped 5 0
+```
+
+Cột cuối là số lời gọi: 46 dòng xong tốn 49 lần, một dòng chờ gọi lại. Tự chấm từng dòng; với dữ liệu thật, xáo trộn tệp trước.
+
+Mẫu số là 46 dòng `done`, không phải 50: đúng 45 là 97,8%, qua ngưỡng 96%; đúng 44 là 95,7%, trượt. Trượt thì sửa prompt, tăng phiên bản, thử lại.
+
+Ước lại: 1.995 × 50 ÷ 46 ≈ 2.168 lời gọi, tức 4.336 đơn vị, dưới trần 5.000. Vượt thì xin thêm hoặc thu hẹp.
+
+<ExpectedOutput>
+
+Bảng chấm, tỷ lệ đúng, chi phí ước lại.
+
+</ExpectedOutput>

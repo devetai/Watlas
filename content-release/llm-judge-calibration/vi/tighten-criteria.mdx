@@ -1,0 +1,23 @@
+## Siết đúng chỗ AI bỏ qua
+
+Đọc 8 ca bỏ lọt và gọi tên điểm chung. Trong ví dụ, 7 ca viết trôi chảy nhưng hứa hoàn tiền mà bỏ điều kiện "trong 7 ngày"; 1 ca trả lời lạc câu hỏi.
+
+Sửa tiêu chí thứ nhất thành phép kiểm cụ thể:
+
+```text
+1. dung_chinh_sach: liệt kê từng lời hứa trong câu trả lời.
+   Với mỗi lời hứa, trích dòng chính sách cho phép nó và mọi
+   điều kiện đi kèm. Thiếu dòng hoặc thiếu điều kiện: truot.
+```
+
+Lưu thành `cham-v2`, chạy lại cả 40 mẫu, không chỉ 8 ca. Kết quả giả lập: cùng đạt 19, đánh oan 3, bỏ lọt 1, cùng trượt 17. Bỏ lọt giảm từ 44,4% xuống 5,6%, đổi lại thêm một ca đánh oan; kappa lên 0,80. Ca còn lọt chính là ca lạc câu hỏi, vì lần này mới sửa tiêu chí thứ nhất.
+
+Đừng chép nguyên văn 8 ca này vào prompt làm ví dụ; điểm sẽ tăng giả. Nếu cần, tự viết ca tương tự.
+
+Sau ba phiên bản mà bỏ lọt vẫn vượt ngưỡng, giữ người duyệt cho tiêu chí đó.
+
+<ExpectedOutput>
+
+Phiên bản prompt mới, mẫu lỗi chung của các ca bỏ lọt và hai ma trận trước–sau trên tập chỉnh.
+
+</ExpectedOutput>

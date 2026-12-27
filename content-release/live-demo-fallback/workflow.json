@@ -1,0 +1,254 @@
+{
+  "id": "live-demo-fallback",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chuẩn bị demo trực tiếp có phương án dự phòng",
+  "summary": "Dựng phần demo ngắn có kịch bản, lệnh đặt lại trạng thái và bản dự phòng cho từng điểm hỏng, rồi tập hai lần, trong đó một lần ngắt mạng giữa chừng.",
+  "domain": "content-creation",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "demo trực tiếp",
+    "live demo",
+    "demo hỏng trên sân khấu",
+    "kịch bản demo",
+    "demo backup plan"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "write-run-sheet",
+      "type": "action",
+      "label": "Viết thông điệp và kịch bản demo",
+      "contentFile": "write-run-sheet.mdx",
+      "checklist": [
+        {
+          "id": "message",
+          "label": "Có một câu thông điệp đúng cả khi demo hỏng",
+          "required": true
+        },
+        {
+          "id": "steps",
+          "label": "Mỗi bước có lệnh, kết quả nhìn thấy và mốc phút",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-reset",
+      "type": "action",
+      "label": "Dựng demo và lệnh đặt lại",
+      "contentFile": "build-reset.mdx",
+      "checklist": [
+        {
+          "id": "reset",
+          "label": "Lệnh đặt lại đưa demo về cùng một trạng thái đầu",
+          "required": true
+        },
+        {
+          "id": "runs",
+          "label": "Đã chạy trọn kịch bản một lần từ trạng thái đó",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "outside-dependency",
+      "type": "decision",
+      "label": "Có phụ thuộc thứ ngoài tầm kiểm soát?",
+      "contentFile": "outside-dependency.mdx",
+      "options": [
+        {
+          "id": "all-local",
+          "label": "Không, chạy trọn trên máy"
+        },
+        {
+          "id": "can-simulate",
+          "label": "Có, thay được bằng bản giả lập cục bộ"
+        },
+        {
+          "id": "cannot-replace",
+          "label": "Có và không thay được"
+        }
+      ]
+    },
+    {
+      "id": "capture-milestones",
+      "type": "action",
+      "label": "Diễn thật, chụp lại từng mốc",
+      "contentFile": "capture-milestones.mdx",
+      "checklist": [
+        {
+          "id": "captures",
+          "label": "Mỗi mốc có ảnh chụp và lệnh khôi phục tới đúng mốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "swap-in-simulator",
+      "type": "action",
+      "label": "Thay dịch vụ ngoài bằng bản giả lập",
+      "contentFile": "swap-in-simulator.mdx",
+      "checklist": [
+        {
+          "id": "offline",
+          "label": "Kịch bản chạy hết khi không có mạng",
+          "required": true
+        },
+        {
+          "id": "disclosed",
+          "label": "Có câu nói rõ phần nào là giả lập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-as-primary",
+      "type": "action",
+      "label": "Lấy bản quay làm phần chính",
+      "contentFile": "record-as-primary.mdx",
+      "checklist": [
+        {
+          "id": "recording",
+          "label": "Bản quay nằm trên máy, có ngày quay ngay trên hình",
+          "required": true
+        },
+        {
+          "id": "optional-live",
+          "label": "Phần trực tiếp bỏ được mà không mất thông điệp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "map-failures",
+      "type": "action",
+      "label": "Gán dự phòng cho từng điểm hỏng",
+      "contentFile": "map-failures.mdx",
+      "checklist": [
+        {
+          "id": "fallbacks",
+          "label": "Mỗi điểm hỏng có dấu hiệu, dự phòng và câu chuyển tiếp",
+          "required": true
+        },
+        {
+          "id": "cutoff",
+          "label": "Đã đặt giới hạn thời gian cho việc thử lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rehearse-twice",
+      "type": "checkpoint",
+      "label": "Tập hai lần, một lần ngắt mạng",
+      "contentFile": "rehearse-twice.mdx",
+      "checklist": [
+        {
+          "id": "clean-run",
+          "label": "Lần một đi hết kịch bản trong thời lượng",
+          "required": true
+        },
+        {
+          "id": "network-cut",
+          "label": "Lần hai chuyển sang dự phòng trong 30 giây, đủ thông điệp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pack-for-venue",
+      "type": "action",
+      "label": "Đóng gói và kiểm tại phòng",
+      "contentFile": "pack-for-venue.mdx",
+      "checklist": [
+        {
+          "id": "frozen",
+          "label": "Đã khóa phiên bản và chép dự phòng ra nơi thứ hai",
+          "required": true
+        },
+        {
+          "id": "room-check",
+          "label": "Có danh sách kiểm tại phòng: chữ, âm thanh, nguồn điện",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "write-run-sheet"
+    },
+    {
+      "id": "edge-2",
+      "source": "write-run-sheet",
+      "target": "build-reset"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-reset",
+      "target": "outside-dependency"
+    },
+    {
+      "id": "edge-4",
+      "source": "outside-dependency",
+      "target": "capture-milestones",
+      "option": "all-local"
+    },
+    {
+      "id": "edge-5",
+      "source": "outside-dependency",
+      "target": "swap-in-simulator",
+      "option": "can-simulate"
+    },
+    {
+      "id": "edge-6",
+      "source": "outside-dependency",
+      "target": "record-as-primary",
+      "option": "cannot-replace"
+    },
+    {
+      "id": "edge-7",
+      "source": "capture-milestones",
+      "target": "map-failures"
+    },
+    {
+      "id": "edge-8",
+      "source": "swap-in-simulator",
+      "target": "map-failures"
+    },
+    {
+      "id": "edge-9",
+      "source": "record-as-primary",
+      "target": "map-failures"
+    },
+    {
+      "id": "edge-10",
+      "source": "map-failures",
+      "target": "rehearse-twice"
+    },
+    {
+      "id": "edge-11",
+      "source": "rehearse-twice",
+      "target": "pack-for-venue"
+    },
+    {
+      "id": "edge-12",
+      "source": "pack-for-venue",
+      "target": "end"
+    }
+  ]
+}

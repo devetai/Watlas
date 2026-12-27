@@ -1,0 +1,58 @@
+## Xác định trước, thay đổi sau
+
+Viết theo thứ tự: nhận diện lỗi, tìm nguyên nhân bằng lệnh chỉ đọc, một cách sửa cho mỗi nguyên nhân, cách xác nhận.
+
+````markdown
+Cổng 3000 đã có nơi giữ, thường là một chương trình khác.
+Không cần xóa node_modules hay cài lại Node.js.
+
+## 1. Xem ai đang giữ cổng
+
+macOS, Linux:
+
+```bash
+lsof -nP -iTCP:3000 -sTCP:LISTEN
+ps -o pid,lstart,args -p <PID>
+```
+
+`lsof` không in gì: thử lại với sudo nếu bạn được phép. Vẫn trống
+thì kiểm xem mã có gọi `listen` hai lần trên cùng cổng không.
+
+Windows (PowerShell):
+
+```powershell
+Get-NetTCPConnection -LocalPort 3000 -State Listen |
+  Select-Object OwningProcess
+Get-Process -Id <PID>
+```
+
+## 2. Chọn cách sửa
+
+- Đúng là server cũ của bạn: quay lại terminal đó, nhấn Ctrl+C.
+  Không tìm thấy terminal thì chạy `kill <PID>`.
+  Việc chưa lưu của chương trình đó sẽ mất, không hoàn tác được.
+- Là chương trình khác, hoặc bạn không chắc: để yên nó, đổi cổng:
+  `PORT=3001 node server.mjs`
+  (PowerShell: `$env:PORT=3001; node server.mjs`. Biến này còn hiệu lực
+  tới khi đóng cửa sổ; bỏ bằng `Remove-Item Env:PORT`.)
+
+## 3. Xác nhận
+
+Terminal in "Đang chạy tại http://localhost:<cổng>" và
+`curl http://localhost:<cổng>` trả về `ok`.
+````
+
+Lệnh `ps` có lý do: trên máy thử với Node.js 24, cột COMMAND của `lsof` ghi `MainThrea` chứ không phải `node`, còn `ps` in rõ `node server.mjs` và giờ khởi động.
+
+Phần Linux ở trên đã được chạy; phần PowerShell thì chưa, nên nhờ người dùng Windows thử trước khi đăng.
+
+<ExpectedOutput>
+
+Bản nháp trang có lệnh chỉ đọc đứng trước mọi lệnh thay đổi, cách sửa theo từng nguyên nhân, bước xác nhận.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Trang hướng dẫn lsof: lọc theo cổng và trạng thái LISTEN](https://man7.org/linux/man-pages/man8/lsof.8.html)
+- [Microsoft Learn: Get-NetTCPConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection)

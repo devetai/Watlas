@@ -1,0 +1,28 @@
+## Tập thật, và để người khác phá
+
+Mỗi lần tập bắt đầu từ lệnh đặt lại, đứng nói to, bấm giờ, dùng đúng máy và cỡ chữ của buổi thật. Nhờ một đồng nghiệp ghi nhật ký.
+
+**Lần 1** đi hết kịch bản. **Lần 2** đồng nghiệp ngắt mạng vào lúc bạn không biết trước và gây thêm một lỗi trong bảng, ví dụ dừng `nhan.mjs` ngay trước lúc bạn gửi hai tin. Đồng hồ tính từ lúc lỗi hiện ra tới lúc bạn nói tiếp được nội dung.
+
+```text
+Lần 1  5 phút 40, đủ các con số, không lỗi
+Lần 2  phút 2: mất mạng, không ảnh hưởng (đang dùng bản giả lập)
+       phút 3: curl (7) Failed to connect, sang ảnh mốc 2
+       sau 48 giây                                     KHÔNG ĐẠT
+       nguyên nhân: ảnh nằm trong thư mục, phải đi tìm
+Lần 2b dán ảnh vào slide ẩn, chuyển sau 12 giây         ĐẠT
+```
+
+Nhật ký trên là minh họa. Lỗi cổng bận chỉ xảy ra lúc khởi động, nên thử riêng: chiếm cổng 4000 trước khi bật `nhan.mjs`. Phần của bạn **đạt** khi:
+
+- lần 1 không vượt thời lượng và kết quả khớp bảng bước;
+- lần 2 chuyển sang dự phòng trong 30 giây;
+- sau cả hai lần, người nghe nói lại được câu thông điệp mà không nhìn slide.
+
+Với nhánh dùng bản quay, lần 2 ngắt mạng trước khi mở video, và bỏ hẳn phần chạy thật. Trượt điều nào thì sửa đúng chỗ đó rồi tập lại lần tương ứng.
+
+<ExpectedOutput>
+
+Nhật ký ít nhất hai lần tập với thời lượng, lỗi được gây ra, số giây chuyển đổi và câu nhắc lại của người nghe.
+
+</ExpectedOutput>

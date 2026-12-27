@@ -1,0 +1,32 @@
+## Đổi thẻ thay vì vá thêm thuộc tính
+
+Phần tử gốc có sẵn vị trí trong thứ tự Tab, phản ứng với phím và vai trò cho trình đọc màn hình. Đi tới một địa chỉ thì dùng `a href`, gây ra hành động tại chỗ thì dùng `button`.
+
+```html
+<!-- Trước -->
+<div class="btn" id="mo-xoa" onclick="mo()">Xóa dự án</div>
+
+<!-- Sau -->
+<button type="button" class="btn" id="mo-xoa" onclick="mo()">
+  Xóa dự án
+</button>
+```
+
+Nhớ `type="button"`: trong một form, nút không khai báo loại sẽ gửi form. Giao diện lệch thì chỉnh font, nền và viền trong lớp `.btn`.
+
+Thử “vá” bằng `role="button" tabindex="0"` trên trang dự án thì Tab đã tới được `div`, nhưng cả Enter lẫn Space đều không mở hộp. Phần xử lý phím vẫn phải tự viết.
+
+Sửa luôn hai nút giả “Hủy” và “Xóa” trong hộp thoại. Sau lượt này Tab dừng ở “Xóa dự án” và Enter mở được hộp; focus vẫn chưa vào hộp, đó là việc của lượt sau.
+
+Nếu chỗ tắc là thứ tự Tab, bỏ `tabindex` dương và lệnh CSS đảo vị trí như `order`, rồi sắp lại HTML theo thứ tự đọc. Chỉ dùng `tabindex` bằng `0` hoặc `-1`.
+
+## Lỗi thường gặp
+
+- **Gắn `role="button"` rồi dừng:** trình đọc màn hình thông báo “nút” nhưng nhấn phím không có gì xảy ra. Dùng `button`.
+- **Đặt nút trong liên kết hoặc ngược lại:** Tab dừng hai lần ở một chỗ. Giữ một phần tử duy nhất.
+
+<ExpectedOutput>
+
+Các phần tử giả trong luồng đã thành `button` hoặc `a href`, tới được bằng Tab và bấm được bằng Enter; nút còn nhận cả Space.
+
+</ExpectedOutput>

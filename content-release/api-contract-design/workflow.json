@@ -1,7 +1,7 @@
 {
   "id": "api-contract-design",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết kế hợp đồng API có thể kiểm thử",
   "summary": "Chuyển yêu cầu tích hợp thành hợp đồng có ví dụ, điều kiện phân quyền và chiến lược tương thích trước khi triển khai.",

@@ -1,0 +1,47 @@
+## Đếm bốn ô, rồi mới tính chỉ số
+
+Chạy `cham-v1` trên 40 mẫu tập chỉnh và đối chiếu với nhãn thống nhất:
+
+```text
+                 AI: đạt   AI: trượt
+người: đạt          20          2
+người: trượt         8         10
+```
+
+Tính bằng script:
+
+```python
+def bao_cao(dat_dat, dat_truot, truot_dat, truot_truot):
+    """Tên biến: người chấm trước, AI chấm sau."""
+    n = dat_dat + dat_truot + truot_dat + truot_truot
+    po = (dat_dat + truot_truot) / n
+    nguoi_dat = (dat_dat + dat_truot) / n
+    ai_dat = (dat_dat + truot_dat) / n
+    pe = nguoi_dat * ai_dat + (1 - nguoi_dat) * (1 - ai_dat)
+    kem = truot_dat + truot_truot
+    print(f"n={n} khớp={po:.1%} kappa={(po - pe) / (1 - pe):.2f}",
+          f"bỏ lọt={truot_dat}/{kem}={truot_dat / kem:.1%}",
+          f"đánh oan={dat_truot}/{dat_dat + dat_truot}")
+
+bao_cao(20, 2, 8, 10)
+```
+
+```text
+n=40 khớp=75.0% kappa=0.48 bỏ lọt=8/18=44.4% đánh oan=2/22
+```
+
+"Khớp 75%" nghe ổn, nhưng AI cho qua 8 trong 18 bài kém. Phần khớp do may rủi ở đây đã là 52%: 0,55 × 0,70 + 0,45 × 0,30. Lấy phần vượt lên, (0,75 − 0,52) / (1 − 0,52), được 0,48.
+
+Ca `khong_chac` không nằm trong bốn ô; đếm riêng và so với ngưỡng chuyển người. Lần chạy này không có ca nào. Chạy lại 10 mẫu và ghi số kết luận bị đổi.
+
+## Lỗi thường gặp
+
+- **Chỉ báo tỷ lệ khớp:** con số đẹp lên khi đa số bài đều tốt. Luôn báo kèm bốn ô và tỷ lệ bỏ lọt.
+- **Để lộ nhãn hoặc tên phiên bản:** AI chấm cao bất thường cho nhóm có chữ "mới". Kiểm chính chuỗi gửi đi, không kiểm mẫu prompt.
+- **Chỉnh và báo cáo trên cùng một tập:** điểm tăng sau mỗi lần sửa rồi tụt khi dùng thật. Chỉ báo cáo số của tập giữ lại.
+
+<ExpectedOutput>
+
+Ma trận bốn ô cộng đúng cỡ mẫu, ba chỉ số, số ca không chắc và danh sách mã của mọi ca lệch.
+
+</ExpectedOutput>

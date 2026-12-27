@@ -1,0 +1,46 @@
+## Gom 40 nơi gọi về một cửa
+
+Lớp bọc giữ nguyên chữ ký hàm và cách báo lỗi cũ, nhờ vậy việc nâng phiên bản tách khỏi việc sửa từng màn hình.
+
+Lần cài thử đã đưa máy bạn lên 3.x. Quay về trước: `git restore package.json package-lock.json`, `npm ci`, `git switch main`, rồi `git switch -c wrap/date-kit`. `npm ls date-kit` phải in 2.8.1.
+
+1. **PR thứ nhất, vẫn ở 2.x:** tạo `src/dates.js` xuất lại `format`, `addDays`, còn `parse` xuất dưới tên `parseOrNull`. Đổi mọi nơi nhập `date-kit` sang tệp này.
+2. **PR thứ hai,** nhánh mới từ `main` sau khi PR thứ nhất đã vào: nâng lên 3.x và chỉ sửa trong lớp bọc.
+3. **Các PR sau:** chuyển từng nhóm màn hình sang cách xử lý mới, rồi bỏ lớp bọc.
+
+90 phút chỉ đủ cho PR thứ nhất; các PR sau cần lịch riêng. Chạy bước kiểm tiếp theo cho cả hai PR đầu: ở PR thứ nhất, lockfile không được đổi gói nào.
+
+Lớp bọc ở PR thứ hai, đạt cả hai ca test cũ:
+
+```js
+import * as kit from "date-kit";
+
+export const format = kit.format;
+
+export function parseOrNull(text) {
+  try {
+    return kit.parse(text);
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+
+export function addDays(date, days) {
+  return kit.add(date, { days });
+}
+```
+
+Phép cộng nay tính theo UTC dù chữ ký không đổi. Đây là thay đổi hành vi cho cả 40 nơi gọi: ghi ngay trên hàm và nhờ người phụ trách nghiệp vụ xác nhận trước khi gộp PR thứ hai.
+
+Thêm một bước CI, phải hỏng khi lệnh sau in ra tên tệp còn nhập thẳng thư viện:
+
+```bash
+git grep -lE "['\"]date-kit['\"]" -- src ':!src/dates.js'
+```
+
+<ExpectedOutput>
+
+Lớp bọc có test, không còn nơi nhập thẳng, danh sách nhóm sẽ chuyển kèm người nhận và ngày bỏ lớp bọc.
+
+</ExpectedOutput>

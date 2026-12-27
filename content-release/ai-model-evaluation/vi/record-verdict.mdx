@@ -6,8 +6,23 @@ Lưu phiên bản ứng viên, baseline, đầu vào đánh giá có thể tái 
 - Nếu không đạt, giữ baseline, tạo nhiệm vụ sửa theo nhóm hồi quy và đánh giá lại với tập phù hợp.
 - Nếu thiếu dữ liệu hoặc bộ chấm không đáng tin, đánh dấu chưa đủ bằng chứng thay vì đạt.
 
+```text
+Ứng viên: prompt-v4; baseline: prompt-v3
+Tập: holdout-v1, 24 ca; ngưỡng 22/24, đặt trước khi chạy
+Kết quả: 21/24, lỗi chặn 0, timeout 0
+Hồi quy: h14 (thiếu thông tin), đạt thành không đạt:
+         bám sát 1, có suy diễn nhỏ không nói rõ
+Kết luận: không đạt, giữ prompt-v3
+Tiếp theo: sửa prompt để không suy diễn khi thiếu dữ kiện;
+           chuyển h14 sang tập tinh chỉnh, soạn ca thay thế
+```
+
 <ExpectedOutput>
 
-Báo cáo có verdict đề xuất thử nghiệm, không đạt hoặc chưa đủ bằng chứng; kèm người review và bước tiếp theo.
+Báo cáo có kết luận đề xuất thử nghiệm, không đạt hoặc chưa đủ bằng chứng; kèm người review và bước tiếp theo.
 
 </ExpectedOutput>
+
+## Tham khảo
+
+- [NIST AI RMF Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/): mục Measure 2.1 nêu việc lưu tài liệu về tập kiểm thử, chỉ số và công cụ đánh giá (khung tự nguyện).

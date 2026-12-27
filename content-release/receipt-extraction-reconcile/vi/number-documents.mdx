@@ -1,0 +1,29 @@
+## Đếm chứng từ trước khi mở công cụ AI
+
+Gom mọi ảnh và PDF của kỳ vào một thư mục chỉ đọc, giữ nguyên file gốc. Gán mỗi **chứng từ** một mã, không phải mỗi file: một PDF có thể chứa ba hóa đơn, còn một hóa đơn dài có thể nằm trên hai ảnh.
+
+Ví dụ giả lập có sáu chứng từ:
+
+```csv
+ma,file,so_trang
+CT01,anh-0118.jpg,1
+CT02,hd-0042.pdf,1
+CT03,anh-0907.jpg,1
+CT04,scan-0042.pdf,1
+CT05,anh-mo.jpg,1
+CT06,phieu-giao.jpg,1
+```
+
+Bước kiểm cuối dùng con số 6 này. Thiếu nó, ảnh bị bỏ sót không để lại dấu vết.
+
+<Warning>
+
+Hóa đơn chứa mã số thuế, địa chỉ, có khi cả số tài khoản. Chỉ tải lên công cụ mà đơn vị bạn cho phép dùng với dữ liệu này. Quy trình chỉ đối soát số liệu; chứng từ có hợp lệ hoặc được khấu trừ hay không là câu hỏi cho kế toán.
+
+</Warning>
+
+<ExpectedOutput>
+
+Danh mục có mã, tên file và số trang, tổng số chứng từ đã được đếm bằng mắt một lần.
+
+</ExpectedOutput>

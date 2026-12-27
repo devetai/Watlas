@@ -1,0 +1,40 @@
+## Bản mới phải hơn prompt cũ trên cùng đề bài
+
+Viết ngưỡng trước: ví dụ này đòi lỗi mục tiêu từ 5 ca xuống còn tối đa 1, không thêm lỗi chép sai, thời gian chờ không quá 15 giây. Chạy cả hai bản trên đúng 12 ca, cùng mô hình và cài đặt, che tên phiên bản khi chấm. Mỗi ca chạy một lần; chỉ chạy thêm hai lần với ca từng dính lỗi mục tiêu và ca hai bản cho kết quả khác nhau. Có một lần lỗi thì tính là ca lỗi.
+
+Nhánh song song thì đếm số vấn đề trong đáp án mà mỗi bản tìm ra.
+
+Bảng minh họa (số giả lập):
+
+```text
+                          prompt cũ   chuỗi bước
+kết luận khi thiếu dữ kiện   5/12        0/12
+chép sai số                  3/12        1/12
+ý không có trong nguồn       2/12        1/12
+hỏi lại dù đã đủ dữ kiện     0/12        1/12
+lượt gọi mô hình mỗi ca      1           2
+token mỗi ca                 2.100       3.000
+thời gian chờ trung vị       6 giây      11 giây
+```
+
+**Đạt** khi lỗi mục tiêu tới ngưỡng, không loại lỗi nặng nào tăng, chi phí và thời gian chấp nhận được. Ví dụ trên đạt, kèm một lỗi mới: hỏi lại thừa.
+
+**Chưa đạt** thì đọc đầu ra trung gian của ca hỏng:
+
+- bước 1 sai mà cổng cho qua: thêm phép kiểm vào cổng;
+- cổng đúng, nhận xét sai: sửa prompt bước 3;
+- mọi bước đúng, kết quả vẫn kém: ranh giới chia sai chỗ.
+
+Mỗi lần sửa một chỗ rồi chạy lại đủ 12 ca. Giữ riêng 3–5 ca không dùng khi sửa, chỉ chạy một lần ở cuối cho cả hai bản. Đạt trên 12 ca mà trượt ở nhóm này thì chưa thay bản cũ.
+
+## Lỗi thường gặp
+
+- Chia theo cảm giác "mỗi bước một động từ". Chuỗi có sáu lượt gọi mà bảng lỗi không đổi. Mỗi ranh giới phải gắn với một lỗi đã thấy.
+- Truyền văn xuôi giữa các bước. "Có lẽ" ở đầu chuỗi thành khẳng định ở cuối. Dùng trường cố định và bằng chứng.
+- Thấy bản mới chạy tốt vài ca rồi thay luôn. Sau này không ai giải thích được lượt gọi tăng thêm. Lưu bảng so với prompt cũ trước khi thay.
+
+<ExpectedOutput>
+
+Bảng so hai phiên bản theo loại lỗi, chi phí, thời gian và kết luận theo ngưỡng.
+
+</ExpectedOutput>

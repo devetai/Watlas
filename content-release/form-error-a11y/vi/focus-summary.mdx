@@ -1,0 +1,50 @@
+## Đưa người dùng tới danh sách lỗi
+
+Thêm khối tóm tắt ngay trước biểu mẫu. `tabindex="-1"` cho phép mã đặt focus vào đó mà không thêm một điểm dừng Tab; `aria-labelledby` lấy tiêu đề có số lỗi làm tên khối, nên nó được đọc khi nhận focus:
+
+```html
+<div id="summary" role="group" aria-labelledby="summary-title"
+  tabindex="-1" hidden>
+  <h2 id="summary-title"></h2><ul></ul>
+</div>
+```
+
+```js
+const form = document.querySelector("#f");
+const summary = document.querySelector("#summary");
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const list = summary.querySelector("ul");
+  list.replaceChildren();
+  for (const id of Object.keys(rules)) {
+    const input = document.getElementById(id);
+    const text = show(input);
+    if (!text) continue;
+    const a = document.createElement("a");
+    a.href = `#${id}`;
+    a.textContent = text;
+    a.onclick = (ev) => { ev.preventDefault(); input.focus(); };
+    const li = document.createElement("li");
+    li.append(a);
+    list.append(li);
+  }
+  const n = list.children.length;
+  summary.hidden = n === 0;
+  if (n === 0) return send(new FormData(form));
+  summary.querySelector("h2").textContent =
+    `Chưa gửi được: có ${n} ô cần sửa`;
+  summary.focus();
+});
+```
+
+`send()` là hàm gửi sẵn có của bạn. Gửi thành công mà không chuyển trang thì đưa focus tới tiêu đề “Đã đăng ký”; nếu không, người nghe chỉ thấy im lặng.
+
+Lỗi máy chủ trả về, ví dụ hội thảo đã hết chỗ, cũng vào danh sách này. Riêng email đã đăng ký thì trả lời như bình thường và báo qua chính hộp thư đó, để không lộ ai đã tham gia.
+
+Biểu mẫu một hai ô có thể bỏ tóm tắt và focus thẳng vào ô sai đầu tiên. Đừng vừa chuyển focus vừa thêm `role="alert"` cho cùng nội dung: người nghe có thể phải nghe hai lần.
+
+Chạy thử với hai giá trị sai: focus vào tóm tắt, Tab hai lần rồi Enter thì tới ô ngày sinh, giá trị cũ còn nguyên. Sửa cả hai thì gửi được và tóm tắt ẩn đi.
+
+<ExpectedOutput>
+Bấm gửi khi sai hai ô: tóm tắt nhận focus, nêu đúng số lỗi, mỗi liên kết đưa con trỏ vào ô tương ứng.
+</ExpectedOutput>

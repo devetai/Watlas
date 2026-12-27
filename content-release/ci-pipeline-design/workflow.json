@@ -1,7 +1,7 @@
 {
   "id": "ci-pipeline-design",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết lập CI kiểm tra thay đổi mã",
   "summary": "Xây pipeline tái lập được với quality gate cho nhánh thay đổi, phân tách quyền và kiểm chứng thất bại có chủ đích.",

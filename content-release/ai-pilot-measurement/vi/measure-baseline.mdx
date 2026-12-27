@@ -1,0 +1,22 @@
+## Lấy mốc từ dữ liệu có sẵn hoặc giao người đo
+
+Cần ít nhất năm lượt làm theo cách hiện tại. Tìm trong nhật ký giờ công, thời điểm tạo và đóng việc, lịch sử sửa tài liệu. Dấu thời gian có thể lẫn giờ nghỉ, nên hỏi lại người làm khi một lượt dài bất thường.
+
+Không có dữ liệu thì đừng nhớ lại rồi điền. Giao đích danh: "Hà bấm giờ 5 lượt từ 4 đến 8/1, trước ngày thử 11/1".
+
+Sáu lượt gần nhất của nhóm giả lập, tính bằng phút:
+
+```text
+36, 38, 40, 40, 43, 47
+trung vị 40 · trung bình 40,7 · thấp nhất 36 · cao nhất 47
+```
+
+Dùng trung vị để một lượt kẹt họp không kéo lệch mốc. Ghi cả khoảng 36–47: nó cho biết các lượt vốn đã chênh nhau 11 phút khi chưa có AI.
+
+Sau đó đếm số lượt sắp tới. Bốn dịch vụ, mỗi dịch vụ ba bản trong hai tuần là 12 lượt.
+
+<ExpectedOutput>
+
+Bảng ít nhất năm lượt có nguồn số liệu, trung vị và khoảng dao động; hoặc tên người, số lượt và ngày sẽ đo trước khi bắt đầu. Kèm số lượt dự kiến.
+
+</ExpectedOutput>

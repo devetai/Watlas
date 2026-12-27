@@ -1,0 +1,41 @@
+## Viết cho người vừa thấy script bị gãy
+
+Người đọc phần này đang vội. Họ cần nhận ra mình có bị ảnh hưởng không, rồi sao chép được lệnh sửa. Chạy lệnh cũ trên bản mới để lấy đúng thông báo họ sẽ thấy:
+
+```text
+usage: csv-clean [-h] [--delimiter DELIMITER] [--keep-empty] [--dry-run] file
+csv-clean: error: unrecognized arguments: --sep ;
+```
+
+Đưa nguyên chuỗi lỗi vào ghi chú vì họ sẽ tìm theo chuỗi đó. Bản viết hoàn chỉnh:
+
+````markdown
+## Bạn cần làm trước khi nâng cấp
+
+**Ai bị ảnh hưởng:** mọi lệnh hoặc script đang dùng `--sep`.
+Không sửa, lệnh dừng với `unrecognized arguments: --sep`.
+
+Đổi tên cờ, giá trị giữ nguyên:
+
+```bash
+# 1.4.0
+csv-clean gia.csv --sep ';'
+# 2.0.0
+csv-clean gia.csv --delimiter ';'
+```
+
+Tìm chỗ cần sửa: `grep -rn -e '--sep' .`
+Chưa sửa kịp? Tiếp tục dùng 1.4.0.
+````
+
+Chỉ ghi hạn chót khi đã có người chốt, chẳng hạn ngày ngừng vá 1.4.x. Chưa có ngày thì nói rõ là chưa có.
+
+Với bản vá bảo mật, thay cặp lệnh cũ/mới bằng phiên bản bị ảnh hưởng, mức độ và lệnh nâng cấp.
+
+Thay đổi đụng tới dữ liệu cần thêm bước sao lưu, cách quay về và câu cảnh báo đặt trước lệnh.
+
+<ExpectedOutput>
+
+Một mục chuyển đổi có đối tượng, thông báo lỗi thật, lệnh cũ, lệnh mới và lối thoát cho người chưa sẵn sàng.
+
+</ExpectedOutput>

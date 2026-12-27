@@ -1,0 +1,29 @@
+## Chặt trước, nới sau khi có người ký
+
+Thiếu quy định không có nghĩa là được phép. Đi qua bảng ba mức lần nữa: loại nào còn tranh cãi thì chuyển lên mức chặt hơn, vì dữ liệu đã dán đi không rút về được.
+
+Trong ví dụ, “bản nháp hợp đồng chưa ký” đang bị cãi giữa hỏi và không, nên xếp vào không.
+
+Trưởng nhóm thường không có quyền chấp nhận rủi ro dữ liệu thay tổ chức. Gửi người có thẩm quyền một yêu cầu trả lời được trong hai phút:
+
+```text
+Chị Mai, nhóm Sản phẩm (8 người) đang dùng AI mà chưa có quy định.
+Nhóm đề xuất áp dụng tạm từ 18/01 đến 18/04/2027:
+- Được: nội dung công khai, nội dung không nhắc tới công ty.
+- Hỏi Hà trước: tài liệu nội bộ, mã nguồn, log đã lọc.
+- Không: dữ liệu cá nhân, hợp đồng, giá riêng, thông tin đăng nhập.
+Chị xác nhận giúp bốn điểm trước 15/01:
+1. Chị đồng ý ba mức trên, hoặc cần siết mục nào?
+2. Hà có được quyền duyệt nhóm "hỏi" không, hay phải qua chị?
+3. Trong các công cụ nhóm đang dùng (danh sách kèm theo), chị cho phép
+   công cụ nào, với tài khoản công việc?
+4. Nhóm muốn ghi "báo sớm không bị phạt" khi lỡ dán nhầm, chị đồng ý không?
+```
+
+Chưa có trả lời về mức dữ liệu thì chỉ áp dụng mức “được”, coi “hỏi” là “không”, và đổi đáp án T5 thành KHÔNG trước khi đọc thử. Chưa công cụ nào được cho phép thì hoãn ban hành; điểm 4 chưa được đồng ý thì bỏ câu đó khỏi trang. Câu hỏi về luật hoặc cam kết với bên thứ ba thì chuyển pháp chế.
+
+<ExpectedOutput>
+
+Ba mức đã siết, ngày bản tạm hết hiệu lực, và xác nhận bằng văn bản có tên, ngày; còn chờ thì ghi rõ hiện chỉ áp dụng mức “được”.
+
+</ExpectedOutput>

@@ -4,6 +4,30 @@ Soạn danh sách smoke cho ứng dụng: phiên bản/health đúng, tải tài
 
 Đo baseline và thống nhất trước ngưỡng theo hệ thống: tỷ lệ lỗi, thời gian đáp ứng, luồng thiết yếu thất bại; ghi cửa sổ quan sát, người giám sát và hành động nếu vượt. Không sao chép ngưỡng từ hệ thống khác. Nếu có staging, thử đúng artifact và lưu kết quả.
 
+Bảng ngưỡng mẫu; mọi con số là ví dụ, hãy thay bằng baseline của bạn:
+
+```text
+Tín hiệu             Baseline  Ngưỡng dừng         Cửa sổ    Hành động
+tỷ lệ phản hồi 5xx   0,2%      trên 1%             5 phút    dừng, về bản lùi đã chốt
+p95 lưu ghi chú      300 ms    trên 600 ms         10 phút   dừng mở rộng, điều tra
+smoke tạo ghi chú    đạt       lỗi 2 lần liên tiếp ngay      dừng, về bản lùi đã chốt
+số ghi chú mất nhãn  0         từ 1 trở lên        ngay      khóa ghi, gọi chủ dữ liệu
+```
+
+Ở nhánh chỉ thay artifact, bản lùi đã chốt là 2.3.2. Ở nhánh có thay đổi dữ liệu, chỉ chọn 2.3.2 khi ca thử ở bước bảo vệ dữ liệu cho thấy bản này giữ nguyên nhãn. Nếu không, đó là 2.3.3 đã phát hành trước, hoặc 2.4.0 với cờ nhãn đã tắt; không đưa 2.3.2 trở lại sau khi đã có nhãn được ghi. Ghi đúng một phương án vào kế hoạch trước giờ phát hành để người trực không phải chọn lúc có sự cố.
+
+Giảm phạm vi ảnh hưởng nếu hệ thống cho phép:
+
+- **Phát hành dần:** đưa 2.4.0 tới một phần nhỏ lưu lượng, so sánh với phần còn lại trong cùng khoảng thời gian rồi mới mở rộng. Lượng truy cập nhỏ cần cửa sổ dài hơn mới đủ số liệu, và hai phiên bản phải chạy song song được.
+- **Cờ tính năng:** deploy mã với nhãn đang tắt, sau đó bật cho nhóm thử. Tắt cờ nhanh hơn khôi phục artifact nhưng không hoàn tác dữ liệu đã ghi; thử cả trạng thái tắt sau khi đã bật.
+
 <ExpectedOutput>
 Checklist smoke có kỳ vọng, tiêu chí dừng, thời gian quan sát, kết quả staging và tín hiệu cần đo sau phát hành.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Smoke test trúng phiên bản cũ:** mọi thứ xanh vì cache hoặc instance chưa cập nhật trả lời. Kiểm tra số build trong phản hồi trước khi chạy các ca còn lại.
+- **Ngưỡng không có người và hành động:** biểu đồ vượt mức nhưng nhóm bàn cãi 30 phút. Ghi sẵn ai được quyền dừng và lệnh hoặc quy trình họ dùng.
+- **Theo dõi rồi rời đi quá sớm:** lỗi nằm ở job chạy mỗi giờ hoặc giờ cao điểm. Kéo dài cửa sổ qua ít nhất một chu kỳ của job bị ảnh hưởng.
+- **Chỉ nhìn chỉ số kỹ thuật:** tỷ lệ 5xx thấp nhưng không ai lưu được ghi chú do lỗi ở giao diện. Thêm một tín hiệu nghiệp vụ như số ghi chú lưu thành công.

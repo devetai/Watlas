@@ -1,0 +1,50 @@
+## Viết điểm mạnh của phương án bạn sẽ loại
+
+Giữ hai đến bốn phương án thật sự có thể chọn, kể cả “giữ nguyên”. Với mỗi phương án bị loại, viết một câu mà người ủng hộ nó sẽ gật đầu, rồi mới tới lý do loại, gắn với tiêu chí đã chốt.
+
+Phần thân ADR 0012:
+
+```md
+## Quyết định
+Chúng tôi lưu email chờ gửi trong bảng `email_jobs` của
+PostgreSQL đang dùng. Worker lấy việc bằng
+`FOR UPDATE SKIP LOCKED`.
+
+## Phương án bị loại
+- Message broker riêng: chịu tải và phân phối tốt hơn nhiều,
+  nhưng nhu cầu đỉnh là 0,22 email/giây, và nhóm phải học,
+  sao lưu, trực thêm một hệ thống.
+- Giữ gửi trong request: không thêm gì để vận hành, nhưng
+  nhà cung cấp chậm là khách phải chờ.
+
+## Hệ quả
+- Tốt: đơn hàng và email chờ nằm chung một transaction.
+- Tốt: dùng lại sao lưu và cảnh báo sẵn có.
+- Xấu: worker chết sau khi gửi, trước khi commit, thì email
+  bị gửi lần hai. Nội dung email phải chịu được điều đó.
+- Xấu: bảng việc tăng dần, cần tác vụ dọn hằng tuần.
+- Xem lại khi: đỉnh vượt 20 email/giây hoặc có hệ thống
+  thứ hai cần đọc cùng luồng việc.
+```
+
+Message broker cũng gửi lặp khi worker chết trước lúc xác nhận, nên đây là cái giá của việc gửi ngoài request, không phải lý do chọn broker.
+
+Câu “Xem lại khi” biến giả định thành ngưỡng quan sát được. Con số 20 là giả định; hãy đặt ngưỡng của bạn từ số đo.
+
+Viết câu chủ động: “Chúng tôi lưu…”. Sơ đồ bảng, lịch triển khai và tên hàm để ở tài liệu thiết kế, ADR chỉ cần liên kết tới.
+
+## Lỗi thường gặp
+
+- **Phương án thắng chỉ có ưu điểm:** nhóm bị bất ngờ khi trả giá. Hỏi người phản đối mạnh nhất và ghi điều họ nói.
+- **Lẫn với bản thiết kế:** ADR dài bốn trang, không ai đọc tới phần quyết định. Cắt cho còn một đến hai trang.
+
+<ExpectedOutput>
+
+Bản nháp có quyết định, ít nhất một phương án bị loại kèm điểm mạnh, hệ quả tốt và xấu, điều kiện xem lại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Michael Nygard: Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+- [PostgreSQL: SKIP LOCKED và bảng kiểu hàng đợi](https://www.postgresql.org/docs/current/sql-select.html)

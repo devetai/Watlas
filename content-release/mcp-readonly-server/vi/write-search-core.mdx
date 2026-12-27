@@ -1,0 +1,46 @@
+## Phần này chưa cần biết đến MCP
+
+Tách logic ra `notes_core.py` để thử độc lập:
+
+```python
+import os
+from pathlib import Path
+
+ROOT = Path(os.environ["NOTES_DIR"]).resolve(strict=True)
+
+class Refused(Exception):
+    pass
+
+def inside(path):  # đi hết ".." và liên kết mềm
+    real = path.resolve()
+    return real == ROOT or ROOT in real.parents
+
+def search(query, folder, limit):
+    needle, base, hits = query.strip().casefold(), ROOT / folder, []
+    if len(needle) < 2:
+        raise Refused("query cần ít nhất 2 ký tự có nghĩa.")
+    if not inside(base) or not base.is_dir():
+        raise Refused("folder không hợp lệ. Bỏ trống để tìm tất cả.")
+    for count, path in enumerate(sorted(base.rglob("*.md"))):
+        if count == 2000:
+            raise Refused("Quá nhiều tệp. Chọn folder hẹp hơn.")
+        if not inside(path) or path.stat().st_size > 200_000:
+            continue
+        lines = path.read_text("utf-8", "replace").splitlines()
+        for number, line in enumerate(lines, 1):
+            if needle in line.casefold():
+                name = path.relative_to(ROOT).as_posix()
+                hits.append({"source": f"{name}:{number}",
+                             "text": line.strip()[:200]})
+                if len(hits) == limit:
+                    return hits
+    return hits
+```
+
+`inside` so đường dẫn **sau** `resolve()`; chỉ tìm chuỗi `..` sẽ bỏ sót `/etc` và liên kết mềm `lien-ket.md`. Mọi thư mục sai nhận cùng một thông báo.
+
+<ExpectedOutput>
+
+Tìm "sao lưu" trả hai nguồn, không có dòng nào từ `lien-ket.md`.
+
+</ExpectedOutput>

@@ -1,0 +1,39 @@
+## Đếm dạng, chưa sửa gì
+
+Nhìn 20 dòng đầu không thấy được lỗi ở dòng 143. Thay mọi chữ số bằng `9` rồi đếm, bạn thấy mọi kiểu viết trong cột. Lưu thành `soi_cot.py`:
+
+```python
+import csv, re
+from collections import Counter
+
+rows = list(csv.DictReader(open("khach.csv", newline="", encoding="utf-8-sig")))
+print(len(rows), len({r["ma_kh"] for r in rows}),
+      sum(int(r["doanh_thu"]) for r in rows))
+for cot in ("dien_thoai", "ngay_dk"):
+    print(cot, Counter(re.sub(r"\d", "9", r[cot]) for r in rows))
+print("tinh", Counter(r["tinh"] for r in rows))
+```
+
+`utf-8-sig` đọc được cả file có dấu BOM do Excel ghi. Kết quả trên file mẫu, đã sắp lại cho dễ đọc:
+
+```text
+200 dòng, 200 khóa, tổng 743700000
+dien_thoai  9999999999: 175      999999999: 25
+ngay_dk     9999-99-99: 150      99/99/9999: 50
+tinh        TP Hồ Chí Minh: 40   "tp hồ chí minh ": 40
+            Tp.HCM: 39   Đà Nẵng: 39   Hà Nội: 39   HN-HCM: 3
+```
+
+25 số có 9 chữ số: mất số 0 hay thiếu số thật? 50 ngày có gạch chéo: ngày trước hay tháng trước? `HN-HCM` là lỗi gõ hay khách có hai nơi?
+
+Nếu số khóa nhỏ hơn số dòng, dừng lại tìm mã trùng. Xóa trùng là quyết định nghiệp vụ.
+
+<ExpectedOutput>
+
+Mỗi cột cần sửa có danh sách dạng giá trị kèm số ô, và ba số đối chiếu đã được ghi lại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Python: module csv](https://docs.python.org/3/library/csv.html): mặc định đọc mọi trường thành chuỗi và nên mở file với `newline=''`.

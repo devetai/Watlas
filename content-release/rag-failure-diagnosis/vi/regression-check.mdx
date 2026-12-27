@@ -1,0 +1,29 @@
+## Đo hai lần: đoạn đúng và câu trả lời đúng
+
+Chạy lại toàn bộ 11 câu, không chỉ L1. Tính hạng bằng cùng đoạn mã như lần đầu. Kết quả đã chạy trên bộ giả lập:
+
+```text
+                          Trước   Sau
+Hạng đoạn đúng của L1     5       3
+Hạng đoạn đúng của L4     8       8
+L3 tìm thấy               không   không
+Câu D có đáp án top 3     6/6     6/6
+Tổng có đáp án top 3      8/11    9/11
+```
+
+Dự đoán khớp, nhưng L1 chỉ vừa lọt vào vị trí cuối; hãy ghi đây là rủi ro còn lại.
+
+Bảng trên mới đo truy xuất. Tiếp theo, sinh câu trả lời cho cả 11 câu bằng mô hình của bạn, mỗi câu ba lần, rồi chấm với đáp án chuẩn:
+
+- **Đạt:** câu mục tiêu đúng cả ba lần (L1 đáp "Trưởng phòng") và không câu D nào có số lần đúng thấp hơn lần đo trước.
+- **Chưa đạt, đoạn đúng vẫn ngoài top 3:** dự đoán sai. Bỏ chỉ mục thử, quay lại bước tìm lớp lỗi, không chồng thay đổi thứ hai.
+- **Chưa đạt, đoạn đúng đã có mà câu trả lời vẫn sai:** quay lại quyết định, lần này theo nhánh "Có".
+- **Không đạt, có câu D hỏng:** giữ chỉ mục cũ, xem đoạn nào chen vào top 3 của câu đó.
+
+Nếu bạn đến từ nhánh sinh câu trả lời và chỉ sửa prompt cho L5, bảng hạng phải giữ nguyên; xét L5 có đáp "Chỉ nghỉ không lương" cả ba lần không. Nếu lọc bản 2024 cho L2, kiểm thêm rằng đoạn 300.000 đồng đã rời ngữ cảnh.
+
+<ExpectedOutput>
+
+Bảng trước/sau cho từng câu ở cả hai mức, ghi rõ Đạt hoặc Không đạt.
+
+</ExpectedOutput>

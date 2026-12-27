@@ -1,0 +1,27 @@
+## Tìm mọi nơi gọi, kể cả nơi không ai nhớ
+
+Ví dụ giả lập: tính năng gắn nhãn ticket hỗ trợ đang dùng `vendor-small-2026-03`. Tìm trong repository:
+
+```bash
+git grep -nE "vendor-[a-z]+-([0-9]{4}-[0-9]{2}|latest)"
+```
+
+Trên repository thử, lệnh trả về ba nơi (dòng đầu đã rút gọn):
+
+```text
+config/models.json:1:{"classify":{"model":"vendor-small-2026-03",...}}
+jobs/nightly_summary.py:1:MODEL = "vendor-small-latest"
+scripts/backfill.js:1:model: "vendor-small-2026-03",
+```
+
+`git grep` chỉ thấy file đã được Git theo dõi. Kiểm thêm biến môi trường trên máy chủ, công cụ tự động hóa kéo thả, bảng tính có gọi API và cấu hình của đội khác. Sau đó đối chiếu với trang thống kê sử dụng theo mô hình của nhà cung cấp: có lượt gọi mà không tìm ra nguồn nghĩa là danh sách còn thiếu.
+
+Mỗi dòng ghi: vị trí, mã mô hình, người phụ trách, tần suất chạy, hậu quả khi lỗi.
+
+Bí danh như `latest` có thể đổi mô hình phía sau mà mã của bạn không đổi. Ghim ngay, trước khi so sánh: gửi một yêu cầu, đọc mã mô hình API trả về rồi thay bí danh bằng mã đó. Ở đây `nightly_summary.py` đổi thành `vendor-small-2026-03`. API không trả mã thì tra trang của nhà cung cấp.
+
+<ExpectedOutput>
+
+Danh sách nơi gọi khớp với thống kê sử dụng, mỗi nơi có người phụ trách; không còn bí danh nào chưa ghim.
+
+</ExpectedOutput>

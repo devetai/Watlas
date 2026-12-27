@@ -1,0 +1,52 @@
+## Thử image cuối như người dùng thật
+
+Đừng dừng ở `/health`. Ghi, đọc lại, thử ghi sai chỗ, rồi tắt:
+
+```bash
+curl -s localhost:3000/health
+curl -s -X POST -H 'content-type: text/plain' \
+  -d 'xin chao' localhost:3000/notes
+curl -s localhost:3000/notes
+docker exec notes touch /app/x
+docker stop notes
+docker inspect -f '{{.State.ExitCode}}' notes
+docker history --no-trunc notes:new | grep -iE 'token|secret|password'
+```
+
+Lệnh cuối chỉ xem lịch sử build. Để biết image còn tệp gì, liệt kê hệ thống tệp; cách này không cần shell:
+
+```bash
+id=$(docker create notes:new)
+docker export "$id" | tar -t |
+  grep -E '^app/(\.env|\.git/|src/)|bin/(gcc|g\+\+|git)$'
+docker rm "$id"
+```
+
+`grep` không in gì là đạt. Đổi `app/` theo thư mục của bạn, và chạy trên `notes:old` trước để chắc mẫu tìm có tác dụng: ở đó nó in ra `.env`, `.git`, `src`, `gcc`, `g++` và `git`.
+
+Kết quả ở ví dụ: `{"uid":10001}`, `Created`, `xin chao`, “Read-only file system”, mã thoát `0`, và cả hai lệnh `grep` không in gì. Tìm trong lịch sử chỉ bắt được tên dễ đoán; dùng thêm công cụ quét khóa bí mật trên image. Với nền không có shell, bỏ dòng `docker exec` và thử ghi qua chính ứng dụng.
+
+```csv
+,trước,sau
+dung lượng trên đĩa,1.67 GB,331 MB
+dung lượng nén,416 MB,80.7 MB
+UID,0,10001
+"git, gcc, mã nguồn, .env",có,không
+mã thoát khi dừng,1,0
+```
+
+Đạt khi luồng chính cho kết quả như image cũ, UID khác 0, chỉ thư mục dữ liệu ghi được, và không có trình biên dịch, mã nguồn hay khóa trong image cuối. `npm` còn lại trong nền slim là điều phải ghi ra và được chấp nhận, không phải điều bỏ qua.
+
+Một mục hỏng thì quay về đúng bước gây ra nó. Giữ tag cũ tới khi bản mới chạy ổn ở môi trường thử; quay lui là triển khai lại tag đó.
+
+## Lỗi thường gặp
+
+- **Truyền khóa bằng `ARG` hoặc `ENV`:** ai tải được image cũng đọc được khóa. Dùng `--mount=type=secret`, và đổi khóa nếu đã lỡ đẩy lên.
+- **Xóa tệp ở lớp sau:** Dockerfile trông gọn mà dung lượng không giảm. Để tệp đó lại ở giai đoạn build.
+- **Đổi nền chỉ vì số MB:** build qua, tới khi gọi module gốc mới hỏng. Chạy đúng chức năng dùng module đó trước khi gộp mã.
+
+<ExpectedOutput>
+
+Bảng trước/sau, kết quả từng lệnh thử và tag cũ dùng để quay lui.
+
+</ExpectedOutput>

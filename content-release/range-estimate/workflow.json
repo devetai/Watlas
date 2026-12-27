@@ -1,0 +1,254 @@
+{
+  "id": "range-estimate",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Ước lượng một tính năng bằng khoảng thời gian",
+  "summary": "Chia tính năng thành phần có tiêu chí xong, cho mỗi phần một khoảng thấp đến cao kèm giả định, xử lý ẩn số lớn nhất rồi gửi câu trả lời mà bạn giải thích được.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "ước lượng thời gian",
+    "estimate tính năng",
+    "bao giờ xong",
+    "báo thời gian làm",
+    "estimation range"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "frame-question",
+      "type": "action",
+      "label": "Làm rõ câu hỏi bao giờ xong",
+      "contentFile": "frame-question.mdx",
+      "checklist": [
+        {
+          "id": "purpose",
+          "label": "Biết người hỏi sẽ dùng con số để quyết định gì",
+          "required": true
+        },
+        {
+          "id": "done",
+          "label": "Có một câu mô tả thế nào là xong",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "split-parts",
+      "type": "action",
+      "label": "Chia thành 4–7 phần kiểm tra được",
+      "contentFile": "split-parts.mdx",
+      "checklist": [
+        {
+          "id": "criteria",
+          "label": "Mỗi phần có tiêu chí xong quan sát được",
+          "required": true
+        },
+        {
+          "id": "hidden",
+          "label": "Test, review, phát hành và chờ đợi có trong danh sách",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "give-ranges",
+      "type": "action",
+      "label": "Cho mỗi phần một khoảng giờ",
+      "contentFile": "give-ranges.mdx",
+      "checklist": [
+        {
+          "id": "ranges",
+          "label": "Mỗi phần có số thấp, số cao và giả định",
+          "required": true
+        },
+        {
+          "id": "widest",
+          "label": "Đã đánh dấu phần có khoảng rộng nhất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "widest-source",
+      "type": "decision",
+      "label": "Vì sao phần đó rộng nhất?",
+      "contentFile": "widest-source.mdx",
+      "options": [
+        {
+          "id": "technical",
+          "label": "Ẩn số kỹ thuật"
+        },
+        {
+          "id": "unclear",
+          "label": "Yêu cầu chưa rõ"
+        },
+        {
+          "id": "familiar",
+          "label": "Việc quen thuộc"
+        }
+      ]
+    },
+    {
+      "id": "time-boxed-spike",
+      "type": "action",
+      "label": "Thử nghiệm có hạn giờ",
+      "contentFile": "time-boxed-spike.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Thử nghiệm trả lời một câu hỏi có hoặc không",
+          "required": true
+        },
+        {
+          "id": "updated",
+          "label": "Khoảng ước lượng đã được sửa theo kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "cut-scope",
+      "type": "action",
+      "label": "Hỏi hoặc tách phạm vi",
+      "contentFile": "cut-scope.mdx",
+      "checklist": [
+        {
+          "id": "asked",
+          "label": "Mỗi câu hỏi kèm ảnh hưởng tới số giờ",
+          "required": true
+        },
+        {
+          "id": "versions",
+          "label": "Phần chưa rõ được tách khỏi bản đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-past",
+      "type": "action",
+      "label": "So với việc tương tự đã làm",
+      "contentFile": "compare-past.mdx",
+      "checklist": [
+        {
+          "id": "past",
+          "label": "Đã so với ít nhất hai việc cũ có thời gian thực tế",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-estimate",
+      "type": "checkpoint",
+      "label": "Soát bảng trước khi gửi",
+      "contentFile": "check-estimate.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Mỗi số cao có một lý do cụ thể",
+          "required": true
+        },
+        {
+          "id": "total",
+          "label": "Tổng gồm test, review và phát hành",
+          "required": true
+        },
+        {
+          "id": "days",
+          "label": "Đã đổi giờ làm sang ngày lịch",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-range",
+      "type": "action",
+      "label": "Gửi khoảng cùng điều kiện đổi",
+      "contentFile": "send-range.mdx",
+      "checklist": [
+        {
+          "id": "message",
+          "label": "Tin nhắn có khoảng, giả định và ngày cập nhật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "frame-question"
+    },
+    {
+      "id": "edge-2",
+      "source": "frame-question",
+      "target": "split-parts"
+    },
+    {
+      "id": "edge-3",
+      "source": "split-parts",
+      "target": "give-ranges"
+    },
+    {
+      "id": "edge-4",
+      "source": "give-ranges",
+      "target": "widest-source"
+    },
+    {
+      "id": "edge-5",
+      "source": "widest-source",
+      "target": "time-boxed-spike",
+      "option": "technical"
+    },
+    {
+      "id": "edge-6",
+      "source": "widest-source",
+      "target": "cut-scope",
+      "option": "unclear"
+    },
+    {
+      "id": "edge-7",
+      "source": "widest-source",
+      "target": "compare-past",
+      "option": "familiar"
+    },
+    {
+      "id": "edge-8",
+      "source": "time-boxed-spike",
+      "target": "check-estimate"
+    },
+    {
+      "id": "edge-9",
+      "source": "cut-scope",
+      "target": "check-estimate"
+    },
+    {
+      "id": "edge-10",
+      "source": "compare-past",
+      "target": "check-estimate"
+    },
+    {
+      "id": "edge-11",
+      "source": "check-estimate",
+      "target": "send-range"
+    },
+    {
+      "id": "edge-12",
+      "source": "send-range",
+      "target": "end"
+    }
+  ]
+}

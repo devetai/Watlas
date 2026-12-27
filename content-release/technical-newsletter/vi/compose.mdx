@@ -2,13 +2,52 @@
 
 - Tiêu đề mô tả đúng giá trị; tránh hứa quá mức hoặc tạo khan hiếm giả.
 - Mở bằng một câu về vấn đề chung. Mỗi mục có tiêu đề, hai đến ba câu giải thích, nguồn hoặc minh chứng và bước tiếp theo.
-- Giữ một hành động chính ở phần kết. Ví dụ thử thay một fixture rỗng trong bộ test của người đọc.
+- Giữ một hành động chính ở phần kết. Ví dụ: thay một fixture (bộ dữ liệu mẫu dựng sẵn cho test) bằng danh sách rỗng.
 - Viết bản text đơn giản trước; kiểm tra trên màn hình nhỏ và bỏ liên kết không cần thiết.
 
+Khung cả bản tin:
+
+```text
+Tiêu đề: Ba chỗ dữ liệu mẫu có thể che lỗi trong test
+Mở: Test xanh chưa chắc mã đúng nếu dữ liệu mẫu lúc nào cũng đẹp.
+Mục 1: Fixture luôn có dữ liệu đang che lỗi nào? (đã thử)
+Mục 2: reduce trên mảng rỗng (theo tài liệu, chưa chạy lại)
+Mục 3: Ngày cuối tháng trong dữ liệu mẫu (câu hỏi mở)
+Kết: Tuần này, thay một fixture bằng danh sách rỗng và trả lời thư
+này cho tôi biết test nào đỏ.
+```
+
+Mục 1 viết hoàn chỉnh theo nhánh đã tự thử:
+
+```text
+Fixture luôn có dữ liệu đang che lỗi nào?
+Hàm tính giá trị đơn trung bình của tôi qua hết test vì fixture nào
+cũng có ít nhất một đơn. Khi thay bằng danh sách rỗng, kết quả là NaN
+do chia 0 cho 0.
+Đã thử: một hàm JavaScript trên Node.js 24.24.0, dữ liệu tự tạo.
+Chưa thử: thư viện khác.
+Thử ngay: chọn một test, thay fixture bằng [] và xem kết quả.
+```
+
+Ở nhánh tổng hợp, bỏ mọi câu kể trải nghiệm chứ không chỉ thay dòng “Đã thử”, và đổi nhãn mục 1 thành “theo tài liệu” (ngày xem là minh họa):
+
+```text
+Fixture luôn có dữ liệu có thể che lỗi nào?
+Trong JavaScript, 0 / 0 cho NaN. Vì vậy một hàm tính trung bình có thể
+trả về NaN khi danh sách rỗng, và fixture luôn có dữ liệu sẽ không
+làm lộ điều đó.
+Nguồn: trang MDN về toán tử chia, xem 12/03. Tôi chưa chạy lại.
+Thử ngay: chọn một test, thay fixture bằng [] và xem kết quả.
+```
+
 <Tip>
-Dùng cấu trúc: Điều gì mới hoặc hữu ích — Vì sao liên quan — Điều đã/ chưa kiểm tra — Việc có thể làm tiếp.
+Dùng cấu trúc: Điều gì mới hoặc hữu ích — Vì sao liên quan — Điều đã hoặc chưa kiểm tra — Việc có thể làm tiếp.
 </Tip>
 
 <ExpectedOutput>
 Bản tin nháp có cấu trúc, tiêu đề và bước tiếp theo cụ thể.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: toán tử chia, gồm trường hợp 0 / 0](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Division)

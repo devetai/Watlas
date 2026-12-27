@@ -1,0 +1,39 @@
+## Để chỉ mục trả lời cả lọc lẫn thứ tự
+
+Cột so sánh bằng đứng trước, cột sắp xếp theo sau. Với ví dụ: tìm tới khách 4217, đọc 20 mục đầu đã xếp sẵn rồi dừng.
+
+<Warning>
+
+`CREATE INDEX` thường chặn ghi vào bảng cho tới khi xong. Trên bảng đang phục vụ, dùng `CONCURRENTLY`: chậm hơn, không chạy được trong khối giao dịch, và nếu thất bại sẽ để lại chỉ mục `INVALID` cần xóa. Gỡ bằng `DROP INDEX CONCURRENTLY orders_customer_created_idx;`.
+
+</Warning>
+
+```sql
+CREATE INDEX CONCURRENTLY orders_customer_created_idx
+  ON orders (customer_id, created_at DESC, id DESC);
+```
+
+Kế hoạch mới không còn bước sắp xếp:
+
+```text
+Limit (actual time=0.003..0.009 rows=20 loops=1)
+  -> Index Scan using orders_customer_created_idx on orders
+       Index Cond: (customer_id = 4217)
+       Buffers: shared hit=23
+Execution Time: 0.012 ms
+```
+
+Số khối đọc giảm từ 7.353 còn 23. Đổi lại, chỉ mục chiếm 39 MB bên cạnh bảng 75 MB, và thêm 100.000 dòng trong một câu `INSERT` tăng từ khoảng 113 ms lên 370 ms. Tự đo trên máy bạn bằng `\timing on` với câu ghi đặt giữa `BEGIN` và `ROLLBACK`.
+
+Trước khi giữ, xem bảng đã có chỉ mục nào bắt đầu bằng `customer_id` chưa. Chỉ mục `(customer_id)` cũ có thể thừa sau khi có chỉ mục mới; kiểm tra các truy vấn khác rồi mới bỏ.
+
+<ExpectedOutput>
+
+Kế hoạch dùng chỉ mục mới, dung lượng chỉ mục và thời gian ghi trước/sau.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: thứ tự cột trong chỉ mục nhiều cột](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+- [PostgreSQL: CREATE INDEX, khóa và tùy chọn CONCURRENTLY](https://www.postgresql.org/docs/current/sql-createindex.html)

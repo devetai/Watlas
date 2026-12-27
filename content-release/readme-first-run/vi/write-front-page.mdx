@@ -1,0 +1,54 @@
+## Xếp năm phần theo thứ tự câu hỏi của người đọc
+
+Người mới lần lượt hỏi: đây là gì, tôi cần có gì, chạy ra sao, thế này đã đúng chưa, kẹt thì hỏi ai. Bản mới của `csv-clean`:
+
+````markdown
+# csv-clean
+
+Công cụ dòng lệnh làm sạch tệp CSV danh bạ: cắt khoảng trắng thừa,
+bỏ ký tự rác và xóa dòng trùng. Tệp gốc không bị sửa.
+
+## Yêu cầu
+
+- Node.js 24 trở lên (kiểm bằng `node -v`)
+- Git
+
+## Bắt đầu nhanh
+
+```bash
+git clone <địa-chỉ-repository> csv-clean
+cd csv-clean
+npm ci
+cp config.example.json config.json
+npm start
+```
+
+Thành công khi dòng cuối là:
+
+    Đọc 3 dòng, bỏ 1 dòng trùng, ghi 2 dòng vào out/khach-sach.csv
+
+## Dùng với tệp của bạn
+
+Sửa `input` trong `config.json`.
+Xem [các khóa cấu hình](docs/cau-hinh.md).
+
+## Khi bị kẹt
+
+Mở issue kèm lệnh đã chạy, thông báo lỗi và kết quả `node -v`.
+````
+
+Dán dấu hiệu thành công từ terminal, đừng gõ lại theo trí nhớ. `docs/cau-hinh.md` chưa có thì tạo ngay, mỗi khóa một dòng, để liên kết không trỏ vào chỗ trống. Dùng liên kết tương đối cho tệp trong cùng repository để nó đúng ở mọi bản clone và nhánh.
+
+Ở nhánh có điểm chặn, khối bắt đầu nhanh chỉ giữ các lệnh đã chạy được: `git clone`, `cd`, `npm ci`, `cp`. Bỏ `npm start` khỏi khối và đặt ghi chú điểm chặn vào chỗ của phần "Thành công khi".
+
+Trước khi commit, đọc lại `config.example.json`: địa chỉ máy chủ nội bộ và khóa thật hay lọt vào đúng tệp này.
+
+<ExpectedOutput>
+
+README.md có đủ năm phần, câu đầu nói dự án làm gì, tệp cấu hình mẫu không chứa bí mật.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [GitHub Docs: README nên có gì và liên kết tương đối hoạt động thế nào](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)

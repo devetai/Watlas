@@ -1,0 +1,36 @@
+## Tạo sáu tình huống lỗi trên máy mình
+
+Với Node.js 20 trở lên, đặt mọi file dưới đây trong một thư mục mới. Lưu `fake-ai.mjs`:
+
+```js
+import http from "node:http";
+const seen = {};
+http.createServer((req, res) => {
+  const name = req.url.slice(1);
+  const n = (seen[name] = (seen[name] ?? 0) + 1);
+  const send = (code, headers = {}) =>
+    res.writeHead(code, headers).end(code === 200 ? "Tóm tắt mẫu" : "");
+  req.resume();
+  if (name === "limit") return n === 1
+    ? send(429, { "Retry-After": "2" }) : send(200);
+  if (name === "down") return send(503);
+  if (name === "hang") return; // giữ kết nối, không trả lời
+  if (name === "reset") return n === 1 ? req.socket.destroy() : send(200);
+  if (name === "too-long") return send(400);
+  if (name === "bad-key") return send(401);
+  send(404);
+}).listen(8787, "127.0.0.1", () => console.log("cổng 8787"));
+```
+
+```bash
+node fake-ai.mjs
+curl -i -X POST http://127.0.0.1:8787/limit
+```
+
+Chạy `curl` ở cửa sổ khác. Máy chủ nhớ số lần gọi, nên phải khởi động lại trước mỗi lượt kiểm thử.
+
+<ExpectedOutput>
+
+Lần đầu `curl` nhận `429 Too Many Requests` kèm `Retry-After: 2`; gọi lại nhận `200 OK` và chữ “Tóm tắt mẫu”.
+
+</ExpectedOutput>

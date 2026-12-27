@@ -1,0 +1,9 @@
+## Chọn theo số đếm, không theo cảm giác về file
+
+- **Có**: mọi trang có nội dung đều trích được chữ và đoạn đọc thử đúng dấu. Trích trực tiếp là đủ. OCR lúc này chỉ thêm lỗi.
+- **Không**: trang nào cũng cho 0 hoặc vài chục ký tự, hoặc lớp chữ của cả file là ký tự rác. Cần OCR toàn bộ.
+- **Lẫn cả hai**: có ít nhất một trang tốt và ít nhất một trang thiếu. Chỉ OCR phần thiếu, giữ nguyên chữ gốc của phần còn lại.
+
+File ví dụ có chín trang tốt, ba trang bằng 0, nên đi nhánh **lẫn cả hai**. Nếu bạn chỉ nhận chương 1–9 thì là nhánh đầu; chỉ nhận phụ lục quét thì là nhánh thứ hai.
+
+Trang có chữ nhưng bảng lại là ảnh dán vào thì đi nhánh **lẫn cả hai**, và đưa vào nhóm trang mẫu.

@@ -1,0 +1,28 @@
+## Cùng họ thư viện C, ít gói hơn
+
+Giữ giai đoạn build và giai đoạn chạy trên cùng bản phân phối, rồi chỉ cài gói có nơi dùng:
+
+```dockerfile
+FROM node:22-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends poppler-utils \
+  && rm -rf /var/lib/apt/lists/*
+```
+
+Các dòng `COPY`, `USER` và `CMD` nằm ở bước sau. Ba lệnh nằm trong một `RUN` để danh mục gói không bị giữ lại ở lớp trước. Ở ví dụ thêm `pdftotext`, image tăng khoảng 40 MB so với nền và lệnh chạy được bằng UID 10001.
+
+Đổi sang Alpine để giảm thêm có thể làm hỏng module gốc: Alpine dùng musl, còn Debian dùng glibc. Chép một tệp thực thi của Debian sang Alpine rồi chạy, bạn nhận thông báo dễ hiểu sai:
+
+```text
+exec /ls: no such file or directory
+```
+
+Tệp vẫn ở đó; thứ không tìm thấy là trình nạp thư viện của glibc. Muốn dùng Alpine thì build lại module gốc ngay trên Alpine và chạy đủ bộ test ở đó.
+
+Viết một dòng chú thích cho mỗi gói: gói nào, tệp mã nào gọi. Gói không ai nhận thì gỡ thử rồi chạy lại luồng chính. Đừng chép riêng vài tệp `.so` sang nền rỗng nếu bạn chưa có cách cập nhật bản vá cho chúng.
+
+<ExpectedOutput>
+
+Danh sách gói kèm nơi dùng và kết quả chạy thật của từng lệnh hoặc module gốc.
+
+</ExpectedOutput>

@@ -1,0 +1,29 @@
+## So từng cột, không so "gần đúng"
+
+Ghép `tiny.sql` với truy vấn cuối, chạy bằng `report_ro` và đặt cạnh đáp án đã ghi. Kết quả đã chạy trên PostgreSQL với phiên ở múi giờ UTC (xem bằng `SHOW timezone;`):
+
+```text
+                   Đơn   Doanh thu   Sản phẩm
+Tính tay           3     410.000     6
+Truy vấn của AI    -     200.000     3
+Truy vấn đã sửa    3     410.000     6
+```
+
+Nếu phiên của bạn ở giờ Việt Nam, truy vấn của AI cho 450.000 và 6 sản phẩm: cột sản phẩm khớp do tình cờ, doanh thu vẫn sai. Vì vậy mốc thời gian phải ghi múi giờ.
+
+Ở phiên UTC, bản của AI vừa cộng đôi đơn 1, vừa mất đơn 2 vì múi giờ và đơn 6 vì `JOIN`. Các lỗi ngược chiều có thể bù nhau. Nhánh một bảng chỉ so hai cột đầu.
+
+Tiếp theo, bỏ phần tập nhỏ (nhánh ghép bảng: đổi `, items` thành `WITH items`; nhánh một bảng: chỉ giữ câu SELECT) và đặt `EXPLAIN` phía trước để xem kế hoạch mà **không chạy** truy vấn. Tìm phép quét toàn bảng lớn và số dòng ước lượng tăng vọt sau phép ghép. `EXPLAIN ANALYZE` thì chạy thật, chỉ dùng khi bạn chấp nhận tải đó.
+
+- **Đạt:** mọi cột khớp tuyệt đối, chạy bằng tài khoản chỉ đọc, kế hoạch không có bước nào bạn không giải thích được.
+- **Không đạt:** lệch bất kỳ cột nào. Bỏ dần từng đơn khỏi tập nhỏ để tìm đơn gây lệch, sửa, rồi chạy lại từ đầu. Không sửa đáp án tính tay cho khớp, trừ khi chỉ ra được phép tính sai.
+
+<ExpectedOutput>
+
+Biên bản có đáp án tay, kết quả truy vấn, tài khoản đã dùng, nhận xét kế hoạch và kết luận.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: EXPLAIN và cảnh báo khi dùng ANALYZE](https://www.postgresql.org/docs/current/sql-explain.html)

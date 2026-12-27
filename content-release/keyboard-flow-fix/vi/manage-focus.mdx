@@ -1,0 +1,52 @@
+## Để trình duyệt giữ focus trong hộp thoại
+
+Một hộp thoại chặn trang cần năm việc: đưa focus vào khi mở, không cho Tab xuống nền, đóng bằng Esc, trả focus khi đóng và có tên. Phần tử `dialog` mở bằng `showModal()` lo gần hết; bạn chỉ viết phần riêng của luồng. Bỏ `onclick="mo()"` và hàm `mo()` cũ; từ lượt này, đoạn mã bên dưới lo việc mở hộp.
+
+```html
+<button type="button" id="mo-xoa">Xóa dự án</button>
+
+<dialog id="hop-xoa" aria-labelledby="hoi-xoa">
+  <h2 id="hoi-xoa">Xóa dự án thử?</h2>
+  <form method="dialog">
+    <button value="huy" autofocus>Hủy</button>
+    <button value="xoa">Xóa</button>
+  </form>
+</dialog>
+```
+
+```js
+const moXoa = document.querySelector('#mo-xoa');
+const hop = document.querySelector('#hop-xoa');
+moXoa.addEventListener('click', () => {
+  hop.returnValue = '';
+  hop.showModal();
+});
+hop.addEventListener('close', () => {
+  if (hop.returnValue !== 'xoa') return;
+  moXoa.remove(); // thay cho lệnh xóa thật
+  document.querySelector('#thong-bao').textContent = 'Đã xóa dự án';
+  document.querySelector('#tieu-de').focus();
+});
+```
+
+Trang cần thêm tiêu đề `h1` có `id="tieu-de" tabindex="-1"` để nhận focus từ mã, và một đoạn `id="thong-bao" role="status"` để thông báo kết quả.
+
+Với lệnh xóa thật, `await` kết quả trước khi gỡ nút và báo thành công. Nếu lỗi, giữ nút, đưa focus về nút đó và ghi lý do vào `#thong-bao`.
+
+Focus ban đầu ở “Hủy”, vì hành động này khó đảo ngược. `returnValue` được xóa trước mỗi lần mở; thiếu dòng đó, bấm Esc ở lần sau có thể mang theo giá trị “xoa” cũ.
+
+Ở nút cuối, Tab có thể ra thanh công cụ của trình duyệt rồi mới quay lại hộp. Điều đó chấp nhận được; focus rơi vào liên kết phía sau thì không.
+
+Với **menu** tự viết: Tab vào menu một lần, phím mũi tên chuyển mục, Esc đóng và về nút mở. Menu đang đóng phải có `hidden` hoặc `display: none`; chỉ đẩy ra ngoài màn hình thì Tab vẫn vào.
+
+<ExpectedOutput>
+
+Mở hộp thì focus ở “Hủy”; Esc và Hủy trả focus về “Xóa dự án”, chưa xóa gì; Xóa đưa focus tới tiêu đề và hiện thông báo.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C APG: Mẫu hộp thoại chặn trang](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+- [W3C APG: Xây dựng giao diện bàn phím](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+- [MDN: Phần tử dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)

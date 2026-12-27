@@ -1,10 +1,12 @@
 ## Chỉ số phải dẫn đến một bước xử lý
 
-Ví dụ: hệ thống phân loại phản hồi kỹ thuật bằng AI. Chọn chỉ số theo tỷ lệ đầu ra không hợp lệ, trạng thái chưa biết, lỗi từ chối và độ trễ. Bổ sung kiểm tra chất lượng định kỳ dựa trên fixture tổng hợp hoặc mẫu được phép review.
+Ví dụ: hệ thống phân loại phản hồi kỹ thuật bằng AI. Theo dõi bốn tỷ lệ: đầu ra sai schema, nhãn `uncertain`, mô hình từ chối trả lời, lượt vượt thời gian chờ; cộng thêm độ trễ. Kiểm tra chất lượng định kỳ bằng fixture (ca mẫu tự soạn, có sẵn đáp án) hoặc bằng mẫu thật được phép xem.
 
 - Với mỗi chỉ số, ghi tử số, mẫu số, thời gian quan sát, nhóm tác vụ và người chịu trách nhiệm.
 - Phân biệt lỗi hệ thống với lỗi chất lượng ngữ nghĩa; kết quả đúng định dạng chưa chắc đúng nội dung.
 - Không tạo chỉ số dựa trên lưu nội dung người dùng nếu chưa có phép xử lý.
+
+Ví dụ một tín hiệu đủ thông tin: tỷ lệ sai schema = số phản hồi không qua kiểm tra schema / tổng số phản hồi đã nhận, tính theo giờ, riêng cho tác vụ phân loại, do người trực nền tảng xử lý. Timeout nằm ở một chỉ số khác vì không có phản hồi để kiểm schema.
 
 <ExpectedOutput>
 

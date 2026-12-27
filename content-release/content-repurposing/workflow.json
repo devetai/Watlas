@@ -1,7 +1,7 @@
 {
   "id": "content-repurposing",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Tái sử dụng nội dung kỹ thuật đa định dạng",
   "summary": "Chuyển một bài kỹ thuật gốc thành nội dung ngắn hơn hoặc định dạng khác mà vẫn giữ bằng chứng, giới hạn và quyền sử dụng.",

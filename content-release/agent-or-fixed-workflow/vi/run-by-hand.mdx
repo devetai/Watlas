@@ -1,0 +1,32 @@
+## Tự làm agent trong hai mươi phút
+
+Tự xử lý năm yêu cầu cũ, chỉ dùng dữ liệu đã liệt kê trong phiếu. Sau mỗi thao tác, ghi bạn mở gì và vì sao mở nó.
+
+Cần ít nhất một ca thiếu dữ liệu, một ca không tìm thấy và một ca gộp hai yêu cầu. Viết kết quả đúng của từng ca ngay, trước khi có bản thử.
+
+```text
+TÁC VỤ A
+A1 "Đơn DH1024 của tôi đang ở đâu?"     đọc mã > tra đơn > trả lời
+A2 "cho hỏi dh 1031 tới chưa"           đọc mã > tra đơn > trả lời
+A3 "Đơn hàng của tôi đang ở đâu?"       đọc mã: không có > hỏi lại
+A4 "Kiểm tra giúp DH9999"               đọc mã > tra: không thấy > chuyển
+A5 "DH1024 với DH1031 tới đâu rồi?"     đọc 2 mã > tra 2 đơn > trả lời
+
+TÁC VỤ B
+B1 DH2001  xem đơn > kho, vì đơn đang chờ xuất: kho K2 quá tải
+B2 DH2002  xem đơn: đã giao đúng hạn > dừng, không chậm
+B3 DH2003  xem đơn > ghi chú > lịch hẹn, vì ghi chú viết "khách nhờ
+           lùi, xem lịch": khách hẹn lại ngày 16/01
+B4 DH2004  xem đơn > ghi chú ("rách tem, đem về K3") > kho K3 (phiếu
+           ghi "đã giao cho đối tác, vận đơn VD77") > vận đơn:
+           hàng kẹt ở bãi của đối tác
+B5 DH9999  xem đơn: không thấy > dừng, báo thiếu dữ liệu
+```
+
+Không có yêu cầu cũ thì nhờ người từng làm việc này nghĩ ra ca.
+
+<ExpectedOutput>
+
+Năm ca cho mỗi tác vụ, mỗi ca có chuỗi bước, lý do rẽ và kết quả đúng.
+
+</ExpectedOutput>

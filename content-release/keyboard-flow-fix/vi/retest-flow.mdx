@@ -1,0 +1,28 @@
+## Chạy cả hai đường: hủy và xóa thật
+
+Tải lại trang, không chạm chuột, đi từ đầu. Chạy đủ cả luồng dù bạn chỉ sửa một thành phần. Kết quả của trang dự án sau ba lượt sửa:
+
+```text
+Phím    Focus sau khi nhấn     Hộp    Kết quả
+Tab x3  Nút Xóa dự án          đóng   đạt
+Space   Nút Hủy                mở     đạt
+Esc     Nút Xóa dự án          đóng   đạt, dự án còn
+Enter   Nút Hủy                mở     đạt
+Enter   Nút Xóa dự án          đóng   đạt, dự án còn
+Enter   Nút Hủy                mở     đạt
+Tab     Nút Xóa                mở     đạt
+S+Tab   Nút Hủy                mở     đạt
+Tab     Nút Xóa                mở     đạt
+Enter   Tiêu đề Dự án thử      đóng   đạt, báo Đã xóa
+Tab     Liên kết Danh sách     đóng   đạt
+```
+
+S+Tab là Shift+Tab. Chạy thêm Shift+Tab ngược từ cuối trang và một lần ở mức phóng to 200%.
+
+**Đạt** khi xong luồng mà không cần chuột, mỗi lần nhấn đều nhìn ra focus, focus không xuống nền khi hộp mở, Esc không gây thay đổi dữ liệu. **Chưa đạt** nếu bất kỳ dòng nào khác kỳ vọng, kể cả khi thành phần vừa sửa đã chạy: ghi dòng đó, quay lại bước phân loại và làm lượt kế tiếp. Chỉ phát hành khi mọi dòng đều đạt.
+
+<ExpectedOutput>
+
+Bảng kiểm sau sửa, mỗi dòng có phím, nơi focus đứng, kết quả; các dòng chưa đạt đã được chuyển sang lượt sửa mới.
+
+</ExpectedOutput>

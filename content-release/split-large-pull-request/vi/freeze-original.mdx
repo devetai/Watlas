@@ -1,0 +1,36 @@
+## Giữ một bản không ai động tới
+
+Commit hết thay đổi đang dở, rồi gắn tag. Từ đây bạn chỉ tạo nhánh mới, nhánh gốc đứng yên để đối chiếu và để quay về.
+
+```bash
+git status --short
+git tag goc/order-filter feature/order-filter
+BASE=$(git merge-base main goc/order-filter)
+git diff --shortstat $BASE goc/order-filter
+git diff --stat $BASE goc/order-filter -- . ':!src/pages'
+npm test
+```
+
+`BASE` chỉ sống trong cửa sổ dòng lệnh này; mở cửa sổ khác thì chạy lại dòng đó. Dùng commit chung thay vì `main`, vì `main` có thể đã đi tiếp.
+
+Kho mẫu là một ứng dụng đơn hàng giả lập, có kết quả:
+
+```text
+170 files changed, 860 insertions(+), 496 deletions(-)
+
+migrations/007_order_note.sql |   1 +
+src/filter-screen.js          | 282 +++++++++
+src/orders.js                 |   3 +-
+test/filter.test.js           |  75 +++
+test/note.test.js             |   5 +
+```
+
+Tổng cộng 1.356 dòng, trong đó 165 tệp ở `src/pages` chỉ đổi tên một hàm.
+
+Nhánh gốc chưa qua test thì sửa trước. Tách một nhánh đang hỏng sẽ không biết phần nào làm hỏng.
+
+<ExpectedOutput>
+
+Tag trỏ đúng nhánh gốc, số dòng và số tệp của diff, kết quả test đạt.
+
+</ExpectedOutput>

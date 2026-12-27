@@ -1,6 +1,6 @@
 ## Lập tập đánh giá có phân nhóm
 
-Tạo các mẫu tổng hợp, ví dụ 12 báo cáo rõ ràng, 6 báo cáo thiếu thông tin và 6 báo cáo có chi tiết mâu thuẫn. Mỗi mẫu có ID ổn định, đầu vào, nhãn hoặc các tiêu chí mong đợi và nhóm ca.
+Tạo tập giữ lại từ mẫu giả lập, ví dụ 12 báo cáo rõ ràng, 6 báo cáo thiếu thông tin và 6 báo cáo có chi tiết mâu thuẫn. Mỗi mẫu có ID ổn định, đầu vào, nhãn hoặc các tiêu chí mong đợi và nhóm ca.
 
 - Tách các mẫu dùng tinh chỉnh khỏi tập giữ lại trước khi thử.
 - Chạy baseline với cấu hình đang dùng, ghi phiên bản mô hình nếu xác định được, phiên bản prompt và parser.
@@ -10,5 +10,15 @@ Tạo các mẫu tổng hợp, ví dụ 12 báo cáo rõ ràng, 6 báo cáo thi�
 <ExpectedOutput>
 
 Tập giữ lại có ID, nhóm ca và đáp án mong đợi; hồ sơ chạy baseline có cấu hình.
+
+```json
+{"id": "h14", "group": "thiếu thông tin",
+ "input": "Ứng dụng đóng khi bấm Xuất, chưa rõ phiên bản.",
+ "must_have": ["đóng khi bấm Xuất"],
+ "should_have": ["phiên bản chưa rõ"],
+ "must_not": ["nêu nguyên nhân", "nêu số phiên bản"]}
+```
+
+Hồ sơ baseline minh họa: prompt-v3, 24 ca, mỗi ca 1 lần, đạt 19/24.
 
 </ExpectedOutput>

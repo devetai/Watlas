@@ -1,0 +1,44 @@
+## Phiếu ngắn thì mới có người điền
+
+Mỗi lượt một dòng, điền ngay khi xong. Bảng tính là đủ; bản CSV dưới đây dùng số liệu bịa để thử công thức.
+
+```csv
+ma,ngay,nhom,soan,soat_sua,loi_sau_gui,loi_nang,ghi_chu
+01,11/1,TAY,34,6,0,0,
+02,12/1,AI,15,20,0,0,
+03,12/1,AI,12,21,0,0,
+04,13/1,TAY,36,7,1,0,
+05,14/1,AI,18,22,0,0,
+06,15/1,TAY,31,5,0,0,
+07,18/1,TAY,40,7,0,0,chờ góp ý lâu
+08,19/1,AI,14,17,1,0,
+09,20/1,TAY,33,6,0,0,
+10,20/1,AI,16,20,0,0,
+11,21/1,TAY,35,7,0,0,
+12,22/1,AI,13,22,0,0,
+```
+
+Hai cột lỗi do người đếm lỗi điền sau 5 ngày làm việc; cảm nhận và thay đổi công cụ ghi ở `ghi_chu`.
+
+Tính từ phiếu, bằng hàm trung vị của bảng tính hoặc script:
+
+```text
+TAY  soạn 34,5 | tổng 41 (36–47) | lỗi 1 | lỗi nặng 0
+AI   soạn 14,5 | tổng 35 (31–40) | lỗi 1 | lỗi nặng 0
+```
+
+Nếu chỉ báo cột soạn, nhóm sẽ khoe giảm 20 phút. Cột tổng cho thấy 6 phút.
+
+Ở nhánh ít lượt, giữ nguyên các cột này, thêm cột dự đoán và bỏ dòng trung vị chung.
+
+<Warning>
+
+Phiếu dùng để đánh giá công cụ, không để xếp hạng người. Dùng mã lượt thay tên và nói rõ điều này trước khi thử, nếu không số giờ sẽ được làm đẹp.
+
+</Warning>
+
+<ExpectedOutput>
+
+Phiếu đã điền thử một lượt thật trong khoảng một phút, công thức cho ra tổng đúng khi cộng tay.
+
+</ExpectedOutput>

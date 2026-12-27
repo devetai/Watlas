@@ -1,0 +1,34 @@
+## Chạy bao nhiêu lần thì đủ?
+
+Tính từ tỷ lệ hỏng cũ. Muốn một bài chưa sửa chỉ còn dưới 1% cơ hội lọt qua, thay `0.04` bằng tỷ lệ của bạn:
+
+```bash
+node -p "Math.ceil(Math.log(0.01) / Math.log(1 - 0.04))"
+```
+
+Kết quả là 113 lần. Tỷ lệ cũ 5% cần 90 lần, 1% cần 459 lần. Tỷ lệ cao như 50% chỉ cần vài lần theo công thức, nhưng vẫn nên chạy ít nhất 100, vì có thể còn một nguồn bất định thứ hai nhỏ hơn.
+
+Mẫu chạy dư ra 300 lần, cùng máy và cùng cách như lần đo đầu:
+
+```text
+trước: hỏng 8/200
+sau:   hỏng 0/300
+```
+
+Nếu máy bạn chưa bao giờ tái hiện được lỗi và tỷ lệ lấy từ lịch sử CI, 0 lần hỏng trên máy không chứng minh gì. Chạy đủ số lần đó ngay trên CI, trong cùng image và cùng cách chạy, trên nhánh sửa.
+
+Tiếp theo thử xem test còn bắt được lỗi không. Tạm đổi `>=` thành `>` trong `isExpired`: assertion ở mốc 100 ms phải đỏ. Ở nhánh dùng chung, tạm cho `saveCoupons` ghi danh sách rỗng; ở nhánh sản phẩm, tạm bỏ điều kiện `used_by IS NULL`. Cả hai trường hợp test cũng phải đỏ. Hoàn tác ngay sau khi thử.
+
+**Đạt** khi đủ cả ba:
+
+- Số lần chạy không ít hơn con số đã tính và không hỏng lần nào.
+- Test đỏ khi cố ý phá hành vi.
+- Câu mô tả hành vi viết ở bước đầu vẫn được kiểm đầy đủ.
+
+**Chưa đạt** nếu còn một lần đỏ. Mở log của lần đó: cùng kiểu cũ thì bản sửa chưa trúng, kiểu mới thì quay lại phân loại như một nguồn bất định khác.
+
+<ExpectedOutput>
+
+Số lần cần chạy, kết quả trước/sau, và log cho thấy test đỏ khi hành vi bị phá.
+
+</ExpectedOutput>

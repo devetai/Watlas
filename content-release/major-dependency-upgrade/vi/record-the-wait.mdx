@@ -1,0 +1,29 @@
+## Chờ có điều kiện, không phải để đó
+
+<Warning>
+
+Đừng dùng `--force` hay `--legacy-peer-deps` để đi qua xung đột rồi commit. Trong kho mẫu, `npm install --force` chạy xong, `npm ls` không báo gì, nhưng `npm ci` ngay sau đó hỏng với `ERESOLVE`.
+
+</Warning>
+
+Kiểm xem gói đang chặn đã có bản mới chưa: `npm view date-picker@latest peerDependencies`. Mẫu trả về `{ 'date-kit': '^2.0.0' }`, tức là chưa.
+
+Bỏ nhánh thử, cài lại từ lockfile cũ, rồi ghi biên bản:
+
+```text
+Chờ: date-kit 3.x
+Bị chặn bởi: date-picker 1.4.0, cần date-kit ^2.0.0
+Mở lại khi: date-picker có bản nhận date-kit ^3
+Xem lại: ngày 15 hằng tháng, Hà phụ trách
+Hạn cuối: 15/06, trước khi 2.x hết bản vá 30/06
+Đến hạn vẫn chặn: thay date-picker, ước lượng 2 ngày
+Rủi ro tạm chấp nhận: không có bản vá mới sau 30/06
+```
+
+Nếu lý do nâng là một lỗ hổng bảo mật, chờ tới lịch xem lại là chưa đủ. Tìm bản vá cho 2.x, tắt chức năng bị ảnh hưởng hoặc chặn đầu vào nguy hiểm, và báo người phụ trách bảo mật.
+
+<ExpectedOutput>
+
+Biên bản có gói đang chặn, điều kiện mở lại, người xem lại, hạn cuối và phương án khi tới hạn.
+
+</ExpectedOutput>

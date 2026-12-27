@@ -1,0 +1,27 @@
+## Alt rỗng là một lựa chọn, thiếu alt là một lỗi
+
+Trình đọc màn hình bỏ qua ảnh có `alt=""`. Khi thuộc tính vắng mặt, một số trình đọc sẽ đọc tên tệp, tức là người nghe nhận được "cover final 2 png" ngay đầu bài.
+
+```html
+<!-- trước -->
+<img src="cover-final2.png">
+
+<!-- sau -->
+<img src="cover-final2.png" alt="">
+```
+
+Trong Markdown, viết `![](cover-final2.png)`. Xem lại HTML đã dựng: có công cụ xuất ra `alt=""`, có công cụ bỏ luôn thuộc tính, có công cụ tự lấy tiêu đề bài làm alt cho ảnh bìa. Trường hợp cuối khiến tiêu đề bị đọc hai lần, cần chỉnh ở mẫu trang.
+
+Viết đúng hai dấu nháy liền nhau, không chèn dấu cách.
+
+Trước khi rời nhánh này, thử phản biện một lần: che ảnh, đọc đoạn văn, tìm câu nào nhắc tới "hình trên" hay "như bạn thấy". Có câu như vậy thì ảnh mang thông tin, quay lại chọn nhánh khác.
+
+<ExpectedOutput>
+
+Ảnh trang trí có `alt=""` trong HTML đã dựng, và không câu nào trong bài trỏ tới ảnh đó.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C WAI: ảnh trang trí và lý do giữ thuộc tính alt rỗng](https://www.w3.org/WAI/tutorials/images/decorative/)

@@ -1,0 +1,31 @@
+## Nghe hai phút đầu và đếm lỗi theo loại
+
+Mở video cùng tệp nháp, nghe từng câu, dừng sau mỗi cue. Ghi ba loại lỗi riêng vì cách chữa khác nhau: sai lời, sai thuật ngữ, sai thời gian. Xem thêm nửa phút ở cuối video để phát hiện độ lệch tăng dần.
+
+Bốn cue mẫu cho kết quả:
+
+```text
+Cue 1  thuật ngữ: "ghít ri bây men" = git rebase main
+Cue 2  thời gian: hiện 0,5 giây, chưa kịp đọc
+Cue 3  thuật ngữ: config.json, feature/login
+Cue 4  thời gian: bắt đầu khi cue 3 chưa hết; tắt trước khi
+       người nói dứt câu ở 25,6 giây
+Từ 16,6 đến 17,8 giây: có chuông báo lỗi, phụ đề không ghi
+```
+
+Đưa cụm sai có tính lặp lại vào `thuat-ngu.csv`. Lấy cả cụm; thay riêng "men" sẽ làm hỏng câu khác.
+
+```csv
+sai,dung
+ghít ri bây men,git rebase main
+con phích chấm gia xon,config.json
+phít chơ lót in,feature/login
+```
+
+Bản đúng phải tra từ lệnh trong video, kịch bản hoặc kho mã.
+
+<ExpectedOutput>
+
+Số cue đã nghe, số cue có lỗi theo từng loại, độ lệch ở đầu và cuối video, cùng bảng thuật ngữ khởi đầu.
+
+</ExpectedOutput>

@@ -1,0 +1,227 @@
+{
+  "id": "rag-failure-diagnosis",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tìm nguyên nhân RAG trả lời sai",
+  "summary": "Lần ngược năm câu trả lời sai của hệ thống RAG đang chạy để tìm lớp gây lỗi, thử đúng một thay đổi và chứng minh bằng số trước/sau rằng các câu đang đúng không hỏng.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "RAG trả lời sai",
+    "debug RAG",
+    "chẩn đoán RAG",
+    "retrieval failure",
+    "chunking lỗi",
+    "chatbot tài liệu trả lời sai"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-failures",
+      "type": "action",
+      "label": "Gom câu sai và câu đang đúng",
+      "contentFile": "collect-failures.mdx",
+      "checklist": [
+        {
+          "id": "failures",
+          "label": "Có năm câu lỗi, mỗi câu kèm đáp án và đoạn gốc trong tài liệu",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Có bộ hồi quy gồm các câu đang trả lời đúng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "capture-trace",
+      "type": "action",
+      "label": "Ghi lại toàn bộ đường đi của từng câu",
+      "contentFile": "capture-trace.mdx",
+      "checklist": [
+        {
+          "id": "trace",
+          "label": "Mỗi câu có truy vấn, danh sách đoạn xếp hạng và ngữ cảnh thật",
+          "required": true
+        },
+        {
+          "id": "frozen",
+          "label": "Đã ghi phiên bản chỉ mục, prompt và mô hình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evidence-in-context",
+      "type": "decision",
+      "label": "Đoạn chứa đáp án có trong ngữ cảnh không?",
+      "contentFile": "evidence-in-context.mdx",
+      "options": [
+        {
+          "id": "present",
+          "label": "Có trong ngữ cảnh"
+        },
+        {
+          "id": "missing",
+          "label": "Không có hoặc bị cắt mất nghĩa"
+        }
+      ]
+    },
+    {
+      "id": "isolate-generation",
+      "type": "action",
+      "label": "Tách lỗi sinh khỏi lỗi nguồn",
+      "contentFile": "isolate-generation.mdx",
+      "checklist": [
+        {
+          "id": "gold-run",
+          "label": "Đã chạy lại với riêng đoạn đúng và so với ngữ cảnh đầy đủ",
+          "required": true
+        },
+        {
+          "id": "conflict",
+          "label": "Đã kiểm tra nguồn mâu thuẫn hoặc hết hiệu lực",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "locate-retrieval-layer",
+      "type": "action",
+      "label": "Tìm nơi đáp án bị rơi mất",
+      "contentFile": "locate-retrieval-layer.mdx",
+      "checklist": [
+        {
+          "id": "layer",
+          "label": "Đã kiểm tra lần lượt tài liệu, đoạn, truy vấn và xếp hạng",
+          "required": true
+        },
+        {
+          "id": "evidence",
+          "label": "Kết luận về lớp lỗi có bằng chứng đi kèm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "change-one-layer",
+      "type": "action",
+      "label": "Thử một thay đổi ở một lớp",
+      "contentFile": "change-one-layer.mdx",
+      "checklist": [
+        {
+          "id": "one-change",
+          "label": "Chỉ một biến khác so với lần chạy gốc",
+          "required": true
+        },
+        {
+          "id": "prediction",
+          "label": "Đã viết dự đoán trước khi chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "regression-check",
+      "type": "checkpoint",
+      "label": "Chạy lại câu lỗi và bộ hồi quy",
+      "contentFile": "regression-check.mdx",
+      "checklist": [
+        {
+          "id": "fixed",
+          "label": "Câu mục tiêu đúng ở cả ngữ cảnh lẫn câu trả lời",
+          "required": true
+        },
+        {
+          "id": "no-regression",
+          "label": "Không câu hồi quy nào có số lần đúng giảm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-diagnosis",
+      "type": "action",
+      "label": "Chốt phiếu chẩn đoán",
+      "contentFile": "record-diagnosis.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Cả năm câu có lớp lỗi, bằng chứng và việc tiếp theo",
+          "required": true
+        },
+        {
+          "id": "rollback",
+          "label": "Đã ghi cách quay lại chỉ mục hoặc cấu hình cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-failures"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-failures",
+      "target": "capture-trace"
+    },
+    {
+      "id": "edge-3",
+      "source": "capture-trace",
+      "target": "evidence-in-context"
+    },
+    {
+      "id": "edge-4",
+      "source": "evidence-in-context",
+      "target": "isolate-generation",
+      "option": "present"
+    },
+    {
+      "id": "edge-5",
+      "source": "evidence-in-context",
+      "target": "locate-retrieval-layer",
+      "option": "missing"
+    },
+    {
+      "id": "edge-6",
+      "source": "isolate-generation",
+      "target": "change-one-layer"
+    },
+    {
+      "id": "edge-7",
+      "source": "locate-retrieval-layer",
+      "target": "change-one-layer"
+    },
+    {
+      "id": "edge-8",
+      "source": "change-one-layer",
+      "target": "regression-check"
+    },
+    {
+      "id": "edge-9",
+      "source": "regression-check",
+      "target": "record-diagnosis"
+    },
+    {
+      "id": "edge-10",
+      "source": "record-diagnosis",
+      "target": "end"
+    }
+  ]
+}

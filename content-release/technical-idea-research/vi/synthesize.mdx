@@ -10,13 +10,23 @@ Tạo 2–3 ý tưởng từ các câu hỏi đã kiểm tra. Chấm mỗi ý t�
 
 ```text
 Dựa trên các ghi chú bằng chứng đã loại thông tin nhạy cảm,
-hãy đề xuất 3 góc tiếp cận cho developer mới học unit test.
+hãy đề xuất 2–3 góc tiếp cận cho developer mới học unit test.
 Chấm theo 4 tiêu chí: phù hợp độc giả, bằng chứng, khả thi,
 đầu ra cụ thể (0–2). Mỗi điểm kèm lý do từ ghi chú.
 Đánh dấu mọi giả định và không tự thêm bằng chứng.
 ```
 
 </PromptBlock>
+
+Kết quả chấm cho ví dụ mảng rỗng, theo thứ tự độc giả, bằng chứng, khả thi, đầu ra:
+
+```text
+A. Ba đầu vào để kiểm tra hàm tính tổng: 2 + 2 + 2 + 2 = 8, chọn
+B. Vì sao reduce cần giá trị khởi tạo: 1 + 2 + 2 + 1 = 6, để dành
+C. Lỗi mảng rỗng phổ biến đến mức nào: 2 + 0 + 1 + 2 = 5, loại
+```
+
+C bị loại vì chưa có dữ liệu nào về mức phổ biến, không phải vì tổng điểm thấp. Ngoài phạm vi của A: mảng chứa giá trị không phải số và hiệu năng với mảng lớn.
 
 <ExpectedOutput>
 Bảng điểm có lý do và một ý tưởng được chọn, kèm hai điều không thuộc phạm vi.

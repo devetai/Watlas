@@ -1,0 +1,37 @@
+## Vào bằng đường cũ, không vào từ trang quản trị
+
+Dùng cửa sổ riêng tư, chưa đăng nhập, mở đúng URL mà độc giả đã gửi. Sau đó hỏi máy chủ: phản hồi đầu tiên là gì, và đi hết đường thì tới đâu.
+
+```bash
+URL="http://localhost:8080/bai/node-fetch-co-ban"
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "$URL"
+curl -sSL -o /dev/null -w '%{http_code} %{num_redirects}\n' "$URL"
+```
+
+Đổi `URL` thành địa chỉ thật của bạn. Thử trên máy chủ cục bộ với bài ở nhánh chuyển hướng, hai lệnh in ra:
+
+```text
+301 http://localhost:8080/bai/goi-api-node
+200 1
+```
+
+Với bài chính `/bai/goi-api-node`, vừa cập nhật tại chỗ, lệnh đầu in `200` và lệnh sau in `200 0`.
+
+Đối chiếu theo nhánh bạn đã đi:
+
+- **Cập nhật:** 200, không có chuyển hướng, thấy dòng trạng thái mới; chép từng ví dụ từ trang đang hiển thị ra thư mục trống và chạy đúng.
+- **Cảnh báo:** 200, cảnh báo nằm trước ví dụ đầu tiên cả trên điện thoại; liên kết tới lối đi mới (nếu có) mở được; bài đang sửa có ngày hẹn và nhãn cạnh từng lệnh hỏng.
+- **Chuyển hướng:** 301 hoặc 308, đúng một bước, trang cuối trả 200 và đáp cùng câu hỏi. Nhìn thấy trang chủ, 404 hoặc hai bước trở lên là không đạt.
+- **Chuyển hướng bằng meta refresh:** curl in 200 và 0 bước vì nó không đọc thẻ này. Kiểm bằng hai cách: mở URL cũ trong trình duyệt phải sang ngay bài đích, và lệnh dưới phải in thẻ chứa đúng địa chỉ đích.
+
+```bash
+curl -sS "$URL" | grep -i 'http-equiv="refresh"'
+```
+
+Vẫn thấy bản cũ thì xóa bộ nhớ đệm của CDN hoặc của hệ quản trị nội dung rồi thử lại; chưa kết luận khi chưa phân biệt được "chưa đăng" với "đang bị nhớ đệm". Lệnh nào chạy khác bài thì quay lại nhánh đó sửa tiếp.
+
+<ExpectedOutput>
+
+Mã phản hồi, số bước chuyển hướng, URL cuối và kết quả chạy từng lệnh còn trong bài, kèm kết luận đạt hoặc chưa.
+
+</ExpectedOutput>

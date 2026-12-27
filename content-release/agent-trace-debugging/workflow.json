@@ -1,0 +1,225 @@
+{
+  "id": "agent-trace-debugging",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đọc trace của agent để tìm bước sai đầu tiên",
+  "summary": "Dựng dòng thời gian một lần chạy agent bị sai, xác định bước sai đầu tiên, sửa đúng công cụ hoặc chỉ dẫn và biến ca đó thành kiểm thử hồi quy.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "debug AI agent",
+    "agent trace",
+    "agent lặp vô hạn",
+    "tool calling lỗi",
+    "agent observability",
+    "gỡ lỗi agent"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capture-trace",
+      "type": "action",
+      "label": "Lấy vết chạy đầy đủ của một lần sai",
+      "contentFile": "capture-trace.mdx",
+      "checklist": [
+        {
+          "id": "masked",
+          "label": "Đã che dữ liệu cá nhân và khóa trước khi lưu",
+          "required": true
+        },
+        {
+          "id": "versions",
+          "label": "Đã ghi phiên bản chỉ dẫn, mô hình và công cụ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-timeline",
+      "type": "action",
+      "label": "Dựng dòng thời gian từng bước",
+      "contentFile": "build-timeline.mdx",
+      "checklist": [
+        {
+          "id": "timeline",
+          "label": "Mỗi lời gọi thấy được tham số và kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "mark-first-wrong",
+      "type": "action",
+      "label": "Đánh dấu bước sai đầu tiên",
+      "contentFile": "mark-first-wrong.mdx",
+      "checklist": [
+        {
+          "id": "one-step",
+          "label": "Chỉ một bước được đánh dấu sai đầu tiên",
+          "required": true
+        },
+        {
+          "id": "consequence",
+          "label": "Đã giải thích vì sao các bước sau là hệ quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "info-enough",
+      "type": "decision",
+      "label": "Tại bước đó, thông tin có đúng và đủ?",
+      "contentFile": "info-enough.mdx",
+      "options": [
+        {
+          "id": "missing",
+          "label": "Không: agent buộc phải đoán"
+        },
+        {
+          "id": "wrong-choice",
+          "label": "Có, nhưng agent chọn sai"
+        }
+      ]
+    },
+    {
+      "id": "fix-tool",
+      "type": "action",
+      "label": "Sửa công cụ và thông báo lỗi",
+      "contentFile": "fix-tool.mdx",
+      "checklist": [
+        {
+          "id": "distinct-errors",
+          "label": "Rỗng, sai định dạng và không có được phân biệt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-choice",
+      "type": "action",
+      "label": "Sửa mô tả công cụ và đặt giới hạn",
+      "contentFile": "fix-choice.mdx",
+      "checklist": [
+        {
+          "id": "enforced",
+          "label": "Quy tắc cấm nằm trong mã, không chỉ trong chỉ dẫn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-regression",
+      "type": "action",
+      "label": "Viết ca kiểm thử hồi quy",
+      "contentFile": "write-regression.mdx",
+      "checklist": [
+        {
+          "id": "original-case",
+          "label": "Có ca lỗi gốc và ít nhất một ca bình thường",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "replay-many",
+      "type": "checkpoint",
+      "label": "Phát lại theo số lần đã định",
+      "contentFile": "replay-many.mdx",
+      "checklist": [
+        {
+          "id": "count-first",
+          "label": "Số lần chạy được chốt trước khi xem kết quả",
+          "required": true
+        },
+        {
+          "id": "no-return",
+          "label": "Bước sai không xuất hiện lại, ca bình thường vẫn đúng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-cause",
+      "type": "action",
+      "label": "Ghi nguyên nhân và cảnh báo",
+      "contentFile": "record-cause.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Phiếu có bước sai, loại lỗi và số liệu phát lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capture-trace"
+    },
+    {
+      "id": "edge-2",
+      "source": "capture-trace",
+      "target": "build-timeline"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-timeline",
+      "target": "mark-first-wrong"
+    },
+    {
+      "id": "edge-4",
+      "source": "mark-first-wrong",
+      "target": "info-enough"
+    },
+    {
+      "id": "edge-5",
+      "source": "info-enough",
+      "target": "fix-tool",
+      "option": "missing"
+    },
+    {
+      "id": "edge-6",
+      "source": "info-enough",
+      "target": "fix-choice",
+      "option": "wrong-choice"
+    },
+    {
+      "id": "edge-7",
+      "source": "fix-tool",
+      "target": "write-regression"
+    },
+    {
+      "id": "edge-8",
+      "source": "fix-choice",
+      "target": "write-regression"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-regression",
+      "target": "replay-many"
+    },
+    {
+      "id": "edge-10",
+      "source": "replay-many",
+      "target": "record-cause"
+    },
+    {
+      "id": "edge-11",
+      "source": "record-cause",
+      "target": "end"
+    }
+  ]
+}

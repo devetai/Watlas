@@ -2,12 +2,28 @@
 
 Ví dụ với trường trạng thái phải thuộc tập giá trị cho trước: kiểm tra phân tích được JSON, đủ trường, đúng kiểu và giá trị nằm trong tập. Chấm riêng từng lỗi, không tự sửa đầu ra trước khi chấm.
 
-- Tạo fixture hợp lệ, sai kiểu, thiếu trường và trường thừa.
+- Tạo fixture hợp lệ, JSON hỏng, sai kiểu, giá trị ngoài tập, thiếu trường và trường thừa.
 - Xác minh mỗi fixture bị phát hiện bởi phép kiểm tương ứng.
 - Lưu lỗi theo ID mẫu và lần chạy; tách lỗi gọi dịch vụ khỏi lỗi chất lượng.
 
 <Tip>
 
-Bộ chấm cũng cần được kiểm thử. Nếu phép chấm thay đổi, chạy lại baseline với cùng phiên bản mới trước khi so sánh.
+Bộ chấm cũng cần được kiểm thử. Nếu phép chấm thay đổi, dùng phiên bản mới chấm lại đầu ra baseline đã lưu trước khi so sánh. Không sinh lại đầu ra baseline, vì việc đó thêm biến thiên ngẫu nhiên.
 
 </Tip>
+
+<ExpectedOutput>
+
+Bảng thử bộ chấm. Dưới đây là lần thử đầu; dòng cuối cho thấy bộ chấm còn bỏ lọt trường thừa. Sửa và chạy lại đến khi mọi dòng đạt rồi mới sang bước so sánh:
+
+```text
+fixture            mong đợi         thực tế          kết quả
+hợp-lệ             PASS             PASS             đạt
+json-bị-cắt        PARSE_ERROR      PARSE_ERROR      đạt
+severity-là-số     TYPE_SEVERITY    TYPE_SEVERITY    đạt
+severity-ngoài-tập ENUM_SEVERITY    ENUM_SEVERITY    đạt
+thiếu-symptom      MISSING_SYMPTOM  MISSING_SYMPTOM  đạt
+thừa-trường-fix    EXTRA_FIELD      PASS             sửa bộ chấm
+```
+
+</ExpectedOutput>

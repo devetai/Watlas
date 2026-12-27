@@ -1,0 +1,52 @@
+## Dựng phép đo trước khi chạm vào prompt
+
+Đoạn mã dưới gồm năm ca giả lập lấy ý từ mẫu:
+
+```python
+import csv, io, re
+
+DATA = """id,ticket,summary
+T058,"App 5.2.1 treo, đã khởi động lại","App 5.2.1 treo."
+T062,"App bản mới nhất treo","App 5.3.0 treo."
+T064,"Bản v5.2 không đăng nhập được","Phiên bản 5.2 lỗi đăng nhập."
+T069,"Lỗi từ hôm 12/11/2026","Lỗi từ ngày 12.11.2026."
+T087,"iOS 18.1, app 5.2.1, mất thông báo","App 5.1.2 mất thông báo."
+"""
+VERSION = re.compile(r"\d+(?:\.\d+)+")
+
+for row in csv.DictReader(io.StringIO(DATA)):
+    extra = set(VERSION.findall(row["summary"])) - set(
+        VERSION.findall(row["ticket"]))
+    print(row["id"], "LỖI" if extra else "đạt", *sorted(extra))
+```
+
+Kết quả chạy:
+
+```text
+T058 đạt
+T062 LỖI 5.3.0
+T064 đạt
+T069 LỖI 12.11.2026
+T087 LỖI 5.1.2
+```
+
+T062 và T087 là lỗi thật. T069 bị báo nhầm vì ngày viết bằng dấu chấm trông giống phiên bản. Bỏ chuỗi dạng ngày trước khi so:
+
+```python
+DATE = re.compile(r"\b\d{1,2}[./]\d{1,2}[./]\d{4}\b")
+
+def versions(text):
+    return set(VERSION.findall(DATE.sub("", text)))
+```
+
+Đổi phép so thành `extra = versions(row["summary"]) - versions(row["ticket"])` rồi chạy lại: T069 thành `đạt`, bốn ca kia giữ nguyên.
+
+Ghi lại hai điểm mù. Quy tắc không thấy "bản 6" vì không có dấu chấm. Nó cũng bỏ lọt số bị lấy nhầm: ticket T087 có cả iOS 18.1 và app 5.2.1, nên tóm tắt "App 18.1" vẫn được chấm đạt. Đọc riêng những ticket có từ hai số phiên bản.
+
+Chạy trên cả 50 dòng và đối chiếu với nhãn của người: bao nhiêu trong 6 ca PB bị bắt, bao nhiêu trong 44 dòng còn lại bị báo nhầm.
+
+<ExpectedOutput>
+
+Phép kiểm chạy được, số ca bắt đúng, bỏ sót, báo nhầm so với nhãn người và danh sách điểm mù.
+
+</ExpectedOutput>

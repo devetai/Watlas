@@ -7,6 +7,18 @@ Tách một dự án mẫu nhỏ, dùng dữ liệu giả. Ghi phiên bản côn
 - Thử lại trong thư mục sạch; nếu thiếu bước, bổ sung.
 - Ghi chú cách dừng tiến trình và dọn riêng tài nguyên vừa tạo, không chạm vào dữ liệu người học.
 
+Phần chuẩn bị của bài bộ lọc có thể viết như sau:
+
+```text
+Cần có: Node.js; ghi đúng phiên bản bạn đã thử (node --version)
+Thư mục: filter-demo/ chỉ chứa filter.mjs với ba bản ghi giả
+Kiểm tra: đứng trong filter-demo, chạy node filter.mjs
+Đúng khi: màn hình in 3
+Dọn dẹp: xóa riêng thư mục filter-demo vừa tạo
+```
+
+Tệp khởi đầu chỉ có mảng `items` và dòng cuối `console.log(items.length)`; bước viết bài sẽ thay dòng cuối đó bằng hàm lọc.
+
 <ExpectedOutput>
 Bộ khởi đầu, hướng dẫn kiểm tra môi trường và kết quả chạy thử được ghi lại.
 </ExpectedOutput>

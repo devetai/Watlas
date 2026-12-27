@@ -1,0 +1,39 @@
+## Lật các blob không còn ai trỏ tới
+
+`git add` đã ghi nội dung tệp vào kho object. Sau reset, blob đó mồ côi: còn nội dung, mất tên. Liệt kê rồi xem vài dòng đầu của từng blob:
+
+```bash
+for h in $(git fsck 2>/dev/null | awk '$2 == "blob" { print $3 }')
+do
+  echo "== $h"
+  git cat-file -p "$h" | head -n 3
+done
+```
+
+Repository tập cho đúng một kết quả:
+
+```text
+== b6befc1c38941d9567643d5304e8a6de3878ec48
+export const toCsv = rows => rows.join();
+```
+
+Repository thật có thể ra hàng trăm blob, vì mỗi lần `git add` lại một tệp vừa sửa là thêm một bản. Thu hẹp bằng một chuỗi chắc chắn có trong tệp, ví dụ tên hàm: thay phần `head` bằng `grep -n "toCsv"`. Nếu nhiều bản cùng khớp, so các bản với nhau và lấy bản đầy đủ nhất, đừng lấy bản đầu tiên gặp.
+
+Ghi nội dung ra ngoài repository, chưa đưa thẳng vào thư mục làm việc:
+
+```bash
+mkdir -p ../tim-lai
+git cat-file -p b6befc1 > ../tim-lai/export.js
+```
+
+Bạn phải tự nhớ tên và vị trí tệp; dòng `import` hoặc nội dung thường đủ gợi ý. Không thấy blob nào nghĩa là tệp chưa từng được add, hoặc object đã bị dọn: xem lại phân loại.
+
+<ExpectedOutput>
+
+Tệp trong `../tim-lai` có nội dung đúng, kèm mã blob ghi trong ghi chú.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [git-fsck: ý nghĩa của dangling và tùy chọn lost-found](https://git-scm.com/docs/git-fsck)

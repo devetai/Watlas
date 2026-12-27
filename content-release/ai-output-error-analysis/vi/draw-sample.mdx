@@ -1,0 +1,29 @@
+## Rút mẫu trước khi nghe ai kể về lỗi
+
+Ca lỗi được đồng nghiệp chụp màn hình gửi lên thường là ca lạ nhất, không phải ca hay gặp nhất. Vì vậy hãy rút ngẫu nhiên từ log của một khoảng thời gian có cùng phiên bản prompt và mô hình.
+
+Tình huống giả lập: tính năng tóm tắt ticket hỗ trợ có 412 lượt chạy trong tuần. Rút 50 lượt bằng hạt giống cố định để người khác kiểm lại được:
+
+```python
+import random
+
+random.seed(20261227)
+tickets = [f"T{n:03d}" for n in range(1, 413)]
+print(*sorted(random.sample(tickets, 50))[:5])
+```
+
+Năm mã đầu in ra là `T010 T034 T036 T049 T050`. Trong bảng tính, cách tương đương là thêm cột `RAND()`, dán lại thành giá trị rồi sắp xếp và lấy 50 dòng đầu.
+
+Tạo bảng với các cột: mã, đầu vào, đầu ra, ghi chú lỗi, nhóm, phiên bản prompt.
+
+<Warning>
+
+Ticket thật có tên, số điện thoại và mã đơn. Che chúng trước khi đưa bảng cho người ngoài nhóm hoặc dán vào công cụ AI.
+
+</Warning>
+
+<ExpectedOutput>
+
+Bảng 50 dòng đủ đầu vào và đầu ra, chưa có nhóm lỗi nào. Đầu bảng ghi khoảng thời gian, tổng số lượt, hạt giống và phiên bản prompt.
+
+</ExpectedOutput>

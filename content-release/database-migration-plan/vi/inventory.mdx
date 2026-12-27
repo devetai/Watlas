@@ -4,6 +4,18 @@ Ghi bảng, cột, ràng buộc, chỉ mục và truy vấn bị ảnh hưởng;
 
 Tạo cơ sở dữ liệu thử với dữ liệu giả có trường rỗng, khóa trùng nếu schema hiện tại cho phép và giá trị biên. Ghi số dòng, tính chất dữ liệu và truy vấn đối chiếu để có baseline.
 
+Ví dụ dùng ở các bước sau (dữ liệu giả):
+
+```text
+Bảng          : customers(id, full_name), 2.500 dòng
+Giá trị biên  : một full_name là NULL, vài tên thừa khoảng trắng hai đầu
+Bên sử dụng   : ứng dụng web bản cũ và mới, job xuất danh sách hằng đêm
+Thay đổi nhỏ  : thêm cột note
+Thay đổi lớn  : thay full_name bằng display_name
+```
+
+Khung 60 phút của workflow này giả định môi trường thử, dữ liệu giả và công cụ migration đã chạy được. Nếu chưa có, dựng môi trường trước như một việc riêng; đừng rút ngắn bước diễn tập để kịp giờ.
+
 <ExpectedOutput>
 Bảng schema trước/sau, danh sách bên sử dụng, fixture và truy vấn đối chiếu chỉ đọc.
 </ExpectedOutput>

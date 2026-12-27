@@ -1,0 +1,21 @@
+## Làm lại bước mà người đọc kẹt
+
+Nhóm câu hỏi theo vị trí trong bài, không theo người hỏi. Với bài C (“Chạy Postgres bằng Docker Compose”):
+
+```text
+Bước 3, nạp dữ liệu mẫu    7 câu   "không thấy bảng nào"
+Bước 5, sao lưu            1 câu
+Ngoài phạm vi bài          1 câu
+```
+
+Làm đúng từ bước 1 đến bước 3 hai lần: một lần trên môi trường sạch, một lần trên môi trường giống người hỏi, ở đây là máy thử đã từng chạy Postgres và còn volume cũ chỉ chứa dữ liệu thử. Trong tình huống giả định này, lần đầu có bảng, lần sau thì không. Bài quên nói rằng script khởi tạo chỉ chạy khi thư mục dữ liệu còn trống.
+
+Thêm một câu điều kiện và một lệnh kiểm tra ngay tại bước 3. Nếu cách sửa cần xóa volume, phải cảnh báo mất dữ liệu trước câu lệnh.
+
+Cuối cùng, nhờ một người chưa đọc bài làm bước 3 trên máy còn volume cũ. Họ hoàn thành mà không hỏi lại thì giữ bản sửa.
+
+<ExpectedOutput>
+
+Đoạn trước và sau khi sửa, số câu hỏi dẫn tới việc sửa, kết quả người thử làm lại.
+
+</ExpectedOutput>

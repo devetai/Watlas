@@ -1,0 +1,35 @@
+## Thu hẹp lựa chọn sai bằng mô tả và giới hạn
+
+Sửa mô tả công cụ trước. Câu cũ “Đóng phiếu hỗ trợ” không nói khi nào được dùng.
+
+<PromptBlock title="Mô tả công cụ close_ticket">
+
+```text
+Đóng phiếu hỗ trợ. Chỉ dùng khi khách đã xác nhận vấn đề được giải quyết.
+KHÔNG dùng khi khách nói chưa nhận hàng, dù hệ thống ghi "đã giao":
+trường hợp đó hãy gọi open_delivery_claim.
+Trạng thái đơn hàng không thay cho lời xác nhận của khách.
+```
+
+</PromptBlock>
+
+Chỉ dẫn không chặn được hẳn. Quy tắc cấm vi phạm phải nằm trong mã chạy công cụ. Lưu `gioi_han.py`:
+
+```python
+def bi_chan(ten, vao, da_goi, so_yeu_cau, khach_xac_nhan):
+    if so_yeu_cau > 6:
+        return "HET_LUOT"
+    if ten == "close_ticket" and not khach_xac_nhan:
+        return "Khách chưa xác nhận vấn đề đã xong, không được đóng phiếu."
+    if (ten, vao) in da_goi:
+        return "Đã gọi y hệt. Đổi tham số hoặc hỏi lại khách."
+    return ""
+```
+
+Mã điều phối gọi `bi_chan` trước mỗi yêu cầu. `da_goi` là danh sách lời gọi đã chạy thật; `so_yeu_cau` tăng ở mọi lần agent xin gọi, kể cả khi bị chặn. Gặp `HET_LUOT`, mã dừng vòng lặp và chuyển nhân viên, không hỏi lại mô hình; chuỗi khác thì gửi lại cho agent. Biến `khach_xac_nhan` phải lấy từ nút bấm hoặc trạng thái hệ thống, không lấy từ lời agent tự khai. Đặt trần 6 lượt cao hơn ca hợp lệ dài nhất của bạn.
+
+<ExpectedOutput>
+
+Gọi `close_ticket` khi khách chưa xác nhận nhận về “không được đóng phiếu”; agent lặp một lời gọi bị dừng ở yêu cầu thứ 7.
+
+</ExpectedOutput>

@@ -1,9 +1,27 @@
 ## Ưu tiên kế hoạch nhỏ và tương thích
 
-Ví dụ thêm trường ghi chú tùy chọn cho bản ghi thử. Xác định ý nghĩa khi trường chưa có giá trị, mặc định ở lớp nào và phiên bản ứng dụng cũ không dựa vào danh sách cột cố định.
+Ví dụ thêm trường ghi chú tùy chọn cho bản ghi thử. Xác định ý nghĩa khi trường chưa có giá trị, mặc định ở lớp nào. Kiểm tra truy vấn của phiên bản cũ có nêu tên cột tường minh; `SELECT *`, `INSERT` thiếu danh sách cột và mã dựa vào số lượng hay thứ tự cột đều có thể hỏng khi thêm cột.
 
-Viết bản migration theo công cụ của dự án, ghi metadata phiên bản và điều kiện thực thi lại; không tự ý sửa migration đã được áp dụng. Kiểm tra khóa, thời gian thực thi, dung lượng và hành vi khi gián đoạn trên dữ liệu giả.
+Viết bản migration theo công cụ của dự án, ghi metadata phiên bản và điều kiện thực thi lại; không tự ý sửa migration đã được áp dụng. Ví dụ với PostgreSQL:
+
+```sql
+SET lock_timeout = '2s';
+ALTER TABLE customers ADD COLUMN note text;
+RESET lock_timeout;
+```
+
+Thêm cột này không ghi lại bảng nên thường rất nhanh, nhưng lệnh vẫn cần khóa `ACCESS EXCLUSIVE`. Nếu một giao dịch dài đang đọc bảng, lệnh phải chờ và các truy vấn đến sau xếp hàng phía sau nó. Khi có `lock_timeout`, lệnh dừng với lỗi `canceling statement due to lock timeout`; bảng chưa đổi và bạn thử lại vào lúc vắng hơn. Con số 2 giây là ví dụ, hãy chọn theo thời gian chờ mà ứng dụng chịu được.
+
+Đường lùi: phiên bản cũ không dùng `note` nên có thể khôi phục mã mà giữ nguyên cột. Xóa cột sẽ mất dữ liệu đã nhập, vì vậy để thành một đợt riêng cần duyệt.
+
+Kiểm tra khóa, thời gian thực thi, dung lượng và hành vi khi gián đoạn trên dữ liệu giả.
 
 <ExpectedOutput>
 Bản migration dự thảo, thứ tự thực hiện, kiểm tra đọc/ghi cũ và giới hạn tài nguyên.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: ALTER TABLE, mức khóa và trường hợp phải ghi lại bảng](https://www.postgresql.org/docs/current/sql-altertable.html)
+- [PostgreSQL: các mức khóa và xung đột giữa chúng](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [PostgreSQL: tham số lock_timeout](https://www.postgresql.org/docs/current/runtime-config-client.html)

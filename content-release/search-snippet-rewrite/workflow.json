@@ -1,0 +1,260 @@
+{
+  "id": "search-snippet-rewrite",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết lại tiêu đề và mô tả tìm kiếm cho một bài",
+  "summary": "Viết lại phần tử title và meta description của một trang để người tìm kiếm nhận ra đúng câu trả lời, không hứa điều trang không có, và kiểm trên HTML đã đăng.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "viết lại tiêu đề SEO",
+    "meta description",
+    "thẻ title",
+    "search snippet",
+    "tiêu đề bài viết trên Google",
+    "title link"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "choose-query",
+      "type": "action",
+      "label": "Chọn một truy vấn mục tiêu",
+      "contentFile": "choose-query.mdx",
+      "checklist": [
+        {
+          "id": "query",
+          "label": "Đã chọn một truy vấn chính và nêu ý định người tìm",
+          "required": true
+        },
+        {
+          "id": "current",
+          "label": "Đã chép title và mô tả đang chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-page",
+      "type": "action",
+      "label": "Liệt kê điều trang thật sự trả lời",
+      "contentFile": "read-page.mdx",
+      "checklist": [
+        {
+          "id": "answers",
+          "label": "Mỗi ý có vị trí cụ thể trong trang",
+          "required": true
+        },
+        {
+          "id": "limits",
+          "label": "Đã ghi điều kiện và điều trang không đề cập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "match-query",
+      "type": "decision",
+      "label": "Trang có trả lời truy vấn này không?",
+      "contentFile": "match-query.mdx",
+      "options": [
+        {
+          "id": "full",
+          "label": "Có, trả lời trọn"
+        },
+        {
+          "id": "partial",
+          "label": "Chỉ một phần"
+        },
+        {
+          "id": "mismatch",
+          "label": "Không"
+        }
+      ]
+    },
+    {
+      "id": "fill-gap",
+      "type": "action",
+      "label": "Bổ sung phần còn thiếu",
+      "contentFile": "fill-gap.mdx",
+      "checklist": [
+        {
+          "id": "added",
+          "label": "Phần bổ sung đã chạy thử và nằm trong bản sẽ đăng",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Phần thêm chỉ phục vụ truy vấn đã chọn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "retarget-page",
+      "type": "action",
+      "label": "Chọn lại truy vấn hoặc trang",
+      "contentFile": "retarget-page.mdx",
+      "checklist": [
+        {
+          "id": "newtarget",
+          "label": "Đã chọn truy vấn mà trang trả lời được, hoặc trang khác đúng hơn",
+          "required": true
+        },
+        {
+          "id": "nooverlap",
+          "label": "Hai trang của bạn không cùng nhắm một truy vấn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-snippet",
+      "type": "action",
+      "label": "Viết ba phương án rồi chọn một",
+      "contentFile": "write-snippet.mdx",
+      "checklist": [
+        {
+          "id": "title",
+          "label": "Title nêu đúng chủ đề, không nhồi từ khóa",
+          "required": true
+        },
+        {
+          "id": "description",
+          "label": "Mỗi ý trong mô tả có chỗ tương ứng trong trang",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "update-html",
+      "type": "action",
+      "label": "Cập nhật và đăng HTML",
+      "contentFile": "update-html.mdx",
+      "checklist": [
+        {
+          "id": "source",
+          "label": "Đã sửa ở nguồn sinh ra trang, không sửa bản build",
+          "required": true
+        },
+        {
+          "id": "published",
+          "label": "Đã đăng và ghi lại giá trị cũ để quay về",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-live",
+      "type": "checkpoint",
+      "label": "Đoán mù và kiểm HTML đang chạy",
+      "contentFile": "verify-live.mdx",
+      "checklist": [
+        {
+          "id": "blind",
+          "label": "Người chưa đọc bài đoán đúng nội dung từ title và mô tả",
+          "required": true
+        },
+        {
+          "id": "html",
+          "label": "HTML đã đăng có đúng một title và một mô tả, không trùng trang khác",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-result",
+      "type": "action",
+      "label": "Ghi bảng trước/sau và ngày xem lại",
+      "contentFile": "record-result.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Bảng có truy vấn, giá trị cũ, giá trị mới và lý do",
+          "required": true
+        },
+        {
+          "id": "review",
+          "label": "Đã đặt ngày xem lại với điều kiện so sánh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "choose-query"
+    },
+    {
+      "id": "edge-2",
+      "source": "choose-query",
+      "target": "read-page"
+    },
+    {
+      "id": "edge-3",
+      "source": "read-page",
+      "target": "match-query"
+    },
+    {
+      "id": "edge-4",
+      "source": "match-query",
+      "target": "write-snippet",
+      "option": "full"
+    },
+    {
+      "id": "edge-5",
+      "source": "match-query",
+      "target": "fill-gap",
+      "option": "partial"
+    },
+    {
+      "id": "edge-6",
+      "source": "match-query",
+      "target": "retarget-page",
+      "option": "mismatch"
+    },
+    {
+      "id": "edge-7",
+      "source": "fill-gap",
+      "target": "write-snippet"
+    },
+    {
+      "id": "edge-8",
+      "source": "retarget-page",
+      "target": "write-snippet"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-snippet",
+      "target": "update-html"
+    },
+    {
+      "id": "edge-10",
+      "source": "update-html",
+      "target": "verify-live"
+    },
+    {
+      "id": "edge-11",
+      "source": "verify-live",
+      "target": "record-result"
+    },
+    {
+      "id": "edge-12",
+      "source": "record-result",
+      "target": "end"
+    }
+  ]
+}

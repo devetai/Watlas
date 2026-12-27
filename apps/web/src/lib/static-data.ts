@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CATALOG_FORMAT, type CatalogData } from "@watlas/search";
+import { CATALOG_FORMAT, packCatalog, type CatalogData } from "@watlas/search";
 import { buildSearchAssets, type SearchAssets } from "@watlas/search/build";
 import { readDiscovery } from "../catalog-discovery";
 import { projectExploreWorkflow } from "./explore";
@@ -18,7 +18,7 @@ export function buildStaticData(limits?: Parameters<typeof buildSearchAssets>[2]
       format: CATALOG_FORMAT, revision,
       workflows: workflows.map(projectExploreWorkflow), collections: collections.map(entry), guides: guides.map(entry),
     };
-    return { revision, catalog: JSON.stringify(catalog), search: buildSearchAssets(documents, revision, limits) };
+    return { revision, catalog: JSON.stringify(packCatalog(catalog)), search: buildSearchAssets(documents, revision, limits) };
   };
   return stamp(createHash("sha256").update(JSON.stringify(stamp("unstamped"))).digest("hex").slice(0, 16));
 }

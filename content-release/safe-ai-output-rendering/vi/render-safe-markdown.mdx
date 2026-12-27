@@ -1,0 +1,69 @@
+## Danh sách cho phép, áp dụng ở bước cuối
+
+Lưu thành `render.mjs`:
+
+```js
+import MarkdownIt from "markdown-it";
+import DOMPurify from "dompurify";
+
+const IMAGE_HOSTS = new Set(["static.shop.example"]);
+const md = new MarkdownIt({ html: false, linkify: false });
+const POLICY = {
+  ALLOWED_TAGS: ["p", "br", "strong", "em", "ul", "ol", "li", "code",
+    "pre", "h1", "h2", "h3", "h4", "blockquote", "hr", "s", "table",
+    "thead", "tbody", "tr", "th", "td", "a", "img"],
+  ALLOWED_ATTR: ["href", "src", "alt"],
+  ALLOW_DATA_ATTR: false,
+  ALLOW_ARIA_ATTR: false,
+};
+
+const httpsUrl = (value) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url : null;
+  } catch { return null; }
+};
+
+DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+  if (node.nodeName === "IMG") {
+    const url = httpsUrl(node.getAttribute("src"));
+    if (!url || !IMAGE_HOSTS.has(url.host)) node.removeAttribute("src");
+  }
+  if (node.nodeName === "A") {
+    const url = httpsUrl(node.getAttribute("href"));
+    if (!url) return node.removeAttribute("href");
+    node.setAttribute("rel", "noopener noreferrer nofollow");
+    node.append(` (${url.host})`);
+  }
+});
+
+export function renderMarkdown(target, text) {
+  target.innerHTML = DOMPurify.sanitize(md.render(text), POLICY);
+}
+
+export function renderText(target, text) {
+  target.textContent = text;
+}
+```
+
+Ba lớp có việc riêng:
+
+- `html: false` biến HTML thô thành chữ.
+- DOMPurify chỉ giữ thẻ và thuộc tính trong danh sách; không có `style`, `form`, `iframe`.
+- Hook `afterSanitizeAttributes` bỏ `src` của ảnh lạ, chỉ giữ liên kết `https:` và in tên miền cạnh chữ.
+
+Liên kết tương đối như `/hoa-don/1` và `mailto:` cũng mất `href`. Nếu sản phẩm cần, thêm luật riêng và một mẫu tốt tương ứng.
+
+Mẫu ảnh thành `<img alt="tóm tắt">`, không còn địa chỉ để tải. Chọn miền ảnh mà người ngoài không tải tệp lên hay đặt chuyển hướng được.
+
+Nếu hiển thị theo luồng, gọi `renderMarkdown` với **toàn bộ chuỗi đã nhận** mỗi lần.
+
+<ExpectedOutput>
+
+Mẫu tốt còn đủ định dạng; tám mẫu độc không còn thẻ, sự kiện hay địa chỉ lạ.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OWASP: phòng chống XSS, làm sạch HTML và nơi gán an toàn](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)

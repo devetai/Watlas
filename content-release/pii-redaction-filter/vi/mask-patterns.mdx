@@ -1,0 +1,68 @@
+## Đừng tin biểu thức đầu tiên
+
+Mẫu quen tay `\b0\d{9}\b` thử trên ba cách viết cùng một số:
+
+```text
+0912345678 -> [SDT]
+0912 345 678 -> 0912 345 678
++84 912 345 678 -> +84 912 345 678
+```
+
+Hai trên ba lọt. Bản sửa nhận dấu ngăn như `0912 - 345 - 678`, đầu số quốc gia và máy bàn 11 chữ số. Lưu thành `loc_mau.py`:
+
+```python
+import re, unicodedata
+
+S = r"[ .\-]{0,3}"
+RULES = {
+    "EMAIL": r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
+    "MA_KH": r"\bKH[- ]?\d{5}\b",
+    "MA_DON": r"\bDH[- ]?\d{6}\b",
+    "SDT": rf"(?<!\d)(?:\(?\+?84\)?{S}|0)"
+           rf"(?:2(?:{S}\d){{9}}|\d(?:{S}\d){{8}})(?!\d)",
+}
+# chỉ nhãn do bộ lọc sinh ra và ngày đầy đủ, không phải [Oanh]
+KNOWN = (rf"\[(?:{'|'.join(RULES)}|TEN|DIA_CHI)_\d+\]"
+         r"|\b\d{1,2}/\d{1,2}/\d{4}\b")
+
+def normalize(text):
+    text = unicodedata.normalize("NFC", text).replace("\u200b", "")
+    return re.sub(r"\s+", " ", text)   # gồm cả khoảng trắng cứng
+
+def label(text, kind, rule, flags=re.I):
+    seen = {}
+    def put(m):
+        g = m.lastindex or 0
+        n = seen.setdefault(m[g].lower(), len(seen) + 1)
+        return m[0][:m.start(g) - m.start()] + f"[{kind}_{n}]"
+    return re.sub(rule, put, text, flags=flags)
+
+def mask_patterns(text):
+    text = normalize(text)
+    for kind, rule in RULES.items():
+        text = label(text, kind, rule)
+    return text
+
+def bare(text):
+    return re.sub(KNOWN, "#", text)
+
+def leftovers(text):
+    found = re.search(r"@|\d(?:\W{0,3}\d){7}", bare(text))
+    return ["số dài hoặc @"] if found else []
+```
+
+Ba chi tiết:
+
+- `NFC` gộp dấu tiếng Việt về một dạng. Chữ và dấu lưu rời khiến mẫu tên không khớp.
+- `(?<!\d)` và `(?!\d)` tránh cắt mười số giữa mã vận đơn 13 số. `leftovers` vẫn giữ câu có mã này.
+- Một số nhắc hai lần thành cùng `[SDT_1]`, nên câu vẫn hiểu được.
+
+<ExpectedOutput>
+
+Bốn loại có mẫu trong tập phát triển đều thành nhãn; số tiền và ngày còn nguyên.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Python: cú pháp biểu thức chính quy, lookahead và lookbehind](https://docs.python.org/3/library/re.html)

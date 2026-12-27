@@ -1,0 +1,11 @@
+## Gọi lại y hệt thì có cơ hội thành công không?
+
+Lấy lỗi xuất hiện nhiều nhất trong log và xét nguyên nhân.
+
+**Có thể**, khi nguyên nhân nằm ở thời điểm: 429 kèm `Retry-After`, 503, mất kết nối, quá giờ. Trong ví dụ, `limit` báo chờ 2 giây rồi trả 200. Chọn nhánh thử lại có ngân sách.
+
+**Không**, khi nguyên nhân nằm trong yêu cầu hoặc cấu hình: ghi chú quá dài (400), khóa sai (401). Gọi mười lần vẫn hỏng mười lần. Chọn nhánh dừng ngay.
+
+Một ngoại lệ cần xét trước: lỗi tạm thời ở lời gọi **có tác động**. Quá giờ không chứng minh máy chủ chưa làm. Nếu dịch vụ không hỗ trợ khóa chống lặp, coi như không được tự thử lại và đi nhánh dừng.
+
+Thường gặp cả hai loại: làm nhánh của lỗi đứng đầu log, rồi làm nhánh kia trước khi phát hành.

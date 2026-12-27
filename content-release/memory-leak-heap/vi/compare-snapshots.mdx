@@ -1,0 +1,47 @@
+## Chụp hai lần, trừ cho nhau
+
+Chụp sau vòng ấm, chạy thêm đúng 2.000 request rồi chụp lần nữa:
+
+```bash
+node --expose-gc app.js &
+node load.js 1
+curl -s http://127.0.0.1:3101/snap
+node load.js 1
+curl -s http://127.0.0.1:3101/snap
+kill %1
+```
+
+`node load.js 1` luôn chạy một vòng khởi động ấm rồi một vòng đo, nên mỗi lần gọi là 2.000 request.
+
+<Warning>
+
+Tệp `.heapsnapshot` chứa mọi chuỗi trong bộ nhớ: token, email, nội dung request. Đừng gửi qua chat hay đính vào ticket. Khi chụp, tiến trình đứng lại và cần thêm bộ nhớ cỡ hai lần heap. Buộc phải chụp ở production thì rút tiến trình đó khỏi nơi nhận tải trước.
+
+</Warning>
+
+Trong DevTools, mở tab Memory, tải tệp cũ trước rồi tệp mới, chọn tệp mới và chuyển chế độ **Summary** sang **Comparison**. Sắp theo **# Delta**. DevTools gom hàm vào nhóm `Function` và mảng vào `(array)`. Hiệu số của dịch vụ mẫu, tính bằng script từ hai tệp theo cách gom đó:
+
+```text
+(array)             +2000   +7864 KB
+Function            +2000    +109 KB   (onReload)
+system / Context    +2000     +94 KB
+Object              +2000     +78 KB   (có thể hiện là {id, rows})
+```
+
+Con số +2000 trùng số request: mỗi request để lại một bộ đối tượng. Trên màn hình, số có thể lệch vài đơn vị vì đối tượng nền. Mở nhóm **Function**, các dòng mới có tên `onReload()`; chọn một dòng và đọc khung **Retainers** từ dưới lên:
+
+```text
+bus (EventEmitter) → _events → reload → Array → onReload
+onReload → context → report → rows (500 phần tử)
+```
+
+Đối tượng tốn chỗ nhất là mảng, nhưng thứ cần sửa là nơi giữ nó: danh sách listener trên `bus`. Bỏ qua đường đi qua công cụ debug và các tham chiếu yếu.
+
+<ExpectedOutput>
+Tên đối tượng tăng đúng theo số request và một đường tham chiếu đầy đủ, có tên biến trong mã của bạn.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: chụp và so sánh heap snapshot](https://nodejs.org/learn/diagnostics/memory/using-heap-snapshot)
+- [Node.js: lưu ý bộ nhớ và việc dừng xử lý của writeHeapSnapshot](https://nodejs.org/api/v8.html)

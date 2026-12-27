@@ -1,0 +1,27 @@
+## Chốt mức chấp nhận trước khi có điểm
+
+Ví dụ giả lập xuyên suốt: 500 câu trả lời nháp cho khách mỗi tuần, cần chấm **đạt** hoặc **trượt**.
+
+- **Bỏ lọt** (cho đạt bài đáng trượt): khách nhận câu trả lời sai. Đắt, nhất là câu hứa hoàn tiền trái chính sách.
+- **Đánh oan** (đánh trượt bài đáng đạt): nhân viên phải đọc lại một câu vốn tốt. Tốn vài phút.
+
+Từ đó viết mức chấp nhận, kèm ngày:
+
+```text
+Bỏ lọt bài kém:            tối đa 10%
+Bỏ lọt lỗi nghiêm trọng:   0 ca
+Cohen kappa với người chấm: từ 0,70
+Đánh oan bài tốt:          tối đa 20%
+Chuyển người (khong_chac): tối đa 15% số mẫu
+Chốt ngày 06/01/2027, trước lần chấm đầu tiên.
+```
+
+Các con số là lựa chọn của ví dụ, không phải chuẩn chung. Ngưỡng cuối chặn một AI né ca khó để các chỉ số kia đẹp lên. Kappa đo mức khớp sau khi trừ phần khớp do may rủi: 1 là khớp hoàn toàn, 0 là không hơn ngẫu nhiên.
+
+Lập danh sách ngắn các lỗi nghiêm trọng: hứa sai chính sách, tiết lộ dữ liệu người khác, hướng dẫn gây mất dữ liệu.
+
+<ExpectedOutput>
+
+Năm ngưỡng có lý do gắn với hậu quả, danh sách lỗi nghiêm trọng và ngày chốt.
+
+</ExpectedOutput>

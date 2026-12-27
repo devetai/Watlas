@@ -1,0 +1,32 @@
+## Giữ mã cũ, sửa đúng chỗ rơi
+
+Thêm một loại mã thứ hai khiến người trực phải tra hai lần. Hãy tìm lời gọi ra không chuyển tiếp mã và bổ sung ở đó.
+
+Giả sử cổng vào của hệ thống thử đã gắn `x-request-id: gw-7f3a91c2`. Trước khi sửa, `web` ghi mã này, còn `stock` ghi một UUID lạ. Một hàm dùng chung cho cả hai dịch vụ:
+
+```js
+const { randomUUID } = require("node:crypto");
+const OK = /^[\w-]{8,64}$/;
+
+const requestId = (req) => {
+  const id = req.headers["x-request-id"] ?? "";
+  return OK.test(id) ? id : randomUUID();
+};
+```
+
+Rồi chuyển tiếp ở nơi gọi, thay cho `fetch(url)` không có header:
+
+```js
+const id = requestId(req);
+await fetch(url, { headers: { "x-request-id": id } });
+```
+
+Sau khi sửa, cả hai dịch vụ ghi `gw-7f3a91c2`. Gửi thử mã `a b`, cả hai cùng ghi một UUID mới do `web` sinh ra: mã xấu bị thay một lần ở đầu đường, không phải ở mỗi chặng.
+
+Tìm mọi nơi gọi ra bằng `git grep -nE "fetch\(|axios|http\.request"`. Tốt nhất là gom về một client nội bộ, vì chỗ gọi viết sau này rất dễ quên header. Trong quy ước, ghi `request_id` thay cho `trace_id`; đừng dùng cả hai tên cho cùng một giá trị.
+
+<ExpectedOutput>
+
+Danh sách nơi gọi ra đã chuyển tiếp mã, kết quả thử với mã hợp lệ và mã sai.
+
+</ExpectedOutput>

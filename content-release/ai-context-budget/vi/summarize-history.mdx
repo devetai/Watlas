@@ -5,7 +5,7 @@ Tách trạng thái cần bảo toàn: yêu cầu hiện tại, ràng buộc, qu
 <PromptBlock title="Khung tóm tắt ngữ cảnh thử nghiệm">
 
 ```text
-Tóm tắt trao đổi tổng hợp thành các mục:
+Tóm tắt trao đổi giả lập thành các mục:
 - Mục tiêu hiện tại
 - Ràng buộc còn hiệu lực
 - Quyết định đã được xác nhận và ID lượt nguồn
@@ -16,4 +16,19 @@ ghi cả hai phiên bản và trạng thái chưa rõ.
 
 </PromptBlock>
 
-Đối chiếu bản tóm với lịch sử gốc được phép truy cập. Không tự động giữ thông tin riêng tư đã yêu cầu loại bỏ hoặc tái đưa thông tin đó vào bản tóm mới.
+Đối chiếu bản tóm tắt với lịch sử gốc được phép truy cập. Không tự động giữ thông tin riêng tư đã yêu cầu loại bỏ hoặc tái đưa thông tin đó vào bản tóm tắt mới.
+
+<ExpectedOutput>
+
+Một bản trạng thái mà mỗi quyết định trỏ được về lượt gốc, ví dụ:
+
+```text
+Mục tiêu hiện tại: xác định đơn giả lập D-17
+  có được hoàn tiền không.
+Ràng buộc: chỉ xét chính sách bản 2026 (lượt 3).
+Đã xác nhận: đơn giao ngày 02/12 (lượt 14, thay lượt 6).
+Chưa giải quyết: hàng còn nguyên hộp không;
+  mới là phỏng đoán ở lượt 17.
+```
+
+</ExpectedOutput>

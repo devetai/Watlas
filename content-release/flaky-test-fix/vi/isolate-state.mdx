@@ -1,0 +1,44 @@
+## Tìm thứ mà hai bài test cùng chạm vào
+
+Bắt đầu từ log. Trong mẫu này, `save.test.js` và `import.test.js` cùng ghi `coupons.json`. `node --test` chạy các tệp test song song, nên bài này đọc trúng lúc bài kia đang ghi. Có ba kiểu hỏng: JSON rỗng, JSON thừa ký tự, hoặc đọc ra phiếu của bài kia.
+
+Nhóm test lớn thì chia đôi: chạy bài bị hỏng với nửa đầu, rồi nửa sau, giữ nửa còn gây hỏng và chia tiếp.
+
+Cho hàm lưu nhận đường dẫn thay vì ghi cứng `coupons.json`, rồi mỗi bài truyền vào một thư mục tạm riêng. Mã sản phẩm, tệp `store.js`:
+
+```js
+import { writeFile } from "node:fs/promises";
+
+export async function saveCoupons(file, codes) {
+  await writeFile(file, JSON.stringify(codes));
+}
+```
+
+Bài test vẫn gọi đúng hàm đó:
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { saveCoupons } from "./store.js";
+
+test("lưu phiếu TET", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "coupon-"));
+  const file = join(dir, "coupons.json");
+  await saveCoupons(file, ["TET"]);
+  const saved = JSON.parse(await readFile(file, "utf8"));
+  assert.deepEqual(saved, ["TET"]);
+});
+```
+
+Với cơ sở dữ liệu, dùng giao dịch hoàn tác sau mỗi bài hoặc một schema cho mỗi tiến trình. Với biến toàn cục, tạo lại đối tượng trong bước chuẩn bị. Dọn dẹp ở đầu bài đáng tin hơn ở cuối, vì bài hỏng giữa chừng có thể không chạy tới đoạn cuối.
+
+Chạy tuần tự bằng `--test-concurrency=1` cũng cho 0/100 trong mẫu, nhưng chỉ nên dùng để xác nhận chẩn đoán: hai bài vẫn chung tệp và cả bộ test chậm đi.
+
+<ExpectedOutput>
+
+Tên tài nguyên bị dùng chung, bản sửa cho mỗi bài dữ liệu riêng, kết quả chạy riêng và chạy chung sau khi sửa (mẫu chạy chung: 99/200 còn 0/200).
+
+</ExpectedOutput>

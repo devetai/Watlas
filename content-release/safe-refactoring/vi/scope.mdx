@@ -4,6 +4,8 @@ Chọn một điểm đau: logic lặp ở hai nơi, hàm chứa nhiều trách 
 
 Liệt kê contract: tham số, kiểu trả về, lỗi, thứ tự side effect, hiệu năng cần giữ và API công khai. Chạy test hiện có trên nhánh thử trước khi sửa. Ghi commit và cả test đang thất bại.
 
+Ví dụ: `listLabel` (màn hình danh sách) và `exportLabel` (tệp xuất) chứa cùng các nhánh trạng thái đơn hàng. Mục tiêu: quy tắc đổi trạng thái chỉ còn ở một nơi. Bất biến: trạng thái trống cho ra “Không rõ” ở danh sách nhưng chuỗi rỗng ở tệp xuất. Khác biệt này dễ bị “dọn” mất nhất, nên ghi ra trước khi sửa.
+
 <ExpectedOutput>
 Phạm vi nhỏ, mục tiêu đo được, danh sách bất biến và baseline test.
 </ExpectedOutput>

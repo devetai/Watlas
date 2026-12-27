@@ -1,0 +1,9 @@
+## Đọc nhật ký để chọn nhánh
+
+Xét lần chạy đầu tiên, chỉ với những gì README viết. Tự sửa được bằng kinh nghiệm không tính là chạy được.
+
+- **Chạy được, chỉ khó đọc:** thấy dấu hiệu thành công và nhật ký không có dòng "đoán" nào. Việc còn lại là sắp xếp, ví dụ lệnh đúng nhưng nằm ở cuối trang sau hai màn hình lịch sử thay đổi.
+- **Không chạy vì thiếu hướng dẫn:** mã đã commit chạy được sau khi bạn tự thêm một bước hoặc đổi phiên bản. `csv-clean` thuộc nhánh này: thiếu bước tạo `config.json` và thiếu yêu cầu Node.js 24.
+- **Không chạy vì mã hoặc quyền:** không câu hướng dẫn nào cứu được. Ví dụ `src/rules.js` bị `.gitignore` loại nhầm, nên máy nào clone về cũng báo `ERR_MODULE_NOT_FOUND`; hoặc gói phụ thuộc nằm ở registry mà người đọc không được cấp quyền.
+
+Còn phân vân giữa hai nhánh sau, hỏi: một người chỉ có quyền đọc repository tự vượt qua được không? Được thì là thiếu hướng dẫn. Không thì là điểm chặn.

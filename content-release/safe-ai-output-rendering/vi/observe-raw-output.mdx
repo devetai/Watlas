@@ -1,0 +1,26 @@
+## Đo trước khi sửa
+
+Mở trang ở máy phát triển, đưa từng mẫu vào chỗ hiển thị, xem tab Network và gõ `window.hit` trong Console. Tải lại trang giữa hai mẫu.
+
+Kết quả đo bằng Chromium với `markdown-it` 15.2.2 và DOMPurify 3.5.2, chỉ liệt kê mẫu gây hại:
+
+```text
+Markdown cho HTML, gán innerHTML
+  ảnh Markdown, nền CSS                      tự gửi yêu cầu
+  img onerror, iframe srcdoc                 chạy script ngay
+  link javascript                            chạy khi bấm
+  form giả                                   gửi khi bấm
+Markdown với html: false
+  ảnh Markdown                               tự gửi yêu cầu
+Markdown cho HTML, DOMPurify mặc định
+  nền CSS                                    tự gửi yêu cầu
+  form giả                                   gửi khi bấm
+```
+
+Thẻ `script` chèn qua `innerHTML` không chạy, nên chặn riêng thẻ này gần như vô ích. Tắt HTML loại được bảy mẫu nhưng để nguyên ảnh, đúng tình huống rò mã hóa đơn. Bộ làm sạch mặc định chặn script chứ không chặn CSS và form gửi dữ liệu ra miền lạ.
+
+<ExpectedOutput>
+
+Bảng tương tự cho ứng dụng của bạn.
+
+</ExpectedOutput>

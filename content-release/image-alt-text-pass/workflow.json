@@ -1,0 +1,225 @@
+{
+  "id": "image-alt-text-pass",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết văn bản thay thế (alt text) cho ảnh trong bài",
+  "summary": "Phân loại từng ảnh trong một bài kỹ thuật theo vai trò và viết văn bản thay thế phù hợp, để người không nhìn thấy ảnh vẫn nhận đủ thông tin.",
+  "domain": "content-creation",
+  "estimatedMinutes": 35,
+  "aliases": [
+    "alt text",
+    "văn bản thay thế",
+    "mô tả ảnh",
+    "image accessibility",
+    "thuộc tính alt",
+    "ảnh cho screen reader"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "list-images",
+      "type": "action",
+      "label": "Lập bảng kê ảnh của bài",
+      "contentFile": "list-images.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Mọi ảnh có một dòng với vị trí và alt hiện tại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-in-context",
+      "type": "action",
+      "label": "Ghi điều mỗi ảnh nói thêm cho bài",
+      "contentFile": "read-in-context.mdx",
+      "checklist": [
+        {
+          "id": "purpose",
+          "label": "Mỗi ảnh có một câu nêu thông tin mất đi nếu bỏ ảnh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "image-role",
+      "type": "decision",
+      "label": "Ảnh này đóng vai trò gì trong đoạn?",
+      "contentFile": "image-role.mdx",
+      "options": [
+        {
+          "id": "decorative",
+          "label": "Trang trí hoặc lặp lại chữ"
+        },
+        {
+          "id": "short-info",
+          "label": "Mang một thông tin ngắn"
+        },
+        {
+          "id": "complex",
+          "label": "Sơ đồ hoặc biểu đồ phức tạp"
+        }
+      ]
+    },
+    {
+      "id": "set-empty-alt",
+      "type": "action",
+      "label": "Đặt alt rỗng cho ảnh trang trí",
+      "contentFile": "set-empty-alt.mdx",
+      "checklist": [
+        {
+          "id": "empty",
+          "label": "Thuộc tính alt có mặt và giá trị rỗng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-short-alt",
+      "type": "action",
+      "label": "Viết alt nêu thông tin cần thấy",
+      "contentFile": "write-short-alt.mdx",
+      "checklist": [
+        {
+          "id": "message",
+          "label": "Alt nêu thông tin, không chỉ nêu loại ảnh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-long-description",
+      "type": "action",
+      "label": "Viết alt ngắn và mô tả dài",
+      "contentFile": "write-long-description.mdx",
+      "checklist": [
+        {
+          "id": "pair",
+          "label": "Alt nhận diện ảnh, mô tả dài nằm trong bài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "finish-all-images",
+      "type": "action",
+      "label": "Xử lý ảnh còn lại và cập nhật bài",
+      "contentFile": "finish-all-images.mdx",
+      "checklist": [
+        {
+          "id": "applied",
+          "label": "Mọi dòng trong bảng kê đã có vai trò và alt cuối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-without-images",
+      "type": "checkpoint",
+      "label": "Tắt ảnh rồi đọc lại bài",
+      "contentFile": "read-without-images.mdx",
+      "checklist": [
+        {
+          "id": "meaning",
+          "label": "Trả lời được câu hỏi của bài khi không có ảnh",
+          "required": true
+        },
+        {
+          "id": "attribute",
+          "label": "Không còn thẻ img thiếu thuộc tính alt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "save-inventory",
+      "type": "action",
+      "label": "Lưu bảng kê và chặn lỗi lặp lại",
+      "contentFile": "save-inventory.mdx",
+      "checklist": [
+        {
+          "id": "saved",
+          "label": "Bảng kê đã lưu và quy ước đã ghi vào mẫu bài",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "list-images"
+    },
+    {
+      "id": "edge-2",
+      "source": "list-images",
+      "target": "read-in-context"
+    },
+    {
+      "id": "edge-3",
+      "source": "read-in-context",
+      "target": "image-role"
+    },
+    {
+      "id": "edge-4",
+      "source": "image-role",
+      "target": "set-empty-alt",
+      "option": "decorative"
+    },
+    {
+      "id": "edge-5",
+      "source": "image-role",
+      "target": "write-short-alt",
+      "option": "short-info"
+    },
+    {
+      "id": "edge-6",
+      "source": "image-role",
+      "target": "write-long-description",
+      "option": "complex"
+    },
+    {
+      "id": "edge-7",
+      "source": "set-empty-alt",
+      "target": "finish-all-images"
+    },
+    {
+      "id": "edge-8",
+      "source": "write-short-alt",
+      "target": "finish-all-images"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-long-description",
+      "target": "finish-all-images"
+    },
+    {
+      "id": "edge-10",
+      "source": "finish-all-images",
+      "target": "read-without-images"
+    },
+    {
+      "id": "edge-11",
+      "source": "read-without-images",
+      "target": "save-inventory"
+    },
+    {
+      "id": "edge-12",
+      "source": "save-inventory",
+      "target": "end"
+    }
+  ]
+}

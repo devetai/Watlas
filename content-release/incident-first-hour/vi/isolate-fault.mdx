@@ -1,0 +1,30 @@
+## Tìm điểm chung của các yêu cầu hỏng
+
+Giả sử không có bản phát hành nào. Chia các yêu cầu lỗi theo máy chủ, vùng, phiên bản ứng dụng, loại khách, nhà cung cấp phía sau, cho tới khi một nhóm chiếm gần hết.
+
+```text
+10:24  5xx của /checkout theo phương thức thanh toán, 10:12-10:23
+       ví điện tử X:  1 068 lỗi / 1 080 yêu cầu
+       thẻ:               9 lỗi / 3 600 yêu cầu
+       chuyển khoản:      3 lỗi / 1 320 yêu cầu
+```
+
+Lỗi dồn vào ví X. Chọn biện pháp nhỏ nhất:
+
+- **Tắt phần lỗi:** ẩn ví X bằng cờ tính năng, giữ hai cách thanh toán còn lại.
+- **Rút phần hỏng ra:** loại máy chủ lỗi khỏi bộ cân bằng tải.
+- **Giảm tải:** giới hạn tần suất, tạm dừng tác vụ nền khi hệ thống quá tải.
+- **Thêm tài nguyên:** chỉ khi CPU, bộ nhớ hoặc kết nối đã chạm trần.
+
+Ghi cách gỡ trước khi áp dụng; lưu log trước khi khởi động lại máy.
+
+```text
+10:26  Nam tắt cờ wallet_x_enabled (bật lại: cùng cờ, giá trị true)
+10:28  5xx 0,3%. Ảnh hưởng còn lại: khách không chọn được ví X
+```
+
+<ExpectedOutput>
+
+Nhóm yêu cầu chứa phần lớn lỗi, biện pháp cùng cách gỡ, số liệu trước/sau và phần còn tắt.
+
+</ExpectedOutput>

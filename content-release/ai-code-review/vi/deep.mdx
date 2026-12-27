@@ -7,6 +7,20 @@ Phân tích ranh giới tin cậy, quyền truy cập, dữ liệu nhạy cảm 
 - Với schema hoặc migration, xác minh kế hoạch chuyển đổi, tính tương thích và cách khôi phục đã được kiểm tra trên bản sao.
 - Với thay đổi dependency/CI, xem nguồn, quyền của job, thay đổi lockfile và vòng review cần thiết. Không chạy script không tin cậy với secret.
 
+Ví dụ với PR sửa quyền xem hóa đơn (dữ liệu giả): A là chủ hóa đơn 101, B là người dùng khác.
+
+```text
+Người gọi        Hóa đơn   Mong đợi            Điều cần xem trong mã
+A                101       trả hóa đơn         truy vấn lọc theo chủ sở hữu
+B                101       từ chối (*)         kiểm tra ở server, không ở UI
+chưa đăng nhập   101       yêu cầu xác thực    chặn trước khi đọc dữ liệu
+A                999       không tìm thấy      trả lỗi, không trả dữ liệu
+```
+
+(*) Nếu chính sách là che sự tồn tại của hóa đơn, phản hồi cho B với hóa đơn 101 phải giống hệt phản hồi cho hóa đơn 999, cả mã lẫn nội dung. Hai câu trả lời khác nhau cho phép người gọi dò ra ID nào có thật.
+
+Lặp lại ma trận cho mọi đường tới cùng dữ liệu: trang chi tiết, xuất PDF, API danh sách. Một PR sửa đúng trang chi tiết mà bỏ quên đường xuất PDF vẫn là lỗi chặn.
+
 <Tip>
 AI có thể giúp lập câu hỏi và tìm điểm thiếu test, nhưng không thay thế reviewer chuyên trách hoặc phê duyệt rủi ro. Nêu rõ phần chưa đủ quyền hay kiến thức để kiểm chứng.
 </Tip>

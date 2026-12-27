@@ -1,0 +1,21 @@
+## Tối ưu chặng dài nhất trước
+
+Nếu phần lớn bảng giờ là chờ quyền hoặc tải tệp, tăng tốc nạp không giúp gì: cấp quyền sẵn, để một bản sao gần nơi khôi phục, dựng máy chủ bằng script.
+
+Chặng nạp dài thì thử chạy song song. Tệp phải ở định dạng custom hoặc directory:
+
+```bash
+dropdb shop_drill          # vẫn là bản thử
+createdb -T template0 shop_drill
+time pg_restore -j 4 --exit-on-error -d shop_drill shop.dump
+```
+
+Trên máy bốn nhân, ví dụ giảm từ 4,6 còn 3,0 giây, không phải còn một phần tư, vì mỗi bảng lớn chỉ do một tiến trình nạp. Thử vài giá trị `-j` trên dữ liệu cỡ thật.
+
+Vẫn quá lâu ở cỡ vài trăm GB thì đổi kiểu sao lưu. Bản sao mức tệp bằng `pg_basebackup` không phải dựng lại chỉ mục, nhưng gắn với phiên bản major và chép cả cụm.
+
+<ExpectedOutput>
+
+Thời gian trước/sau của một thay đổi, chặng dài nhất hiện tại và ước lượng khi dữ liệu tăng gấp đôi.
+
+</ExpectedOutput>

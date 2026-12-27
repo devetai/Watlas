@@ -1,0 +1,54 @@
+## Mỗi ô một hóa đơn mới
+
+Tạo lại hóa đơn của A cho từng lần thử để thao tác xóa ở ô trước không làm sai ô sau. Sau lời gọi, dùng tài khoản A đọc lại: mã phản hồi chưa đủ, vì API có thể trả lỗi sau khi đã ghi dữ liệu. Lưu thành `matrix.mjs`:
+
+```js
+const BASE = process.env.BASE_URL;
+const MISSING = "khong-co-that"; // đổi theo định dạng ID của API
+const roles = { A: process.env.TOKEN_A, B: process.env.TOKEN_B,
+  "không token": undefined };
+const endpoints = [["GET", ""], ["GET", "/export"],
+  ["PATCH", "", { note: "bị sửa" }], ["DELETE", ""]];
+async function call(token, method, path, body) {
+  const headers = { "content-type": "application/json" };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch(`${BASE}/invoices${path}`, {
+    method, headers, body: body && JSON.stringify(body) });
+  return { status: res.status, text: await res.text() };
+}
+for (const [method, suffix, body] of endpoints) {
+  for (const [role, token] of Object.entries(roles)) {
+    const made = await call(roles.A, "POST", "", { note: "gốc" });
+    const id = JSON.parse(made.text).id;
+    const seen = await call(token, method, `/${id}${suffix}`, body);
+    const none = await call(token, method, `/${MISSING}${suffix}`, body);
+    const quiet = seen.status === none.status && seen.text === none.text;
+    const after = await call(roles.A, "GET", `/${id}`);
+    const same = after.status === 200 && after.text === made.text;
+    console.log([method, `/invoices/{id}${suffix}`, role, seen.status,
+      same ? "nguyên" : "ĐÃ ĐỔI",
+      quiet ? "giống mã không có" : "KHÁC"].join(","));
+  }
+}
+```
+
+Chạy `node matrix.mjs`. Các dòng của B trên API mẫu có lỗi:
+
+```csv
+GET,/invoices/{id},B,404,nguyên,giống mã không có
+GET,/invoices/{id}/export,B,200,nguyên,KHÁC
+PATCH,/invoices/{id},B,200,ĐÃ ĐỔI,KHÁC
+DELETE,/invoices/{id},B,204,ĐÃ ĐỔI,KHÁC
+```
+
+Cột cuối so phản hồi với một mã không có thật. Dòng của B phải ghi “giống mã không có”: mã 404 mà nội dung vẫn kèm hóa đơn của A là lộ dữ liệu. Bỏ trường đổi theo từng lần gọi, như `requestId`, trước khi so.
+
+Không có token thì cả bốn đều trả 401.
+
+Sửa đường dẫn và trường dữ liệu theo API của bạn. Nếu POST trả nội dung khác GET, so các trường quan trọng thay vì so cả chuỗi.
+
+<ExpectedOutput>
+
+Tệp CSV 12 dòng, mỗi dòng có mã thật, trạng thái hóa đơn của A sau lời gọi và kết quả so với mã không có.
+
+</ExpectedOutput>

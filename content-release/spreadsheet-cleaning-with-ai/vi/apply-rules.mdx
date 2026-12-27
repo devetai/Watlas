@@ -1,0 +1,66 @@
+## Một script ghi tất cả, vào file mới
+
+Nếu không có dòng nào phải duyệt, chép `can_hoi.csv` (chỉ có tiêu đề) thành `duyet.csv`. Lưu thành `lam_sach.py`:
+
+```python
+import csv, re, sys
+
+vao, ra = sys.argv[1:3]
+HCM = {"tp hồ chí minh", "tp.hcm"}
+duyet = {(d["ma_kh"], d["cot"], d["cu"]): d["moi"] for d in
+         csv.DictReader(open("duyet.csv", newline="", encoding="utf-8-sig"))
+         if d["moi"].strip()}
+
+def sdt(v):
+    return "0" + v if re.fullmatch(r"[35789]\d{8}", v) else v
+
+def ngay(v):
+    m = re.fullmatch(r"(\d\d)/(\d\d)/(\d{4})", v)
+    if m and int(m[1]) > 12 or m and m[1] == m[2]:
+        return f"{m[3]}-{m[2]}-{m[1]}"
+    return v
+
+def tinh(v):
+    return "TP Hồ Chí Minh" if v.strip().lower() in HCM else v
+
+QUY_TAC = [("R1", "dien_thoai", sdt), ("R2", "ngay_dk", ngay),
+           ("R3", "tinh", tinh)]
+rows = list(csv.DictReader(open(vao, newline="", encoding="utf-8-sig")))
+nhat_ky = []
+for r in rows:
+    for ma, cot, ham in QUY_TAC:
+        cu = r[cot]
+        moi = ham(cu)
+        if (r["ma_kh"], cot, cu) in duyet:
+            ma, moi = "DUYET", duyet[r["ma_kh"], cot, cu]
+        if moi != cu:
+            r[cot] = moi
+            nhat_ky.append([r["ma_kh"], cot, ma, cu, moi])
+
+with open(ra, "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, rows[0].keys())
+    w.writeheader()
+    w.writerows(rows)
+with open(ra + ".log.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows([["ma_kh", "cot", "quy_tac", "cu", "moi"],
+                             *nhat_ky])
+print(len(nhat_ky), "ô đã đổi")
+```
+
+<Warning>
+
+Script ghi đè file ở tham số thứ hai mà không hỏi. Đừng truyền tên file gốc vào đó; lỡ sai thì chép lại bản nhận ban đầu và so mã băm.
+
+</Warning>
+
+```bash
+python3 lam_sach.py khach.csv sach.csv
+```
+
+File mẫu cho kết quả `156 ô đã đổi`: 25 + 36 + 79 theo quy tắc, cộng 16 ô đã duyệt. Với cột `moi` bỏ trống hết, con số là 140. Số lệch với dự kiến thì xem nhật ký `sach.csv.log.csv` trước khi đi tiếp.
+
+<ExpectedOutput>
+
+`sach.csv` và nhật ký có đủ mã khách, cột, mã quy tắc, giá trị cũ, giá trị mới cho từng ô.
+
+</ExpectedOutput>

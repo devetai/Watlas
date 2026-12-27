@@ -1,0 +1,68 @@
+## Bản thử có khóa, chưa phải bản cho cả nhóm
+
+Lưu thành `server_http.py`:
+
+```python
+import hmac, os
+from mcp.server.auth.provider import AccessToken
+from mcp.server.auth.settings import AuthSettings
+from server import build
+
+URL = "http://127.0.0.1:8765/mcp"
+
+class TrialToken:  # chỉ để thử trên một máy
+    async def verify_token(self, token):
+        want = os.environ["TRIAL_TOKEN"]
+        if not hmac.compare_digest(token.encode(), want.encode()):
+            return None
+        return AccessToken(token=token, client_id="thu", resource=URL,
+                           scopes=["notes:read"])
+
+auth = AuthSettings(issuer_url="https://login.example",
+                    resource_server_url=URL, validate_token_resource=True,
+                    required_scopes=["notes:read"])
+build(token_verifier=TrialToken(), auth=auth).run(
+    "streamable-http", host="127.0.0.1", port=8765)
+```
+
+Khởi động bằng `mcpdoc`, nếu không sẽ mất lớp chặn ghi:
+
+```bash
+export NOTES_DIR=/srv/mcp-thu/notes TRIAL_TOKEN=$(openssl rand -hex 32)
+sudo -v   # nhập mật khẩu trước
+sudo --preserve-env=NOTES_DIR,TRIAL_TOKEN -u mcpdoc \
+  /srv/mcp-thu/venv/bin/python /srv/mcp-thu/server_http.py &
+ps -C python,python3 -o user=,args=   # phải thuộc mcpdoc
+```
+
+Rồi gửi năm kiểu header:
+
+```bash
+goi() { curl -s -o /dev/null -w "%{http_code} $1\n" -d '{}' \
+  -H 'Content-Type: application/json' "${@:2}" \
+  http://127.0.0.1:8765/mcp; }
+A="Authorization: Bearer $TRIAL_TOKEN"
+goi "không token"
+goi "sai token" -H 'Authorization: Bearer sai'
+goi "đúng token" -H "$A"
+goi "Origin lạ" -H "$A" -H 'Origin: https://attacker.example'
+goi "Host lạ" -H "$A" -H 'Host: attacker.example'
+```
+
+```text
+401 không token
+401 sai token
+400 đúng token
+403 Origin lạ
+421 Host lạ
+```
+
+Mã 400 là đã qua khóa, chỉ bị chê nội dung rỗng. Hai dòng cuối chặn trang web lạ mượn trình duyệt gọi server cục bộ.
+
+Token chung không cho biết ai đang hỏi. Trước khi mở ra mạng, cần TLS, token riêng từng người từ máy chủ định danh, giới hạn tốc độ và quyền đọc theo người. Thiếu một mục thì dừng ở đây.
+
+<ExpectedOutput>
+
+Tiến trình thuộc `mcpdoc`, năm mã như trên, danh sách việc còn thiếu.
+
+</ExpectedOutput>

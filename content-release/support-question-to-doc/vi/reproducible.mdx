@@ -1,0 +1,9 @@
+## Nhánh nào khớp với nhật ký thử?
+
+- **Có, do cấu hình hoặc cách dùng:** bạn gây ra lỗi và gỡ được lỗi mà không sửa mã sản phẩm. Mở hai terminal cùng chạy `node server.mjs` là trường hợp này.
+- **Có, do lỗi sản phẩm:** người dùng làm đúng tài liệu mà vẫn gặp. Ví dụ lệnh `node dev.mjs` của dự án khởi động server con, nhưng Ctrl+C chỉ tắt tiến trình cha; lần chạy sau luôn đụng cổng. Muốn hết hẳn phải sửa `dev.mjs`.
+- **Không tái hiện được:** đã thử mọi thông tin trong hồ sơ mà không thấy lỗi, hoặc thấy lỗi có nội dung khác. Ví dụ có người nói cổng 3000 bận, nhưng lệnh liệt kê tiến trình của họ không in gì.
+
+Trong hồ sơ mẫu, cả ba người chạy thẳng `node server.mjs`, nên ví dụ chính đi nhánh cấu hình; `dev.mjs` là biến thể để minh họa nhánh lỗi sản phẩm.
+
+Hồ sơ của bạn có cả hai nguyên nhân thì chọn lỗi sản phẩm, rồi thêm vào cùng trang một mục cho nguyên nhân cấu hình: cách nhận ra, cách sửa, cách xác nhận.

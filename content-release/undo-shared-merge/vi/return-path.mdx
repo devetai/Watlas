@@ -1,0 +1,45 @@
+## Viết sẵn đường về cho tác giả
+
+Rắc rối thường chỉ lộ ra khi tác giả sửa xong và muốn đưa tính năng trở lại. Git nhớ `feature/tinh-phi` đã được merge, nên merge lại nhánh cũ sẽ không mang các commit cũ về. Ở kho thử nó trả lời `Already up to date.` Thêm một commit sửa vào nhánh cũ rồi merge thì gặp xung đột ở `phi.mjs`, và `vung.mjs` vẫn vắng mặt.
+
+Cách đúng sau khi revert **merge commit** là revert chính commit hoàn tác, rồi thêm phần sửa. Lấy mã commit hoàn tác **trên `main` sau khi PR đã merge**:
+
+```bash
+git fetch origin && git log --oneline -5 origin/main
+```
+
+PR hoàn tác vào bằng merge commit thì `c619d73` vẫn dùng được, như ở kho thử. Squash hoặc rebase merge tạo mã mới; khi đó `c619d73` có thể không tồn tại trong bản clone của người khác, và `git revert` báo `bad revision`.
+
+Lệnh merge cuối chỉ cần khi tác giả đã commit bản sửa lên `feature/tinh-phi` sau lần merge đầu. Nếu chưa, bỏ lệnh đó và commit bản sửa thẳng lên nhánh v2.
+
+```bash
+git switch -c feature/tinh-phi-v2 origin/main
+git revert --no-edit c619d73
+git merge --no-edit feature/tinh-phi
+```
+
+Commit đầu đưa lại cả hai tệp (Git 2.43 đặt tên nó là “Reapply”), lệnh merge chỉ thêm bản sửa. Test của kho thử đạt. Nếu PR gốc là squash, revert commit hoàn tác theo cùng cách rồi commit bản sửa lên trên, bỏ qua lệnh merge. Nhánh sửa tiến thì không cần đường về, chỉ cần ticket cho phần sửa tận gốc.
+
+Dán ghi chú vào PR hoàn tác và PR gốc:
+
+```text
+Hoàn tác: fc45317 (PR tính phí theo vùng) bằng c619d73 (mã trên main)
+Lý do: ship(kg) không truyền vùng trả NaN
+Điều kiện quay lại: có test cho nơi gọi không truyền vùng
+Cách quay lại: nhánh mới từ main, git revert c619d73, rồi commit
+  bản sửa, hoặc merge feature/tinh-phi nếu bản sửa nằm ở đó
+KHÔNG merge lại feature/tinh-phi trực tiếp vào main
+Người làm tiếp: tác giả PR gốc
+```
+
+Cuối cùng, báo nhóm merge trở lại bình thường.
+
+<ExpectedOutput>
+
+Ghi chú có mã commit, lý do, điều kiện và lệnh quay lại, đã đặt ở nơi tác giả sẽ đọc.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: tài liệu git revert, phần hệ quả khi revert merge](https://git-scm.com/docs/git-revert)

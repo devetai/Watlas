@@ -1,0 +1,264 @@
+{
+  "id": "ai-vendor-data-terms",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đọc điều khoản dữ liệu của công cụ AI trước khi dùng",
+  "summary": "Trả lời sáu câu hỏi cố định về huấn luyện, lưu giữ, nơi xử lý và xóa dữ liệu bằng trích dẫn từ điều khoản đúng gói đang dùng, rồi ra đề xuất cho từng loại dữ liệu.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "điều khoản công cụ AI",
+    "AI có dùng dữ liệu huấn luyện không",
+    "data retention AI",
+    "đánh giá nhà cung cấp AI",
+    "AI vendor review"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "scope-use",
+      "type": "action",
+      "label": "Ghi đúng gói và dữ liệu định đưa vào",
+      "contentFile": "scope-use.mdx",
+      "checklist": [
+        {
+          "id": "plan",
+          "label": "Đã xác định tên gói, loại tài khoản và cách truy cập",
+          "required": true
+        },
+        {
+          "id": "data",
+          "label": "Đã liệt kê loại dữ liệu theo mức nhạy cảm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "collect-terms",
+      "type": "action",
+      "label": "Lấy bản điều khoản áp dụng cho gói đó",
+      "contentFile": "collect-terms.mdx",
+      "checklist": [
+        {
+          "id": "documents",
+          "label": "Đã lưu văn bản điều khoản kèm liên kết và ngày hiệu lực",
+          "required": true
+        },
+        {
+          "id": "no-marketing",
+          "label": "Đã loại trang giới thiệu khỏi nguồn trích dẫn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "answer-questions",
+      "type": "action",
+      "label": "Trả lời sáu câu hỏi bằng trích dẫn",
+      "contentFile": "answer-questions.mdx",
+      "checklist": [
+        {
+          "id": "six",
+          "label": "Đủ sáu câu, mỗi câu có trích dẫn hoặc ghi chưa trả lời",
+          "required": true
+        },
+        {
+          "id": "own-read",
+          "label": "Bạn đã tự đọc từng đoạn được trích",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "assess-terms",
+      "type": "decision",
+      "label": "Điều khoản trả lời đủ và phù hợp không?",
+      "contentFile": "assess-terms.mdx",
+      "options": [
+        {
+          "id": "acceptable",
+          "label": "Rõ và phù hợp"
+        },
+        {
+          "id": "unclear",
+          "label": "Chưa rõ câu bắt buộc"
+        },
+        {
+          "id": "unacceptable",
+          "label": "Rõ và không phù hợp"
+        }
+      ]
+    },
+    {
+      "id": "propose-scope",
+      "type": "action",
+      "label": "Đề xuất phạm vi được dùng",
+      "contentFile": "propose-scope.mdx",
+      "checklist": [
+        {
+          "id": "types",
+          "label": "Đề xuất nêu loại dữ liệu được và không được",
+          "required": true
+        },
+        {
+          "id": "settings",
+          "label": "Đã ghi cài đặt bắt buộc và người giữ tài khoản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ask-vendor",
+      "type": "action",
+      "label": "Hỏi nhà cung cấp, dùng tạm phạm vi hẹp",
+      "contentFile": "ask-vendor.mdx",
+      "checklist": [
+        {
+          "id": "questions",
+          "label": "Câu hỏi nêu số mục và đòi câu trả lời cụ thể",
+          "required": true
+        },
+        {
+          "id": "interim",
+          "label": "Đã giới hạn dữ liệu trong lúc chờ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-rejection",
+      "type": "action",
+      "label": "Từ chối kèm lý do và lối thay thế",
+      "contentFile": "record-rejection.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Lý do trỏ tới số mục cụ thể",
+          "required": true
+        },
+        {
+          "id": "alternative",
+          "label": "Đã nêu lối thay thế hoặc điều kiện xét lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-quotes",
+      "type": "checkpoint",
+      "label": "Kiểm trích dẫn và gói áp dụng",
+      "contentFile": "verify-quotes.mdx",
+      "checklist": [
+        {
+          "id": "match",
+          "label": "Mọi trích dẫn được tìm thấy nguyên văn trong nguồn",
+          "required": true
+        },
+        {
+          "id": "right-plan",
+          "label": "Trích dẫn đúng gói đang xét",
+          "required": true
+        },
+        {
+          "id": "blanks",
+          "label": "Phần trống ghi rõ chưa trả lời",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-record",
+      "type": "action",
+      "label": "Gửi phiếu và hẹn ngày đọc lại",
+      "contentFile": "send-record.mdx",
+      "checklist": [
+        {
+          "id": "sent",
+          "label": "Đã gửi phiếu cho người có thẩm quyền quyết định",
+          "required": true
+        },
+        {
+          "id": "review-date",
+          "label": "Đã đặt lịch đọc lại và dấu hiệu phải đọc sớm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "scope-use"
+    },
+    {
+      "id": "edge-2",
+      "source": "scope-use",
+      "target": "collect-terms"
+    },
+    {
+      "id": "edge-3",
+      "source": "collect-terms",
+      "target": "answer-questions"
+    },
+    {
+      "id": "edge-4",
+      "source": "answer-questions",
+      "target": "assess-terms"
+    },
+    {
+      "id": "edge-5",
+      "source": "assess-terms",
+      "target": "propose-scope",
+      "option": "acceptable"
+    },
+    {
+      "id": "edge-6",
+      "source": "assess-terms",
+      "target": "ask-vendor",
+      "option": "unclear"
+    },
+    {
+      "id": "edge-7",
+      "source": "assess-terms",
+      "target": "record-rejection",
+      "option": "unacceptable"
+    },
+    {
+      "id": "edge-8",
+      "source": "propose-scope",
+      "target": "verify-quotes"
+    },
+    {
+      "id": "edge-9",
+      "source": "ask-vendor",
+      "target": "verify-quotes"
+    },
+    {
+      "id": "edge-10",
+      "source": "record-rejection",
+      "target": "verify-quotes"
+    },
+    {
+      "id": "edge-11",
+      "source": "verify-quotes",
+      "target": "send-record"
+    },
+    {
+      "id": "edge-12",
+      "source": "send-record",
+      "target": "end"
+    }
+  ]
+}

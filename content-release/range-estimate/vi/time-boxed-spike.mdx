@@ -1,0 +1,43 @@
+## Mua thông tin với giá biết trước
+
+Viết câu hỏi, hạn giờ và điều sẽ đổi trong bảng, rồi mới viết mã:
+
+```text
+Câu hỏi: tải CSV 200.000 dòng có dưới 30 giây không?
+Hạn: 2 giờ. Mã dùng xong thì bỏ.
+Có    → phần 2 còn 4–8 giờ
+Không → phần 2 thành 14–20 giờ, vì phải chạy nền và báo khi xong
+```
+
+Bắt đầu bằng phép thử rẻ nhất: riêng việc ghi tệp mất bao lâu, với dữ liệu giả?
+
+```python
+import csv, sqlite3, time
+db = sqlite3.connect("orders.db")
+db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY, "
+           "ngay TEXT, khach TEXT, tong INTEGER)")
+db.executemany("INSERT INTO orders VALUES(?,?,?,?)", (
+    (i, "2026-01-15", f"Khách {i % 9000}", i % 500 * 1000)
+    for i in range(1, 200_001)))
+db.commit()
+t, last = time.perf_counter(), 0
+with open("orders.csv", "w", newline="", encoding="utf-8-sig") as f:
+    out = csv.writer(f)
+    while rows := db.execute("SELECT * FROM orders WHERE id > ? "
+                             "ORDER BY id LIMIT 5000", (last,)).fetchall():
+        out.writerows(rows)
+        last = rows[-1][0]
+print(last, "dòng,", round(time.perf_counter() - t, 2), "giây")
+```
+
+Chạy trong thư mục trống; `orders.db` và `orders.csv` xóa đi khi xong. Trên máy thử dùng cho bài này, tệp tạo xong trong khoảng 0,23 giây. Kết quả này chỉ cho biết ghi CSV không phải nút thắt, chưa trả lời được câu hỏi.
+
+Lượt đo thứ hai mới quyết định: chạy chính truy vấn thật, đủ bộ lọc, phép nối và điều kiện quyền, trên môi trường thử có khoảng 200.000 đơn, rồi tải tệp qua đúng proxy có hạn 30 giây. Chỉ trả lời “có” khi tổng thời gian thấp hơn 30 giây với khoảng dư rõ ràng. Chưa đo được thì giữ 4–20 giờ.
+
+Giả sử lượt này mất 9 giây (số giả định). Phần 2 còn 4–8 giờ, tổng thành 19–38 giờ, tức **4–8 ngày**. Nếu kết quả là “không”, tổng sẽ là 29–50 giờ, 6–10 ngày: số thấp tăng, và đó cũng là thông tin tốt.
+
+Hết giờ mà chưa có câu trả lời thì dừng. Giữ khoảng rộng, ghi rõ ẩn số còn mở. Câu hỏi cần tới môi trường thật hoặc nửa ngày trở lên: gửi khoảng tạm hôm nay và hẹn ngày thử.
+
+<ExpectedOutput>
+Một câu trả lời có, không hoặc chưa biết, số đo kèm điều kiện đo và bảng đã cập nhật.
+</ExpectedOutput>

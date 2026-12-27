@@ -1,0 +1,48 @@
+## Bàn giao văn bản kèm lý lịch của nó
+
+Đặt vài dòng ở đầu file:
+
+```text
+Nguồn: quy-che.pdf, 12 trang, áp dụng từ 01/03/2026
+Trang 1-9: trích từ lớp chữ. Trang 10-12: OCR tiếng Việt.
+Đã đối chiếu: trang 4, 10, 11 (27/12/2026)
+Đã sửa hàng loạt: "mức chỉ" -> "mức chi", số + "ở" -> số + "đ"
+Chưa chắc: con dấu ở trang 12 không đọc được
+```
+
+Bảng quan trọng nên viết lại, mỗi hàng một dòng, để con số luôn đi cùng tên hàng và cột:
+
+```text
+[trang 11] Nội thành: tiền phòng 1.200.000 đ/đêm; phụ cấp 250.000 đ/ngày
+[trang 11] Tỉnh khác: tiền phòng 850.000 đ/đêm; phụ cấp 300.000 đ/ngày
+```
+
+Viết lại là thêm một lần có thể gõ sai: so đủ sáu số tiền với bản chép tay ở bước đầu trước khi bàn giao.
+
+Hỏi thử một câu mà bạn đã biết đáp án:
+
+<PromptBlock title="Hỏi có số trang">
+
+```text
+Chỉ dựa vào văn bản dưới đây. Phụ cấp mỗi ngày khi công tác
+ở tỉnh khác là bao nhiêu? Trả lời kèm số trang và chép nguyên
+dòng làm căn cứ. Không thấy thì nói không thấy.
+
+[dán quy-che-sach.txt]
+```
+
+</PromptBlock>
+
+Đáp án phải là 300.000 đ, trang 11. AI trả lời khác thì xem dòng nó chép: dòng đúng mà đọc sai là lỗi của mô hình, dòng đã sai sẵn là văn bản còn lỗi.
+
+## Tham khảo
+
+- [OCRmyPDF: các chế độ xử lý trang đã có chữ và kiểu đầu ra](https://ocrmypdf.readthedocs.io/en/latest/advanced.html)
+- [OCRmyPDF: ví dụ lệnh, ngôn ngữ và chọn trang](https://ocrmypdf.readthedocs.io/en/latest/cookbook.html)
+- [Tesseract: cải thiện chất lượng ảnh đầu vào](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
+
+<ExpectedOutput>
+
+File văn bản có lý lịch, bảng đã viết thành dòng đủ nghĩa, và một câu hỏi thử trả lời đúng kèm số trang.
+
+</ExpectedOutput>

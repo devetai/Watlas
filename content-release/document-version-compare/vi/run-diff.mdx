@@ -1,0 +1,70 @@
+## Để công cụ tìm khác biệt
+
+Máy so từng ký tự; mô hình ngôn ngữ có thể đọc lướt qua một chữ. Lưu `so.py`, cần Python 3.9 trở lên:
+
+```python
+import csv, re, sys, unicodedata
+from difflib import SequenceMatcher
+from itertools import zip_longest
+
+def doc(path):
+    text = unicodedata.normalize("NFC", open(path, encoding="utf-8").read())
+    return [d for d in text.splitlines() if d.strip()]
+
+DAU = r"""[.,;:!?"'“”‘’()–—-]"""
+
+def khoa(cau):  # bỏ dấu câu, hoa thường; giữ dấu giữa hai chữ số, dấu trừ
+    cau = re.sub(rf"(?<!\d)(?![-–]\d){DAU}|{DAU}(?!\d)", " ", cau.lower())
+    return " ".join(cau.split())
+
+cu, moi = doc(sys.argv[1]), doc(sys.argv[2])
+so = SequenceMatcher(None, [*map(khoa, cu)], [*map(khoa, moi)], False)
+dong = []
+for loai, i1, i2, j1, j2 in so.get_opcodes():
+    for a, b in zip_longest(cu[i1:i2], moi[j1:j2], fillvalue=""):
+        if a != b:
+            nhom = "hinh-thuc" if loai == "equal" else "chu"
+            dong.append([f"T{len(dong) + 1:02}", nhom, a, b])
+with open("thay-doi.csv", "w", newline="", encoding="utf-8-sig") as f:
+    csv.writer(f).writerows([["ma", "nhom", "cu", "moi"], *dong])
+print(len(dong), "thay đổi,", sum(d[1] == "chu" for d in dong), "đổi chữ")
+for d in dong:
+    if d[1] == "chu":
+        print(f"{d[0]}\n  - {d[2]}\n  + {d[3]}")
+```
+
+```bash
+python3 so.py ban-cu.txt ban-moi.txt
+```
+
+Kết quả chạy trên thỏa thuận mẫu:
+
+```text
+21 thay đổi, 3 đổi chữ
+T12
+  - Với sự cố mức cao, Bên B phản hồi trong 4 giờ làm việc.
+  + Với sự cố mức cao, Bên B phản hồi trong 4 ngày làm việc.
+T15
+  - Bên B gửi báo cáo tổng hợp vào ngày 5 hằng tháng.
+  + Bên B gửi báo cáo tổng kết vào ngày 5 hằng tháng.
+T18
+  - Bên A thanh toán trong 15 ngày kể từ khi nhận hóa đơn.
+  + Bên A thanh toán trong 15 ngày kể từ khi nhận được hóa đơn.
+```
+
+18 dòng còn lại thuộc nhóm `hinh-thuc`: dấu câu, khoảng trắng, chữ hoa. Mở `thay-doi.csv` lướt hết nhóm này, vì một dấu phẩy đôi khi đổi phạm vi của câu. Đoạn bị dời chỗ hiện thành một dòng xóa và một dòng thêm.
+
+Một câu được chèn hoặc xóa sát câu bị sửa có thể làm script ghép lệch cặp. Thấy câu cũ và câu mới nói hai việc khác nhau thì ghép lại ngay trong `thay-doi.csv`, đánh lại mã và ghi tổng số mới.
+
+Không dùng dòng lệnh? Trong Word, vào Review, Compare, Compare Documents, rồi chép từng thay đổi vào bảng tính với các cột `ma, nhom, cu, moi`.
+
+<ExpectedOutput>
+
+File `thay-doi.csv` mỗi thay đổi một dòng, có mã T01, T02…; tổng số đã được ghi lại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Python: difflib và SequenceMatcher](https://docs.python.org/3/library/difflib.html)
+- [Microsoft: so sánh hai phiên bản tài liệu trong Word](https://support.microsoft.com/en-us/office/compare-and-merge-two-versions-of-a-document-f5059749-a797-4db7-a8fb-b3b27eb8b87e)

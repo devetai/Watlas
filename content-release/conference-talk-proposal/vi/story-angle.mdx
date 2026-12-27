@@ -1,0 +1,23 @@
+## Kể theo quyết định, đừng kể theo lịch sử dự án
+
+Khung bài kinh nghiệm cần năm mảnh. Điền mỗi mảnh một câu, lấy từ bảng bằng chứng:
+
+```text
+Tình thế:   84 test end-to-end, mỗi lần chờ 38 phút, hay chạy lại
+Lựa chọn:   giữ test đi qua ranh giới hệ thống, chuyển phần còn lại
+            xuống tầng thấp hơn
+Thất bại:   đợt đầu chỉ xếp theo thời gian chạy, bỏ nhầm test
+            quay về từ cổng thanh toán; lỗi lọt ra ngoài
+Sửa:        thêm câu hỏi "hỏng chỗ này thì ai chịu?" trước khi bỏ
+Kết quả:    còn 42 test, 17 phút; không khẳng định đội khác cũng vậy
+```
+
+Phần thất bại phải nói được vì sao lúc đó quyết định ấy có vẻ hợp lý.
+
+Rút ra một thứ người nghe dùng được vào sáng hôm sau. Ở đây là ba câu hỏi để xét từng test: có đi qua ranh giới hệ thống không, hỏng thì ai chịu, tầng thấp hơn đã bắt được lỗi này chưa.
+
+<ExpectedOutput>
+
+Năm mảnh, mỗi mảnh có bằng chứng tương ứng, cộng một thứ mang về áp dụng được ở nơi khác.
+
+</ExpectedOutput>

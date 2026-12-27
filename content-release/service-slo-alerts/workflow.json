@@ -1,0 +1,247 @@
+{
+  "id": "service-slo-alerts",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đặt SLO và cảnh báo cho một dịch vụ",
+  "summary": "Chọn một chỉ số người dùng cảm nhận được, đặt mục tiêu từ số liệu đã có và viết cảnh báo theo tốc độ tiêu hao ngân sách lỗi, rồi phát lại sự cố để thử trước khi bật.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "SLO",
+    "SLI",
+    "error budget",
+    "burn rate alert",
+    "cảnh báo dịch vụ",
+    "ngân sách lỗi"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "choose-sli",
+      "type": "action",
+      "label": "Chọn một chỉ số người dùng cảm nhận",
+      "contentFile": "choose-sli.mdx",
+      "checklist": [
+        {
+          "id": "sli",
+          "label": "SLI viết được thành số sự kiện tốt chia tổng sự kiện",
+          "required": true
+        },
+        {
+          "id": "exclude",
+          "label": "Đã ghi rõ request nào không tính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-history",
+      "type": "action",
+      "label": "Lấy số liệu bốn tuần gần nhất",
+      "contentFile": "read-history.mdx",
+      "checklist": [
+        {
+          "id": "weeks",
+          "label": "Có tổng request và số lỗi theo từng tuần, hoặc đã ghi phần còn thiếu",
+          "required": true
+        },
+        {
+          "id": "trust",
+          "label": "Đã đối chiếu số liệu với một nguồn khác",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "enough-traffic",
+      "type": "decision",
+      "label": "Lưu lượng đủ để tỷ lệ lỗi có nghĩa?",
+      "contentFile": "enough-traffic.mdx",
+      "options": [
+        {
+          "id": "enough",
+          "label": "Đủ lưu lượng"
+        },
+        {
+          "id": "low",
+          "label": "Ít request"
+        },
+        {
+          "id": "no-data",
+          "label": "Chưa có số liệu đáng tin"
+        }
+      ]
+    },
+    {
+      "id": "burn-rate-rules",
+      "type": "action",
+      "label": "Viết cảnh báo tốc độ tiêu hao",
+      "contentFile": "burn-rate-rules.mdx",
+      "checklist": [
+        {
+          "id": "target",
+          "label": "Mục tiêu và ngân sách lỗi có phép tính từ số liệu thật",
+          "required": true
+        },
+        {
+          "id": "windows",
+          "label": "Mỗi điều kiện có cửa sổ dài và cửa sổ ngắn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "probe-rules",
+      "type": "action",
+      "label": "Dùng request giả lập thay lưu lượng",
+      "contentFile": "probe-rules.mdx",
+      "checklist": [
+        {
+          "id": "journey",
+          "label": "Request giả lập đi qua đúng luồng người dùng cần",
+          "required": true
+        },
+        {
+          "id": "failures",
+          "label": "Một lần lỗi đơn lẻ không gọi người trực",
+          "required": true
+        },
+        {
+          "id": "probe-target",
+          "label": "Có mục tiêu và ngân sách tính theo số lần kiểm tra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-first",
+      "type": "action",
+      "label": "Đo trước, dùng cảnh báo tạm",
+      "contentFile": "measure-first.mdx",
+      "checklist": [
+        {
+          "id": "gap",
+          "label": "Đã sửa hoặc giao việc cho từng chỗ thiếu số liệu",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Có ngày đặt mục tiêu và người chịu trách nhiệm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "replay-alerts",
+      "type": "checkpoint",
+      "label": "Phát lại sự cố lớn và nhiễu nhỏ",
+      "contentFile": "replay-alerts.mdx",
+      "checklist": [
+        {
+          "id": "fires",
+          "label": "Cảnh báo kêu ở sự cố lớn trong thời gian chấp nhận được",
+          "required": true
+        },
+        {
+          "id": "quiet",
+          "label": "Cảnh báo im ở nhiễu nhỏ",
+          "required": true
+        },
+        {
+          "id": "action",
+          "label": "Mỗi cảnh báo có việc đầu tiên phải làm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "one-page-slo",
+      "type": "action",
+      "label": "Chốt tài liệu SLO một trang",
+      "contentFile": "one-page-slo.mdx",
+      "checklist": [
+        {
+          "id": "policy",
+          "label": "Đã thống nhất việc sẽ làm khi hết ngân sách lỗi",
+          "required": true
+        },
+        {
+          "id": "old-alerts",
+          "label": "Cảnh báo cũ đã được giữ, hạ mức hoặc tắt có lý do",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "choose-sli"
+    },
+    {
+      "id": "edge-2",
+      "source": "choose-sli",
+      "target": "read-history"
+    },
+    {
+      "id": "edge-3",
+      "source": "read-history",
+      "target": "enough-traffic"
+    },
+    {
+      "id": "edge-4",
+      "source": "enough-traffic",
+      "target": "burn-rate-rules",
+      "option": "enough"
+    },
+    {
+      "id": "edge-5",
+      "source": "enough-traffic",
+      "target": "probe-rules",
+      "option": "low"
+    },
+    {
+      "id": "edge-6",
+      "source": "enough-traffic",
+      "target": "measure-first",
+      "option": "no-data"
+    },
+    {
+      "id": "edge-7",
+      "source": "burn-rate-rules",
+      "target": "replay-alerts"
+    },
+    {
+      "id": "edge-8",
+      "source": "probe-rules",
+      "target": "replay-alerts"
+    },
+    {
+      "id": "edge-9",
+      "source": "measure-first",
+      "target": "replay-alerts"
+    },
+    {
+      "id": "edge-10",
+      "source": "replay-alerts",
+      "target": "one-page-slo"
+    },
+    {
+      "id": "edge-11",
+      "source": "one-page-slo",
+      "target": "end"
+    }
+  ]
+}

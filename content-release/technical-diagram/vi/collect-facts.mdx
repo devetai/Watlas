@@ -1,0 +1,44 @@
+## Vẽ từ mã và log, không từ trí nhớ
+
+Mở phần mã trong phạm vi, chạy một ca thật ở môi trường thử, rồi ghi mỗi quan hệ thành một dòng có nguồn.
+
+Log của luồng mẫu khi dịch vụ email lỗi ở lần đầu:
+
+```text
++0011ms api    nhận POST /orders DH-1042
++0011ms queue  lưu job DH-1042 lần 1
++0013ms api    trả 202 DH-1042
++0101ms worker lấy job DH-1042 lần 1
++0141ms worker gửi lỗi SMTP 421
++0442ms queue  lưu job DH-1042 lần 2
++0502ms worker lấy job DH-1042 lần 2
++0541ms worker đã gửi DH-1042
+```
+
+Danh sách bằng chứng rút ra:
+
+```text
+trình duyệt gửi POST /orders      log +0011ms
+API ghi job vào hàng đợi          api.js dòng 8, log +0011ms
+API trả 202 ngay sau đó           api.js dòng 9, log +0013ms
+worker lấy job, không phải bị gọi worker.js dòng 6
+worker gọi dịch vụ email          worker.js dòng 10
+dịch vụ email trả lỗi SMTP 421    log +0141ms
+dịch vụ email chấp nhận thư       log +0541ms
+lỗi ở lần 1, 2 thì ghi lại job    worker.js dòng 14, log +0442ms
+lỗi ở lần 3 thì bỏ                worker.js dòng 15
+```
+
+Đọc mã giúp thấy nhánh mà một lần chạy không đi qua. Log cho biết thứ tự thật. Hai nguồn mâu thuẫn thì hỏi người giữ hệ thống trước khi vẽ.
+
+<Warning>
+
+Log thật có thể chứa email, số điện thoại hoặc token. Thay bằng mã đơn giả trước khi chép vào ghi chú hay dán lên công cụ vẽ trực tuyến.
+
+</Warning>
+
+<ExpectedOutput>
+
+Danh sách quan hệ, mỗi dòng có tệp và số dòng, khóa cấu hình hoặc dòng log làm chứng.
+
+</ExpectedOutput>

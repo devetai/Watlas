@@ -1,0 +1,278 @@
+{
+  "id": "ai-pilot-measurement",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Lập kế hoạch đo hiệu quả khi dùng thử AI hai tuần",
+  "summary": "Chốt mốc hiện tại, cách tính giờ gồm cả soát và sửa, thước đo chất lượng và quy tắc dừng trước khi nhóm dùng thử AI, để sau hai tuần có số liệu trả lời câu hỏi có nên tiếp tục.",
+  "domain": "ai",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "đo hiệu quả AI",
+    "dùng thử AI trong nhóm",
+    "AI pilot",
+    "ROI của AI",
+    "AI có tiết kiệm thời gian không",
+    "kế hoạch pilot"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "pick-task",
+      "type": "action",
+      "label": "Chọn một tác vụ và câu hỏi cần trả lời",
+      "contentFile": "pick-task.mdx",
+      "checklist": [
+        {
+          "id": "task",
+          "label": "Đã chọn một tác vụ có điểm bắt đầu và kết thúc rõ",
+          "required": true
+        },
+        {
+          "id": "question",
+          "label": "Đã viết câu hỏi mà quản lý cần trả lời sau hai tuần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "define-measures",
+      "type": "action",
+      "label": "Định nghĩa thời gian và chất lượng",
+      "contentFile": "define-measures.mdx",
+      "checklist": [
+        {
+          "id": "time",
+          "label": "Tổng thời gian gồm soạn, soát, sửa và làm lại",
+          "required": true
+        },
+        {
+          "id": "quality",
+          "label": "Có ít nhất một thước đo chất lượng đếm được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-baseline",
+      "type": "action",
+      "label": "Đo mốc hiện tại trước khi có AI",
+      "contentFile": "measure-baseline.mdx",
+      "checklist": [
+        {
+          "id": "baseline",
+          "label": "Có số đo của năm lượt, hoặc tên người và ngày sẽ đo",
+          "required": true
+        },
+        {
+          "id": "volume",
+          "label": "Đã đếm số lượt dự kiến trong hai tuần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "enough-runs",
+      "type": "decision",
+      "label": "Có đủ lượt việc giống nhau để so sánh?",
+      "contentFile": "enough-runs.mdx",
+      "options": [
+        {
+          "id": "enough",
+          "label": "Đủ lượt tương tự để chia nhóm"
+        },
+        {
+          "id": "few",
+          "label": "Ít lượt hoặc các lượt quá khác nhau"
+        }
+      ]
+    },
+    {
+      "id": "split-runs",
+      "type": "action",
+      "label": "Chia lượt có và không dùng AI",
+      "contentFile": "split-runs.mdx",
+      "checklist": [
+        {
+          "id": "list",
+          "label": "Danh sách chia nhóm đã lưu trước lượt đầu tiên",
+          "required": true
+        },
+        {
+          "id": "swap",
+          "label": "Đã ghi quy tắc khi một lượt bị đổi hoặc bỏ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "case-notes",
+      "type": "action",
+      "label": "Lập hồ sơ trước–sau cho từng ca",
+      "contentFile": "case-notes.mdx",
+      "checklist": [
+        {
+          "id": "forecast",
+          "label": "Mỗi ca có dự đoán thời gian viết trước khi làm",
+          "required": true
+        },
+        {
+          "id": "limits",
+          "label": "Đã ghi giới hạn và không tính phần trăm chung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "daily-sheet",
+      "type": "action",
+      "label": "Làm phiếu ghi và chạy thử",
+      "contentFile": "daily-sheet.mdx",
+      "checklist": [
+        {
+          "id": "sheet",
+          "label": "Phiếu điền xong trong một phút sau mỗi lượt",
+          "required": true
+        },
+        {
+          "id": "tried",
+          "label": "Đã điền thử một lượt và tính được tổng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "decision-rule",
+      "type": "action",
+      "label": "Viết quy tắc quyết định và quy tắc dừng",
+      "contentFile": "decision-rule.mdx",
+      "checklist": [
+        {
+          "id": "rule",
+          "label": "Có ngưỡng cho tiếp tục, dừng và chưa kết luận",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Có người quyết định và ngày quyết định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "plan-check",
+      "type": "checkpoint",
+      "label": "Thử kế hoạch bằng số liệu bịa",
+      "contentFile": "plan-check.mdx",
+      "checklist": [
+        {
+          "id": "scenarios",
+          "label": "Ba kịch bản giả đều cho đúng một kết luận",
+          "required": true
+        },
+        {
+          "id": "review-time",
+          "label": "Phép tính có cộng thời gian soát và sửa",
+          "required": true
+        },
+        {
+          "id": "dated",
+          "label": "Mốc và quy tắc có ngày viết trước ngày bắt đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "start-pilot",
+      "type": "action",
+      "label": "Chốt bản một trang và mở đợt thử",
+      "contentFile": "start-pilot.mdx",
+      "checklist": [
+        {
+          "id": "page",
+          "label": "Bản một trang đã gửi người quyết định và người tham gia",
+          "required": true
+        },
+        {
+          "id": "calendar",
+          "label": "Lịch có buổi xem giữa kỳ và buổi quyết định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "pick-task"
+    },
+    {
+      "id": "edge-2",
+      "source": "pick-task",
+      "target": "define-measures"
+    },
+    {
+      "id": "edge-3",
+      "source": "define-measures",
+      "target": "measure-baseline"
+    },
+    {
+      "id": "edge-4",
+      "source": "measure-baseline",
+      "target": "enough-runs"
+    },
+    {
+      "id": "edge-5",
+      "source": "enough-runs",
+      "target": "split-runs",
+      "option": "enough"
+    },
+    {
+      "id": "edge-6",
+      "source": "enough-runs",
+      "target": "case-notes",
+      "option": "few"
+    },
+    {
+      "id": "edge-7",
+      "source": "split-runs",
+      "target": "daily-sheet"
+    },
+    {
+      "id": "edge-8",
+      "source": "case-notes",
+      "target": "daily-sheet"
+    },
+    {
+      "id": "edge-9",
+      "source": "daily-sheet",
+      "target": "decision-rule"
+    },
+    {
+      "id": "edge-10",
+      "source": "decision-rule",
+      "target": "plan-check"
+    },
+    {
+      "id": "edge-11",
+      "source": "plan-check",
+      "target": "start-pilot"
+    },
+    {
+      "id": "edge-12",
+      "source": "start-pilot",
+      "target": "end"
+    }
+  ]
+}

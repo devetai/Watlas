@@ -1,0 +1,29 @@
+## Mở ít nhất mà vẫn có ích
+
+Qua MCP, ứng dụng AI gọi công cụ do bạn viết. Server có quyền gì thì mô hình với tới quyền đó, kể cả khi bị một ghi chú độc dẫn dắt. Viết phạm vi trước:
+
+```text
+Câu hỏi cần trả lời   "Ghi chú vận hành nói gì về sao lưu?"
+Nguồn                 bản sao thư mục notes, chỉ tệp .md
+Công cụ duy nhất      search_notes(query, folder, limit)
+Trả về                tối đa 10 dòng, mỗi dòng 200 ký tự, kèm nguồn
+Không làm             sửa, xóa, chạy lệnh, đọc tệp theo đường dẫn
+```
+
+Tạo dữ liệu giả lập, gồm một tệp "bí mật" nằm ngoài và liên kết mềm trỏ ra đó:
+
+```bash
+sudo install -d -o "$USER" /srv/mcp-thu && cd /srv/mcp-thu
+mkdir -p notes/van-hanh
+echo 'Sao lưu chạy lúc 02:00 mỗi ngày.' > notes/van-hanh/sao-luu.md
+echo 'Khôi phục bản sao lưu cần hai người xác nhận.' \
+  > notes/van-hanh/khoi-phuc.md
+echo 'mat-khau-gia-lap sao lưu' > secrets.txt
+ln -s ../../secrets.txt notes/van-hanh/lien-ket.md
+```
+
+<ExpectedOutput>
+
+Phiếu phạm vi và thư mục thử.
+
+</ExpectedOutput>

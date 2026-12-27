@@ -1,0 +1,242 @@
+{
+  "id": "duplicate-request-safety",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Chống tạo trùng khi client gửi lại yêu cầu",
+  "summary": "Làm cho một thao tác ghi chịu được gửi lại: chọn khóa chống trùng, để ràng buộc duy nhất của cơ sở dữ liệu quyết định, rồi chứng minh bằng test gửi lặp và gửi đồng thời.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "idempotency key",
+    "idempotent API",
+    "tạo đơn trùng",
+    "bấm nút hai lần",
+    "retry an toàn",
+    "duplicate request"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "reproduce-duplicate",
+      "type": "action",
+      "label": "Tái hiện bản ghi trùng",
+      "contentFile": "reproduce-duplicate.mdx",
+      "checklist": [
+        {
+          "id": "scenario",
+          "label": "Đã ghi thao tác, bên gửi lại và hậu quả khi trùng",
+          "required": true
+        },
+        {
+          "id": "reproduced",
+          "label": "Đã có test tạo ra hai bản ghi từ hai yêu cầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-rules",
+      "type": "action",
+      "label": "Chốt quy tắc cho yêu cầu lặp",
+      "contentFile": "set-rules.mdx",
+      "checklist": [
+        {
+          "id": "rules",
+          "label": "Đã chốt phản hồi cho gửi lại, đang chạy và khóa sai nội dung",
+          "required": true
+        },
+        {
+          "id": "retention",
+          "label": "Đã chốt thời gian giữ khóa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "key-source",
+      "type": "decision",
+      "label": "Lấy khóa chống trùng từ đâu?",
+      "contentFile": "key-source.mdx",
+      "options": [
+        {
+          "id": "natural",
+          "label": "Nghiệp vụ có sẵn khóa duy nhất"
+        },
+        {
+          "id": "client-key",
+          "label": "Không có: client gửi khóa yêu cầu"
+        },
+        {
+          "id": "external",
+          "label": "Thao tác gọi hệ thống bên ngoài"
+        }
+      ]
+    },
+    {
+      "id": "unique-constraint",
+      "type": "action",
+      "label": "Đặt ràng buộc trên khóa nghiệp vụ",
+      "contentFile": "unique-constraint.mdx",
+      "checklist": [
+        {
+          "id": "constraint",
+          "label": "Đã xử lý dữ liệu trùng cũ và tạo chỉ mục duy nhất",
+          "required": true
+        },
+        {
+          "id": "conflict",
+          "label": "Mã xử lý được xung đột mà không trả lỗi 500",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "request-key",
+      "type": "action",
+      "label": "Lưu khóa yêu cầu cùng kết quả",
+      "contentFile": "request-key.mdx",
+      "checklist": [
+        {
+          "id": "same-transaction",
+          "label": "Khóa, bản ghi và kết quả nằm trong một transaction",
+          "required": true
+        },
+        {
+          "id": "client",
+          "label": "Client giữ nguyên khóa, kể cả khi khách bấm lại sau lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pending-reconcile",
+      "type": "action",
+      "label": "Lưu trạng thái chờ và đối soát",
+      "contentFile": "pending-reconcile.mdx",
+      "checklist": [
+        {
+          "id": "pending",
+          "label": "Trạng thái chờ được commit trước khi gọi ra ngoài",
+          "required": true
+        },
+        {
+          "id": "reconcile",
+          "label": "Đối soát dùng lại mã yêu cầu, chỉ ghi xong khi cổng xác nhận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "concurrency-check",
+      "type": "checkpoint",
+      "label": "Thử gửi lặp và gửi đồng thời",
+      "contentFile": "concurrency-check.mdx",
+      "checklist": [
+        {
+          "id": "single",
+          "label": "20 yêu cầu đồng thời chỉ tạo một bản ghi",
+          "required": true
+        },
+        {
+          "id": "mismatch",
+          "label": "Cùng khóa khác nội dung bị từ chối, khách khác không thấy kết quả",
+          "required": true
+        },
+        {
+          "id": "retry",
+          "label": "Lỗi giữa chừng rồi gửi lại vẫn thành công một lần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rollout",
+      "type": "action",
+      "label": "Phát hành và theo dõi",
+      "contentFile": "rollout.mdx",
+      "checklist": [
+        {
+          "id": "contract",
+          "label": "Tài liệu API nêu khóa, mã phản hồi và thời gian giữ",
+          "required": true
+        },
+        {
+          "id": "metrics",
+          "label": "Có số đếm trả kết quả cũ, từ chối và trạng thái chờ quá hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "reproduce-duplicate"
+    },
+    {
+      "id": "edge-2",
+      "source": "key-source",
+      "target": "unique-constraint",
+      "option": "natural"
+    },
+    {
+      "id": "edge-3",
+      "source": "key-source",
+      "target": "request-key",
+      "option": "client-key"
+    },
+    {
+      "id": "edge-4",
+      "source": "key-source",
+      "target": "pending-reconcile",
+      "option": "external"
+    },
+    {
+      "id": "edge-5",
+      "source": "reproduce-duplicate",
+      "target": "set-rules"
+    },
+    {
+      "id": "edge-6",
+      "source": "set-rules",
+      "target": "key-source"
+    },
+    {
+      "id": "edge-7",
+      "source": "unique-constraint",
+      "target": "concurrency-check"
+    },
+    {
+      "id": "edge-8",
+      "source": "request-key",
+      "target": "concurrency-check"
+    },
+    {
+      "id": "edge-9",
+      "source": "pending-reconcile",
+      "target": "concurrency-check"
+    },
+    {
+      "id": "edge-10",
+      "source": "concurrency-check",
+      "target": "rollout"
+    },
+    {
+      "id": "edge-11",
+      "source": "rollout",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "id": "incident-postmortem",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết báo cáo hậu sự cố có hành động theo dõi được",
+  "summary": "Dựng lại sự cố từ log và tin nhắn, chỉ ra điều kiện nào làm nó kéo dài, rồi chốt vài hành động có người nhận, có hạn và có cách kiểm chứng, không quy lỗi cho cá nhân.",
+  "domain": "development",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "postmortem",
+    "báo cáo hậu sự cố",
+    "phân tích nguyên nhân gốc",
+    "root cause analysis",
+    "blameless",
+    "rút kinh nghiệm sự cố"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "gather-evidence",
+      "type": "action",
+      "label": "Gom bằng chứng trước khi họp",
+      "contentFile": "gather-evidence.mdx",
+      "checklist": [
+        {
+          "id": "sources",
+          "label": "Đã lưu log, tin nhắn, lịch sử triển khai và phiếu hỗ trợ",
+          "required": true
+        },
+        {
+          "id": "impact",
+          "label": "Mức ảnh hưởng có con số và cách tính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-timeline",
+      "type": "action",
+      "label": "Dựng dòng thời gian có nguồn",
+      "contentFile": "build-timeline.mdx",
+      "checklist": [
+        {
+          "id": "sourced",
+          "label": "Mỗi mốc giờ có nguồn, chung một múi giờ",
+          "required": true
+        },
+        {
+          "id": "gaps",
+          "label": "Đã đánh dấu mốc thiếu bằng chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "find-conditions",
+      "type": "action",
+      "label": "Tìm các điều kiện góp phần",
+      "contentFile": "find-conditions.mdx",
+      "checklist": [
+        {
+          "id": "phases",
+          "label": "Đã tính thời gian phát hiện, chẩn đoán và khắc phục",
+          "required": true
+        },
+        {
+          "id": "conditions",
+          "label": "Có ít nhất ba điều kiện thuộc hệ thống hoặc quy trình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "where-time-was-lost",
+      "type": "decision",
+      "label": "Khoảng trễ lớn nhất nằm ở đâu?",
+      "contentFile": "where-time-was-lost.mdx",
+      "options": [
+        {
+          "id": "late-detection",
+          "label": "Phát hiện muộn"
+        },
+        {
+          "id": "slow-recovery",
+          "label": "Khắc phục chậm"
+        },
+        {
+          "id": "likely-repeat",
+          "label": "Xử lý nhanh nhưng dễ xảy ra lại"
+        }
+      ]
+    },
+    {
+      "id": "improve-detection",
+      "type": "action",
+      "label": "Chọn hành động về tín hiệu",
+      "contentFile": "improve-detection.mdx",
+      "checklist": [
+        {
+          "id": "signal",
+          "label": "Mỗi cảnh báo có nơi nhận, ngưỡng và cách thử bằng lỗi giả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "improve-recovery",
+      "type": "action",
+      "label": "Chọn hành động về hoàn tác và trực",
+      "contentFile": "improve-recovery.mdx",
+      "checklist": [
+        {
+          "id": "steps",
+          "label": "Đã chọn hành động cho đoạn chậm nhất, có lịch và tiêu chí diễn tập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "remove-condition",
+      "type": "action",
+      "label": "Chọn hành động loại bỏ điều kiện gây lỗi",
+      "contentFile": "remove-condition.mdx",
+      "checklist": [
+        {
+          "id": "removed",
+          "label": "Hành động làm lỗi không thể hoặc khó xảy ra, không dựa vào trí nhớ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-report",
+      "type": "action",
+      "label": "Viết báo cáo một đến hai trang",
+      "contentFile": "write-report.mdx",
+      "checklist": [
+        {
+          "id": "report",
+          "label": "Đủ ảnh hưởng, dòng thời gian, điều kiện góp phần, hành động",
+          "required": true
+        },
+        {
+          "id": "roles",
+          "label": "Báo cáo dùng vai trò, không dùng tên để quy lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "challenge-report",
+      "type": "checkpoint",
+      "label": "Kiểm từng mốc giờ và hành động",
+      "contentFile": "challenge-report.mdx",
+      "checklist": [
+        {
+          "id": "facts",
+          "label": "Mọi mốc giờ mở được nguồn",
+          "required": true
+        },
+        {
+          "id": "actions",
+          "label": "Mọi hành động có người nhận, hạn và cách kiểm chứng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "share-and-follow",
+      "type": "action",
+      "label": "Họp ngắn, chia sẻ và theo dõi",
+      "contentFile": "share-and-follow.mdx",
+      "checklist": [
+        {
+          "id": "tracked",
+          "label": "Hành động đã nằm trong danh sách việc chung của nhóm",
+          "required": true
+        },
+        {
+          "id": "revisit",
+          "label": "Đã đặt lịch xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "gather-evidence"
+    },
+    {
+      "id": "edge-2",
+      "source": "gather-evidence",
+      "target": "build-timeline"
+    },
+    {
+      "id": "edge-3",
+      "source": "build-timeline",
+      "target": "find-conditions"
+    },
+    {
+      "id": "edge-4",
+      "source": "find-conditions",
+      "target": "where-time-was-lost"
+    },
+    {
+      "id": "edge-5",
+      "source": "where-time-was-lost",
+      "target": "improve-detection",
+      "option": "late-detection"
+    },
+    {
+      "id": "edge-6",
+      "source": "where-time-was-lost",
+      "target": "improve-recovery",
+      "option": "slow-recovery"
+    },
+    {
+      "id": "edge-7",
+      "source": "where-time-was-lost",
+      "target": "remove-condition",
+      "option": "likely-repeat"
+    },
+    {
+      "id": "edge-8",
+      "source": "improve-detection",
+      "target": "write-report"
+    },
+    {
+      "id": "edge-9",
+      "source": "improve-recovery",
+      "target": "write-report"
+    },
+    {
+      "id": "edge-10",
+      "source": "remove-condition",
+      "target": "write-report"
+    },
+    {
+      "id": "edge-11",
+      "source": "write-report",
+      "target": "challenge-report"
+    },
+    {
+      "id": "edge-12",
+      "source": "challenge-report",
+      "target": "share-and-follow"
+    },
+    {
+      "id": "edge-13",
+      "source": "share-and-follow",
+      "target": "end"
+    }
+  ]
+}

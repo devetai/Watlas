@@ -1,0 +1,34 @@
+## Trả về trang có lỗi ở đầu và dữ liệu còn nguyên
+
+Khi máy chủ thấy lỗi, vẽ lại chính biểu mẫu với mã trạng thái 422 hoặc 400, đừng chuyển hướng sang trang lỗi riêng. Đổi cả tiêu đề trang vì trình đọc màn hình thường đọc nó trước tiên. Kết quả cho hai ô sai:
+
+```html
+<title>Lỗi (2 ô): Đăng ký hội thảo</title>
+<h2>Chưa gửi được: có 2 ô cần sửa</h2>
+<ul>
+  <li><a href="#email">Email cần có dạng ten@tenmien.vn.</a></li>
+  <li><a href="#dob">Ngày sinh chưa đúng, tháng 2/1998 không có ngày 31.</a></li>
+</ul>
+<label for="email">Email</label>
+<input id="email" name="email" value="an@"
+  aria-invalid="true" aria-describedby="email-err">
+<p id="email-err">Lỗi: Email cần có dạng ten@tenmien.vn.</p>
+```
+
+Đặt tóm tắt ngay trước biểu mẫu. Ô ngày sinh làm tương tự, giữ `31/02/1998`.
+
+<Warning>
+
+Giá trị trả về phải được escape bằng cơ chế của template. Thử với `an"<b>@`: mã nguồn trang phải chứa `an&quot;&lt;b&gt;@`. Mật khẩu và số thẻ thì không điền lại.
+
+</Warning>
+
+Bấm liên kết đầu tiên: con trỏ phải nằm trong ô email. Nếu trang chỉ cuộn, `href` có thể đang trỏ vào thẻ bao ngoài thay vì `input`.
+
+<ExpectedOutput>
+Gửi sai với JavaScript tắt vẫn có tiêu đề báo 2 ô lỗi, hai liên kết dẫn vào đúng ô và cả hai giá trị cũ.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WAI: thông báo trong biểu mẫu, gồm tiêu đề trang và danh sách lỗi](https://www.w3.org/WAI/tutorials/forms/notifications/)

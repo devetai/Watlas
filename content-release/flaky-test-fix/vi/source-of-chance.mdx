@@ -1,0 +1,22 @@
+## Đọc hai con số cùng với log hỏng
+
+Hỏi theo thứ tự sau, vì một lỗi thật của sản phẩm cũng có thể làm test hỏng khi chạy riêng.
+
+1. **Với đúng thứ tự thao tác và giờ hệ thống lúc hỏng, sản phẩm có trả kết quả sai không?** Ví dụ hai yêu cầu cùng đọc phiếu còn trống rồi cùng báo thành công. Có thì chọn “Trong mã sản phẩm”, dù tỷ lệ hỏng thấp đến đâu. Nếu sản phẩm trả đúng còn test giả định sai về giờ hay thứ tự, xét tiếp câu 2.
+2. **Chạy riêng có hỏng lần nào không?** Có thì nguồn bất định nằm ngay trong bài test: giờ hệ thống, thời gian chờ cố định, số ngẫu nhiên, lời gọi mạng.
+3. **Riêng thì 0, chung thì hỏng?** Bài test đang chịu ảnh hưởng của bài khác qua tệp, bảng dữ liệu, biến toàn cục hoặc cổng mạng.
+
+Ba trường hợp mẫu đã đo, mỗi trường hợp 200 lần:
+
+```csv
+bài test,chạy riêng,chạy chung,log hỏng,nhánh
+phiếu hết hạn,8/200,-,false !== true,trong test
+lưu phiếu ra tệp,0/200,99/200,JSON bị cắt giữa chừng,dùng chung
+phiếu dùng một lần,88/200,-,2 !== 1,mã sản phẩm
+```
+
+Dấu “-” là chưa đo: chạy riêng đã hỏng thì đủ để chọn nhánh.
+
+Ở dòng đầu, giờ hệ thống lúc so thật sự chưa tới mốc, nên `false` là câu trả lời đúng. Bộ hẹn giờ và `Date.now()` không dùng chung một đồng hồ, nên chờ xong 100 ms mà giờ hệ thống có lúc vẫn thiếu một chút. Lỗi thuộc về cách viết test.
+
+Chạy riêng 0/200 vẫn có thể che một tỷ lệ tới khoảng 1,5%. Khi log không khớp với nhánh đã chọn, tin log.

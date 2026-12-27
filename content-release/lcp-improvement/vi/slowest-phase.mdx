@@ -1,0 +1,18 @@
+## Chọn đoạn dài nhất tính bằng mili giây
+
+Lấy bốn số trong dòng trung vị. Nếu hai đoạn chênh nhau ít hơn mức dao động giữa các lần đo, chọn đoạn “trễ”. Để đối chiếu, web.dev gợi ý TTFB và tải tài nguyên mỗi thứ khoảng 40%, hai đoạn trễ mỗi thứ dưới 10%; đây là mốc tham khảo, không phải luật.
+
+- **Phản hồi đầu tiên:** TTFB lớn nhất. Phần tử LCP là chữ và cột ảnh bằng 0 cũng hay rơi vào đây.
+- **Bắt đầu tải trễ hoặc tải lâu:** cột hai hoặc cột ba lớn nhất.
+- **Hiển thị trễ:** ảnh đã về nhưng cột bốn vẫn dài.
+
+Ba trang của blog thử, cùng điều kiện đo, mỗi trang rơi vào một nhánh:
+
+```text
+Trang      TTFB ; trễ tải ; tải  ; trễ vẽ ; tổng   Nhánh
+/          167  ; 227     ; 1885 ; 30     ; 2308   tài nguyên
+/bai-viet  1369 ; 0       ; 0    ; 231    ; 1600   máy chủ
+/san-pham  166  ; 21      ; 263  ; 494    ; 944    hiển thị
+```
+
+Nén JavaScript hay thêm cache máy chủ gần như không đụng tới 1.885 ms kéo ảnh của trang chủ.

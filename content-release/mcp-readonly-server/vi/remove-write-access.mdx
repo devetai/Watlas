@@ -1,0 +1,35 @@
+## Lớp chặn còn đứng khi mã của bạn sai
+
+Các lệnh dưới đổi quyền tệp, đừng chạy trên thư mục gốc đang dùng; hoàn tác bằng `sudo userdel mcpdoc`.
+
+```bash
+sudo useradd --system --no-create-home mcpdoc
+chmod -R go=rX /srv/mcp-thu && chmod 600 secrets.txt
+```
+
+Lưu `thu_ghi.py`:
+
+```python
+import os, pathlib
+root = pathlib.Path(os.environ["NOTES_DIR"])
+for name, act in [("tạo tệp", lambda: (root / "x.md").write_text("x")),
+                  ("sửa tệp", lambda: next(root.rglob("*.md")).open("a"))]:
+    try:
+        act(); print("HỎNG:", name, "được")
+    except PermissionError:
+        print("ĐẠT:", name, "bị hệ điều hành từ chối")
+```
+
+```text
+$ sudo -u mcpdoc env NOTES_DIR=/srv/mcp-thu/notes python3 thu_ghi.py
+ĐẠT: tạo tệp bị hệ điều hành từ chối
+ĐẠT: sửa tệp bị hệ điều hành từ chối
+```
+
+Với cơ sở dữ liệu, dùng tài khoản chỉ có quyền `SELECT`.
+
+<ExpectedOutput>
+
+Hai dòng ĐẠT khi chạy bằng `mcpdoc`.
+
+</ExpectedOutput>

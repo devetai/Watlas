@@ -1,0 +1,24 @@
+## Biến lời phàn nàn thành ca kiểm được
+
+Lấy năm câu người dùng báo sai. Với từng câu, tự mở tài liệu gốc và chép ra dòng chứa đáp án. Bước này loại ngay những ca mà tài liệu vốn không có đáp án: chúng cần bổ sung tài liệu hoặc dạy hệ thống từ chối, không cần chỉnh truy xuất.
+
+Bộ dữ liệu giả lập đi suốt workflow là sáu tài liệu nội quy công ty:
+
+```text
+Mã  Câu hỏi                          Hệ thống đáp        Đáp án đúng
+L1  Nghỉ phép 5 ngày cần ai duyệt?   Trưởng nhóm         Trưởng phòng
+L2  Công tác phí một ngày bao nhiêu? 300.000 đồng        400.000 đồng
+L3  Mất thẻ ra vào thì gọi ai?       Phòng nhân sự       Quầy bảo vệ
+L4  WFH có cần xin phép không?       Không có thông tin  Có, báo trưởng nhóm
+L5  Thử việc có được nghỉ phép?      Có, 12 ngày         Chỉ nghỉ không lương
+```
+
+Song song, chọn các câu hệ thống **đang trả lời đúng**, trải trên nhiều tài liệu. Ví dụ dùng sáu câu D1–D6, như "Mỗi năm có bao nhiêu ngày phép?" và "Mượn máy tính cần ai duyệt?".
+
+Nếu câu hỏi thật chứa tên hay mã nhân viên, thay bằng giá trị giả trước khi lưu vào bộ kiểm thử.
+
+<ExpectedOutput>
+
+Một tệp gồm năm câu lỗi và ít nhất sáu câu đang đúng. Mỗi dòng có mã, câu hỏi, đáp án chuẩn, tên tài liệu và một cụm chữ ngắn chép nguyên văn từ đoạn chứa đáp án.
+
+</ExpectedOutput>

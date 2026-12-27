@@ -2,8 +2,32 @@
 
 Chạy ứng viên theo cùng dữ liệu, điều kiện vận hành và số lần lặp như baseline. Ghép theo ID mẫu rồi lập bảng số ca đạt, lỗi chặn và các ca từ đạt thành không đạt. Đừng loại bỏ các mẫu bị timeout hoặc phản hồi thiếu.
 
-- Tính tỷ lệ đạt = số mẫu đạt chia số mẫu dự kiến; nếu có nhiều lần lặp thì báo cáo thêm tỷ lệ theo lần.
+- Tính tỷ lệ đạt = số mẫu đạt chia số mẫu dự kiến; nếu có nhiều lần lặp thì báo cáo thêm tỷ lệ theo lần. Một mẫu chạy nhiều lần chỉ tính là đạt khi mọi lần đều đạt; ghi riêng mẫu lúc đạt lúc không.
 - Xem nhóm ca thiếu thông tin riêng: tổng điểm cao có thể che lấp nhóm này.
 - Review thủ công mọi lỗi chặn và hồi quy quan trọng; ghi độ chắc chắn khi cỡ mẫu nhỏ.
 
-Không suy ra hiệu quả production chỉ từ tập tổng hợp nhỏ. Ghi cả trường hợp không đạt và chưa đủ bằng chứng.
+Ví dụ minh họa với tập 24 ca và ngưỡng 90%, tức ít nhất 22 ca đạt:
+
+```csv
+nhóm,baseline,ứng_viên,đạt_thành_không_đạt
+rõ ràng,11/12,12/12,0
+thiếu thông tin,4/6,3/6,1
+mâu thuẫn,4/6,6/6,0
+tổng,19/24,21/24,1
+```
+
+Ứng viên tăng từ 79,2% lên 87,5% nhưng vẫn dưới ngưỡng, và nhóm thiếu thông tin kém đi. Kết luận là không đạt; việc tiếp theo là xem ca hồi quy.
+
+Không suy ra hiệu quả production chỉ từ tập giả lập nhỏ. Ghi cả trường hợp không đạt và chưa đủ bằng chứng.
+
+<ExpectedOutput>
+
+Bảng theo nhóm như trên, danh sách ID của mọi ca đổi trạng thái, số timeout và số lỗi chặn. Tổng các nhóm phải bằng số mẫu dự kiến.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Bỏ timeout khỏi mẫu số:** 21 ca đạt trên 22 ca có phản hồi thành 95%, trong khi đúng ra là 21/24. Cố định mẫu số trước khi chạy.
+- **Hạ ngưỡng sau khi xem điểm:** 87,5% được gọi là "gần đạt" rồi phát hành. Ghi ngưỡng kèm ngày trước lần chạy; muốn đổi thì đánh giá lại từ đầu.
+- **Dùng mãi một tập giữ lại:** điểm tăng qua từng vòng nhưng ca mới vẫn sai. Khi đã sửa prompt dựa trên lỗi của tập này, chuyển các ca đó sang tập tinh chỉnh và soạn ca thay thế.

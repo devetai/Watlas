@@ -1,0 +1,21 @@
+## Tìm phần thời gian không sinh ra HTML
+
+Mở request HTML trong tab Network. Các dòng 301/302 đứng trước nó là chuyển hướng; tab Timing của nó cho biết “Waiting for server response” dài bao nhiêu. Kiểm tra theo thứ tự rẻ đến đắt:
+
+1. **Chuyển hướng:** sửa liên kết nội bộ và quảng cáo trỏ thẳng tới URL cuối.
+2. **Trang dựng lại mỗi lượt xem dù ai cũng thấy như nhau:** cache HTML ở máy chủ hoặc CDN.
+3. **Truy vấn hoặc lời gọi API chậm khi dựng trang:** đo từng bước ở máy chủ rồi sửa bước lâu nhất, đừng đoán.
+
+Trang `/bai-viet` của blog thử có cả hai lỗi: đường dẫn cũ trả 302, sau đó máy chủ dựng trang mất 1.200 ms. Trỏ thẳng liên kết và phục vụ bản dựng sẵn (mô phỏng bằng 40 ms xử lý) cho TTFB từ 1.369 xuống 166 ms, tổng LCP từ 1.600 xuống 396 ms.
+
+<Warning>
+
+Chỉ cache công khai những trang giống nhau với mọi người. HTML có tên, giỏ hàng hoặc nội dung sau đăng nhập mà nằm trong cache chung thì người này có thể thấy dữ liệu của người kia. Bật ở môi trường thử trước, mở cùng URL bằng hai tài khoản và một cửa sổ chưa đăng nhập; chỉ đưa lên thật khi không ai thấy dữ liệu của người khác. Nếu vẫn lộ sau khi phát hành, tắt quy tắc và xóa cache ngay.
+
+</Warning>
+
+<ExpectedOutput>
+
+Nguyên nhân cụ thể của TTFB (chuyển hướng, thiếu cache hay một bước xử lý có số đo) và bản sửa cho nguyên nhân đó.
+
+</ExpectedOutput>

@@ -1,0 +1,29 @@
+## Đọc changelog để tìm hành vi đổi, không chỉ hàm bị xóa
+
+Lấy từ ba nguồn: hướng dẫn nâng cấp, changelog của mọi bản giữa 2.8.1 và 3.0.2, phần điều kiện môi trường như phiên bản Node.js tối thiểu. Ghi một dòng cho mỗi thay đổi:
+
+```csv
+thay đổi,bản 2.x,bản 3.x,nguồn,lộ ra khi nào
+parse nhận ngày sai,trả null,ném RangeError,hướng dẫn nâng cấp,lúc chạy
+addDays,"addDays(d, 7)","add(d, {days: 7})",hướng dẫn nâng cấp,lúc nạp mã
+cộng ngày,theo giờ của máy,theo UTC,changelog 3.0.0,chỉ ở vài múi giờ
+```
+
+Cột cuối quyết định cách kiểm. Dòng ba là thay đổi im lặng. Cộng 7 ngày vào 02/03/2026 cho kết quả giống nhau ở Việt Nam, nhưng khác ở nơi đổi giờ mùa hè trong tuần đó:
+
+```text
+TZ=Asia/Ho_Chi_Minh    2.x: 2026-03-09   3.x: 2026-03-09
+TZ=America/New_York    2.x: 2026-03-08   3.x: 2026-03-09
+```
+
+Đọc cả ghi chú của bản minor và patch: SemVer đòi tăng major khi có thay đổi không tương thích, nhưng không ai kiểm hộ bạn.
+
+<ExpectedOutput>
+
+Bảng thay đổi phá vỡ, có nguồn cho từng dòng và dấu riêng ở những thay đổi im lặng.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Semantic Versioning 2.0.0: khi nào phải tăng số major](https://semver.org/)

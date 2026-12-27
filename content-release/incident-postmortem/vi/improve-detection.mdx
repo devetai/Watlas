@@ -1,0 +1,33 @@
+## Tín hiệu phải tới người đang trực
+
+Thư nhắc đã gửi đúng hạn, chỉ sai nơi nhận.
+
+Hai lớp tín hiệu cho ví dụ:
+
+- **Trước khi hỏng:** kiểm hạn chứng chỉ hằng ngày, báo vào kênh trực khi còn dưới 14 ngày.
+- **Khi đang hỏng:** cảnh báo khi tỷ lệ lỗi của trang đặt lịch vượt mức trong 5 phút, bất kể nguyên nhân.
+
+Bản kiểm tra tối thiểu:
+
+```bash
+#!/bin/bash
+# Hỏng khi chứng chỉ còn dưới 14 ngày hoặc không đọc được.
+host=$1; port=${2:-443}
+if echo | timeout 10 openssl s_client -connect "$host:$port" \
+    -servername "$host" 2>/dev/null \
+    | openssl x509 -noout -checkend $((14 * 86400)); then
+  echo "OK $host"
+else
+  echo "BÁO ĐỘNG $host"; exit 1
+fi
+```
+
+Thử trên máy với chứng chỉ còn 21 ngày: ngưỡng 14 ngày cho `OK`, đổi ngưỡng thành 30 thì `BÁO ĐỘNG`, tắt máy chủ cũng `BÁO ĐỘNG`. Máy chủ nhận kết nối mà không trả lời thì sau 10 giây cũng `BÁO ĐỘNG`. `timeout` có sẵn trên Linux; macOS cần cài coreutils. Bộ lập lịch cũng có thể ngừng, nên báo động cả khi quá một ngày không có kết quả `OK`.
+
+Viết hành động ở dạng kiểm được: “Người trực nhận tin trong 5 phút khi dùng chứng chỉ thử còn 10 ngày”, thay cho “cải thiện giám sát”.
+
+<ExpectedOutput>
+
+Một hoặc hai hành động về tín hiệu, mỗi hành động có nơi nhận, ngưỡng và cách thử bằng lỗi giả.
+
+</ExpectedOutput>

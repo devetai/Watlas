@@ -1,0 +1,250 @@
+{
+  "id": "memory-leak-heap",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tìm rò rỉ bộ nhớ bằng cách so sánh heap snapshot",
+  "summary": "Chạy tải lặp có kiểm soát để biết bộ nhớ có rò rỉ thật không, so hai heap snapshot để tìm đường giữ đối tượng, rồi chứng minh bản sửa bằng chính phép tải đó.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "memory leak",
+    "rò rỉ bộ nhớ",
+    "heap snapshot",
+    "Node.js hết bộ nhớ",
+    "out of memory",
+    "heap used tăng dần"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "build-load",
+      "type": "action",
+      "label": "Dựng ca tải lặp và cổng đo",
+      "contentFile": "build-load.mdx",
+      "checklist": [
+        {
+          "id": "repeat",
+          "label": "Một lệnh tạo đúng số request như nhau ở mỗi vòng",
+          "required": true
+        },
+        {
+          "id": "gc",
+          "label": "Số đo được lấy sau khi thu gom rác",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-floor",
+      "type": "action",
+      "label": "Đo đường đáy qua nhiều vòng tải",
+      "contentFile": "measure-floor.mdx",
+      "checklist": [
+        {
+          "id": "warm",
+          "label": "Đã bỏ vòng khởi động ấm khỏi kết luận",
+          "required": true
+        },
+        {
+          "id": "series",
+          "label": "Có ít nhất 6 điểm đo heap, external và rss",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "floor-trend",
+      "type": "decision",
+      "label": "Đường đáy có tăng theo số vòng?",
+      "contentFile": "floor-trend.mdx",
+      "options": [
+        {
+          "id": "in-heap",
+          "label": "Có, trong heap"
+        },
+        {
+          "id": "off-heap",
+          "label": "Có, ngoài heap"
+        },
+        {
+          "id": "flat",
+          "label": "Không, tăng rồi đi ngang"
+        }
+      ]
+    },
+    {
+      "id": "compare-snapshots",
+      "type": "action",
+      "label": "So hai snapshot để tìm đường giữ",
+      "contentFile": "compare-snapshots.mdx",
+      "checklist": [
+        {
+          "id": "delta",
+          "label": "Biết loại đối tượng tăng đúng theo số request",
+          "required": true
+        },
+        {
+          "id": "path",
+          "label": "Có đường tham chiếu từ gốc tới đối tượng bị giữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-retainer",
+      "type": "action",
+      "label": "Cắt tham chiếu ở cuối vòng đời",
+      "contentFile": "fix-retainer.mdx",
+      "checklist": [
+        {
+          "id": "release",
+          "label": "Bản sửa gỡ tham chiếu ở cả đường thành công lẫn bị ngắt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "trace-off-heap",
+      "type": "action",
+      "label": "Tìm nơi giữ buffer ngoài heap",
+      "contentFile": "trace-off-heap.mdx",
+      "checklist": [
+        {
+          "id": "owner",
+          "label": "Đã phân biệt Buffer với bộ nhớ của module gốc",
+          "required": true
+        },
+        {
+          "id": "bounded",
+          "label": "Nơi giữ buffer đã có giới hạn hoặc điểm giải phóng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "set-limit",
+      "type": "action",
+      "label": "Đặt giới hạn cho mức dùng bình thường",
+      "contentFile": "set-limit.mdx",
+      "checklist": [
+        {
+          "id": "cap",
+          "label": "Mức trần dựa trên đoạn đi ngang đo được, có khoảng dư",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-floor",
+      "type": "checkpoint",
+      "label": "Chạy lại đúng phép tải ban đầu",
+      "contentFile": "verify-floor.mdx",
+      "checklist": [
+        {
+          "id": "level",
+          "label": "Đường đáy đi ngang với cùng số vòng",
+          "required": true
+        },
+        {
+          "id": "works",
+          "label": "Chức năng liên quan vẫn trả kết quả đúng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "keep-evidence",
+      "type": "action",
+      "label": "Lưu bằng chứng và theo dõi sau đó",
+      "contentFile": "keep-evidence.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu số đo trước/sau, đường tham chiếu và bản sửa",
+          "required": true
+        },
+        {
+          "id": "clean",
+          "label": "Đã xóa snapshot chứa dữ liệu không cần giữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "build-load"
+    },
+    {
+      "id": "edge-2",
+      "source": "build-load",
+      "target": "measure-floor"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-floor",
+      "target": "floor-trend"
+    },
+    {
+      "id": "edge-4",
+      "source": "floor-trend",
+      "target": "compare-snapshots",
+      "option": "in-heap"
+    },
+    {
+      "id": "edge-5",
+      "source": "floor-trend",
+      "target": "trace-off-heap",
+      "option": "off-heap"
+    },
+    {
+      "id": "edge-6",
+      "source": "floor-trend",
+      "target": "set-limit",
+      "option": "flat"
+    },
+    {
+      "id": "edge-7",
+      "source": "compare-snapshots",
+      "target": "fix-retainer"
+    },
+    {
+      "id": "edge-8",
+      "source": "fix-retainer",
+      "target": "verify-floor"
+    },
+    {
+      "id": "edge-9",
+      "source": "trace-off-heap",
+      "target": "verify-floor"
+    },
+    {
+      "id": "edge-10",
+      "source": "set-limit",
+      "target": "verify-floor"
+    },
+    {
+      "id": "edge-11",
+      "source": "verify-floor",
+      "target": "keep-evidence"
+    },
+    {
+      "id": "edge-12",
+      "source": "keep-evidence",
+      "target": "end"
+    }
+  ]
+}

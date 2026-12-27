@@ -1,0 +1,222 @@
+{
+  "id": "spreadsheet-cleaning-with-ai",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Làm sạch bảng dữ liệu với AI mà không mất dữ liệu",
+  "summary": "Để AI đề xuất quy tắc làm sạch thay vì tự sửa từng ô, áp dụng quy tắc trên bản sao rồi đối chiếu số dòng, khóa và tổng tiền trước và sau.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "làm sạch dữ liệu",
+    "data cleaning",
+    "chuẩn hóa CSV",
+    "clean Excel bằng AI",
+    "mất số 0 đầu",
+    "sửa định dạng ngày tháng"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "freeze-original",
+      "type": "action",
+      "label": "Khóa file gốc và ghi số đối chiếu",
+      "contentFile": "freeze-original.mdx",
+      "checklist": [
+        {
+          "id": "untouched",
+          "label": "File gốc còn nguyên và đã ghi mã băm",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Đã ghi số dòng, số khóa duy nhất và tổng tiền",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "profile-columns",
+      "type": "action",
+      "label": "Soi các dạng giá trị của từng cột",
+      "contentFile": "profile-columns.mdx",
+      "checklist": [
+        {
+          "id": "patterns",
+          "label": "Mỗi cột có danh sách dạng giá trị và số ô",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "propose-rules",
+      "type": "action",
+      "label": "Nhờ AI đề xuất quy tắc",
+      "contentFile": "propose-rules.mdx",
+      "checklist": [
+        {
+          "id": "no-raw-data",
+          "label": "Chỉ gửi dạng giá trị, không gửi dữ liệu cá nhân",
+          "required": true
+        },
+        {
+          "id": "rule-list",
+          "label": "Mỗi quy tắc có điều kiện, cách đổi và số ô dự kiến",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rules-enough",
+      "type": "decision",
+      "label": "Quy tắc xử lý được mọi lỗi?",
+      "contentFile": "rules-enough.mdx",
+      "options": [
+        {
+          "id": "deterministic",
+          "label": "Có: áp dụng toàn cột"
+        },
+        {
+          "id": "needs-review",
+          "label": "Không: còn ô phải duyệt từng dòng"
+        }
+      ]
+    },
+    {
+      "id": "review-rows",
+      "type": "action",
+      "label": "Duyệt từng dòng mơ hồ",
+      "contentFile": "review-rows.mdx",
+      "checklist": [
+        {
+          "id": "approved",
+          "label": "Mỗi giá trị mới có người duyệt, có căn cứ",
+          "required": true
+        },
+        {
+          "id": "unresolved",
+          "label": "Ô chưa rõ được giữ nguyên và liệt kê",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "apply-rules",
+      "type": "action",
+      "label": "Áp dụng lên bản sao, ghi nhật ký",
+      "contentFile": "apply-rules.mdx",
+      "checklist": [
+        {
+          "id": "copy",
+          "label": "Kết quả nằm ở file mới",
+          "required": true
+        },
+        {
+          "id": "log",
+          "label": "Mỗi ô đã đổi có một dòng nhật ký",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "type": "checkpoint",
+      "label": "Đối chiếu trước và sau",
+      "contentFile": "reconcile.mdx",
+      "checklist": [
+        {
+          "id": "totals",
+          "label": "Số dòng, khóa duy nhất và tổng tiền khớp",
+          "required": true
+        },
+        {
+          "id": "explained",
+          "label": "Mọi ô khác biệt đều có trong nhật ký",
+          "required": true
+        },
+        {
+          "id": "repeatable",
+          "label": "Chạy lần hai không đổi thêm ô nào",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "hand-over",
+      "type": "action",
+      "label": "Bàn giao bảng sạch và phần còn nợ",
+      "contentFile": "hand-over.mdx",
+      "checklist": [
+        {
+          "id": "package",
+          "label": "Đã giao file sạch, nhật ký và danh sách chưa rõ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "freeze-original"
+    },
+    {
+      "id": "edge-2",
+      "source": "freeze-original",
+      "target": "profile-columns"
+    },
+    {
+      "id": "edge-3",
+      "source": "profile-columns",
+      "target": "propose-rules"
+    },
+    {
+      "id": "edge-4",
+      "source": "propose-rules",
+      "target": "rules-enough"
+    },
+    {
+      "id": "edge-5",
+      "source": "rules-enough",
+      "target": "apply-rules",
+      "option": "deterministic"
+    },
+    {
+      "id": "edge-6",
+      "source": "rules-enough",
+      "target": "review-rows",
+      "option": "needs-review"
+    },
+    {
+      "id": "edge-7",
+      "source": "review-rows",
+      "target": "apply-rules"
+    },
+    {
+      "id": "edge-8",
+      "source": "apply-rules",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-9",
+      "source": "reconcile",
+      "target": "hand-over"
+    },
+    {
+      "id": "edge-10",
+      "source": "hand-over",
+      "target": "end"
+    }
+  ]
+}

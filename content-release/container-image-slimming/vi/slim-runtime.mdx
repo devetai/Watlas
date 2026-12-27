@@ -1,0 +1,33 @@
+## Giữ runtime, bỏ phần còn lại
+
+Nối giai đoạn cuối vào Dockerfile của dịch vụ ghi chú:
+
+```dockerfile
+FROM node:22-slim
+ENV NODE_ENV=production DATA_DIR=/data
+WORKDIR /app
+RUN mkdir /data && chown 10001:10001 /data
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER 10001:10001
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+Dung lượng giảm từ 1,67 GB còn 331 MB, và `/app` chỉ có `dist` cùng `node_modules`. Phần lớn 331 MB là nền `node:22-slim`.
+
+Gọi `node` trực tiếp để tín hiệu dừng tới thẳng ứng dụng. Ứng dụng cũng phải tự xử lý `SIGTERM`, vì tiến trình số 1 trong container bỏ qua tín hiệu này nếu không có hàm xử lý:
+
+```js
+process.on("SIGTERM", () => server.close(() => process.exit(0)));
+```
+
+Thiếu dòng đó, `docker stop` chờ hết hạn rồi giết tiến trình, mã thoát là 137. Dịch vụ ghi chú đã có sẵn nó: bản mới thoát với mã 0, còn bản cũ thoát với mã 1 vì `npm` đứng giữa.
+
+`node:22-slim` vẫn còn `npm` và shell. Chính sách của bạn cấm cả hai thì đổi nền cuối sang distroless, ví dụ `gcr.io/distroless/nodejs22-debian12`, và viết `CMD ["dist/server.js"]` vì image đó đã đặt sẵn lệnh `node`. Bản thử nặng 209 MB, không có `npm`. Đổi lại, nền này không có shell để chạy `RUN mkdir`, nên thư mục dữ liệu phải chuẩn bị từ giai đoạn trước hoặc từ volume.
+
+<ExpectedOutput>
+
+Image chỉ có runtime, sản phẩm build và dependency production, kèm lý do chọn nền.
+
+</ExpectedOutput>

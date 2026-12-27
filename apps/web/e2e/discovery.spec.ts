@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { CatalogData } from "@watlas/search";
-import { firstPage, inDomain, library, pageCount, pageSize, withTopic } from "./library";
+import { packCatalog, parseCatalog } from "@watlas/search/catalog";
+import { firstPage, inDomain, library, pageCount, pageSize, titleOf, withTopic } from "./library";
+
+const blogTitle = titleOf("technical-blog");
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
@@ -20,6 +22,16 @@ function watchData(page: Page) {
   return requests;
 }
 
+// The catalog and term list, then only the posting shards the query needs.
+async function expectSearchData(page: Page, requests: string[]) {
+  const { bounds } = await (await page.request.get("/vi/data/search/core.json")).json() as { bounds: string[] };
+  expect(new Set(requests).size).toBe(requests.length);
+  expect(requests).toEqual(expect.arrayContaining(searchData));
+  const shards = requests.filter(path => !searchData.includes(path));
+  for (const path of shards) expect(path).toMatch(/^\/vi\/data\/search\/terms-\d+\.json$/);
+  expect(shards.length).toBeLessThan(Math.max(1, bounds.length));
+}
+
 test("global search lazy-loads index, matches VI without accents and navigates", async ({ page }) => {
   const requests = watchData(page);
   await page.goto("/");
@@ -31,11 +43,12 @@ test("global search lazy-loads index, matches VI without accents and navigates",
   await expect(page.getByRole("heading", { name: "Kết quả tìm kiếm" })).toBeVisible();
   const results = page.getByRole("region", { name: "Kết quả tìm kiếm" }).getByRole("link", { name: /Phát triển tính năng với AI Coding Agent/ });
   await expect(results.first()).toBeVisible();
-  expect([...requests].sort()).toEqual(searchData);
+  await expectSearchData(page, requests);
+  const loaded = requests.length;
   await search.fill("kiểm thử");
   await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
   await expect(results.first()).toBeVisible();
-  expect(requests).toHaveLength(2);
+  expect(requests).toHaveLength(loaded);
   await search.fill("zxqnone987654");
   await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Kết quả tìm kiếm" })).toBeVisible();
@@ -125,7 +138,7 @@ test("global search returns collection and guide, recovers from index failure", 
   await expect(results.getByRole("link", { name: /Tech Creator Toolkit/ })).toHaveAttribute("href", "/vi/collections/tech-creator-toolkit/");
   await results.getByRole("link", { name: /Tech Creator Toolkit/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tech Creator Toolkit");
-  await expect(page.getByRole("link", { name: /Technical Blog/ })).toHaveAttribute("href", blog);
+  await expect(page.getByRole("link", { name: blogTitle })).toHaveAttribute("href", blog);
 });
 
 test("Explore combines all supported facets and path domain overrides conflicting query", async ({ page }) => {
@@ -209,14 +222,14 @@ test("expanded taxonomy routes and URL filters help find new topics", async ({ p
 async function enlargeCatalog(page: Page, count: number) {
   await page.route("**/vi/data/catalog.json", async route => {
     const response = await route.fetch();
-    const catalog = await response.json() as CatalogData;
+    const catalog = parseCatalog(await response.json());
     const workflows = Array.from({ length: count }, (_, i) => ({
       ...catalog.workflows[i % catalog.workflows.length],
       id: `synthetic-${i + 1}`,
       title: `Workflow kiểm thử ${i + 1}`,
       difficulty: i % 2 ? "advanced" : "beginner"
     }));
-    await route.fulfill({ response, json: { ...catalog, workflows } });
+    await route.fulfill({ response, json: packCatalog({ ...catalog, workflows }) });
   });
 }
 
@@ -231,7 +244,7 @@ test("filtered Explore paginates 50 of 100 results, keeps history and recovers d
   const previous = pagination.getByRole("button", { name: "Trang trước" });
   const heading = page.getByRole("heading", { name: "Workflow phù hợp" });
   await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
-  await expect(pagination).toHaveCount(0);
+  await expect(page.locator('.entry[href*="synthetic"]')).toHaveCount(0);
   await page.locator(".advanced-filters summary").click();
   await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
   await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
@@ -280,13 +293,18 @@ test("filtered Explore paginates 50 of 100 results, keeps history and recovers d
   expect(errors).toEqual([]);
 });
 
-test("a generic domain filter pages 100 of 300 results without leaving its static route", async ({ page }) => {
+test("a generic domain filter pages a third of 300 results without leaving its static route", async ({ page }) => {
   await enlargeCatalog(page, 300);
+  // The response repeats the published library in catalog order.
+  const domains = library.map(workflow => workflow.domain);
+  const matching = Array.from({ length: 300 }, (_, i) => domains[i % domains.length]).filter(domain => domain === "ai").length;
+  const pages = pageCount(matching);
+  expect(pages).toBeGreaterThan(2);
   // Paging must not rewrite history to another static pathname.
   await page.goto(`${explore}?domain=ai`);
   const pagination = page.getByRole("navigation", { name: "Trang kết quả" });
-  await expect(pagination).toContainText("Trang 1/4");
-  await expect(page.locator(".result-count")).toHaveText("100 workflow");
+  await expect(pagination).toContainText(`Trang 1/${pages}`);
+  await expect(page.locator(".result-count")).toHaveText(`${matching} workflow`);
   const heading = await page.getByRole("heading", { level: 1 }).innerText();
   const title = await page.title();
   await pagination.getByRole("button", { name: "Trang sau" }).click();
@@ -294,10 +312,10 @@ test("a generic domain filter pages 100 of 300 results without leaving its stati
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   await expect(page).toHaveTitle(title);
   await page.reload();
-  await expect(pagination).toContainText("Trang 2/4");
-  await page.goto(`${explore}?domain=ai&page=4`);
-  await expect(pagination).toContainText("Trang 4/4");
-  await expect(page.locator(".entry")).toHaveCount(10);
+  await expect(pagination).toContainText(`Trang 2/${pages}`);
+  await page.goto(`${explore}?domain=ai&page=${pages}`);
+  await expect(pagination).toContainText(`Trang ${pages}/${pages}`);
+  await expect(page.locator(".entry")).toHaveCount(matching - (pages - 1) * pageSize);
 });
 
 test("static browsing needs no data, pages the library and rejects unknown pages", async ({ page, browser, baseURL }) => {
@@ -320,7 +338,7 @@ test("static browsing needs no data, pages the library and rejects unknown pages
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/q=kiem\+thu$/);
   await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
-  expect([...requests].sort()).toEqual(searchData);
+  await expectSearchData(page, requests);
 
   expect((await page.goto("/vi/explore/page/99/"))?.status()).toBe(404);
   expect((await page.goto(`${explore}page/${pageCount(total) + 1}/`))?.status()).toBe(404);

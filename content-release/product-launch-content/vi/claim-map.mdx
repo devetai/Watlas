@@ -1,10 +1,22 @@
-## Phân biệt nội dung ra mắt với phát triển sản phẩm
+## Ghi từng tuyên bố cạnh bằng chứng của nó
 
 Chọn một tính năng hoặc cột mốc. Ghi rõ ai được dùng, vấn đề được giải quyết, trạng thái phát hành và giới hạn.
 
 - Mỗi tuyên bố quan trọng cần vật chứng: bản thử kiểm chứng được, ảnh tự tạo hoặc ghi chú phiên bản.
 - Tách thông tin đã phát hành, thử nghiệm giới hạn và dự định tương lai.
 - Liệt kê hình ảnh, thông tin giá, quyền truy cập và tên người/khách hàng nào cần được phép trước khi công bố.
+
+Ví dụ dùng cho cả workflow là tính năng giả định “Xuất báo cáo ra CSV”:
+
+```text
+Tuyên bố: người dùng gói Nhóm xuất được báo cáo tháng ra CSV
+  Bằng chứng: bản ghi thử với 1.200 dòng giả
+  Trạng thái: chờ xác nhận quyền của gói Nhóm
+Tuyên bố: tiếng Việt hiển thị đúng khi mở bằng phần mềm bảng tính
+  Bằng chứng: ảnh chụp tệp mẫu trên một phần mềm | Phạm vi: ghi tên phần mềm
+Tuyên bố: tự gửi báo cáo hằng tuần
+  Bằng chứng: chưa có | Trạng thái: dự định, không đưa vào thông báo
+```
 
 <ExpectedOutput>
 Bảng tuyên bố, bằng chứng, phạm vi sử dụng và các mục chưa được phép công bố.

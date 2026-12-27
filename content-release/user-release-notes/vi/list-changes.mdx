@@ -1,0 +1,42 @@
+## Bắt đầu từ những gì thật sự nằm trong bản phát hành
+
+Kế hoạch quý và tiêu đề ticket hay lệch với mã đã gộp. Nguồn đúng là khoảng commit giữa tag mà người dùng đang chạy và commit sắp phát hành.
+
+Ví dụ là công cụ dòng lệnh giả định `csv-clean`, từ 1.4.0 lên 2.0.0. Trong kho mã, chạy hai lệnh chỉ đọc:
+
+```bash
+git rev-list --count v1.4.0..v2.0.0
+git log --reverse --format='%h,,,%s' v1.4.0..v2.0.0 > ../bang-noi.csv
+```
+
+Lệnh đầu in `18`; tệp cũng có 18 dòng, chừa sẵn hai cột trống cho bước phân loại. Bảng nằm ở thư mục cha, cạnh kho `csv-clean`, để không lỡ tay commit. Chưa gắn tag mới thì thay `v2.0.0` bằng `HEAD` của nhánh phát hành. Trích tám dòng, chỉ lấy tiêu đề:
+
+```text
+feat!: đổi --sep thành --delimiter (#41)
+fix: bỏ BOM ở tên cột đầu (#42)
+feat: bỏ dòng trống theo mặc định (#43)
+feat: thêm --parallel (#44)
+feat: thêm --dry-run (#45)
+fix: xuất LF thay vì CRLF (#46)
+revert: gỡ --parallel (#47)
+fix: thêm mô tả cho đối số file (#48)
+```
+
+Kho dùng merge commit thì thêm `--no-merges` để không đếm cả commit gộp. Kho dùng squash thì mỗi dòng thường đã là một PR.
+
+Đặt hai cây mã cạnh nhau để so khi chạy thật. Lệnh dưới tạo hai thư mục mới; gỡ bằng `git worktree remove ../old`, tương tự với `../new`.
+
+```bash
+git worktree add ../old v1.4.0
+git worktree add ../new v2.0.0
+```
+
+<ExpectedOutput>
+
+Tệp `bang-noi.csv` có số dòng bằng số commit trong khoảng, và hai thư mục chạy được bản cũ, bản mới.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: khoảng commit và tùy chọn của git log](https://git-scm.com/docs/git-log)

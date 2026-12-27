@@ -1,0 +1,29 @@
+## Tách điều đã thấy khỏi điều chưa biết
+
+Một câu hỏi tốt giúp người đọc góp đúng mảnh bạn thiếu. Với chuyện thứ hai:
+
+````markdown
+Mình thấy một kết quả chưa giải thích được, chưa phải kết luận.
+
+```js
+[10, 9, 1].sort((a, b) => a > b)
+```
+
+Đã thấy: Node.js v24.24.0 trả về [10, 9, 1], không đổi thứ tự.
+Đã biết: hàm so sánh nên trả số âm, 0 hoặc số dương; ở đây nó
+trả true/false.
+Chưa biết: trình duyệt khác có cho kết quả khác không.
+
+Bạn chạy dòng này trên Firefox hoặc Safari thì ra gì? Nhờ ghi kèm
+phiên bản.
+````
+
+Không đoán nguyên nhân trong bài. Có giả thuyết thì gắn nhãn “mình đoán” và nói cách kiểm tra nó.
+
+Phần giải thích đầy đủ để dành cho bài dài: ghi vào danh sách đề tài cùng ngày bạn sẽ quay lại. Trước khi đăng, tìm thêm mười phút trong tài liệu. Trang MDN về `sort()` có mục riêng cho hàm so sánh không hợp lệ và cho biết kết quả có thể khác giữa các engine. Tìm được nguồn như vậy thì bạn có thể chạy bổ sung, rồi quay lại nhánh viết phát hiện.
+
+<ExpectedOutput>
+
+Bài ngắn có ba phần đã thấy, đã biết, chưa biết, và đúng một câu hỏi người khác trả lời được trong một phút.
+
+</ExpectedOutput>

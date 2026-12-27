@@ -1,0 +1,52 @@
+## Dự toán phải đoán đúng những lượt chưa từng đo
+
+Chọn 20 yêu cầu **mới**, không trùng mẫu dùng để đo, và chạy trên bản **đã sửa** ở bước trước. Ước tính cũng lấy theo số token mới: ở ví dụ là 900 token cố định thay vì 1.800. Ghi token ước tính trước, rồi mới gửi và chép số thực vào `luot.csv` với các cột `id,uoc_vao,thuc_vao,uoc_ra,thuc_ra`. Mức lệch chấp nhận ở ví dụ là 15%.
+
+```python
+import csv
+
+NGUONG = 0.15                      # mức chấp nhận, đặt trước khi chạy
+GIA_VAO, GIA_RA = 1.00, 4.00       # USD / 1 triệu token, giả định
+ds = [{k: v if k == "id" else int(v) for k, v in d.items()}
+      for d in csv.DictReader(open("luot.csv"))]
+if len(ds) != 20:
+    raise SystemExit(f"Cần 20 lượt, đang có {len(ds)}")
+
+def tien(d, loai):
+    return (d[f"{loai}_vao"] * GIA_VAO + d[f"{loai}_ra"] * GIA_RA) / 1e6
+
+uoc = sum(tien(d, "uoc") for d in ds)
+thuc = sum(tien(d, "thuc") for d in ds)
+lech = thuc / uoc - 1
+print(f"{len(ds)} lượt, ước {uoc:.4f}, thực {thuc:.4f}, lệch {lech:+.1%}")
+print("ĐẠT" if abs(lech) <= NGUONG else "CHƯA ĐẠT")
+for d in ds:
+    if tien(d, "thuc") > 1.5 * tien(d, "uoc"):
+        print("xem lại lượt", d["id"], d)
+```
+
+Với 20 dòng giả lập của prompt đã cắt, đoạn mã in:
+
+```text
+20 lượt, ước 0.0745, thực 0.0821, lệch +10.2%
+ĐẠT
+xem lại lượt 17 {'id': '17', 'uoc_vao': 1700, 'thuc_vao': 4040, ...}
+```
+
+Hai nhánh kia cần thêm phép kiểm riêng. Bớt lượt gọi: áp bộ lọc lên một ngày nhật ký khác, so tỷ lệ bị bỏ với 8% đã ước, đọc các lượt đó để chắc không có câu hỏi thật. Giới hạn đầu ra: đếm câu bị cắt ngang.
+
+**Đạt** khi tổng lệch không quá mức đã đặt và mọi lượt bị nêu tên đều có lời giải thích. Lượt 17 ở ví dụ là khách dán cả một chuỗi email cũ. Giới hạn độ dài tin nhắn hoặc tính vào kịch bản cao.
+
+**Chưa đạt** thì nhìn cột nào lệch. Đầu vào lệch: quên lịch sử hội thoại hoặc tài liệu kèm. Đầu ra lệch: quên token suy luận hoặc khuôn đầu ra không được tuân theo. Sửa giả định, tính lại ba kịch bản và thử với 20 lượt khác.
+
+## Lỗi thường gặp
+
+- Đo một lượt gọi đầu tiên rồi nhân lên. Dấu hiệu: đầu vào thực tăng dần theo số lượt trong cùng cuộc trò chuyện. Đo cả lượt thứ năm, thứ mười và cộng hệ số thử lại.
+- Ước token tiếng Việt từ số ký tự. Đầu vào thực cao hơn hẳn ước tính ở mọi lượt. Lấy số từ phản hồi API.
+- Chỉ nhìn mức trung bình. Nhóm nhỏ dùng nhiều nhất bị che khuất. Xếp chi phí theo người dùng.
+
+<ExpectedOutput>
+
+Kết quả so 20 lượt, mức lệch, kết luận đạt hoặc chưa, và nguyên nhân của từng lượt bất thường.
+
+</ExpectedOutput>

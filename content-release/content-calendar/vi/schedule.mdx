@@ -1,8 +1,25 @@
 ## Tạo bảng lịch đơn giản
 
-Mỗi dòng gồm ngày dự kiến, chủ đề, kênh, tác vụ, thời lượng, bằng chứng cần hoàn thành, trạng thái và người chịu trách nhiệm.
+Mỗi dòng gồm tuần, ngày dự kiến, bài, tác vụ, thời lượng, trạng thái và điều kiện để đi tiếp.
 
-- Ví dụ: Thứ ba nghiên cứu 45 phút, thứ năm viết 60 phút, thứ sáu review 30 phút; ngày đăng chỉ là dự kiến.
+Trong lịch mẫu, A là bài mới “Chọn dữ liệu mẫu nào cho ca kiểm thử rỗng?”, B là bản cập nhật bài “Viết unit test đầu tiên”. Cả hai đăng trên blog cá nhân và do một người làm, nên kênh và người phụ trách chỉ cần ghi một lần ở đầu lịch. Có từ hai người hoặc hai kênh thì tách thành cột.
+
+Lịch cho quỹ 150 phút mỗi tuần, ngày đăng chỉ là dự kiến:
+
+```csv
+tuần,ngày,bài,tác vụ,phút,trạng thái,điều kiện để đi tiếp
+1,Thứ ba,A,nghiên cứu và chạy ví dụ,45,chưa làm,ví dụ chạy được
+1,Thứ năm,A,viết,60,chưa làm,đủ câu trả lời và giới hạn
+1,Thứ sáu,A,review,30,chưa làm,không còn lỗi kỹ thuật
+2,Thứ hai,A,đăng dự kiến,0,chưa làm,đã qua review
+2,Thứ ba,B,so nguồn và sửa,45,chưa làm,liên kết còn mở được
+2,Thứ năm,B,review,30,chưa làm,đúng với phiên bản hiện tại
+```
+
+Tuần 1 dùng 135 phút, tuần 2 dùng 75 phút, tổng 210 trên 300 phút.
+
+Ở nhánh tái sử dụng với quỹ 100 phút (50 phút mỗi tuần), không giữ nguyên hai dòng B vì cả hai đang nằm ở tuần 2. Tách ra: thứ ba tuần 1 so nguồn và sửa 45 phút, thứ ba tuần 2 review 30 phút. Tổng 75 phút, vừa mức 80 phút sau khi trừ đệm và không tuần nào vượt 50.
+
 - Xếp review trước ngày đăng. Không đăng bù một cách vội vàng nếu bài chưa kiểm chứng.
 - Đặt quy tắc hoãn rõ ràng: thiếu quyền, thiếu bằng chứng hoặc thời gian review thì chuyển ngày hoặc giảm phạm vi bài.
 

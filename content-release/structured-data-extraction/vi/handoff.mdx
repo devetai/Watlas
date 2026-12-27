@@ -1,8 +1,24 @@
 ## Chỉ bàn giao trạng thái rõ ràng
 
-Quy ước ba kết quả: hợp lệ đã xác minh, cần kiểm tra và thất bại. Ứng dụng chỉ nhận dữ liệu hợp lệ theo chính sách đã chốt; với hành động có hậu quả, vẫn yêu cầu phê duyệt phù hợp.
+Quy ước ba trạng thái: `accepted`, `needs_review` và `failed`. Ứng dụng chỉ nhận `accepted`; với hành động có hậu quả, vẫn yêu cầu phê duyệt phù hợp.
 
 Ghi ID nguồn, phiên bản contract, thời điểm xử lý, các lỗi kiểm tra và người duyệt nếu có. Không ghi log nội dung nhạy cảm, token hoặc dữ liệu gốc không cần thiết.
+
+```text
+accepted      cả hai lớp đạt, date có thể null   lưu vào ứng dụng
+needs_review  sai quy tắc nghiệp vụ              hàng chờ, không ghi
+failed        sai cấu trúc sau khi thử lại,      không ghi, báo lỗi
+              hoặc mô hình từ chối
+```
+
+Một bản ghi bàn giao:
+
+```json
+{"source_id": "note-07", "contract": "demo-v1",
+ "processed_at": "2026-12-14T09:30:00+07:00",
+ "state": "needs_review", "errors": ["DATE_NOT_REAL"],
+ "reviewer": null}
+```
 
 <ExpectedOutput>
 

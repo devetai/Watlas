@@ -1,0 +1,48 @@
+## Mọi câu trong phiếu phải tìm lại được trong nguồn
+
+AI chép trích dẫn dễ "sửa cho gọn" hoặc thêm con số nghe hợp lý. So máy trước, đọc sau:
+
+```python
+import csv, re
+
+def gon(s):
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+nguon = gon(open("dieu-khoan.txt", encoding="utf-8").read())
+ds = list(csv.DictReader(open("trich-dan.csv", encoding="utf-8")))
+thieu = {f"Q{i}" for i in range(1, 7)} - {d["cau"] for d in ds}
+if thieu:
+    print("SAI: thiếu dòng", sorted(thieu))
+for d in ds:
+    trich = gon(d["trich"])
+    if trich == "chưa trả lời":
+        kq = "chưa trả lời"
+    elif len(trich.split()) < 5 or trich not in nguon:
+        kq = "SAI: trích quá ngắn hoặc không có trong nguồn"
+    elif not all(d[c] for c in ("goi", "muc", "lien_ket", "ngay_doc")):
+        kq = "SAI: thiếu gói, số mục, liên kết hoặc ngày đọc"
+    else:
+        kq = "khớp"
+    print(d["cau"], d["goi"], "-", kq)
+```
+
+Bản nháp ví dụ cố ý cài hai lỗi: Q4 ghi "Bản sao lưu được xóa trong 30 ngày", Q6 để trống. Kết quả:
+
+```text
+Q1 Miễn phí - chưa trả lời
+Q2 Miễn phí - khớp
+Q3 Mọi gói - khớp
+Q4 Mọi gói - SAI: trích quá ngắn hoặc không có trong nguồn
+Q5 Miễn phí - chưa trả lời
+Q6 Miễn phí - SAI: trích quá ngắn hoặc không có trong nguồn
+```
+
+Phần máy không kiểm được: mở liên kết, tìm số mục, đọc cả câu trước và câu sau. Mục 3.3 "không được dùng để huấn luyện" là trích dẫn thật, nhưng chỉ cho Gói Nhóm.
+
+**Đạt** khi không còn dòng SAI, mọi trích dẫn đúng gói, và đề xuất không dựa vào câu nào đang trống. Sai một mục thì quay lại nguồn, sửa rồi chạy lại toàn bộ.
+
+<ExpectedOutput>
+
+Kết quả so không còn dòng SAI, mọi liên kết đã mở và đúng tên gói.
+
+</ExpectedOutput>

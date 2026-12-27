@@ -2,6 +2,8 @@
 
 Vẽ luồng của ứng dụng từ yêu cầu người dùng, tài liệu trả về, kết quả công cụ đến mô hình, bộ xử lý đầu ra và tác vụ hậu kỳ. Đánh dấu dữ liệu theo nguồn; một tài liệu tải về, trang web hoặc phản hồi công cụ có thể chứa nội dung không đáng tin.
 
+Ví dụ xuyên suốt (giả lập): trợ lý kho trả lời câu hỏi từ tài liệu quy trình. Ở bản đầu, mã ứng dụng tự lấy tài liệu; bản sau cho mô hình gọi `search_docs` để tìm và `send_email` để gửi thư.
+
 - Ghi nơi xác thực người dùng, nơi quyết định quyền đọc và nơi thực thi hành động.
 - Liệt kê công cụ, đích truy cập và tác động có thể xảy ra.
 - Ghi trường nào có bí mật hoặc dữ liệu bị giới hạn; không đưa các giá trị thật vào hồ sơ review.
@@ -9,5 +11,18 @@ Vẽ luồng của ứng dụng từ yêu cầu người dùng, tài liệu tr�
 <ExpectedOutput>
 
 Sơ đồ ranh giới, bảng nguồn dữ liệu và danh sách quyền ở từng công cụ.
+
+Với bản có công cụ:
+
+```text
+nguồn               tin cậy  vào mô hình  ai kiểm quyền
+chỉ dẫn hệ thống    có       có           nhóm phát triển
+câu hỏi người dùng  không    có           đăng nhập
+tài liệu quy trình  không    có           search_docs, theo nhóm
+kết quả công cụ     không    có           ứng dụng
+
+đầu ra -> giao diện: hiển thị Markdown, có thể tải ảnh
+đầu ra -> send_email: gửi dữ liệu ra ngoài
+```
 
 </ExpectedOutput>

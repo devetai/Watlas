@@ -1,0 +1,49 @@
+## Đo năm lần, giữ dòng ở giữa
+
+Tổng LCP không cho biết phải sửa gì. Chia nó thành bốn đoạn nối tiếp nhau: chờ byte đầu tiên của HTML (TTFB), trễ trước khi bắt đầu tải tài nguyên, thời gian tải tài nguyên, và trễ từ lúc tải xong đến lúc vẽ.
+
+Tải trang trong tab đang hiển thị, chưa cuộn hay bấm gì, chờ ảnh hiện xong rồi dán đoạn này vào Console:
+
+```js
+new PerformanceObserver((list) => {
+  const lcp = list.getEntries().at(-1);
+  const nav = performance.getEntriesByType('navigation')[0];
+  const res = performance.getEntriesByType('resource')
+    .find((r) => r.name === lcp.url);
+  const ttfb = nav.responseStart;
+  const start = res ? res.requestStart || res.startTime : ttfb;
+  const end = res ? res.responseEnd : ttfb;
+  console.log(lcp.element, lcp.url);
+  console.log([ttfb, start - ttfb, end - start, lcp.startTime - end,
+    lcp.startTime].map(Math.round).join(' ; '));
+}).observe({ type: 'largest-contentful-paint', buffered: true });
+```
+
+Tải lại trang và chạy năm lần, xếp theo tổng rồi lấy nguyên dòng thứ ba. Lấy trung vị từng cột riêng sẽ ghép ra một lần tải không có thật.
+
+Blog thử cho kết quả sau, tính bằng mili giây:
+
+```text
+Phần tử: img, /hero.jpg
+Tổng năm lần: 2304, 2308, 2308, 2316, 2316
+
+TTFB ; trễ bắt đầu tải ; tải ảnh ; trễ hiển thị ; tổng
+167  ; 227             ; 1885    ; 30           ; 2308
+```
+
+2.308 ms thấp hơn mốc 2,5 giây, nhưng đừng coi đó là đạt: mốc này tính ở phân vị 75 của lượt tải thật, còn đây là máy chủ chạy tại chỗ với một cấu hình giả lập. Lý do để sửa là riêng việc tải ảnh đã chiếm 1.885 ms.
+
+Năm lần chỉ lệch nhau 12 ms. Trang trên mạng thật thường dao động hơn nhiều; nếu khoảng lệch lớn hơn mức cải thiện bạn mong đợi, đo thêm hoặc loại nguồn nhiễu trước.
+
+Nếu phần tử in ra là hộp xin cookie hay biểu ngữ quảng cáo, ghi lại điều đó: bạn đang có LCP của thứ khác, không phải nội dung chính.
+
+<ExpectedOutput>
+
+Tên phần tử LCP, năm tổng và một dòng trung vị gồm bốn giai đoạn. Bốn số cộng lại bằng tổng, lệch vài mili giây do làm tròn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [web.dev: Largest Contentful Paint](https://web.dev/articles/lcp)
+- [web.dev: Tối ưu LCP và bốn giai đoạn](https://web.dev/articles/optimize-lcp)

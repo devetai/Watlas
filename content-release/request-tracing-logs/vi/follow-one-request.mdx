@@ -1,0 +1,28 @@
+## Tìm đúng chỗ dấu vết bị đứt
+
+Chọn một lời báo lỗi có thật, rồi cố trả lời bằng log đang có trong mười phút. Đừng thêm log vội; lần thử này cho biết thiếu gì.
+
+Ví dụ xuyên suốt là hai dịch vụ Node.js thử: `web` nhận `/order?sku=A2` và gọi `stock` để hỏi tồn kho. Người dùng báo “đặt hàng bị lỗi 500 lúc 11 giờ 20”. Log hiện có:
+
+```text
+[web]   GET /order 500
+[web]   GET /order 200
+[stock] read A1 ok
+[stock] read A2 ok
+```
+
+`web` nói hỏng, `stock` nói ổn, và không có gì cho biết dòng nào thuộc cùng request. Dấu vết đứt ở lời gọi từ `web` sang `stock`.
+
+Viết ra những câu mà log mới phải trả lời được chỉ từ một mã:
+
+- Request đi qua dịch vụ nào, theo thứ tự nào?
+- Mỗi chặng mất bao lâu?
+- Lỗi xuất hiện lần đầu ở đâu, vì lý do gì?
+
+Cũng ghi các lời gọi bất đồng bộ như hàng đợi hoặc tác vụ nền. Chúng cần cách truyền khác với HTTP.
+
+<ExpectedOutput>
+
+Sơ đồ một dòng của đường đi (`web` gọi `stock`), vị trí bị đứt và ba câu hỏi cần trả lời.
+
+</ExpectedOutput>

@@ -1,0 +1,35 @@
+## Làm hỏng có chủ ý
+
+Thử tạo lại lỗi từ thông tin trong hồ sơ, trên một máy được phép thử. Server của ví dụ:
+
+```js
+import { createServer } from "node:http";
+const port = Number(process.env.PORT ?? 3000);
+createServer((req, res) => res.end("ok\n")).listen(port, () => {
+  console.log(`Đang chạy tại http://localhost:${port}`);
+});
+```
+
+Lưu thành `server.mjs`, mở hai terminal và chạy `node server.mjs` ở cả hai. Terminal thứ hai dừng với mã thoát 1 và in:
+
+```text
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3000
+  code: 'EADDRINUSE',
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3000
+```
+
+Máy thử này không bật IPv6 nên in `0.0.0.0`; Node.js dùng `::` khi có IPv6, và đó là nguồn gốc của `:::3000`.
+
+Ghi mỗi lần thử một dòng: phiên bản Node.js, lệnh, kết quả. Hỏi thêm: người dùng rơi vào cảnh đó bằng cách nào? Ở đây có hai đường: mở terminal thứ hai, hoặc tưởng server cũ đã tắt mà nó vẫn chạy. Đường thứ hai có thể là lỗi của chính công cụ bạn phát hành, cần thử riêng.
+
+<ExpectedOutput>
+
+Nhật ký thử có lệnh, môi trường, kết quả, và kết luận tái hiện được bằng đường nào.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Node.js: server.listen và lỗi EADDRINUSE](https://nodejs.org/api/net.html)

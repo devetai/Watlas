@@ -1,0 +1,67 @@
+## Bốn phép kiểm mà AI không được tham gia
+
+Kiểm tổng các dòng với tiền trước thuế, thuế với thuế suất, trước thuế cộng thuế với tổng, và khóa hóa đơn với những khóa đã gặp. Khóa gồm mã số thuế người bán, ký hiệu và số hóa đơn.
+
+Lưu các đối tượng JSON thành một mảng trong `trich.json`, rồi chạy `python3 doi_soat.py`:
+
+```python
+import json, re
+
+def dong_vn(s):
+    mau = r"\d{1,3}(\.\d{3})*|\d+"
+    if not isinstance(s, str) or not re.fullmatch(mau, s):
+        raise ValueError(f"không đọc được số: {s!r}")
+    return int(s.replace(".", ""))
+
+da_gap = {}
+for h in json.load(open("trich.json", encoding="utf-8")):
+    if h["loai"] != "hoa_don":
+        print(h["ma"], "CẦN XEM: không phải hóa đơn")
+        continue
+    if h.get("khong_ro") or None in h.values() or None in h["dong"]:
+        print(h["ma"], "CẦN XEM: có trường không đọc được")
+        continue
+    loi = []
+    try:
+        dong = [dong_vn(x) for x in h["dong"]]
+        truoc, thue, tong = (dong_vn(h[k]) for k in ("truoc_thue", "thue", "tong"))
+        if sum(dong) != truoc:
+            loi.append(f"cộng dòng {sum(dong)} khác trước thuế {truoc}")
+        if abs(truoc * int(h["thue_suat"]) - thue * 100) > 100:
+            loi.append("thuế không khớp thuế suất")
+        if truoc + thue != tong:
+            loi.append(f"trước thuế + thuế khác tổng {tong}")
+    except ValueError as e:
+        loi.append(str(e))
+    khoa = (h["ncc"], h["ky_hieu"].upper(), str(h["so"]).lstrip("0"))
+    if khoa in da_gap:
+        loi.append(f"trùng số hóa đơn với {da_gap[khoa]}")
+    da_gap.setdefault(khoa, h["ma"])
+    nhan = "NHẬN (không in thuế)" if h.get("khong_co_thue") else "NHẬN"
+    print(h["ma"], "CẦN XEM: " + "; ".join(loi) if loi else nhan)
+```
+
+Kết quả với bộ ví dụ:
+
+```text
+CT01 CẦN XEM: cộng dòng 251000 khác trước thuế 250000
+CT02 NHẬN
+CT03 NHẬN (không in thuế)
+CT04 CẦN XEM: trùng số hóa đơn với CT02
+CT05 CẦN XEM: có trường không đọc được
+CT06 CẦN XEM: không phải hóa đơn
+```
+
+Hóa đơn không in thuế vẫn được cộng dòng với tổng. Phần thuế cho lệch tối đa 1 đồng do làm tròn. Hóa đơn làm tròn thuế theo từng dòng hoặc có nhiều thuế suất cần công thức riêng: tính theo từng nhóm thuế suất, đừng nới mức lệch.
+
+## Lỗi thường gặp
+
+- **Tin ô tổng do AI đọc:** CT01 có tổng 270.000 đúng, nên chỉ nhìn tổng sẽ bỏ qua dòng hàng sai.
+- **Nhầm dấu chấm hàng nghìn:** cột chi phí xuất hiện số lẻ như 66,5. Lọc các tổng dưới 1.000 đồng để phát hiện.
+- **Kiểm trùng theo tên file:** `hd-0042.pdf` và `scan-0042.pdf` là cùng một hóa đơn.
+
+<ExpectedOutput>
+
+Mỗi chứng từ có một dòng: nhận, hoặc cần xem kèm lý do cụ thể.
+
+</ExpectedOutput>

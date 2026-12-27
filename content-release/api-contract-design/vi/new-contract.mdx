@@ -1,6 +1,6 @@
 ## Tạo hợp đồng từ trường hợp sử dụng
 
-Viết phương thức, đường dẫn, xác thực, tham số và schema phản hồi trong định dạng dự án cho phép. Với danh sách ghi chú, thống nhất giới hạn page size, cursor hoặc offset và quy tắc thứ tự ổn định.
+Viết phương thức, đường dẫn, xác thực, tham số và schema phản hồi trong định dạng dự án cho phép. Với danh sách ghi chú, thống nhất giới hạn page size, cursor hoặc offset và quy tắc thứ tự ổn định. Ví dụ này dùng cursor, sắp theo thời điểm tạo giảm dần, trùng thời điểm thì theo id giảm dần.
 
 ```json
 {
@@ -11,8 +11,34 @@ Viết phương thức, đường dẫn, xác thực, tham số và schema phả
 }
 ```
 
-Tách thông báo lỗi hướng người dùng khỏi mã lỗi ổn định cho client. Không trả stack trace hay dữ liệu nhạy cảm. Mô tả retry đối với lỗi tạm thời; với thao tác ghi không tự động retry nếu chưa có quy tắc chống trùng.
+Viết ví dụ lỗi cùng lúc với ví dụ thành công. Mẫu dưới dùng định dạng problem details, gửi với `Content-Type: application/problem+json`, cho request có `limit=500`:
+
+```json
+{
+  "type": "https://api.example.com/problems/invalid-limit",
+  "title": "Giá trị limit không hợp lệ",
+  "status": 400,
+  "detail": "limit phải nằm trong khoảng 1 đến 100.",
+  "code": "INVALID_LIMIT"
+}
+```
+
+`type`, `title`, `status` và `detail` là trường chuẩn; `code` là trường mở rộng của API này. Client nên rẽ nhánh theo `type` hoặc `code`, không so chuỗi trong `detail`.
+
+Chọn mã trạng thái theo ý nghĩa, không theo thói quen:
+
+- **401:** thiếu hoặc sai thông tin xác thực. Phản hồi phải có header `WWW-Authenticate`.
+- **403:** server hiểu request nhưng từ chối thực hiện, thường vì không đủ quyền.
+- **404:** không tìm thấy, hoặc không muốn tiết lộ rằng tài nguyên có tồn tại. Nếu có endpoint chi tiết, đọc ghi chú của tài khoản khác nên trả 404 nếu chính sách là che sự tồn tại; khi đó nội dung lỗi phải giống hệt ca ID không có thật.
+- **400 hoặc 422:** đầu vào sai. Chọn một quy ước và dùng thống nhất trong toàn API.
+
+Tách thông báo lỗi hướng người dùng khỏi mã lỗi ổn định cho client. Không trả stack trace hay dữ liệu nhạy cảm. Mô tả retry đối với lỗi tạm thời; GET, PUT và DELETE được định nghĩa là idempotent nên gửi lại không đổi hiệu ứng mong muốn; với POST, client không tự động retry nếu chưa có quy tắc chống trùng.
 
 <ExpectedOutput>
 Bản đặc tả ban đầu có mẫu request/response, nguyên tắc phân quyền và hành vi retry.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
+- [RFC 9110: ngữ nghĩa phương thức, retry và mã trạng thái HTTP](https://www.rfc-editor.org/rfc/rfc9110.html)

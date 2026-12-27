@@ -1,0 +1,38 @@
+## Tạo kho thử có thể dựng lại bằng một lệnh
+
+Dùng kho thử, đừng quay trên dự án thật: tên khách hàng, khóa và đường dẫn nội bộ rất khó phát hiện sau khi đã đăng.
+
+Lưu thành `chuan-bi.sh` trong một thư mục trống:
+
+```bash
+#!/usr/bin/env bash
+set -e
+mkdir thu-reflog
+cd thu-reflog
+git init -q -b main
+git config user.name "Người quay thử"
+git config user.email "thu@example.com"
+echo "# Ghi chú" > ghi-chu.md
+git add . && git commit -qm "Tạo ghi chú"
+echo "Bước 1: sao lưu" >> ghi-chu.md
+git commit -qam "Thêm bước sao lưu"
+echo "Bước 2: khôi phục" >> ghi-chu.md
+git commit -qam "Thêm bước khôi phục"
+```
+
+Lệnh dừng ngay nếu `thu-reflog` đã tồn tại, nhờ vậy không ghi đè gì. Muốn quay lại từ đầu thì đổi tên thư mục cũ hoặc tự xóa nó sau khi chắc chắn đó là kho thử.
+
+Cỡ chữ tính theo màn hình nhỏ nhất, không theo màn hình của bạn. Khung quay rộng 1280 điểm ảnh, khi xem trên điện thoại cầm dọc rộng 390 thì mọi thứ co còn khoảng 30%:
+
+```text
+chữ 16 px  ->  16 × 390 / 1280 =  4,9 px   không đọc nổi
+chữ 36 px  ->  36 × 390 / 1280 = 11,0 px   đọc được, hơi nhỏ
+```
+
+Chữ 36 px với phông đơn cách rộng khoảng 0,6 lần chiều cao cho chừng 59 cột. Trên terminal, `git reflog` in thêm `(HEAD -> main)`, dòng dài nhất lên tới 58 ký tự, sát mép. Dùng `git reflog --no-decorate` trong video và danh sách lệnh, mọi dòng đều dưới 50. Chỉ quay cửa sổ terminal, rút ngắn dấu nhắc lệnh, tắt thông báo, xóa màn hình trước mỗi cảnh.
+
+<ExpectedOutput>
+
+Kho thử có ba commit, khung quay 1280 × 720 với chữ khoảng 36 px và một ảnh chụp thử vẫn đọc được khi thu còn 390 điểm ảnh.
+
+</ExpectedOutput>

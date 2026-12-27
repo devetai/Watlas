@@ -1,12 +1,12 @@
 {
   "id": "technical-blog",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
-  "title": "Viết bài Technical Blog",
-  "summary": "Lập dàn ý hướng đến một câu hỏi kỹ thuật cụ thể, viết bản nháp có ví dụ tái hiện được và rà soát trước khi xuất bản.",
+  "title": "Viết bài blog kỹ thuật có ví dụ chạy được",
+  "summary": "Từ một ví dụ nhỏ có sẵn, lập dàn ý cho một câu hỏi kỹ thuật, viết bản nháp đầu tiên của bài ngắn và rà soát để biết nên đăng hay giữ lại.",
   "domain": "content-creation",
-  "estimatedMinutes": 30,
+  "estimatedMinutes": 90,
   "aliases": [
     "viet bai",
     "technical writing",

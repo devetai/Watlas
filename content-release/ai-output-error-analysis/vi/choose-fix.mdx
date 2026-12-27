@@ -1,0 +1,30 @@
+## Kết thúc tranh luận bằng một phiếu ngắn
+
+Nhìn vào bằng chứng của nhóm đã chọn và hỏi lỗi sinh ra từ đâu: đầu vào thiếu, chỉ dẫn thiếu hay mô hình làm trái chỉ dẫn. Ở ví dụ, năm trong sáu ca PB có ticket không ghi số phiên bản, trong khi prompt bắt buộc điền trường "Phiên bản". Vậy sửa chỉ dẫn là phép thử rẻ nhất, chưa có lý do đổi mô hình.
+
+```text
+Vấn đề       PB, 6/50, mức A
+Giả thuyết   Trường bắt buộc khiến mô hình điền số khi ticket không có
+Việc sửa     Cho phép ghi "không nêu"; chỉ chép số có nguyên văn
+Đo lại       Phép kiểm phiên bản trên 50 lượt mới và 6 ca lỗi cũ
+Mục tiêu     Không ca nào trong 6 ca cũ; tối đa 1/50 lượt mới
+Canh chừng   Ticket có số phiên bản mà tóm tắt ghi "không nêu"
+Phụ trách    Lan (tên giả lập), xong trước thứ Năm
+Để sau       BO, 14/50, đã có câu hỏi chấm hai đáp án
+```
+
+Đi nhánh cần người đọc hiểu, phiếu khác ở cách đo. Với BO:
+
+- **Việc sửa:** yêu cầu liệt kê mọi thao tác khách đã thử trước khi tóm tắt.
+- **Đo lại:** trộn tóm tắt của prompt cũ và mới trên 50 lượt mới cùng 14 ca lỗi cũ, giấu nguồn; hai người trả lời câu hỏi có/không, ca lệch thì bàn theo cặp ví dụ.
+- **Canh chừng:** tóm tắt vượt 80 từ.
+
+Mục tiêu trên là ví dụ. Mức chấp nhận của bạn phụ thuộc vào việc còn ai kiểm tra phía sau. Phiếu nào cũng cần dòng "Canh chừng", vì cách dễ nhất để hết bịa là bỏ luôn thông tin đúng.
+
+Chưa sửa BO trong cùng lần này. Gộp hai thay đổi thì không biết thay đổi nào có tác dụng.
+
+<ExpectedOutput>
+
+Phiếu một trang có giả thuyết, đúng một việc sửa, số hiện tại, mục tiêu, điều cần canh chừng và người phụ trách.
+
+</ExpectedOutput>

@@ -4,6 +4,20 @@ Lập một phiếu vận hành gồm phiên bản quy trình, người phụ tr
 
 Không kết nối hệ thống thật trừ khi người sở hữu đã chấp thuận và toàn bộ tiêu chí thử nghiệm đạt. Nếu thử nghiệm không đạt, lưu bản thiết kế ở trạng thái chờ sửa, không đặt lịch tự chạy.
 
+Phiếu của ví dụ, sau lần chạy thử còn một ca chưa đạt:
+
+```text
+Quy trình: tong-hop-phan-hoi v1
+Phụ trách: An (tên giả lập); thay thế: Bình
+Lịch dự kiến: 09:00 thứ Hai, từ kỳ 2026-52
+Phạm vi: chỉ tạo bản nháp, 4 tuần đầu
+Dừng khi: số ID vào và ra lệch; một kỳ có 2 bản nháp;
+          trường cấm xuất hiện trong nhật ký
+Cách dừng: tắt lịch, thu hồi token của tài khoản chạy
+Làm tay thay thế: dùng mẫu tổng hợp cũ, hạn 12:00 thứ Hai
+Quyết định: chưa đặt lịch, chờ sửa ca đồng thời
+```
+
 <ExpectedOutput>
 
 Bản thiết kế tự động hóa có thể review, bằng chứng dry-run, quyết định vận hành giới hạn hoặc chưa triển khai, và phương án quay lại thủ công.

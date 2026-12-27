@@ -1,0 +1,34 @@
+## Nâng để được gì, và khi nào thì thôi
+
+Viết năm dòng trước khi mở changelog.
+
+```text
+Thư viện: date-kit 2.8.1 -> 3.x      (tên giả định)
+Lý do: 2.x hết nhận bản vá sau 30/06
+Không làm: đổi sang thư viện khác, nâng gói nào khác
+Đổi cách khi: phải sửa quá 10 tệp (bọc rồi chuyển dần),
+  hoặc gói khác chưa chấp nhận 3.x (ghi điều kiện chờ)
+Dừng khi: quá 90 phút mà PR đầu tiên chưa qua test
+```
+
+Các con số là ví dụ, lấy từ một ứng dụng nhỏ viết bằng Node.js và npm. `date-kit` là gói thử trong một registry nội bộ, đừng cài gói trùng tên trên mạng. Xem phiên bản đang cài và bản mới nhất:
+
+```bash
+npm ls date-kit
+npm outdated
+```
+
+```text
+Package   Current  Wanted  Latest
+date-kit    2.8.1   2.8.1   3.0.2
+```
+
+`npm outdated` thoát với mã 1 khi có gói cũ; đó không phải lỗi.
+
+Phiên bản đích nên là bản vá mới nhất của major gần nhất. Đang ở 2 mà đích là 5 thì đi qua từng major.
+
+<ExpectedOutput>
+
+Năm dòng ghi chú có lý do, phiên bản hiện tại và đích, phần không làm, điều kiện đổi cách và dừng.
+
+</ExpectedOutput>

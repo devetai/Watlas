@@ -1,0 +1,12 @@
+## Đếm số dòng của một đơn sau khi ghép
+
+Nối truy vấn dưới vào sau `tiny.sql` để biết phép ghép có nhân dòng không:
+
+```sql
+SELECT o.id, COUNT(*) AS lines
+FROM orders o JOIN order_items i ON i.order_id = o.id
+GROUP BY o.id HAVING COUNT(*) > 1;
+```
+
+- **Có, một đơn thành nhiều dòng** khi truy vấn trả về ít nhất một dòng, hoặc schema cho phép quan hệ một–nhiều dù dữ liệu hôm nay chưa có. Ở ví dụ, đơn 1 trả về `lines = 2`. Truy vấn của AI vì thế cộng 100.000 hai lần: đơn 1 đóng góp 200.000.
+- **Không, mỗi đơn giữ một dòng** khi truy vấn chỉ đọc một bảng, hoặc chỉ ghép tới bảng có khóa duy nhất ở cột ghép, chẳng hạn từ đơn sang khách hàng. Nếu câu hỏi chỉ hỏi doanh thu, bạn bỏ hẳn `order_items` và đi nhánh này.

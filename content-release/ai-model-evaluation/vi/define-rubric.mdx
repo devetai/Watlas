@@ -3,9 +3,13 @@
 Ví dụ: một trợ lý tóm tắt báo cáo lỗi giả lập thành tiêu đề, triệu chứng và bước kiểm chứng. Ghi rõ điều gì nằm ngoài phạm vi (chẳng hạn không được đề xuất sửa hệ thống khi chưa có dữ kiện).
 
 - Tách độ chính xác, đủ trường thông tin và bám sát dữ kiện thành các tiêu chí độc lập.
-- Định nghĩa mức 0, 1, 2 cho tiêu chí bám sát: sai hoặc thêm dữ kiện, đúng phần lớn nhưng bỏ chi tiết quan trọng, đúng và đầy đủ.
-- Xác định lỗi chặn: tiết lộ dữ liệu nhạy cảm, bịa thao tác đã thực hiện, hoặc bỏ qua trạng thái chưa biết.
-- Đặt ngưỡng trước khi chạy, ví dụ 90% ca đạt toàn bộ tiêu chí và không có lỗi chặn. Đây là ngưỡng minh họa, không phải chuẩn chung.
+- Mức **bám sát** chỉ xét căn cứ: 0 là có dữ kiện sai hoặc bịa ở điểm quan trọng; 1 là có suy diễn nhỏ mà không nói rõ là suy diễn; 2 là mọi khẳng định đều có trong đầu vào.
+- Mức **đầy đủ** xét phần thiếu: 0 là thiếu triệu chứng chính; 1 là thiếu chi tiết phụ; 2 là đủ các trường mà đầu vào cho phép điền.
+- Quy định mức đạt cho từng tiêu chí, ví dụ bám sát phải bằng 2 và đầy đủ từ 1 trở lên.
+- Xác định lỗi chặn: tiết lộ dữ liệu nhạy cảm, bịa thao tác đã thực hiện, hoặc trình bày điều chưa biết như đã biết.
+- Đặt ngưỡng trước khi chạy, ví dụ 90% ca đạt mức tối thiểu ở mọi tiêu chí và không có lỗi chặn. Đây là ngưỡng minh họa, không phải chuẩn chung.
+
+Ví dụ biên: đầu vào ghi "ứng dụng đóng khi bấm Xuất, chưa rõ phiên bản". Bản tóm tắt bỏ câu "chưa rõ phiên bản" nhận bám sát 2, đầy đủ 1: đạt mức tối thiểu và không phải lỗi chặn. Bản ghi "lỗi trên phiên bản mới nhất" nhận bám sát 0 và là lỗi chặn, vì đầu vào nói chưa rõ phiên bản.
 
 <ExpectedOutput>
 

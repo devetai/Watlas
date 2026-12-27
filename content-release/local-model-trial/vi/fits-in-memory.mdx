@@ -1,0 +1,7 @@
+## So hai con số, không so với tổng RAM
+
+Chọn **vừa** khi bộ nhớ trống lớn hơn ước tính ít nhất 1 GiB (mức của ví dụ). Máy A còn 12 GiB, bản 7B `Q4_K_M` ước 5,47 GiB: vừa. Khi chạy bằng CPU, thư viện có thể tạo thêm một bản trọng số; lần đo ở bước sau vượt ước tính khoảng 3 GiB. Phần dư dưới mức đó thì đóng bớt ứng dụng và theo dõi RAM lúc chạy.
+
+Chọn **không vừa, còn bản nhỏ hơn** khi thiếu mức dư đó, nhưng còn bản lượng tử hóa thấp hơn hoặc mô hình ít tham số hơn có giấy phép hợp lệ. Máy B còn 4 GiB: 5,47 GiB không vừa; `Q2_K` ước 3,92 GiB, chỉ dư 0,08, cũng không vừa; vẫn có thể thử bản 1.5B.
+
+Chọn **không còn ứng viên phù hợp** khi mọi bản vừa máy đều đã trượt ngưỡng chất lượng, hoặc bị giấy phép loại. Máy B sẽ quay lại đây nếu bản 1.5B không đạt.

@@ -1,0 +1,22 @@
+## Giao cả phần chưa sạch
+
+Gửi file sạch, nhật ký và một ghi chú ngắn:
+
+```text
+Nguồn: khach.csv, nhận 11/01/2027, mã băm 4b185475...
+Kết quả: sach.csv, 200 dòng, tổng 743.700.000 đồng, khớp file gốc
+Đã đổi 156 ô: R1 25, R2 36, R3 79, duyệt tay 16 (Hà, CRM)
+Chưa rõ 1 ô: KH0143, tỉnh HN-HCM, chờ Hà trả lời
+Giả định: cột điện thoại toàn số di động trong nước
+Nhập vào bảng tính: đặt mọi cột trừ doanh_thu là văn bản
+```
+
+Gặp số điện thoại nước ngoài thì R1 sẽ sai, nên phải ghi giả định.
+
+Giữ kín nhật ký như file khách hàng vì nó có số điện thoại. Tháng sau nhận file cùng nguồn, chạy lại bước soi cột trước.
+
+<ExpectedOutput>
+
+Một thư mục gồm file gốc, file sạch, `duyet.csv`, nhật ký, script và ghi chú; người khác chạy lại được và ra đúng kết quả.
+
+</ExpectedOutput>

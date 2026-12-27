@@ -1,0 +1,48 @@
+## Trả lời OPTIONS trước mọi bước khác
+
+Preflight không mang cookie. Bước đăng nhập chạy trước CORS sẽ trả 401 và request chính không bao giờ được gửi. Đặt phần CORS lên đầu.
+
+Đây là bản tối giản bằng Node.js; framework của bạn thường có sẵn middleware với các tùy chọn tương ứng:
+
+```js
+const ALLOWED = new Set(["http://localhost:5173"]);
+
+// Trả về true khi đã trả lời xong preflight.
+export function cors(req, res) {
+  res.setHeader("Vary", "Origin");
+  const origin = req.headers.origin;
+  if (!ALLOWED.has(origin)) return false;
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  const isPreflight = req.method === "OPTIONS"
+    && req.headers["access-control-request-method"];
+  if (!isPreflight) return false;
+  res.setHeader("Access-Control-Allow-Methods", "GET, PUT");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.writeHead(204).end();
+  return true;
+}
+```
+
+Gọi `if (cors(req, res)) return;` ở dòng đầu của hàm xử lý. Chạy lại lệnh curl:
+
+```text
+HTTP/1.1 204 No Content
+Vary: Origin
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET, PUT
+Access-Control-Allow-Headers: Content-Type
+```
+
+Trang gửi thêm header riêng như `X-Request-Id` thì thêm đúng tên đó vào `Allow-Headers`. Chỉ khai những gì trang thật sự dùng.
+
+<ExpectedOutput>
+
+Preflight trả 2xx, có nguồn cụ thể, phương thức và header mà request cần.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Fetch Standard: preflight chỉ thành công với mã 200–299](https://fetch.spec.whatwg.org/#cors-preflight-fetch)

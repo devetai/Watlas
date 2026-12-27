@@ -1,0 +1,217 @@
+{
+  "id": "meeting-notes-to-actions",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Biến bản ghi cuộc họp thành quyết định và việc cần làm",
+  "summary": "Dùng AI rút quyết định, việc cần làm và câu hỏi mở từ bản ghi họp, rồi đối chiếu từng mục với đoạn gốc trước khi gửi biên bản trong ngày.",
+  "domain": "ai",
+  "estimatedMinutes": 30,
+  "aliases": [
+    "biên bản họp",
+    "meeting notes",
+    "meeting minutes",
+    "action items",
+    "tóm tắt cuộc họp bằng AI",
+    "transcript cuộc họp"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "clear-recording",
+      "type": "action",
+      "label": "Kiểm quyền dùng và lọc bản ghi",
+      "contentFile": "clear-recording.mdx",
+      "checklist": [
+        {
+          "id": "permission",
+          "label": "Người dự họp đã biết và công cụ AI được phép dùng",
+          "required": true
+        },
+        {
+          "id": "trimmed",
+          "label": "Đã bỏ phần không cần, giữ nguyên bản gốc riêng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "assess-transcript",
+      "type": "decision",
+      "label": "Người nói và mốc giờ đủ tin cậy?",
+      "contentFile": "assess-transcript.mdx",
+      "options": [
+        {
+          "id": "reliable",
+          "label": "Đủ: trích trực tiếp"
+        },
+        {
+          "id": "unreliable",
+          "label": "Không đủ: gắn lại người nói"
+        }
+      ]
+    },
+    {
+      "id": "relabel-speakers",
+      "type": "action",
+      "label": "Gắn lại người nói ở đoạn chốt việc",
+      "contentFile": "relabel-speakers.mdx",
+      "checklist": [
+        {
+          "id": "relabelled",
+          "label": "Các đoạn có hứa hẹn đã rõ người nói hoặc ghi chưa rõ",
+          "required": true
+        },
+        {
+          "id": "marked",
+          "label": "Phần sửa tay được đánh dấu, khác với lời nói gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "extract-items",
+      "type": "action",
+      "label": "Cho AI trích mục kèm câu gốc",
+      "contentFile": "extract-items.mdx",
+      "checklist": [
+        {
+          "id": "quotes",
+          "label": "Mỗi mục có mốc giờ và câu trích nguyên văn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "separate-commitments",
+      "type": "action",
+      "label": "Tách cam kết khỏi đề xuất",
+      "contentFile": "separate-commitments.mdx",
+      "checklist": [
+        {
+          "id": "commitment",
+          "label": "Mỗi việc có chính người nhận nói lời nhận",
+          "required": true
+        },
+        {
+          "id": "open",
+          "label": "Mục suy đoán đã chuyển sang câu hỏi mở",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-minutes",
+      "type": "action",
+      "label": "Viết biên bản một trang",
+      "contentFile": "write-minutes.mdx",
+      "checklist": [
+        {
+          "id": "one-page",
+          "label": "Biên bản có ba phần và mốc giờ cho từng mục",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-against-source",
+      "type": "checkpoint",
+      "label": "Đối chiếu biên bản với bản ghi",
+      "contentFile": "check-against-source.mdx",
+      "checklist": [
+        {
+          "id": "traceable",
+          "label": "Mọi mục đều tìm thấy câu gốc ở đúng mốc",
+          "required": true
+        },
+        {
+          "id": "owners",
+          "label": "Không có người nhận hoặc hạn nào do suy đoán",
+          "required": true
+        },
+        {
+          "id": "missing",
+          "label": "Đã quét chiều ngược để tìm mục bị sót",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-minutes",
+      "type": "action",
+      "label": "Gửi, chốt câu hỏi mở, dọn bản ghi",
+      "contentFile": "send-minutes.mdx",
+      "checklist": [
+        {
+          "id": "sent",
+          "label": "Đã gửi kèm hạn đính chính và người trả lời câu hỏi mở",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "clear-recording"
+    },
+    {
+      "id": "edge-2",
+      "source": "clear-recording",
+      "target": "assess-transcript"
+    },
+    {
+      "id": "edge-3",
+      "source": "assess-transcript",
+      "target": "extract-items",
+      "option": "reliable"
+    },
+    {
+      "id": "edge-4",
+      "source": "assess-transcript",
+      "target": "relabel-speakers",
+      "option": "unreliable"
+    },
+    {
+      "id": "edge-5",
+      "source": "relabel-speakers",
+      "target": "extract-items"
+    },
+    {
+      "id": "edge-6",
+      "source": "extract-items",
+      "target": "separate-commitments"
+    },
+    {
+      "id": "edge-7",
+      "source": "separate-commitments",
+      "target": "write-minutes"
+    },
+    {
+      "id": "edge-8",
+      "source": "write-minutes",
+      "target": "check-against-source"
+    },
+    {
+      "id": "edge-9",
+      "source": "check-against-source",
+      "target": "send-minutes"
+    },
+    {
+      "id": "edge-10",
+      "source": "send-minutes",
+      "target": "end"
+    }
+  ]
+}

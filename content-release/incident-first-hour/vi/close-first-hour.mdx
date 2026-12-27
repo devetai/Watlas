@@ -1,0 +1,24 @@
+## Đừng để giải pháp tạm bị bỏ quên
+
+Gửi bản cập nhật cuối, rồi viết tóm tắt:
+
+```text
+10:45  TẠM ĐÓNG, dịch vụ ổn định từ 10:29
+Ảnh hưởng: 10:12-10:28, 1 373 lượt /checkout lỗi 5xx
+Đã làm: hoàn tác v42 về v41 (10:24-10:27)
+Chưa biết: vì sao v42 chạy tốt 10 phút rồi mới lỗi
+Đang tạm giữ:
+  - Khóa phát hành thanh toán: Nam mở sau khi v42 có bản sửa
+  - Đối soát các lượt lỗi: Hà, trước 17:00 hôm nay
+Họp phân tích: Linh hẹn trong tuần này
+```
+
+Tổng 1 373 gồm 15 phút, mỗi phút 90 lỗi, thêm 19 và 4 của hai phút cuối. Cần đối soát vì yêu cầu báo lỗi vẫn có thể đã trừ tiền ở cổng thanh toán.
+
+Lưu log và biểu đồ trước khi hết hạn giữ. Việc nào cũng cần một người và một hạn.
+
+<ExpectedOutput>
+
+Nhật ký đã đóng hoặc đổi người điều phối, có tổng ảnh hưởng, điều chưa biết và người giữ từng việc tạm.
+
+</ExpectedOutput>

@@ -1,0 +1,35 @@
+## Gửi con số cùng ngữ cảnh của nó
+
+Chạy truy vấn thật trên bản sao hoặc ngoài giờ cao điểm. Rồi đối chiếu độc lập: cộng `orders.total` trực tiếp không qua phép ghép, hoặc so với một ngày đã có trong báo cáo chính thức. Nếu truy vấn vốn chỉ đọc `orders`, phép cộng này không độc lập; hãy so với báo cáo hoặc cộng tay một ngày ít đơn.
+
+Trên cơ sở dữ liệu giả lập 150.000 đơn, truy vấn đã sửa cho 38.880 đơn, 5.054.450.000 đồng và 99.360 sản phẩm; phép cộng riêng trên `orders` cho đúng số đơn và doanh thu đó. Truy vấn ban đầu của AI cho 7.600.320.000 đồng, cao hơn khoảng 50% mà không báo lỗi.
+
+Đếm riêng đơn thiếu trạng thái, dù bạn đi nhánh nào:
+
+```sql
+SELECT COUNT(*) AS missing_status
+FROM orders
+WHERE status IS NULL
+  AND created_at >= timestamptz '2026-11-01 00:00+07'
+  AND created_at <  timestamptz '2026-12-01 00:00+07';
+```
+
+Nối sau `tiny.sql`, câu này phải ra 1 (đơn 4). Nếu số thật đáng kể, hỏi lại người yêu cầu.
+
+Mẫu tin nhắn gửi kèm:
+
+```text
+Doanh thu 11/2026: 5.054.450.000 đồng, 38.880 đơn, 99.360 sản phẩm.
+Tính theo: đơn 'paid', theo lúc tạo đơn, giờ Việt Nam.
+Chưa trừ hoàn tiền. Đơn thiếu trạng thái: 0.
+Chạy lúc 09:10 ngày 02/12/2026 trên bản sao. Truy vấn: reports/revenue.sql
+Đã khớp tập nhỏ 6 đơn và phép cộng độc lập trên orders.
+```
+
+Lưu truy vấn, `tiny.sql` và đáp án cạnh nhau. Tháng sau, đổi mốc thời gian ở cả hai rồi đối chiếu lại.
+
+<ExpectedOutput>
+
+Con số đã gửi kèm định nghĩa, thời điểm, giới hạn; truy vấn và bộ đối chiếu nằm trong kho mã.
+
+</ExpectedOutput>

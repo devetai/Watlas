@@ -1,13 +1,13 @@
 ## Xử lý thiếu bằng chứng để không sinh thông tin sai
 
-Nếu không có đoạn được phép trả lời, không gọi phần sinh câu trả lời bằng dữ kiện giả hoặc yêu cầu mô hình suy luận. Hiển thị thông báo không đủ nguồn đã được phép và đề nghị bổ sung loại tài liệu hoặc làm rõ phạm vi câu hỏi.
+Khi không có đoạn nào trả lời được câu hỏi, đừng gọi mô hình; trả thẳng một thông báo cố định. Dùng cùng một thông báo cho ca thiếu nguồn và ca thiếu quyền, để câu chữ không làm lộ tài liệu hạn chế.
 
-Ví dụ câu hỏi "Dữ liệu khách hàng được giữ bao lâu?" trong khi corpus chỉ mô tả bản nháp nội bộ. Phản hồi phù hợp: "Chưa đủ tài liệu được phép để trả lời về thời hạn lưu dữ liệu khách hàng. Cần chính sách lưu trữ phù hợp."
+Ví dụ câu hỏi "Dữ liệu khách hàng được giữ bao lâu?" trong khi corpus chỉ mô tả bản nháp nội bộ. Thông báo cố định: "Chưa đủ nguồn để trả lời câu hỏi này. Hãy làm rõ phạm vi hoặc hỏi người phụ trách cẩm nang." Một tài khoản `team` hỏi nội dung chỉ dành cho `managers` cũng nhận đúng câu đó.
 
 Nếu thiếu quyền, không xác nhận sự tồn tại, tên hoặc nội dung của tài liệu hạn chế. Nếu phát hiện tài liệu chứa câu lệnh không đáng tin, cách ly, ghi mã nguồn và đánh giá lại trước khi dùng.
 
 <ExpectedOutput>
 
-Một thông báo từ chối có lý do trong phạm vi được phép, không bịa mã nguồn hoặc tiết lộ dữ liệu bị hạn chế.
+Một thông báo từ chối dùng chung cho cả hai ca, không bịa mã nguồn hoặc tiết lộ dữ liệu bị hạn chế.
 
 </ExpectedOutput>

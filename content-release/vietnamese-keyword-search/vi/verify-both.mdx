@@ -1,0 +1,31 @@
+## Kiểm cả hai cách gõ trên bản cuối
+
+Chạy lại với đúng cấu hình định dùng, rồi thử từng cặp có dấu và không dấu:
+
+```python
+import sys
+sys.argv = ["tim.py", "--bo-dau", "--dn"]
+from tim import tim
+
+CAP = [("đổi địa chỉ", "doi dia chi", "hs-01"),
+       ("đăng ký", "dang ky", "phong-02"),
+       ("đồng phục", "dong phuc", "hs-02"),
+       ("đơn nghỉ phép", "don nghi phep", "nghi-01"),
+       ("xin nghỉ bệnh", "xin nghi benh", "nghi-02")]
+for co, khong, dung in CAP:
+    ra = tim(khong)
+    print("ĐẠT" if tim(co) == ra and dung in ra else "TRƯỢT", co, ra)
+```
+
+Lưu thành `cap.py` rồi chạy; nó in lại hai dòng tỷ lệ trước, sau đó là năm dòng cặp. Nếu bạn mới đi một nhánh, chỉ truyền cờ của nhánh đó.
+
+- **Đạt:** năm cặp cho cùng kết quả và chứa đoạn đúng; không câu nào từng trúng ở `ket-qua-1.txt` nay lại trượt; tỷ lệ của hai nhóm đã được ghi riêng.
+- **Không đạt:** có dòng TRƯỢT thì một phía chưa được chuẩn hóa hoặc thiếu đồng nghĩa. Câu cũ bị mất thì xem ba đoạn chen vào, thường do cặp đồng nghĩa quá rộng.
+
+Chỉ bật bỏ dấu thì cặp “nghỉ bệnh” TRƯỢT; chỉ bật đồng nghĩa thì bốn trong năm cặp TRƯỢT. Khi đó quay lại làm nốt nhánh kia.
+
+<ExpectedOutput>
+
+Năm dòng ĐẠT, cùng tỷ lệ ghi rõ: nhóm `do` 11/11, nhóm `giu` 2/3 trong ví dụ này.
+
+</ExpectedOutput>

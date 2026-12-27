@@ -1,0 +1,10 @@
+## Đọc ngữ cảnh, đừng đoán từ câu trả lời
+
+Làm quyết định này riêng cho từng câu. Mở chuỗi ngữ cảnh đã lưu và tự hỏi: một đồng nghiệp chỉ được đọc đúng phần này có trả lời được không?
+
+- **Có trong ngữ cảnh** khi đoạn vừa nằm trong top-k vừa đủ nghĩa để trả lời. L5 thuộc nhóm này: câu "thử việc chỉ được nghỉ không lương" đứng hạng 1 mà mô hình vẫn đáp 12 ngày. L2 cũng vậy, dù bản 2024 xếp trên bản 2026.
+- **Không có hoặc bị cắt mất nghĩa** khi đoạn nằm ngoài top-k, không tồn tại, hoặc có mặt mà thiếu phần giải thích. L1 (hạng 5), L3 (không thấy) và L4 (hạng 8) đi nhánh này.
+
+Khớp chữ chưa đủ để chọn "Có". Nếu nâng top-k lên 5, L1 sẽ lọt vào ngữ cảnh dưới dạng `Trên 3 ngày | Trưởng phòng | 7 ngày`, không có tiêu đề cột. Người đọc không biết đó là bảng gì, nên vẫn chọn nhánh thứ hai.
+
+Khi năm câu chia về cả hai nhánh, đi nhánh có nhiều câu hơn trước (ở ví dụ là truy xuất), rồi quay lại nhánh kia.

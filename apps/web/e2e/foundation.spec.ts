@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { library } from "./library";
+import { library, titleOf } from "./library";
+
+const blogTitle = titleOf("technical-blog");
 
 test("static catalog and branch labels work without JavaScript", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
@@ -15,7 +17,8 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   await expect(page.getByText("Đơn giản → Triển khai")).toBeVisible();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
   await page.getByRole("link", { name: /Thư viện workflow/ }).click();
-  await page.getByRole("link", { name: /Technical Blog/ }).click();
+  await page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^Content Creation/ }).click();
+  await page.getByRole("link", { name: blogTitle }).click();
   await expect(page.getByText("Viết bản nháp", { exact: true })).toBeVisible();
   await page.close();
 });

@@ -1,0 +1,25 @@
+## Phân loại thứ được dán vào, không phân loại việc
+
+Dịch bài blog đã đăng và dịch hợp đồng là hai rủi ro khác nhau, nên trục chính của trang là dữ liệu. Ba mức đủ cho đa số nhóm nhỏ:
+
+- **Được:** đã công khai, hoặc nội dung tự viết không chứa thông tin của tổ chức.
+- **Hỏi:** nội bộ nhưng không nhắm tới cá nhân hay bí mật kinh doanh, như tài liệu quy trình, mã nguồn, log đã lọc.
+- **Không:** dữ liệu của người cụ thể, hợp đồng, giá riêng, thông tin đăng nhập.
+
+Bóc từng tình huống ra các loại dữ liệu bên trong rồi lấy mức chặt nhất:
+
+```text
+T1  log (hỏi) + email khách (không)        -> KHÔNG
+T2  hợp đồng (không)                       -> KHÔNG
+T3  lời mời, không có thông tin tổ chức    -> ĐƯỢC
+T4  câu hỏi lập trình chung                -> ĐƯỢC
+T5  tài liệu nội bộ                        -> HỎI
+```
+
+Đây là đáp án nháp. Không tự nới mức vì công cụ “trông uy tín”: nhà cung cấp có giữ hoặc dùng dữ liệu để huấn luyện hay không phải đọc trong điều khoản của đúng gói bạn dùng.
+
+<ExpectedOutput>
+
+Một bảng gồm từng tình huống, các loại dữ liệu bên trong và một mức duy nhất cho mỗi tình huống.
+
+</ExpectedOutput>

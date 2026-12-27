@@ -1,0 +1,30 @@
+## Thử cho một việc, không thử "mô hình này có giỏi không"
+
+Chọn một tác vụ nhỏ bạn thật sự muốn chạy tại chỗ. Ví dụ: xếp ghi chú chăm sóc khách vào bốn nhãn, vì ghi chú không được rời máy. Viết 10 ca giả lập có đáp án vào `ca.jsonl`, mỗi dòng một ca:
+
+```json
+{"id": "c01", "note": "Khách báo đơn chưa tới dù hẹn hôm qua.",
+ "want": "giao_hang"}
+```
+
+Trong tệp thật, mỗi ca nằm trọn trên một dòng. Các ca còn lại:
+
+```text
+c02 Bị trừ tiền hai lần cho cùng một đơn.              thanh_toan
+c03 Máy xay không lên nguồn sau ba ngày dùng.          san_pham
+c04 Shipper giao nhầm địa chỉ, hàng ở nhà hàng xóm.    giao_hang
+c05 Áo giao về bị rách đường chỉ vai.                  san_pham
+c06 Chuyển khoản rồi mà đơn vẫn báo chưa trả tiền.     thanh_toan
+c07 Khách hỏi cửa hàng có tuyển nhân viên không.       khac
+c08 Hoàn tiền mười ngày rồi chưa thấy về thẻ.          thanh_toan
+c09 Muốn đổi giờ nhận hàng sang buổi tối.              giao_hang
+c10 Khách khen nhân viên tư vấn nhiệt tình.            khac
+```
+
+Ghi ngưỡng ngay, khi chưa có kết quả. Ngưỡng ví dụ: đúng ít nhất 8/10, mỗi ca dưới 5 giây, đỉnh RAM không vượt bộ nhớ trống đo khi đang mở trình duyệt và trình soạn mã.
+
+<ExpectedOutput>
+
+Tệp `ca.jsonl` 10 dòng và ba ngưỡng có ngày ghi.
+
+</ExpectedOutput>

@@ -1,0 +1,39 @@
+## Nhánh sau mọc từ nhánh trước
+
+Đứng ở phần gần nhất, tạo nhánh kế tiếp và lấy tệp của phần đó từ bản gốc. Đi thẳng vào bước này mà chưa có nhánh nào thì phần đầu tiên bắt đầu bằng `git switch -c split/1-rename $BASE`.
+
+```bash
+git switch -c split/3-filter split/2-note
+git restore --source=goc/order-filter -- \
+  src/filter-screen.js test/filter.test.js
+npm test
+git add src/filter-screen.js test/filter.test.js
+git commit -m "Thêm màn hình lọc đơn hàng"
+```
+
+Mẫu ra 20 test đạt. Xem chuỗi và kích thước từng bậc:
+
+```bash
+git log --oneline --decorate $BASE..split/3-filter
+git diff --shortstat split/1-rename split/2-note
+git diff --shortstat split/2-note split/3-filter
+```
+
+Hai lệnh cuối cho 3 tệp với 7 dòng thêm, rồi 2 tệp với 357 dòng thêm.
+
+
+
+Người review yêu cầu sửa phần 1 thì thêm commit mới trên `split/1-rename` (không amend), đừng vá ở phần 3. Rồi chuyển các bậc trên theo:
+
+```bash
+git switch split/3-filter
+git rebase --update-refs split/1-rename
+```
+
+Lệnh này viết lại commit của phần 2 và 3: báo người đang làm trên đó trước, quay lại bằng `git reflog`.
+
+<ExpectedOutput>
+
+Chuỗi nhánh đúng thứ tự, mỗi bậc chỉ chứa thay đổi của mình và tự qua test.
+
+</ExpectedOutput>

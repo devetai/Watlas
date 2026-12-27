@@ -1,0 +1,33 @@
+## Một bản quy ước ngắn cho mọi dịch vụ
+
+Ghi mỗi sự kiện thành một dòng JSON, cùng tên trường ở mọi nơi. `ms` ở dịch vụ này và `duration_sec` ở dịch vụ kia sẽ làm hỏng mọi truy vấn chung.
+
+```yaml
+time: ISO 8601, UTC
+level: info | warn | error
+service: web | stock | stock-worker
+event: tên cố định, ví dụ stock.call.failed
+trace_id: 32 ký tự hex, chung cho cả request
+span_id: 16 ký tự hex, riêng cho từng chặng
+parent_id: span_id của chặng gọi tới, null nếu là chặng đầu
+status, ms: chỉ ở sự kiện kết thúc
+sku: mã hàng, không gắn với người mua
+attempt: số lần xử lý, chỉ ở bên nhận thông điệp
+reason: loại lỗi, không phải toàn bộ nội dung lỗi
+cam_ghi: [authorization, cookie, token, mật khẩu, body, số điện thoại, email]
+```
+
+Ghi theo danh sách cho phép: mã chọn từng trường để đưa vào. Cách ngược lại, ghi cả `req.headers` rồi xóa vài khóa, sẽ rò rỉ khi có header mới. Địa chỉ URL cũng cần cắt phần sau dấu `?`; ví dụ có `phone` nằm trong đó.
+
+Đặt sự kiện ở ranh giới: bắt đầu và kết thúc xử lý, lời gọi ra ngoài bị lỗi. Không cần log cho từng hàm bên trong. Dùng thư viện OpenTelemetry thì giữ nguyên các khái niệm này; chuẩn đó có sẵn trường mã theo dõi và mã chặng.
+
+<ExpectedOutput>
+
+Bản quy ước nằm trong repository, có trường bắt buộc, tên sự kiện và danh sách cấm ghi đã được người phụ trách dữ liệu xem.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OpenTelemetry: các trường của một bản ghi log, gồm TraceId và SpanId](https://opentelemetry.io/docs/specs/otel/logs/data-model/)
+- [OWASP: dữ liệu nên loại khỏi log và cách chống chèn dòng log](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)

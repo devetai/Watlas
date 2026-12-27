@@ -1,0 +1,7 @@
+## So hạn giao với thời gian chạy trực tiếp
+
+Nếu mỗi lời gọi thật mất 2 giây, 2.000 dòng với 8 luồng cần khoảng 2.000 × 2 ÷ 8 = 500 giây, chưa kể gọi lại.
+
+Chọn **cần sớm** khi có người chờ trong ngày hoặc dịch vụ không có lô.
+
+Chọn **chờ được** khi hạn giao dài hơn thời gian tối đa của một lô, và điều khoản lưu dữ liệu của chế độ lô được chấp thuận. Trong ví dụ, `v1` cần xong chiều nay để sửa danh mục nên gọi trực tiếp. Tuần sau nhóm đổi prompt; `v2` ba ngày nữa mới cần, dài hơn hạn 24 giờ của lô, nên đi theo lô.

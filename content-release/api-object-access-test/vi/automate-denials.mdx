@@ -1,0 +1,39 @@
+## Khóa kết quả vào bộ test
+
+Mỗi ca truy cập chéo thành một test: A tạo, B thử, A đọc lại. Lưu thành `access.test.mjs`:
+
+```js
+import assert from "node:assert/strict";
+import { test } from "node:test";
+const { BASE_URL, TOKEN_A: A, TOKEN_B: B } = process.env;
+const DENIED = 404; // đổi thành 403 nếu ma trận của bạn chọn 403
+const as = (token, method, path, body) => fetch(BASE_URL + path, {
+  method, body: body && JSON.stringify(body),
+  headers: { authorization: `Bearer ${token}`,
+    "content-type": "application/json" },
+});
+for (const [method, suffix, body] of [["GET", ""], ["GET", "/export"],
+  ["PATCH", "", { note: "bị sửa" }], ["DELETE", ""]]) {
+  test(`B không được ${method} {id}${suffix} của A`, async () => {
+    const made = await as(A, "POST", "/invoices", { note: "gốc" });
+    const before = await made.json();
+    const path = `/invoices/${before.id}`;
+    const res = await as(B, method, path + suffix, body);
+    assert.equal(res.status, DENIED);
+    const none = await as(B, method, `/invoices/khong-co-that${suffix}`, body);
+    assert.equal(await res.text(), await none.text());
+    const after = await as(A, "GET", path);
+    assert.deepEqual(await after.json(), before);
+  });
+}
+```
+
+Chạy `node --test access.test.mjs`. Trên bản mẫu có lỗi: 1 đạt, 3 hỏng. Trên bản đã sửa: 4 đạt. Nếu API của bạn chưa từng đỏ, bỏ kiểm quyền ở một nhánh thử, xem test có đỏ không rồi hoàn nguyên.
+
+Đưa vào CI. Endpoint mới nhận ID thì thêm một dòng vào danh sách, khi review thì hỏi: “Tài khoản B gọi endpoint này nhận được gì, và test nào chứng minh?”
+
+<ExpectedOutput>
+
+Kết quả test trước và sau, bằng chứng test từng đỏ, và lần chạy trong CI.
+
+</ExpectedOutput>

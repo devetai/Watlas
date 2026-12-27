@@ -1,0 +1,55 @@
+## Nhìn thứ mô hình thực sự nhận được
+
+Chạy lại từng câu trên cấu hình hiện tại và lưu bốn thứ: truy vấn sau khi viết lại (nếu có), danh sách đoạn kèm hạng, chuỗi ngữ cảnh cuối cùng gửi đi, các câu trả lời. Lấy danh sách truy xuất dài hơn mức đang dùng, ví dụ 20 đoạn dù chỉ gửi 3, để phân biệt "xếp thấp" với "không tìm thấy".
+
+Sinh câu trả lời ba lần cho mỗi câu và ghi số lần đúng, ví dụ D4 3/3. Câu D nào chưa đạt 3/3 thì thay bằng câu khác, nếu không bạn sẽ đổ lỗi oan cho bản sửa.
+
+Mỗi câu một dòng JSON trong `trace.jsonl`; `gold` là cụm chữ nguyên văn ở bước trước:
+
+```json
+{"id":"L1","gold":"Trên 3 ngày","chunks":["Mượn máy tính…","Đào tạo…"]}
+```
+
+Lưu đoạn mã sau thành `rank_gold.py` để in hạng của đoạn chứa đáp án:
+
+```python
+import json, sys, unicodedata
+
+def norm(text):
+    text = unicodedata.normalize("NFC", text)
+    return " ".join(text.lower().split())
+
+k = int(sys.argv[2])
+for line in open(sys.argv[1], encoding="utf-8"):
+    case = json.loads(line)
+    ranks = [i for i, chunk in enumerate(case["chunks"], 1)
+             if norm(case["gold"]) in norm(chunk)]
+    rank = ranks[0] if ranks else None
+    print(case["id"], rank, "trong top" if rank and rank <= k else "NGOÀI")
+```
+
+Chạy `python3 rank_gold.py trace.jsonl 3` trên bộ giả lập, với tìm kiếm từ khóa BM25 và đoạn ba dòng, cho kết quả:
+
+```text
+L1 5 NGOÀI
+L2 2 trong top
+L3 None NGOÀI
+L4 8 NGOÀI
+L5 1 trong top
+```
+
+Sáu câu D đều nằm trong top 3. Tổng cộng 8/11 câu có đáp án trong ngữ cảnh.
+
+Chuẩn hóa NFC là bắt buộc với tiếng Việt: chữ có dấu trích từ PDF có thể mã hóa khác, nhìn giống hệt mà so chuỗi không khớp.
+
+<Warning>
+
+Log ngữ cảnh có thể chứa nội dung mà người đọc log không được phép xem. Lưu cùng mức quyền với tài liệu gốc và đặt ngày xóa.
+
+</Warning>
+
+<ExpectedOutput>
+
+Tệp trace cho mọi câu, bảng hạng của đoạn đúng, số lần đúng trên ba lượt và một dòng ghi phiên bản chỉ mục, prompt, mô hình, top-k.
+
+</ExpectedOutput>

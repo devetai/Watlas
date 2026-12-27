@@ -1,0 +1,38 @@
+## Đặt tên cho phần vừa tìm thấy
+
+Một commit có nhánh trỏ tới sẽ không bị dọn nữa. Tạo nhánh mới từ mã commit, không `reset` nhánh gốc. Dùng worktree để mở nhánh cứu hộ ở thư mục khác, nhờ đó thư mục đang dở vẫn nguyên:
+
+```bash
+git branch cuu-ho/loc-don-hang 5eb3573
+git worktree add ../don-hang-cuuho cuu-ho/loc-don-hang
+cd ../don-hang-cuuho
+```
+
+Không có commit nào cần cứu thì tạo nhánh từ vị trí hiện tại: bỏ mã commit ở lệnh đầu.
+
+Sau đó thêm các tệp lấy từ blob hoặc trình soạn thảo, mỗi nguồn một commit để sau này biết phần nào cần xem kỹ:
+
+```bash
+cp ../tim-lai/export.js .
+git add export.js
+git commit -m "Khôi phục export.js từ blob b6befc1"
+```
+
+Với `orders.js`, chép đúng dòng bị mất vào bản trong worktree thay vì đè cả tệp, vì bản cũ của trình soạn thảo có thể thiếu những thay đổi đã commit sau đó:
+
+```bash
+echo "export const first = () => orders[0];" >> orders.js
+git commit -am "Khôi phục dòng first từ Timeline 10:35"
+```
+
+<Tip>
+
+Muốn bỏ và làm lại, chạy `git worktree remove ../don-hang-cuuho` rồi `git branch -D cuu-ho/loc-don-hang`. Nhánh gốc không bị ảnh hưởng.
+
+</Tip>
+
+<ExpectedOutput>
+
+`git log --oneline main..cuu-ho/loc-don-hang` cho ba commit cũ, cộng một commit cho mỗi nguồn khôi phục khác.
+
+</ExpectedOutput>

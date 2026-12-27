@@ -1,0 +1,21 @@
+## Hai con số cần có trước khi chạm vào tệp
+
+Hỏi người chịu trách nhiệm sản phẩm: dịch vụ được ngừng tối đa bao lâu (mục tiêu thời gian khôi phục, RTO), và được mất dữ liệu của bao nhiêu phút gần nhất (mục tiêu điểm khôi phục, RPO). Chưa có thì đề xuất rồi xin duyệt.
+
+Ví dụ dùng cửa hàng thử với dữ liệu giả trên PostgreSQL 16: năm bảng `customers`, `products`, `orders`, `order_items`, `payments`, tổng 426 MB, một triệu đơn. Mục tiêu tạm: khôi phục trong 2 giờ, mất tối đa 1 giờ dữ liệu.
+
+Tình huống viết thành các mốc:
+
+```text
+02:00  pg_dump chạy xong, báo thành công
+14:00  một người chạy DROP TABLE payments trên nhầm cửa sổ
+14:00  bắt đầu bấm giờ diễn tập
+```
+
+Hai mốc này đã cho thấy sẽ mất tới 12 giờ dữ liệu. Vẫn chạy tiếp để biết bản sao có dùng được không.
+
+<ExpectedOutput>
+
+RTO, RPO kèm người duyệt; giờ sự cố giả lập; tên và giờ tạo của bản sao lưu sẽ dùng.
+
+</ExpectedOutput>

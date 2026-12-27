@@ -1,0 +1,42 @@
+## Nhờ một người ngoài sự cố thử bác bỏ
+
+Trước hết để máy bắt ô trống và hạn sai trong `actions.csv`:
+
+```python
+import csv
+from datetime import date
+
+bad = 0
+for r in csv.DictReader(open("actions.csv", encoding="utf-8")):
+    missing = [k for k in ("owner", "due", "verify")
+               if not (r[k] or "").strip()]
+    if missing:
+        bad += 1
+        print("THIẾU", ", ".join(missing), "-", r["action"])
+        continue
+    try:
+        date.fromisoformat(r["due"])
+    except ValueError:
+        bad += 1
+        print("HẠN SAI", r["due"], "-", r["action"])
+print("cần sửa:", bad)
+```
+
+Ba dòng mẫu cho `cần sửa: 0`. Xóa tên ở dòng đầu, kết quả thành `THIẾU owner` và `cần sửa: 1`. Hạn viết `28/03/2026` thì ra `HẠN SAI`.
+
+Người kiểm làm tiếp bốn việc:
+
+1. Mở nguồn của từng mốc giờ và so lại.
+2. Cộng các chặng: 31 + 7 + 9 = 47 phút.
+3. Với mỗi hành động, hỏi: “Nếu việc này đã xong từ trước 14/03, sự cố khác đi thế nào?”
+4. Đọc tìm câu nào khiến một cá nhân bị quy lỗi.
+
+**Đạt** khi mọi mốc có nguồn hoặc ghi rõ chưa đối chiếu, tổng các chặng khớp, script báo 0, câu 3 có trả lời cụ thể cho từng hành động, và không còn câu nào quy lỗi cho cá nhân.
+
+**Chưa đạt:** thiếu nguồn thì tìm hoặc hạ thành lời kể; bỏ hành động không làm thay đổi gì; viết lại “nâng cao ý thức” thành thay đổi trong hệ thống.
+
+<ExpectedOutput>
+
+Tên người kiểm, đầu ra của script và danh sách điểm đã sửa sau khi kiểm.
+
+</ExpectedOutput>

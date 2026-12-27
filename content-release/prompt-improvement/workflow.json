@@ -1,7 +1,7 @@
 {
   "id": "prompt-improvement",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Cải thiện prompt bằng bộ kiểm thử",
   "summary": "Biến prompt trả lời thất thường thành phiên bản có mục tiêu rõ, tiêu chí đo được và bằng chứng kiểm thử để quyết định có sử dụng hay không.",

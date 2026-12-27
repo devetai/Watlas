@@ -1,0 +1,245 @@
+{
+  "id": "readme-first-run",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết lại README để người mới chạy được dự án",
+  "summary": "Viết lại phần đầu README để người chưa biết dự án hiểu nó dùng làm gì và chạy được lần đầu, chỉ với những lệnh đã chạy từ một bản clone sạch.",
+  "domain": "content-creation",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "README",
+    "getting started",
+    "hướng dẫn chạy dự án",
+    "quick start",
+    "cài đặt dự án lần đầu",
+    "viết README"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-first-run",
+      "type": "action",
+      "label": "Chốt người đọc và lần chạy đầu tiên",
+      "contentFile": "define-first-run.mdx",
+      "checklist": [
+        {
+          "id": "reader",
+          "label": "Đã ghi người đọc, việc dự án giải quyết và dấu hiệu thành công",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-old-readme",
+      "type": "action",
+      "label": "Chạy README cũ từ bản clone sạch",
+      "contentFile": "run-old-readme.mdx",
+      "checklist": [
+        {
+          "id": "log",
+          "label": "Đã ghi nhật ký từng lệnh, kết quả và chỗ phải đoán",
+          "required": true
+        },
+        {
+          "id": "clean",
+          "label": "Bản clone nằm ngoài thư mục đang phát triển",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-result",
+      "type": "decision",
+      "label": "README cũ có đưa bạn tới kết quả không?",
+      "contentFile": "run-result.mdx",
+      "options": [
+        {
+          "id": "works",
+          "label": "Chạy được, chỉ khó đọc"
+        },
+        {
+          "id": "missing-guide",
+          "label": "Không chạy vì thiếu hướng dẫn"
+        },
+        {
+          "id": "blocked",
+          "label": "Không chạy vì mã hoặc quyền"
+        }
+      ]
+    },
+    {
+      "id": "reorder-steps",
+      "type": "action",
+      "label": "Rút lệnh đã chạy thành bắt đầu nhanh",
+      "contentFile": "reorder-steps.mdx",
+      "checklist": [
+        {
+          "id": "quick-start",
+          "label": "Mỗi lệnh trong phần bắt đầu nhanh có trong nhật ký",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fill-gaps",
+      "type": "action",
+      "label": "Bổ sung bước thiếu rồi chạy lại từ đầu",
+      "contentFile": "fill-gaps.mdx",
+      "checklist": [
+        {
+          "id": "gaps",
+          "label": "Mỗi chỗ kẹt có một dòng yêu cầu hoặc một lệnh tương ứng",
+          "required": true
+        },
+        {
+          "id": "rerun",
+          "label": "Đã chạy lại trọn vẹn từ bản clone mới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-blocker",
+      "type": "action",
+      "label": "Ghi điểm chặn và mở issue",
+      "contentFile": "record-blocker.mdx",
+      "checklist": [
+        {
+          "id": "blocker",
+          "label": "README nói rõ dừng ở đâu; lệnh bị chặn chỉ nằm trong ghi chú",
+          "required": true
+        },
+        {
+          "id": "issue",
+          "label": "Issue có lệnh, lỗi nguyên văn và nguyên nhân đã xác nhận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-front-page",
+      "type": "action",
+      "label": "Viết phần đầu README hoàn chỉnh",
+      "contentFile": "write-front-page.mdx",
+      "checklist": [
+        {
+          "id": "sections",
+          "label": "Có mục đích, yêu cầu, bắt đầu nhanh, dấu hiệu thành công, chỗ hỏi",
+          "required": true
+        },
+        {
+          "id": "no-secret",
+          "label": "Ví dụ cấu hình không chứa khóa thật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "clean-room-test",
+      "type": "checkpoint",
+      "label": "Làm theo README trong clone mới",
+      "contentFile": "clean-room-test.mdx",
+      "checklist": [
+        {
+          "id": "result",
+          "label": "Kết quả khớp dấu hiệu thành công hoặc đúng điểm chặn đã ghi",
+          "required": true
+        },
+        {
+          "id": "links",
+          "label": "Mọi liên kết tương đối đều trỏ tới tệp có thật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-for-review",
+      "type": "action",
+      "label": "Gửi PR kèm nhật ký chạy",
+      "contentFile": "send-for-review.mdx",
+      "checklist": [
+        {
+          "id": "pr",
+          "label": "PR có nhật ký chạy và phiên bản môi trường",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-first-run"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-first-run",
+      "target": "run-old-readme"
+    },
+    {
+      "id": "edge-3",
+      "source": "run-old-readme",
+      "target": "run-result"
+    },
+    {
+      "id": "edge-4",
+      "source": "run-result",
+      "target": "reorder-steps",
+      "option": "works"
+    },
+    {
+      "id": "edge-5",
+      "source": "run-result",
+      "target": "fill-gaps",
+      "option": "missing-guide"
+    },
+    {
+      "id": "edge-6",
+      "source": "run-result",
+      "target": "record-blocker",
+      "option": "blocked"
+    },
+    {
+      "id": "edge-7",
+      "source": "reorder-steps",
+      "target": "write-front-page"
+    },
+    {
+      "id": "edge-8",
+      "source": "fill-gaps",
+      "target": "write-front-page"
+    },
+    {
+      "id": "edge-9",
+      "source": "record-blocker",
+      "target": "write-front-page"
+    },
+    {
+      "id": "edge-10",
+      "source": "write-front-page",
+      "target": "clean-room-test"
+    },
+    {
+      "id": "edge-11",
+      "source": "clean-room-test",
+      "target": "send-for-review"
+    },
+    {
+      "id": "edge-12",
+      "source": "send-for-review",
+      "target": "end"
+    }
+  ]
+}

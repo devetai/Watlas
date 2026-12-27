@@ -1,0 +1,263 @@
+{
+  "id": "conference-talk-proposal",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết đề xuất bài nói cho hội thảo kỹ thuật",
+  "summary": "Biến một kinh nghiệm kỹ thuật thành hồ sơ nộp cho hội thảo: tiêu đề, tóm tắt công khai, ghi chú cho ban tổ chức, dàn ý theo phút và tiểu sử, đúng yêu cầu của nơi nhận bài.",
+  "domain": "content-creation",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "CFP",
+    "call for proposals",
+    "đề xuất bài nói",
+    "abstract hội thảo",
+    "nộp bài diễn thuyết",
+    "talk proposal"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "read-call",
+      "type": "action",
+      "label": "Đọc yêu cầu của nơi nhận bài",
+      "contentFile": "read-call.mdx",
+      "checklist": [
+        {
+          "id": "limits",
+          "label": "Đã ghi hạn nộp, thời lượng, người nghe và giới hạn từng ô",
+          "required": true
+        },
+        {
+          "id": "open-questions",
+          "label": "Đã đánh dấu điều trang mời gửi bài không nói rõ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "list-evidence",
+      "type": "action",
+      "label": "Kê bằng chứng và điều được phép nói",
+      "contentFile": "list-evidence.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Mỗi ý định nói có bằng chứng hoặc ghi là chưa có",
+          "required": true
+        },
+        {
+          "id": "permission",
+          "label": "Đã xác định số liệu nào được phép công khai",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "promise-level",
+      "type": "decision",
+      "label": "Bằng chứng cho phép hứa điều gì?",
+      "contentFile": "promise-level.mdx",
+      "options": [
+        {
+          "id": "done-for-real",
+          "label": "Đã tự làm và có kết quả"
+        },
+        {
+          "id": "working-example",
+          "label": "Có ví dụ chạy được, chưa dùng thật"
+        },
+        {
+          "id": "opinion-only",
+          "label": "Mới có ý kiến"
+        }
+      ]
+    },
+    {
+      "id": "story-angle",
+      "type": "action",
+      "label": "Dựng khung bài kể kinh nghiệm",
+      "contentFile": "story-angle.mdx",
+      "checklist": [
+        {
+          "id": "failure",
+          "label": "Khung bài có một thất bại cụ thể và cách sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "tutorial-angle",
+      "type": "action",
+      "label": "Dựng khung bài hướng dẫn",
+      "contentFile": "tutorial-angle.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Đã chạy lại ví dụ và viết câu nêu phạm vi thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "short-angle",
+      "type": "action",
+      "label": "Thu thành bài ngắn hoặc hoãn",
+      "contentFile": "short-angle.mdx",
+      "checklist": [
+        {
+          "id": "submit-or-wait",
+          "label": "Đã chọn nộp bài ngắn hay hoãn, kèm việc phải làm tiếp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "minute-outline",
+      "type": "action",
+      "label": "Chia dàn ý theo phút",
+      "contentFile": "minute-outline.mdx",
+      "checklist": [
+        {
+          "id": "sum",
+          "label": "Tổng phút không vượt thời lượng và có phần hỏi đáp",
+          "required": true
+        },
+        {
+          "id": "rehearsed",
+          "label": "Đã nói thử một phần và chỉnh theo số phút thật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-submission",
+      "type": "action",
+      "label": "Viết các phần của hồ sơ",
+      "contentFile": "write-submission.mdx",
+      "checklist": [
+        {
+          "id": "public-text",
+          "label": "Tóm tắt công khai nêu người nghe và điều họ mang về",
+          "required": true
+        },
+        {
+          "id": "private-note",
+          "label": "Ghi chú cho ban tổ chức nêu thẳng kết luận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "outsider-check",
+      "type": "checkpoint",
+      "label": "Cho người ngoài đọc và đối chiếu",
+      "contentFile": "outsider-check.mdx",
+      "checklist": [
+        {
+          "id": "reader",
+          "label": "Người đọc nói đúng bài dành cho ai và học được gì",
+          "required": true
+        },
+        {
+          "id": "fit",
+          "label": "Hồ sơ khớp mọi giới hạn, không lộ số liệu chưa được phép",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "submit-and-track",
+      "type": "action",
+      "label": "Nộp và ghi phiếu theo dõi",
+      "contentFile": "submit-and-track.mdx",
+      "checklist": [
+        {
+          "id": "record",
+          "label": "Đã lưu bản đã nộp hoặc bản nháp, kèm ngày xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "read-call"
+    },
+    {
+      "id": "edge-2",
+      "source": "read-call",
+      "target": "list-evidence"
+    },
+    {
+      "id": "edge-3",
+      "source": "list-evidence",
+      "target": "promise-level"
+    },
+    {
+      "id": "edge-4",
+      "source": "promise-level",
+      "target": "story-angle",
+      "option": "done-for-real"
+    },
+    {
+      "id": "edge-5",
+      "source": "promise-level",
+      "target": "tutorial-angle",
+      "option": "working-example"
+    },
+    {
+      "id": "edge-6",
+      "source": "promise-level",
+      "target": "short-angle",
+      "option": "opinion-only"
+    },
+    {
+      "id": "edge-7",
+      "source": "story-angle",
+      "target": "minute-outline"
+    },
+    {
+      "id": "edge-8",
+      "source": "tutorial-angle",
+      "target": "minute-outline"
+    },
+    {
+      "id": "edge-9",
+      "source": "short-angle",
+      "target": "minute-outline"
+    },
+    {
+      "id": "edge-10",
+      "source": "minute-outline",
+      "target": "write-submission"
+    },
+    {
+      "id": "edge-11",
+      "source": "write-submission",
+      "target": "outsider-check"
+    },
+    {
+      "id": "edge-12",
+      "source": "outsider-check",
+      "target": "submit-and-track"
+    },
+    {
+      "id": "edge-13",
+      "source": "submit-and-track",
+      "target": "end"
+    }
+  ]
+}

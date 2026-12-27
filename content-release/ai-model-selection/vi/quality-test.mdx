@@ -1,7 +1,23 @@
 ## Dùng đầu vào đại diện, không dùng một câu hỏi ưa thích
 
-Tạo các nhóm ngắn, dài, tiếng Việt có thuật ngữ kỹ thuật, và thiếu dữ kiện. Chấm theo rubric đã định: bám sát nguồn, đúng ý định, đúng định dạng và không bịa chi tiết.
+Soạn 28 ghi chú giả lập: 8 ca để chỉnh prompt cho từng ứng viên và 20 ca giữ lại để chấm, chia đều bốn nhóm: ngắn, dài, tiếng Việt có thuật ngữ kỹ thuật và thiếu dữ kiện. Chấm theo bốn điều đã đặt ở bước yêu cầu và đánh dấu riêng lỗi chặn.
 
 Giữ cùng mục tiêu tác vụ, cùng số lần chạy và nhóm mẫu cho các ứng viên. Ghi kết quả theo từng nhóm; nếu tối ưu prompt riêng, ghi rõ phiên bản và không dùng tập giữ lại để chỉnh.
 
 Thu thêm độ trễ và chi phí cùng lượt chạy để tránh chọn ứng viên không đáp ứng giới hạn vận hành.
+
+<ExpectedOutput>
+
+Bảng điểm ghép theo ID và nhóm ca cho mọi ứng viên. Ví dụ minh họa một phần, mỗi nhóm 5 ca:
+
+```csv
+nhóm,A,B,C
+ngắn,5/5,5/5,5/5
+dài,5/5,4/5,4/5
+thuật ngữ kỹ thuật,5/5,5/5,5/5
+thiếu dữ kiện,4/5,4/5,3/5
+```
+
+Nếu chưa được phép chạy, kết quả là kế hoạch đo với các ô ghi "chưa đo".
+
+</ExpectedOutput>

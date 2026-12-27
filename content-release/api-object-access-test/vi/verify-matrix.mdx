@@ -1,0 +1,26 @@
+## Đối chiếu ô thật với ô mong đợi
+
+Khởi động lại API với bản mã sẽ phát hành, chạy `matrix.mjs` một lần nữa và so với bảng đã lập lúc đầu. Đạt khi:
+
+- 12 trên 12 ô có mã quan sát được và khớp mong đợi.
+- Bốn dòng của B đều là mã từ chối đã chọn, “nguyên” và “giống mã không có”.
+- A vẫn đọc, xuất, sửa, xóa được: 200, 200, 200, 204. Chặn nhầm chủ sở hữu cũng là lỗi.
+- Lối gián tiếp nào có trong hệ thống đều đã được thử.
+
+Một ô sai là chưa đạt. Sửa nơi kiểm quyền rồi chạy lại cả bảng.
+
+## Lỗi thường gặp
+
+- **Chỉ thử khi chưa đăng nhập:** bảng toàn 401, ai cũng yên tâm. Cần người đăng nhập hợp lệ nhưng không sở hữu.
+- **Tin rằng ID ngẫu nhiên là đủ:** UUID vẫn lộ qua liên kết, log, ảnh chụp màn hình.
+- **Bỏ qua thao tác ghi và xuất tệp:** hàm xem được viết kỹ, hàm thêm sau thì không. Giữ đủ các dòng.
+
+<ExpectedOutput>
+
+Bảng mong đợi và thực tế khớp nhau, kèm phiên bản mã đã thử.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OWASP: kiểm quyền ở mọi yêu cầu và ID không truy cập được dù đoán trúng](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)

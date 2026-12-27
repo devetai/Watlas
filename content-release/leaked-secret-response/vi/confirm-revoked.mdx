@@ -1,0 +1,35 @@
+## Thử bằng chính hệ thống xác thực
+
+Trang quản lý báo “đã thu hồi” chưa đủ; bộ nhớ đệm hoặc bản sao của dịch vụ có thể còn chấp nhận khóa. Gọi một thao tác chỉ đọc, bằng cách không đưa khóa vào lịch sử lệnh:
+
+```bash
+read -rs OLD_KEY && read -rs NEW_KEY   # dán khóa, không hiện ra
+for k in OLD_KEY NEW_KEY; do
+  printf 'header = "Authorization: Bearer %s"\n' "${!k}" |
+    curl -s -o /dev/null -w "$k %{http_code}\n" --config - "$STORAGE_URL"
+done
+unset OLD_KEY NEW_KEY
+```
+
+Đoạn trên cần Bash, API nhận Bearer token và `STORAGE_URL` là địa chỉ chỉ đọc. Với máy chủ giả lập:
+
+```text
+OLD_KEY 403
+NEW_KEY 200
+```
+
+Tiêu chí đạt:
+
+- Khóa cũ nhận 401 hoặc 403, trong khi khóa mới gọi cùng địa chỉ thành công. Cả hai cùng lỗi có thể chỉ là sai địa chỉ.
+- Dịch vụ thật tải lên và đọc lại được một tệp thử, nhật ký ghi khóa `b81e`.
+- Bước rà nhật ký đã xong, không còn dòng chờ giải thích.
+
+**Không cấp khóa mới:** bỏ `NEW_KEY` khỏi đoạn lệnh và thay hai tiêu chí đầu. Địa chỉ từng trả 200 trước lúc thu hồi nay trả 401 hoặc 403 (không có mốc cũ thì đối chứng bằng một khóa khác còn hiệu lực), và nhật ký lỗi 10 phút sau thu hồi không có dịch vụ nào của nhóm.
+
+Khóa cũ vẫn được nhận thì chờ hết thời gian lan truyền nhà cung cấp công bố rồi thử lại, sau đó gọi hỗ trợ. Chưa đạt thì chưa dọn.
+
+<ExpectedOutput>
+
+Mã phản hồi kèm giờ thử, và dòng nhật ký cho thấy dịch vụ dùng khóa mới hoặc không nơi nào còn cần khóa.
+
+</ExpectedOutput>

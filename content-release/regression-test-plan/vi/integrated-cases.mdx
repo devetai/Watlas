@@ -6,6 +6,19 @@ Lập sơ đồ các thành phần thực sự đi qua: UI, API, dịch vụ, kh
 - Kiểm tra trạng thái lưu sau thành công, trạng thái còn lại sau lỗi, thao tác lặp và kết quả phản hồi.
 - Kiểm tra timeout hoặc lỗi dependency bằng stub có hợp đồng rõ ràng; tránh gọi dịch vụ thật từ bộ test tự động.
 
+Nếu thay đổi mã giảm giá đi qua API và kho lưu trữ, ma trận tại điểm nối gồm:
+
+```text
+Ca                                Kiểm tra sau khi gọi
+áp mã hợp lệ                      phản hồi 90; đọc lại đơn hàng cũng là 90
+gửi lại cùng request              vẫn 90, lượt dùng mã chỉ tăng 1
+mã hết hạn                        lỗi nghiệp vụ; tổng đã lưu vẫn 100
+tài khoản B sửa đơn của A         bị từ chối; đơn của A không đổi
+kho lưu lỗi giữa chừng            không có đơn đã giảm mà chưa ghi lượt dùng
+```
+
+Giữ phép tính biên (làm tròn, vượt mức, giỏ rỗng) ở unit test của hàm tính tiền, kể cả khi bạn đi nhánh này. Lặp lại chúng qua API làm bộ test chậm mà không bắt thêm lỗi; ở đây chỉ cần một ca chứng minh API thực sự gọi đúng hàm đó.
+
 <ExpectedOutput>
 Ma trận ca ranh giới và một luồng thiết yếu nếu phù hợp, có fixture lặp lại được.
 </ExpectedOutput>

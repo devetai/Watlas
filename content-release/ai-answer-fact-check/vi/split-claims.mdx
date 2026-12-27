@@ -1,0 +1,41 @@
+## Một dòng, một điều có thể đúng hoặc sai
+
+Đi từng câu và cắt ở mỗi chỗ có thể sai độc lập. Câu đầu của ví dụ chứa hai khẳng định: header nằm ở mục 10.2.4, và header *chỉ* đi với 503. Để chung một dòng, bạn dễ thấy RFC 9110 có nhắc 503 rồi đánh dấu đúng cho cả câu.
+
+Giữ nguyên các từ “chỉ”, “mọi”, “luôn”, “đa số”, “kể cả”. Lỗi hay nằm ở phạm vi áp dụng hơn là ở danh từ chính. Lời khuyên cũng là khẳng định: “nên tự động gửi lại” phải có căn cứ như một con số.
+
+```text
+K1  Retry-After nằm ở mục 10.2.4 của RFC 9110
+K2  Máy chủ CHỈ gửi Retry-After khi trả 503
+K3  Giá trị là số giây hoặc HTTP-date; 120 là 2 phút
+K4  Client nên tự động gửi lại MỌI request, kể cả POST
+K5  Khảo sát năm 2024: 87% API công khai hỗ trợ
+K6  Tên header không phân biệt hoa thường
+K7  ĐA SỐ thư viện HTTP tự đọc header này
+```
+
+Có thể nhờ AI tách giúp, miễn là nó chỉ tách:
+
+<PromptBlock title="Tách câu trả lời thành khẳng định">
+
+```text
+Tách đoạn dưới đây thành danh sách khẳng định có thể kiểm chứng.
+- Mỗi dòng đúng một khẳng định, đánh số K1, K2...
+- Giữ nguyên con số, tên riêng, số mục và từ chỉ phạm vi
+  (chỉ, mọi, luôn, đa số, kể cả).
+- Lời khuyên cũng tính là khẳng định.
+- Không đánh giá đúng sai, không sửa, không thêm nguồn.
+
+Đoạn cần tách:
+[dán câu trả lời]
+```
+
+</PromptBlock>
+
+Đọc lại câu gốc: con số, tên, liên kết nào chưa có dòng tương ứng thì bổ sung.
+
+<ExpectedOutput>
+
+Danh sách khẳng định đánh số; mọi con số, tên riêng và từ chỉ phạm vi trong bản gốc đều xuất hiện ở ít nhất một dòng.
+
+</ExpectedOutput>

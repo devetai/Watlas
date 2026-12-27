@@ -1,0 +1,221 @@
+{
+  "id": "document-version-compare",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "So sánh hai phiên bản tài liệu với AI",
+  "summary": "Dùng công cụ tìm mọi khác biệt giữa hai bản tài liệu, nhờ AI giải thích ảnh hưởng từng thay đổi và chuyển đúng người những điểm đổi nghĩa vụ.",
+  "domain": "ai",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "so sánh hợp đồng",
+    "so sánh hai văn bản",
+    "document diff",
+    "compare contract versions",
+    "tìm thay đổi trong tài liệu"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-versions",
+      "type": "action",
+      "label": "Chuẩn bị đúng hai bản cần so",
+      "contentFile": "collect-versions.mdx",
+      "checklist": [
+        {
+          "id": "right-base",
+          "label": "Đã xác nhận bản cũ là bản thống nhất gần nhất",
+          "required": true
+        },
+        {
+          "id": "text-complete",
+          "label": "Hai file văn bản đủ phần đầu, giữa, cuối",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-diff",
+      "type": "action",
+      "label": "Chạy công cụ so sánh",
+      "contentFile": "run-diff.mdx",
+      "checklist": [
+        {
+          "id": "diff-list",
+          "label": "Có danh sách thay đổi được đánh mã và tổng số",
+          "required": true
+        },
+        {
+          "id": "format-read",
+          "label": "Đã lướt hết nhóm thay đổi hình thức",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "explain-with-ai",
+      "type": "action",
+      "label": "Nhờ AI giải thích từng thay đổi",
+      "contentFile": "explain-with-ai.mdx",
+      "checklist": [
+        {
+          "id": "grounded",
+          "label": "Mỗi giải thích trích được từ câu cũ hoặc câu mới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "meaning-change",
+      "type": "decision",
+      "label": "Thay đổi có chạm nghĩa vụ hay con số?",
+      "contentFile": "meaning-change.mdx",
+      "options": [
+        {
+          "id": "obligation",
+          "label": "Đổi nghĩa vụ, con số hoặc thời hạn"
+        },
+        {
+          "id": "wording",
+          "label": "Chỉ đổi cách diễn đạt"
+        }
+      ]
+    },
+    {
+      "id": "escalate-obligation",
+      "type": "action",
+      "label": "Đọc cả mục và chuyển người có thẩm quyền",
+      "contentFile": "escalate-obligation.mdx",
+      "checklist": [
+        {
+          "id": "whole-section",
+          "label": "Đã đọc toàn bộ mục và các chỗ liên quan",
+          "required": true
+        },
+        {
+          "id": "owner-named",
+          "label": "Có tên người quyết định và hạn trả lời",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "log-wording",
+      "type": "action",
+      "label": "Ghi nhận thay đổi diễn đạt",
+      "contentFile": "log-wording.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Mỗi dòng có lý do kiểm tra được",
+          "required": true
+        },
+        {
+          "id": "definitions",
+          "label": "Đã tra phần định nghĩa cho từ bị đổi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-coverage",
+      "type": "checkpoint",
+      "label": "Đối chiếu bảng với kết quả so",
+      "contentFile": "verify-coverage.mdx",
+      "checklist": [
+        {
+          "id": "one-to-one",
+          "label": "Mỗi thay đổi có đúng một dòng trong bảng",
+          "required": true
+        },
+        {
+          "id": "no-invented",
+          "label": "Không có thay đổi ngoài kết quả so sánh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "send-response",
+      "type": "action",
+      "label": "Gửi phản hồi và lưu hồ sơ",
+      "contentFile": "send-response.mdx",
+      "checklist": [
+        {
+          "id": "approved",
+          "label": "Điểm ràng buộc đã được người có thẩm quyền duyệt",
+          "required": true
+        },
+        {
+          "id": "archived",
+          "label": "Đã lưu hai bản, bảng thay đổi và thư phản hồi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-versions"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-versions",
+      "target": "run-diff"
+    },
+    {
+      "id": "edge-3",
+      "source": "run-diff",
+      "target": "explain-with-ai"
+    },
+    {
+      "id": "edge-4",
+      "source": "explain-with-ai",
+      "target": "meaning-change"
+    },
+    {
+      "id": "edge-5",
+      "source": "meaning-change",
+      "target": "escalate-obligation",
+      "option": "obligation"
+    },
+    {
+      "id": "edge-6",
+      "source": "meaning-change",
+      "target": "log-wording",
+      "option": "wording"
+    },
+    {
+      "id": "edge-7",
+      "source": "escalate-obligation",
+      "target": "verify-coverage"
+    },
+    {
+      "id": "edge-8",
+      "source": "log-wording",
+      "target": "verify-coverage"
+    },
+    {
+      "id": "edge-9",
+      "source": "verify-coverage",
+      "target": "send-response"
+    },
+    {
+      "id": "edge-10",
+      "source": "send-response",
+      "target": "end"
+    }
+  ]
+}

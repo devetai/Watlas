@@ -1,0 +1,9 @@
+## Xem header thật trước khi chọn
+
+Ở môi trường thử, kiểm tra **tên** header mà dịch vụ sau nhận được, chẳng hạn bằng `Object.keys(req.headers)`. Không in giá trị. Sau đó đối chiếu với đường đi đã vẽ:
+
+- **Đã có mã, bị đứt giữa chừng:** cổng vào hoặc một dịch vụ đã đặt `x-request-id` hay `traceparent`, nhưng dịch vụ sau không nhận được hoặc tự sinh mã khác. Giữ mã đó, nối chỗ đứt.
+- **Chưa có mã chung, gọi qua HTTP:** không header nào đóng vai trò này. Dùng `traceparent`, vì proxy và công cụ theo dõi hiểu sẵn định dạng chuẩn.
+- **Có hàng đợi nằm giữa:** request kết thúc trước khi việc được xử lý, nên header HTTP không tới được bên nhận. Ngữ cảnh phải đi cùng thông điệp.
+
+Trong ví dụ, `stock` chỉ nhận `host`, `connection` và vài header mặc định, nên thuộc nhóm thứ hai. Nếu `web` còn đẩy việc giữ hàng vào hàng đợi, làm phần HTTP trước rồi quay lại nhánh hàng đợi: hai nhánh dùng chung `trace_id`.

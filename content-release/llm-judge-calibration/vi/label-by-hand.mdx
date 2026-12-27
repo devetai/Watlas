@@ -1,0 +1,24 @@
+## Hai người chấm độc lập trên cùng tập
+
+Phần chấm tay nằm ngoài thời lượng của quy trình: 1–2 phút mỗi câu, tức chừng 2–3 giờ mỗi người cho 100 câu. Giao trước và chia nhiều buổi.
+
+Lấy 100 câu trả lời từ dữ liệu được phép dùng, đã bỏ thông tin cá nhân. Lấy thêm có chủ ý các ca kém và ca nghiêm trọng, vì tập toàn bài tốt không cho biết AI có bắt được bài xấu không. Ghi lại tỷ lệ này vì nó khác thực tế.
+
+Hai người hiểu nghiệp vụ chấm riêng, không xem điểm của nhau, không biết câu nào do prompt hay mô hình nào viết. Sau đó họ bàn từng ca lệch để có **nhãn thống nhất** và ghi lý do.
+
+Chia một lần rồi khóa:
+
+```text
+Tập chỉnh:   40 mẫu, được đọc thoải mái khi sửa prompt
+Tập giữ lại: 60 mẫu, gồm 12 ca nghiêm trọng, chưa ai mở lại
+```
+
+Các câu trả lời cùng một ticket phải ở chung một tập, nếu không tập giữ lại đã bị lộ.
+
+Trên tập chỉnh, hai người cùng cho đạt 21, cùng cho trượt 16 và lệch 3 ca: khớp 92,5%, kappa 0,85.
+
+<ExpectedOutput>
+
+Hai tập đã khóa, mỗi mẫu có nhãn của từng người, nhãn thống nhất, cờ nghiêm trọng, và kappa giữa hai người.
+
+</ExpectedOutput>

@@ -1,10 +1,20 @@
 ## Tạo case study không cần con số lớn
 
-Viết hai hoặc ba tình huống trước/sau có thể tái hiện hoặc đối chiếu qua ghi chép được phép dùng. Ví dụ trước cần sửa dữ liệu ở ba nơi; sau tập trung vào một fixture.
+Viết hai hoặc ba tình huống trước/sau có thể tái hiện hoặc đối chiếu qua ghi chép được phép dùng.
 
 - Mỗi quan sát có bối cảnh, thay đổi, kết quả quan sát được và rủi ro còn lại.
 - Nêu điều chưa đo như thời gian dài hạn hay trường hợp tải cao; không đưa tỷ lệ phần trăm.
 - Nếu ví dụ thật không chia sẻ được, dùng ví dụ tự tạo và ghi rõ đó là minh họa cơ chế.
+
+Một quan sát đã điền (dữ liệu tự đặt; fixture là bộ dữ liệu mẫu mà nhiều ca kiểm thử cùng dùng):
+
+```text
+Bối cảnh: thêm trường “mã giảm giá” vào đơn hàng mẫu
+Trước: phải sửa ba tệp kiểm thử, sót một tệp nên một ca báo lỗi
+Sau: sửa một fixture, các ca liên quan nhận dữ liệu mới
+Rủi ro còn lại: sửa nhầm fixture làm hỏng nhiều ca cùng lúc
+Chưa đo: thời gian thao tác
+```
 
 <ExpectedOutput>
 Bản ghi quan sát, bài học và hạn chế mà không có số liệu bịa đặt.

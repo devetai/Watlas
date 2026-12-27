@@ -1,0 +1,30 @@
+## Chọn mức chặn theo hậu quả khi lộ
+
+Hỏi: nếu người khác ngồi vào đúng máy này, hoặc CDN trả nhầm bản sao, điều gì xảy ra?
+
+- `no-store`: không nơi nào được cố ý lưu. Dùng cho hồ sơ, số dư, mã đăng nhập, trang quản trị.
+- `private, no-cache`: riêng trình duyệt của người đó được lưu và phải hỏi lại. Hợp với dữ liệu cá nhân ít nhạy cảm nhưng nặng, ví dụ danh sách khóa học đã mua.
+
+`/me` trả tên và email, chỉ vài chục byte. Lưu lại chẳng tiết kiệm được gì, nên chọn `no-store`.
+
+Quy tắc phải theo cả những phản hồi ít ai để ý: chuyển hướng sau đăng nhập, lỗi 401, tệp xuất báo cáo. Đặt mặc định `no-store` cho toàn bộ đường dẫn API có đăng nhập rồi nới từng ngoại lệ sẽ an toàn hơn cách ngược lại.
+
+<Warning>
+
+`Vary: Cookie` không thay được `private` hay `no-store`. Nếu CDN từng lưu phản hồi cá nhân, đổi header chưa xóa bản sao cũ: phải xóa cache tại CDN và báo người phụ trách bảo mật.
+
+</Warning>
+
+Thử bằng hai tài khoản giả, qua đúng tên miền có CDN. Lệnh này xem nội dung thật thay vì chỉ header:
+
+```bash
+for jar in a.txt b.txt; do
+  curl -s -b "$jar" https://trang-thu.example/me; echo
+done
+```
+
+B không bao giờ được thấy dữ liệu của A.
+
+<ExpectedOutput>
+Danh sách URL cá nhân kèm chỉ thị và lý do; hai tài khoản thử nhận hai kết quả riêng.
+</ExpectedOutput>

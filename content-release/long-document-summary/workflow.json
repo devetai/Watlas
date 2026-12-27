@@ -1,0 +1,208 @@
+{
+  "id": "long-document-summary",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tóm tắt tài liệu dài theo phần và soát phần bị bỏ sót",
+  "summary": "Tóm tắt tài liệu dài theo đúng việc bạn phải quyết, giữ con số và ngoại lệ, rồi soát ngược theo mục lục để biết phần nào bị bỏ sót và phần nào phải tự đọc.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "tóm tắt tài liệu",
+    "tóm tắt PDF dài",
+    "summarize long document",
+    "đọc nhanh hồ sơ thầu",
+    "tóm tắt bằng AI"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "define-purpose",
+      "type": "action",
+      "label": "Viết ra việc cần quyết sau khi đọc",
+      "contentFile": "define-purpose.mdx",
+      "checklist": [
+        {
+          "id": "decision",
+          "label": "Đã ghi quyết định cần đưa ra và thời hạn",
+          "required": true
+        },
+        {
+          "id": "must-keep",
+          "label": "Đã liệt kê loại thông tin không được mất",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "list-sections",
+      "type": "action",
+      "label": "Lập danh sách mục từ bản gốc",
+      "contentFile": "list-sections.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Đã có danh sách mọi mục và phụ lục, lấy từ thân tài liệu",
+          "required": true
+        },
+        {
+          "id": "readable",
+          "label": "Đã xác nhận văn bản của từng mục đọc được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-route",
+      "type": "decision",
+      "label": "Tóm một lần hay từng mục?",
+      "contentFile": "choose-route.mdx",
+      "options": [
+        {
+          "id": "single-pass",
+          "label": "Gọn và chỉ cần ý chính"
+        },
+        {
+          "id": "by-section",
+          "label": "Dài hoặc phải đủ điều khoản"
+        }
+      ]
+    },
+    {
+      "id": "summarize-once",
+      "type": "action",
+      "label": "Tóm cả tài liệu trong một lượt",
+      "contentFile": "summarize-once.mdx",
+      "checklist": [
+        {
+          "id": "citations",
+          "label": "Mỗi ý có mã mục nguồn",
+          "required": true
+        },
+        {
+          "id": "omitted",
+          "label": "Bản tóm có danh sách phần đã bỏ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "summarize-sections",
+      "type": "action",
+      "label": "Tóm từng mục rồi gộp",
+      "contentFile": "summarize-sections.mdx",
+      "checklist": [
+        {
+          "id": "each-section",
+          "label": "Mỗi mục có phiếu riêng, kể cả phụ lục",
+          "required": true
+        },
+        {
+          "id": "merge-source",
+          "label": "Con số khi gộp được chép từ bản gốc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-coverage",
+      "type": "checkpoint",
+      "label": "Soát mục bị sót và chi tiết sai",
+      "contentFile": "check-coverage.mdx",
+      "checklist": [
+        {
+          "id": "coverage",
+          "label": "Mọi mục có mặt hoặc nằm trong phần đã bỏ kèm lý do",
+          "required": true
+        },
+        {
+          "id": "details",
+          "label": "Năm chi tiết đã đối chiếu khớp với bản gốc",
+          "required": true
+        },
+        {
+          "id": "rerun",
+          "label": "Bản đã sửa được soát lại từ đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-brief",
+      "type": "action",
+      "label": "Chốt một trang và phần phải tự đọc",
+      "contentFile": "write-brief.mdx",
+      "checklist": [
+        {
+          "id": "one-page",
+          "label": "Bản cuối vừa một trang, thứ quyết định nằm đầu",
+          "required": true
+        },
+        {
+          "id": "self-read",
+          "label": "Có danh sách phần cần tự đọc kèm số trang",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-purpose"
+    },
+    {
+      "id": "edge-2",
+      "source": "define-purpose",
+      "target": "list-sections"
+    },
+    {
+      "id": "edge-3",
+      "source": "list-sections",
+      "target": "choose-route"
+    },
+    {
+      "id": "edge-4",
+      "source": "choose-route",
+      "target": "summarize-once",
+      "option": "single-pass"
+    },
+    {
+      "id": "edge-5",
+      "source": "choose-route",
+      "target": "summarize-sections",
+      "option": "by-section"
+    },
+    {
+      "id": "edge-6",
+      "source": "summarize-once",
+      "target": "check-coverage"
+    },
+    {
+      "id": "edge-7",
+      "source": "summarize-sections",
+      "target": "check-coverage"
+    },
+    {
+      "id": "edge-8",
+      "source": "check-coverage",
+      "target": "write-brief"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-brief",
+      "target": "end"
+    }
+  ]
+}

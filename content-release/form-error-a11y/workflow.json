@@ -1,0 +1,249 @@
+{
+  "id": "form-error-a11y",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Sửa thông báo lỗi biểu mẫu để ai cũng hiểu",
+  "summary": "Viết lại lỗi biểu mẫu thành lời chỉ cách sửa, gắn lời đó với đúng ô nhập và chọn cách báo hợp với lúc phát hiện lỗi, rồi kiểm tra bằng bàn phím và trình đọc màn hình.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "lỗi biểu mẫu",
+    "form validation",
+    "aria-invalid",
+    "thông báo lỗi form",
+    "error message accessibility"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "audit-form",
+      "type": "action",
+      "label": "Ghi lại lỗi hiện đang báo ra sao",
+      "contentFile": "audit-form.mdx",
+      "checklist": [
+        {
+          "id": "inventory",
+          "label": "Mỗi ô có dòng ghi nhãn, lỗi có thể gặp và cách báo hiện tại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-messages",
+      "type": "action",
+      "label": "Viết lời báo lỗi chỉ cách sửa",
+      "contentFile": "write-messages.mdx",
+      "checklist": [
+        {
+          "id": "messages",
+          "label": "Mỗi lỗi nêu được chỗ sai và việc cần làm, không đổ lỗi cho người nhập",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "link-semantics",
+      "type": "action",
+      "label": "Gắn nhãn và lỗi với từng ô",
+      "contentFile": "link-semantics.mdx",
+      "checklist": [
+        {
+          "id": "label",
+          "label": "Mọi ô có nhãn thật, không dựa vào placeholder",
+          "required": true
+        },
+        {
+          "id": "link",
+          "label": "Ô sai có aria-invalid và mô tả chứa lời báo lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "detect-moment",
+      "type": "decision",
+      "label": "Lỗi được phát hiện lúc nào?",
+      "contentFile": "detect-moment.mdx",
+      "options": [
+        {
+          "id": "reload",
+          "label": "Sau khi gửi, trang tải lại"
+        },
+        {
+          "id": "no-reload",
+          "label": "Sau khi gửi, không tải lại"
+        },
+        {
+          "id": "while-typing",
+          "label": "Trong lúc nhập"
+        }
+      ]
+    },
+    {
+      "id": "reload-summary",
+      "type": "action",
+      "label": "Dựng tóm tắt lỗi từ máy chủ",
+      "contentFile": "reload-summary.mdx",
+      "checklist": [
+        {
+          "id": "summary-link",
+          "label": "Tóm tắt đầu trang có liên kết tới từng ô sai",
+          "required": true
+        },
+        {
+          "id": "kept",
+          "label": "Dữ liệu đã nhập được trả lại và đã escape",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "focus-summary",
+      "type": "action",
+      "label": "Chuyển focus tới tóm tắt lỗi",
+      "contentFile": "focus-summary.mdx",
+      "checklist": [
+        {
+          "id": "focus",
+          "label": "Sau khi gửi sai, focus nằm ở tóm tắt lỗi",
+          "required": true
+        },
+        {
+          "id": "resubmit",
+          "label": "Gửi lại sau khi sửa không còn lỗi cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "inline-status",
+      "type": "action",
+      "label": "Báo lỗi sau khi rời ô",
+      "contentFile": "inline-status.mdx",
+      "checklist": [
+        {
+          "id": "timing",
+          "label": "Không báo lỗi khi người dùng đang gõ lần đầu",
+          "required": true
+        },
+        {
+          "id": "submit-check",
+          "label": "Nút gửi vẫn kiểm tra mọi ô",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "no-screen-test",
+      "type": "checkpoint",
+      "label": "Sửa lỗi mà không nhìn màn hình",
+      "contentFile": "no-screen-test.mdx",
+      "checklist": [
+        {
+          "id": "heard",
+          "label": "Nghe được ô nào sai, vì sao và cách sửa",
+          "required": true
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đúng đã nhập không mất",
+          "required": true
+        },
+        {
+          "id": "no-color",
+          "label": "Vẫn nhận ra ô sai khi bỏ màu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-form",
+      "type": "action",
+      "label": "Lưu bảng kết quả từng ô",
+      "contentFile": "record-form.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Bảng có nhãn, lời lỗi, liên kết và kết quả nghe được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "audit-form"
+    },
+    {
+      "id": "edge-2",
+      "source": "audit-form",
+      "target": "write-messages"
+    },
+    {
+      "id": "edge-3",
+      "source": "write-messages",
+      "target": "link-semantics"
+    },
+    {
+      "id": "edge-4",
+      "source": "link-semantics",
+      "target": "detect-moment"
+    },
+    {
+      "id": "edge-5",
+      "source": "detect-moment",
+      "target": "reload-summary",
+      "option": "reload"
+    },
+    {
+      "id": "edge-6",
+      "source": "detect-moment",
+      "target": "focus-summary",
+      "option": "no-reload"
+    },
+    {
+      "id": "edge-7",
+      "source": "detect-moment",
+      "target": "inline-status",
+      "option": "while-typing"
+    },
+    {
+      "id": "edge-8",
+      "source": "reload-summary",
+      "target": "no-screen-test"
+    },
+    {
+      "id": "edge-9",
+      "source": "focus-summary",
+      "target": "no-screen-test"
+    },
+    {
+      "id": "edge-10",
+      "source": "inline-status",
+      "target": "no-screen-test"
+    },
+    {
+      "id": "edge-11",
+      "source": "no-screen-test",
+      "target": "record-form"
+    },
+    {
+      "id": "edge-12",
+      "source": "record-form",
+      "target": "end"
+    }
+  ]
+}

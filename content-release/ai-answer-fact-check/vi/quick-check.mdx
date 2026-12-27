@@ -1,0 +1,39 @@
+## Hai phút cho mỗi dòng, rồi phải có nhãn
+
+Nhánh này dành cho nội dung ít hậu quả, không phải để tin AI nhiều hơn. Đặt đồng hồ hai phút cho mỗi khẳng định và dùng cách rẻ nhất có thể bác bỏ nó:
+
+- **Chạy thử** nếu đó là hành vi của phần mềm.
+- **Tìm đúng cụm từ** trong tài liệu chính thức nếu đó là định nghĩa hay số mục.
+- **Tìm tên nguồn** nếu đó là số liệu. Không ra tên nguồn thì bỏ con số.
+
+Ví dụ với bản ghi vào sổ tay cá nhân, K6 kiểm được bằng một dòng Node.js:
+
+```bash
+node -e 'console.log(new Headers({"retry-after":"120"}).get("Retry-After"))'
+```
+
+Lệnh in `120`: ghi vào bằng chữ thường, đọc ra bằng chữ hoa đầu từ vẫn được. Một lần chạy mới nói về Node.js; tìm “case-insensitive” trong RFC 9110 sẽ gặp câu ở mục 5.1 xác nhận quy tắc chung.
+
+K7 thì khác. “Đa số thư viện” đòi phải khảo sát nhiều thư viện, hai phút không làm nổi. Gắn nhãn thay vì đoán:
+
+```text
+K1 SAI        tìm “10.2.3” trong RFC là thấy ngay
+K2 SAI        cùng đoạn đó nhắc cả 3xx
+K3 ĐÚNG       cùng đoạn đó
+K4 CHƯA CHẮC  chưa đọc phần gửi lại; không làm theo
+K5 BỎ         không tìm ra tên khảo sát
+K6 ĐÚNG       đã chạy thử, có câu ở mục 5.1
+K7 CHƯA CHẮC  cần xem tài liệu của thư viện đang dùng
+```
+
+Nếu giữa chừng bạn nhận ra sẽ có người làm theo nội dung này, quay lại bước quyết định và đọc nguồn gốc cho dòng đó.
+
+<ExpectedOutput>
+
+Mọi dòng có một trong bốn nhãn: đúng, sai, chưa chắc, bỏ. Không còn dòng trống.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9110, mục 5.1 Field Names](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.1): tên trường không phân biệt hoa thường.

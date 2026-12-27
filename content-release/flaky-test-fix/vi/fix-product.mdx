@@ -1,0 +1,31 @@
+## Bài test đang nói thật
+
+Giữ nguyên assertion và xử lý như một lỗi người dùng gặp được. Trong mẫu, hai người dùng một phiếu gần như cùng lúc, còn hàm sản phẩm đọc trước rồi mới ghi:
+
+```js
+export async function redeem(db, user) {
+  const coupon = await db.read();
+  if (coupon.usedBy) return false;
+  await db.write(user);
+  return true;
+}
+```
+
+Người thứ hai đọc được phiếu còn trống trước khi người thứ nhất ghi xong. Với độ trễ giả lập 1–6 ms cho mỗi lần truy cập, test báo hai người cùng thành công 88 lần trong 200.
+
+Gộp kiểm tra và ghi thành một thao tác nguyên tử, để cơ sở dữ liệu quyết định ai thắng:
+
+```sql
+UPDATE coupons SET used_by = :user
+WHERE code = :code AND used_by IS NULL;
+```
+
+Đúng một dòng được cập nhật thì người đó thắng; 0 dòng nghĩa là phiếu đã dùng. Bản mẫu chuyển sang kiểu thao tác này và cho 0/200.
+
+Ghi lỗi vào hệ thống theo dõi, ước lượng xem production đã có dữ liệu sai chưa. Câu kiểm tra ở mẫu là đếm số đơn trên mỗi mã phiếu dùng một lần. Có dữ liệu sai thì báo người phụ trách trước khi sửa hàng loạt.
+
+<ExpectedOutput>
+
+Bản sửa trong mã sản phẩm, assertion giữ nguyên, kèm kết luận dữ liệu thật có bị ảnh hưởng không.
+
+</ExpectedOutput>

@@ -1,7 +1,7 @@
 {
   "id": "ai-coding-agent-setup",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Thiết lập AI Coding Agent",
   "summary": "Chuẩn bị môi trường thử nghiệm, quy tắc làm việc và quyền tối thiểu để AI hỗ trợ coding mà không tự ý thay đổi dự án.",

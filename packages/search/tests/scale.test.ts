@@ -65,7 +65,7 @@ function quantile(samples: number[], q: number) {
 
 // Force every layout: production defaults, sharded at the production size and
 // pathologically small shards (one or a few terms each).
-const layouts = { production: undefined, sharded: { inline: 0, shard: 8_192 }, tiny: { inline: 0, shard: 256 } };
+const layouts = { production: undefined, sharded: { inline: 0, shard: 4_096 }, tiny: { inline: 0, shard: 256 } };
 
 describe("partitioned search keeps Phase 11 results", () => {
   test.each(sizes.flatMap(count => Object.keys(layouts).map(layout => [count, layout as keyof typeof layouts] as const)))(
@@ -94,11 +94,12 @@ describe("partitioned search keeps Phase 11 results", () => {
   });
 
   test("builds are deterministic and small corpora need no second request", () => {
-    const { documents } = scale(real.workflows.length);
-    const { assets } = openPartitioned(documents);
-    expect(openPartitioned(documents).assets).toEqual(assets);
+    const small = real.documents.slice(0, 40);
+    const { assets } = openPartitioned(small);
+    expect(openPartitioned(small).assets).toEqual(assets);
     expect(assets.shards).toEqual([]);
-    expect(gzip(assets.core)).toBeLessThan(gzip(openBaseline(documents).serialized));
+    expect(gzip(assets.core)).toBeLessThan(gzip(openBaseline(small).serialized));
+    expect(openPartitioned(real.documents).assets).toEqual(openPartitioned(real.documents).assets);
     expect(openPartitioned(scale(300).documents).assets.shards.length).toBeGreaterThan(1);
   });
 
@@ -155,20 +156,21 @@ describe("partitioned search never returns partial or damaged results", () => {
   test("rejects malformed cores and shards without applying them", () => {
     const core = JSON.parse(assets.core);
     for (const change of [
-      { format: 2 }, { revision: "" }, { documentCount: 1 }, { terms: [] }, { terms: [...core.terms, core.terms[0]] },
-      { terms: core.terms.slice(1), bounds: ["zzz"] }, { bounds: [] }, { bounds: [...core.bounds].reverse() },
-      { fieldLength: core.fieldLength.slice(1) }, { averageFieldLength: [null] }, { postings: [] },
+      { format: 1 }, { revision: "" }, { documentCount: 1 }, { terms: "" }, { terms: [] }, { terms: `${core.terms} ` }, { terms: `${core.terms} ${core.terms.split(" ")[0]}` },
+      { terms: core.terms.split(" ").slice(1).join(" "), bounds: ["zzz"] }, { bounds: [] }, { bounds: [...core.bounds].reverse() },
+      { fieldLength: core.fieldLength.slice(1) }, { fieldLength: core.fieldLength.map((column: string, i: number) => i ? column : column.slice(column.indexOf(" ") + 1)) },
+      { fieldLength: core.fieldLength.map((column: string, i: number) => i ? column : column.replace(/\d+$/, "x")) }, { averageFieldLength: [null] }, { postings: "" },
     ]) expect(() => open({ ...core, ...change }), JSON.stringify(Object.keys(change))).toThrow(/Malformed search data/);
     for (const value of [null, [], "text", 3]) expect(() => open(value)).toThrow(/Malformed search data/);
 
     const engine = open();
     const [shard] = engine.missingShards("prompt");
     const valid = JSON.parse(assets.shards[shard]);
-    const posting = (value: unknown) => ({ ...valid, postings: [value, ...valid.postings.slice(1)] });
+    const posting = (value: unknown) => ({ ...valid, postings: [value, ...valid.postings.split(" ").slice(1)].join(" ") });
     for (const broken of [
-      null, {}, { ...valid, shard: shard + 1 }, { ...valid, postings: valid.postings.slice(1) }, { ...valid, postings: null },
-      posting(null), posting([]), posting([0]), posting([99, [0, 1]]), posting([0, [0]]), posting([0, [0, 0]]),
-      posting([0, [documents.length, 1]]), posting([0, [1, 1, 0, 1]]), posting([0, [-1, 1]]), posting([0, [0, 1], 0, [1, 1]]),
+      null, {}, { ...valid, shard: shard + 1 }, { ...valid, postings: valid.postings.split(" ").slice(1).join(" ") }, { ...valid, postings: null },
+      { ...valid, postings: valid.postings.split(" ") }, posting(""), posting("0"), posting("a"), posting("0i"), posting("0A"), posting("0a1"),
+      posting(`${documents.length}a`), posting(`${"9".repeat(30)}a`), posting("1a0a"), posting("-1a"), posting("0a|1a"),
     ]) {
       expect(() => engine.addShard(shard, broken)).toThrow(/Malformed search data/);
       expect(engine.missingShards("prompt")).toContain(shard);

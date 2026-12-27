@@ -1,0 +1,33 @@
+## Chia nhóm bằng danh sách, không bằng cảm giác
+
+Nếu để từng người tự chọn lúc nào dùng AI, họ sẽ dành AI cho bản dễ. Hãy ghép các lượt theo thứ tự thành từng cặp, rồi để máy chọn lượt nào trong cặp dùng AI:
+
+```python
+import random
+rng = random.Random("ghi-chu-2027-01")
+for i in range(1, 13, 2):
+    cap = ["AI", "TAY"]
+    rng.shuffle(cap)
+    print(f"{i:02}:{cap[0]}  {i+1:02}:{cap[1]}")
+```
+
+Kết quả của lần chạy dùng trong ví dụ:
+
+```text
+01:TAY  02:AI
+03:AI  04:TAY
+05:AI  06:TAY
+07:TAY  08:AI
+09:TAY  10:AI
+11:TAY  12:AI
+```
+
+Lưu chính danh sách này vào kế hoạch, đừng chạy lại cho đến khi thấy vừa ý. Bảng tính cũng làm được: tung đồng xu cho từng cặp rồi dán giá trị cố định.
+
+Ghi luôn hai quy tắc phụ. Lượt bị hủy thì bỏ khỏi cả hai phép tính và nêu lý do. Lượt được giao AI nhưng người làm bỏ giữa chừng vẫn thuộc nhóm AI, cộng cả thời gian đã mất; chuyển nó sang nhóm TAY sẽ giấu đúng những ca AI làm dở.
+
+<ExpectedOutput>
+
+Danh sách 12 lượt có nhóm định sẵn, ngày lưu và quy tắc cho lượt hủy hoặc đổi cách làm.
+
+</ExpectedOutput>

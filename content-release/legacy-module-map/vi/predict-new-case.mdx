@@ -1,0 +1,27 @@
+## Bản đồ có dùng để đoán được không?
+
+Chọn ca chưa chạy và đi qua ít nhất một nhánh khác các ca trước. Viết dự đoán vào bản đồ, rồi mới chạy. Hai ca của ví dụ:
+
+- **Z7, 600.000 đồng, 2,5 kg:** chưa đủ 700k nên không miễn phí. 45.000 + 2 × 9.000 + 30.000 = 93.000.
+- **Z9 không có trong bảng giá, 3,1 kg:** âm thầm dùng giá Z1. 20.000 + 2 × 5.000 = 30.000, nhưng log vẫn ghi `Z9`.
+
+```text
+phí: 93000
+ghi: [{"id":3,"zone":"Z7","kg":3,"fee":93000}]
+phí: 30000
+ghi: [{"id":4,"zone":"Z9","kg":4,"fee":30000}]
+```
+
+Đạt khi cả đầu ra lẫn side effect khớp, và `git status` cho thấy module chưa bị sửa. Sai một ca thì lần theo chỗ lệch rồi thử ca mới; chạy lại ca cũ không tính. Sai liên tiếp ba ca nghĩa là module lớn hơn phạm vi đã khoanh, nên thu hẹp câu hỏi.
+
+## Lỗi thường gặp
+
+- **Đọc từ dòng đầu đến dòng cuối:** hết giờ mà không trả lời được câu hỏi. Theo một ca có số liệu và bỏ qua nhánh ca đó không vào.
+- **Xóa nhánh lạ vì tưởng thừa:** đơn Z7 mất phụ thu, chỉ lộ ra khi đối soát với hãng. Tra lịch sử trước.
+- **Tin chú thích hơn kết quả chạy:** dòng “từ 500k” khiến bạn trả lời sai cho khách có đơn 600.000 đồng. Kiểm bằng một ca nằm giữa hai ngưỡng.
+
+<ExpectedOutput>
+
+Dự đoán viết trước, kết quả chạy khớp và bản đồ đã bổ sung hai ca mới.
+
+</ExpectedOutput>

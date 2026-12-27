@@ -1,0 +1,7 @@
+## Chọn theo con số lớn bất thường nhất
+
+- **Đọc nhiều dòng rồi bỏ:** `Rows Removed by Filter` lớn gấp nhiều lần số dòng giữ lại, hoặc phải sắp xếp rất nhiều để lấy vài dòng. Ví dụ đọc một triệu dòng, bỏ 999.825 và giữ 175: đúng nhóm này.
+- **Ước lượng số dòng lệch xa:** ước lượng và thực tế chênh cỡ 10 lần trở lên ở một nút sâu, kéo theo cách ghép bảng không hợp, thường là `Nested Loop` với `loops` hàng nghìn. Mốc 10 lần là kinh nghiệm để bắt đầu nghi ngờ, không phải quy tắc cứng.
+- **Câu nhanh nhưng gọi lặp:** từng lần chỉ dưới một mili giây, nhưng một lượt tải trang gọi nó hàng chục, hàng trăm lần với tham số khác nhau. Dấu hiệu nằm ở log ứng dụng hoặc cột `calls` của `pg_stat_statements`, không nằm trong kế hoạch.
+
+Có hai dấu hiệu cùng lúc thì sửa ước lượng trước, vì kế hoạch có thể đổi hẳn sau đó. Nếu cả ba đều không khớp, xem thời gian chờ khóa và lượng dữ liệu trả về: truy vấn có thể đang bị một giao dịch khác chặn, và thêm chỉ mục sẽ không giúp gì.

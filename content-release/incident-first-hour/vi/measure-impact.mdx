@@ -1,0 +1,44 @@
+## Trả lời ba câu bằng số
+
+Ai bị ảnh hưởng, ở chức năng nào, từ phút nào? Không có biểu đồ thì đếm từ log theo phút và đường dẫn; lệnh này chỉ đọc tệp:
+
+```bash
+awk '{ m = substr($1, 12, 5) " " $2; n[m]++; if ($3 >= 500) e[m]++ }
+  END { for (k in n) printf "%s %d %.1f%%\n", k, n[k], 100*e[k]/n[k] }' \
+  access.log | sort
+```
+
+Log mẫu có bốn cột: thời gian, đường dẫn, mã trả về, phiên bản. Vài dòng kết quả:
+
+```text
+10:11 /checkout 500 0.2%
+10:11 /products 1000 0.2%
+10:12 /checkout 500 18.0%
+10:12 /products 1000 0.2%
+```
+
+Lỗi bắt đầu lúc 10:12, chỉ ở thanh toán, hỏng khoảng 90 trong 500 yêu cầu mỗi phút.
+
+Chốt luôn điều kiện để coi là ổn:
+
+```text
+10:19  Ảnh hưởng: /checkout, 5xx 0,2% -> 18%, từ 10:12
+       /products không đổi
+10:19  Coi là ổn khi: 5xx của /checkout không quá 0,5%
+       trong 15 phút liên tục, số yêu cầu không tụt
+```
+
+Cần cả số yêu cầu, vì tỷ lệ lỗi cũng về 0 khi không ai vào được trang.
+
+Đủ để người giữ vai liên lạc báo ngay, không chờ nguyên nhân:
+
+```text
+10:20  Đã báo hỗ trợ khách hàng: thanh toán lỗi khoảng 18%
+       từ 10:12, đang xử lý, cập nhật kế tiếp 10:30
+```
+
+<ExpectedOutput>
+
+Dòng ảnh hưởng có chức năng, tỷ lệ trước và trong sự cố, giờ bắt đầu; điều kiện ổn định có ngưỡng và số phút; tin báo đầu tiên đã gửi.
+
+</ExpectedOutput>

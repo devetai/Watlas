@@ -2,12 +2,23 @@
 
 Lượt một tập trung nội dung: bỏ thời gian chờ, giữ nguyên thứ tự nhân quả. Nếu tăng tốc màn hình, ghi nhãn khi tốc độ có ảnh hưởng tới cách hiểu kết quả.
 
-Lượt hai tập trung khả năng xem: rà phụ đề khớp lời nói, thuật ngữ và số liệu. Chữ phải đủ thời gian đọc và có độ tương phản với nền. Điều chỉnh mức thoại để không vỡ tiếng; nghe lại trên tai nghe và loa nhỏ nếu có.
+Lượt hai tập trung khả năng xem: rà phụ đề khớp lời nói, thuật ngữ và số liệu. Đọc thành tiếng từng dòng chữ: đọc chưa hết mà chữ đã mất thì kéo dài cảnh hoặc rút câu. Kiểm tra màu chữ trên khung sáng nhất và tối nhất nằm sau nó; ngưỡng tham khảo từ WCAG 2.2 mức AA là 4,5:1, riêng chữ lớn là 3:1 (từ khoảng 24 px, hoặc 18,5 px nếu in đậm, tính theo cỡ chữ thật khi phát). Phân vân thì lấy 4,5:1. Phụ đề cần có cả âm thanh mang thông tin, ví dụ tiếng báo lỗi, và tên người nói khi có nhiều giọng. Điều chỉnh mức thoại để không vỡ tiếng; nghe lại trên tai nghe và loa nhỏ nếu có.
 
 <Warning>
-Không lấy nhạc, hook, âm thanh hay clip từ nội dung của người khác nếu thiếu quyền sử dụng. Không cần nhạc nền; lời thoại tự thu hoặc phụ đề có thể đủ.
+Không lấy nhạc, đoạn mở đầu, âm thanh hay clip của người khác nếu chưa có quyền sử dụng. Không cần nhạc nền; lời thoại tự thu hoặc phụ đề có thể đủ.
 </Warning>
 
 <ExpectedOutput>
-Timeline đã chỉnh nhịp, caption được soát và bản nháp có âm thanh nghe rõ.
+Bản dựng đã chỉnh nhịp, phụ đề đã soát và lời thoại nghe rõ.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Tăng tốc cả đoạn chờ tải.** Người xem tưởng tính năng phản hồi tức thì. Ghi “tua nhanh” ngay trên cảnh hoặc cắt hẳn và báo đã lược bớt thời gian chờ.
+- **Tin phụ đề tự động với thuật ngữ.** “cache” thành “cát”, tên hàm thành từ vô nghĩa. Tìm từng thuật ngữ trong tệp phụ đề, không chỉ nghe lướt.
+- **Hiệu ứng phóng to liên tục.** Mắt chưa tìm được con trỏ thì khung đã đổi. Mỗi cảnh chỉ nhấn một vùng; bỏ hiệu ứng nếu xem không tiếng vẫn hiểu.
+
+## Tham khảo
+
+- [WCAG 2.2, tiêu chí 1.4.3: cách tính và ngưỡng tương phản của chữ](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [WCAG 2.2, tiêu chí 1.2.2: phụ đề cho nội dung ghi sẵn](https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html)

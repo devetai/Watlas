@@ -2,7 +2,11 @@
 
 Ghi giới hạn đầu vào/đầu ra thực tế của mô hình và giao diện được phép dùng từ tài liệu đang áp dụng; kiểm tra cách giao diện tính token bằng công cụ tương thích. Không ước lượng số token chỉ từ số ký tự tiếng Việt.
 
+Ví dụ xuyên suốt: trợ lý nội bộ trả lời câu hỏi về chính sách hoàn tiền (dữ liệu giả lập).
+
 Ví dụ giả lập một cửa sổ tổng 16.000 token: giữ 2.000 cho đầu ra, 1.000 cho chỉ dẫn và khung giao thức, 1.000 dự phòng. Còn tối đa 12.000 token cho dữ liệu động trong giả định đó. Nếu dịch vụ có giới hạn đầu vào riêng, lấy giới hạn chặt hơn.
+
+Nếu mô hình có chế độ suy luận, kiểm tra token suy luận được tính ở đâu. Một số API tính chúng vào giới hạn đầu ra, nên 2.000 token có thể dùng hết trước khi có câu trả lời nhìn thấy được. Đo trên vài ca khó rồi mới chốt phần giữ lại.
 
 - Phân loại dữ liệu bắt buộc: chỉ dẫn hệ thống, schema, câu hỏi và nguồn cần thiết.
 - Phân loại dữ liệu có thể rút gọn: lịch sử cũ, tài liệu lặp, log không liên quan.
@@ -12,3 +16,8 @@ Ví dụ giả lập một cửa sổ tổng 16.000 token: giữ 2.000 cho đầ
 Bảng ngân sách và phép đếm đo được, có dự phòng và giới hạn riêng nếu có.
 
 </ExpectedOutput>
+
+## Tham khảo
+
+- [Claude: Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): token suy luận nằm trong `max_tokens` và cửa sổ ngữ cảnh.
+- [OpenAI: Reasoning models](https://developers.openai.com/api/docs/guides/reasoning): phản hồi có thể dừng vì hết giới hạn trước khi có nội dung hiển thị.

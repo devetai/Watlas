@@ -1,0 +1,41 @@
+## Cùng yêu cầu, có và không có file
+
+Chọn ba tác vụ thật, viết yêu cầu trước, và chốt điều sẽ kiểm. Mỗi yêu cầu chạy hai lần trong **hai cuộc trò chuyện mới**, một lần có file. Tắt tính năng ghi nhớ của công cụ nếu có, nếu không bản "không có file" vẫn biết những gì bạn đã kể.
+
+<PromptBlock title="Yêu cầu thử số 1">
+
+```text
+Viết bài trợ giúp tối đa 150 từ cho ứng dụng Sổ Chi Nhỏ: cách xem
+tổng chi trong tháng và sửa một khoản nhập nhầm 1.250.000 đồng.
+Các bước: mở dashboard, chọn tháng; chạm khoản chi, chọn Sửa,
+nhập số đúng, bấm Lưu.
+Chỉ dùng thông tin tôi cung cấp. Thiếu gì thì nói rõ.
+```
+
+</PromptBlock>
+
+Bản không file phải là yêu cầu bạn vẫn thường gửi, đừng cố tình viết thiếu. Ở đây người viết quen gọi màn hình đó là dashboard.
+
+Bảng ghi giả lập:
+
+```csv
+tác vụ,điều kiểm,không file,có file
+bài trợ giúp,"không có ""dashboard"", tiền viết ""1.250.000 đ""",0/2,2/2
+email chăm sóc,có hotline và không xin mật khẩu,1/2,2/2
+mô tả bản mới,không hứa tính năng chưa có,0/1,1/1
+```
+
+Email chăm sóc được đưa cả file riêng. Ghi thêm thời gian bạn sửa bài, vì một file làm câu trả lời đúng tên nhưng cứng nhắc vẫn có thể khiến bạn sửa lâu hơn.
+
+Câu trả lời của AI thay đổi giữa các lần chạy. Nếu chênh lệch chỉ một điểm, chạy thêm hai lần mỗi bên trước khi tin. Hai việc sau thuộc trường hợp này; số lần đạt hết điều kiểm qua ba lần chạy:
+
+```text
+email chăm sóc   không file 0/3   có file 3/3
+mô tả bản mới    không file 1/3   có file 3/3
+```
+
+<ExpectedOutput>
+
+Mọi câu trả lời được lưu, kể cả lần chạy thêm, chấm theo điều kiểm đã chốt trước, đặt cạnh nhau cho từng tác vụ.
+
+</ExpectedOutput>

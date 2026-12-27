@@ -1,0 +1,36 @@
+## Hai văn bản, hai người đọc
+
+Viết issue trước để trang trỏ tới được:
+
+```text
+Tiêu đề: Ctrl+C ở dev.mjs để lại server giữ cổng 3000
+Phiên bản: 1.4.0, Node.js 24.24.0, Linux
+Tái hiện: node dev.mjs; Ctrl+C; node dev.mjs
+Thực tế: lần hai lỗi EADDRINUSE; ps cho thấy server.mjs còn chạy,
+         tiến trình cha là 1
+Mong đợi: Ctrl+C tắt cả server con
+Ghi chú: dev.mjs dùng spawn với detached: true, không dừng tiến trình con
+```
+
+Bản sửa nhỏ thì thử luôn. Ở ví dụ, thêm `con.kill()` vào phần xử lý SIGINT thì cổng được trả sau Ctrl+C. Ghi điều này vào issue.
+
+Trang khắc phục tạm phải nêu khi nào hết hiệu lực:
+
+```text
+Áp dụng cho: phiên bản 1.4.0. Đang theo dõi tại issue 57.
+Cách tạm: tìm PID bằng lsof -nP -iTCP:3000 -sTCP:LISTEN,
+kiểm bằng ps -o pid,args -p PID, chỉ kill nếu thấy server.mjs.
+Lưu ý: kill dừng server ngay, dữ liệu chưa ghi sẽ mất, không
+hoàn tác được.
+Xác nhận: chạy lại lệnh lsof, không còn dòng nào; node dev.mjs
+khởi động được và curl http://localhost:3000 trả ok.
+Gỡ mục này khi: bản sửa issue 57 đã phát hành.
+```
+
+Ghi vào issue tên người sẽ xóa mục này khi đóng issue.
+
+<ExpectedOutput>
+
+Issue có cách tái hiện và phiên bản; trang khắc phục tạm nêu phiên bản áp dụng, liên kết issue, điều kiện gỡ bỏ.
+
+</ExpectedOutput>

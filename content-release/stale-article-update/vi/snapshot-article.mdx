@@ -1,0 +1,24 @@
+## Chụp lại bài trước khi động vào
+
+Sau một giờ, URL đang gây rắc rối sẽ có một kết cục rõ ràng: sửa xong, có cảnh báo, hoặc dẫn tới bài tốt hơn. Trước hết hãy giữ đường lùi. Nội dung nằm trong Git thì tạo nhánh; nằm trong hệ quản trị nội dung thì xuất bài và ảnh ra tệp.
+
+Đọc bài một lượt bằng mắt của người làm theo, chép ra mọi thứ có thể sai theo thời gian: lệnh, tên gói, phiên bản, ảnh giao diện, liên kết ra ngoài và câu kiểu "hiện nay" hay "mới nhất".
+
+Bài mẫu giả lập có tiêu đề "Gọi API bằng Node.js", địa chỉ `/bai/goi-api-node`. Một độc giả báo: "Làm đúng theo bài thì ra lỗi `fetch is not a function`."
+
+```csv
+so,muc_can_thu,ghi_trong_bai
+1,Cài gói,npm install node-fetch
+2,Nạp gói,"const fetch = require(""node-fetch"")"
+3,Gọi API,"fetch(url).then((r) => r.json())"
+4,Xử lý lỗi,"một dòng .catch, bài nói là đủ"
+5,Phiên bản,không ghi
+```
+
+Dòng 5 cũng là một lỗi: không biết bài viết cho phiên bản nào thì không ai kết luận được nó còn đúng hay không. Tra lịch sử sửa bài để đoán, và ghi rõ đó là suy đoán.
+
+<ExpectedOutput>
+
+Bản sao khôi phục được, URL hiện tại và danh sách đánh số những điều phải thử lại.
+
+</ExpectedOutput>

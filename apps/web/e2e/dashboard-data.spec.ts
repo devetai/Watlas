@@ -1,4 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { titleOf } from "./library";
+
+const blogTitle = titleOf("technical-blog");
 
 const my = "/vi/my-workflows/";
 const ai = "ai-assisted-development";
@@ -85,7 +88,7 @@ test("a corrupt session with a valid graph still needs attention while another g
   const before = await stored(page);
   await page.route(executionFile(ai), route => route.abort());
   await page.goto(my);
-  await expect(region(page, "Tiến độ cần kiểm tra").getByRole("link", { name: /Kiểm tra workflow: .*Technical Blog/ })).toBeVisible();
+  await expect(region(page, "Tiến độ cần kiểm tra").getByRole("link", { name: `Kiểm tra workflow: ${blogTitle}` })).toBeVisible();
   await expect(region(page, "Chưa tải được dữ liệu workflow").getByRole("heading", { level: 3 })).toHaveCount(1);
   expect(await stored(page)).toBe(before);
 });
@@ -135,7 +138,7 @@ test("a slow graph is shown as loading without false counts or empty claims", as
     const status = page.getByRole("status").filter({ hasText: "Đang tải dữ liệu để đọc tiến độ" });
     await expect(status).toBeVisible();
     // The other graph's result is not held back.
-    await expect(region(page, "Đang thực hiện").getByRole("link", { name: /Technical Blog/ }).first()).toBeVisible();
+    await expect(region(page, "Đang thực hiện").getByRole("link", { name: blogTitle }).first()).toBeVisible();
     await expect(status).toBeVisible();
     await expect(page.getByRole("heading", { name: "Đang thực hiện", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Đã hoàn thành", exact: true })).toBeVisible();

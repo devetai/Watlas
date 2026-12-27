@@ -1,0 +1,31 @@
+## Để lần sau không phải dò lại từ đầu
+
+```text
+Lỗi: PUT /profile từ http://localhost:5173 bị chặn, 27/12
+Request hỏng: OPTIONS, 405, không có Access-Control-*
+Nguyên nhân: API chưa xử lý OPTIONS
+Sửa: hàm cors chạy trước bước đăng nhập
+Sau sửa: OPTIONS 204, PUT 200, lỗi 422 đọc được
+Nguồn lạ http://localhost:5174: bị chặn như mong muốn
+```
+
+Tách danh sách nguồn theo môi trường và để thay đổi đi qua review:
+
+```json
+{
+  "development": ["http://localhost:5173"],
+  "production": ["https://app.vidu.example"]
+}
+```
+
+Ở nhánh máy chủ trung gian, thứ cần review là địa chỉ đối tác cố định.
+
+Không đưa `localhost` vào production. Với tên miền xem thử sinh tự động, đừng cho phép cả hậu tố của nhà cung cấp, vì người lạ cũng tạo được trang ở đó; dùng tên miền con của chính bạn.
+
+Thêm một test tự động gửi `OPTIONS` với nguồn được phép và nguồn lạ, kiểm header `Access-Control-Allow-Origin`. Sau khi phát hành, thử lại trên tên miền thật.
+
+<ExpectedOutput>
+
+Ghi chú trước/sau, danh sách nguồn theo môi trường và một test giữ cho cấu hình không bị nới rộng.
+
+</ExpectedOutput>

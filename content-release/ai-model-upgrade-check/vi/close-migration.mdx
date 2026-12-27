@@ -1,0 +1,34 @@
+## Dựng đường lui mới trước, rồi mới gỡ bản cũ
+
+Với phân loại ticket, đường lui mới là một mô hình khác đã qua cùng bộ ca, hoặc chuyển ticket vào hàng chờ gắn nhãn tay. Thử đường này một lần như đã thử công tắc.
+
+Chỉ gỡ mã bản cũ, prompt cũ và trỏ công tắc sang đường lui mới khi đủ ba điều:
+
+- đường lui mới đã thử đạt;
+- mức 100% đã ổn định qua hạn quyết định quay lại, ở đây là 24/3;
+- lượt gọi bản cũ trên trang thống kê bằng 0.
+
+Làm trong một thay đổi riêng. `git revert` khôi phục được mã, không làm bản đã ngừng chạy lại.
+
+Ghi lại cho lần sau:
+
+```text
+Đã chuyển: classify, nightly_summary, backfill
+Bản đang ghim: vendor-small-2026-11
+Khác biệt chính: bọc khối mã, token đầu ra tăng
+Đường lui từ 31/3: hàng chờ gắn nhãn tay
+Bộ ca thử: 20 ca, kèm phản hồi thô của hai bản
+Người theo dõi thông báo ngừng: Lan, xem ngày 1 hằng tháng
+```
+
+<ExpectedOutput>
+
+Không còn lượt gọi bản cũ, đường lui mới đã thử, và ghi chép đủ để lần chuyển sau bắt đầu từ bộ ca có sẵn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [OpenAI: Deprecations](https://developers.openai.com/api/docs/deprecations): phân biệt bản đã báo ngừng nhưng còn dùng được với bản không còn nhận yêu cầu.
+- [Anthropic: Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): thời hạn báo trước và việc yêu cầu tới mô hình đã ngừng sẽ lỗi.
+- [Microsoft Foundry: vòng đời mô hình](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements): thời hạn khác nhau giữa bản xem trước và bản chính thức.

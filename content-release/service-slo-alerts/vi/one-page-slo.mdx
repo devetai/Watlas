@@ -1,0 +1,37 @@
+## Thỏa thuận trước khi hết ngân sách
+
+Mời người phụ trách sản phẩm đọc và sửa bản này:
+
+```text
+Dịch vụ: API tìm kiếm            Người giữ: nhóm tìm kiếm
+SLI: request không 5xx / tổng request, đo tại bộ cân bằng tải
+SLO: 99,9% trong 30 ngày trượt   Ngân sách: khoảng 3.000 lỗi
+Gọi trực: tiêu hao 14,4 lần/1 giờ hoặc 6 lần/6 giờ
+Việc đầu tiên: xem bản phát hành gần nhất, lùi nếu trùng thời điểm
+Còn dưới 25%: mỗi bản phát hành cần thêm một người duyệt
+Hết ngân sách: dừng tính năng mới, chỉ sửa độ tin cậy và lỗi bảo mật
+Xem lại: sau 3 tháng, hoặc khi người dùng phàn nàn mà SLI vẫn đẹp
+```
+
+Phần ngân sách còn lại lấy từ truy vấn này; 0,25 là còn 25%, số âm là đã vượt:
+
+```promql
+1 - sum(increase(http_requests_total{job="search",code=~"5.."}[30d]))
+  / (0.001 * sum(increase(http_requests_total{job="search"}[30d])))
+```
+
+Prometheus phải giữ đủ dữ liệu, ví dụ `--storage.tsdb.retention.time=35d`, nếu không con số sẽ sai.
+
+Chưa có mục tiêu thì ghi “hoãn” cùng ngày quyết định.
+
+Sau đó rà cảnh báo cũ: đòi hành động ngay thì giữ, chỉ giúp điều tra như CPU thì chuyển sang bảng theo dõi, trùng thì tắt. Cho cảnh báo mới chạy song song một đến hai tuần ở kênh không gọi trực rồi mới tắt. Lưu quy tắc trong Git để dễ hoàn lại.
+
+## Lỗi thường gặp
+
+- **Chọn 99,99% vì nghe chuyên nghiệp:** ngân sách âm từ tuần đầu. Bắt đầu từ mức đang đạt.
+- **Gọi trực theo CPU hoặc bộ nhớ:** người trực thức dậy mà không có gì để làm. Chỉ gọi khi người dùng bị ảnh hưởng.
+- **Bỏ trống phần hết ngân sách:** tới lúc căng nhất mới tranh cãi có dừng phát hành không. Chốt từ khi còn yên.
+
+<ExpectedOutput>
+Tài liệu một trang có người giữ, mục tiêu hoặc ngày đặt mục tiêu, chính sách ngân sách và quyết định cho từng cảnh báo cũ.
+</ExpectedOutput>

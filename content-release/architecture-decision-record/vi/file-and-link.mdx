@@ -1,0 +1,29 @@
+## Đặt ADR ở nơi câu hỏi sẽ nảy ra
+
+Lưu trong kho mã, cùng quy trình review với mã:
+
+```text
+docs/adr/
+  0004-ma-don-hang.md
+  0012-email-trong-postgresql.md
+```
+
+Số tăng dần và không dùng lại, kể cả khi đề xuất bị bác.
+
+Người gặp vấn đề hiếm khi mở thư mục ADR, họ mở mã. Vì vậy đặt liên kết ngược ở:
+
+- đầu tệp worker: `// Vì sao không dùng broker: docs/adr/0012-...`
+- ticket triển khai và README của module;
+- cuối cuộc thảo luận gốc, kèm một câu: “Đã chốt ở ADR 0012, góp ý tiếp trong PR.”
+
+Biến hệ quả thành việc có người làm. ADR 0012 sinh ra ba ticket: dọn bảng việc hằng tuần, cảnh báo khi việc chờ lâu hơn 10 phút, rà nội dung email để gửi lặp không gây hại. Nếu trạng thái là “Đề xuất”, đặt lịch đúng ngày hết hạn thử nghiệm.
+
+<ExpectedOutput>
+
+ADR đã vào nhánh chính, có liên kết từ mã và thảo luận gốc; mỗi hệ quả xấu có ticket hoặc người theo dõi.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [ADR GitHub organization: định nghĩa và mẫu ADR](https://adr.github.io/)

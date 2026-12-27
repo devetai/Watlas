@@ -17,6 +17,12 @@ Không báo lỗi nếu chưa nêu tình huống có thể tái hiện.
 
 Một nhận xét tốt mô tả điều kiện xảy ra, hành vi hiện tại, hành vi mong muốn và mức độ ảnh hưởng. Đối chiếu với test hiện có để tìm khoảng trống thay vì kết luận từ số dòng.
 
+Nhìn `git diff --stat` trước khi gửi cho AI. Nếu bạn không thể tự đọc hết phần đổi hành vi trong buổi review này, đừng nhờ AI đọc thay:
+
+1. Tách riêng tệp sinh tự động, lockfile và thay đổi chỉ định dạng; kiểm tra tệp sinh bằng cách chạy lại lệnh sinh trong môi trường cô lập, xem thay đổi định dạng với `git diff -w`. Không dùng `-w` để kết luận với Python, YAML hoặc Makefile: thụt lề ở đó là một phần của logic, nên một dòng bị đưa ra khỏi khối `if` sẽ biến mất khỏi diff.
+2. Nếu phần còn lại vẫn trộn nhiều mục đích, đề nghị tác giả tách PR, ví dụ một PR đổi tên, một PR đổi hành vi.
+3. Nếu buộc phải review nguyên khối, chia theo module, ghi rõ module nào đã đọc và module nào chưa. Phần chưa đọc không được tính vào verdict.
+
 <ExpectedOutput>
 Danh sách module và bề mặt hành vi bị ảnh hưởng, giả thuyết cần xác minh, trường hợp biên, cùng phần chưa đủ ngữ cảnh để đánh giá.
 </ExpectedOutput>

@@ -1,7 +1,25 @@
 ## Đo cùng một tập nhỏ qua các lần chạy
 
-Đặt bộ fixture tổng hợp riêng với ID, mục tiêu, kết quả mong đợi và nhóm ca. Chạy định kỳ trong môi trường test hoặc endpoint được phép; không gửi yêu cầu thử vào production nếu chưa được phê duyệt.
+Đặt bộ fixture giả lập riêng với ID, mục tiêu, kết quả mong đợi và nhóm ca. Chạy định kỳ trong môi trường test hoặc endpoint được phép; không gửi yêu cầu thử vào production nếu chưa được phê duyệt.
 
 Lưu phiên bản cấu hình, kết quả và mã lỗi, không giữ thông tin nhạy cảm. Chọn tần suất/giới hạn phù hợp để tránh làm tăng tải hoặc chi phí ngoài ngân sách.
 
 Nếu dùng ca kiểm tra chỉ xác định được cấu trúc, ghi rõ chưa đo được tính đúng ngữ nghĩa. Tách tiến trình review bổ sung nếu cần.
+
+Bộ fixture cố định trả lời câu hỏi "hệ thống có còn xử lý đúng những ca này không". Nó không thấy được khi đầu vào thật đổi, chẳng hạn người dùng bắt đầu gửi phản hồi tiếng Anh hoặc nhắc tới tính năng mới. Theo dõi thêm thuộc tính được phép như ngôn ngữ, độ dài và tỷ lệ nhãn `uncertain`; khi chúng lệch khỏi baseline, bổ sung fixture cho dạng đầu vào mới.
+
+Bộ fixture trong ví dụ chỉ có 30 lượt mỗi lần nên không dùng ngưỡng 50 lượt mỗi giờ. Đặt quy tắc riêng, chẳng hạn: cảnh báo khi cùng một ca hỏng ở hai lần chạy liên tiếp, hoặc khi một lần chạy đạt dưới 27/30.
+
+<ExpectedOutput>
+
+Lịch chạy và một dòng kết quả cho mỗi lần, ví dụ:
+
+```text
+bộ: feedback-v3 (30 ca)   lịch: mỗi 6 giờ   trần: 120 lượt/ngày
+06:00  prompt-v2  đạt 29/30  hỏng: f17 SCHEMA_ENUM
+12:00  prompt-v2  đạt 30/30  hỏng: không
+```
+
+Hai lần chạy này chưa kích hoạt cảnh báo vì f17 chỉ hỏng một lần.
+
+</ExpectedOutput>

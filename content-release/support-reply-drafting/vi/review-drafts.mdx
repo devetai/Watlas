@@ -1,0 +1,44 @@
+## Tìm điều bản nháp nói mà bài không nói
+
+Đặt nháp cạnh bài nguồn. Gạch chân mọi con số, thời hạn, giá, tên nút và động từ hứa hẹn trong nháp, rồi tìm từng thứ trong bài. Cái nào không tìm thấy thì xóa, không sửa cho nhẹ đi.
+
+```text
+Nháp  Thứ đã gạch chân                  Có trong bài?     Quyết định
+T1    5 phút, 30 phút, "Gửi lại email"  Có, KB-01         Gửi
+T2    chỉ chủ tài khoản                 Có, KB-02         Gửi
+T3    "có ngay trong vài giây"          Không, KB-03      Sửa: xóa câu đó
+T4    không có số hay lời hứa           Không cần         Gửi
+T5    không có số hay lời hứa           Không cần         Gửi
+```
+
+Nháp T3 ban đầu viết "Tệp CSV có ngay trong vài giây", còn KB-03 không nói thời gian. Xóa câu này, đọc lại, rồi đổi quyết định thành Gửi.
+
+Nếu có nhiều nháp, để máy soi trước phần dễ sót. Đoạn Python này là tùy chọn:
+
+```python
+import re
+
+article = "Đợi 5 phút rồi gửi lại. Liên kết có hiệu lực trong 30 phút."
+drafts = {
+    "tốt": "Bạn mở liên kết trong 30 phút giúp chúng tôi.",
+    "sai": "Chúng tôi sẽ xử lý trong 1 giờ và hoàn 50.000 đồng.",
+    "lọt": "Chúng tôi sẽ khắc phục ngay hôm nay.",
+}
+fact = re.compile(r"\d[\d.,]*\s*(?:phút|giờ|ngày|tháng|đồng|%)")
+for name, text in drafts.items():
+    print(name, [f for f in fact.findall(text)
+                 if f not in fact.findall(article)])
+```
+
+Kết quả là `tốt []`, `sai ['1 giờ', '50.000 đồng']`, `lọt []`. Dòng cuối chứa một lời hứa không có con số nên máy bỏ qua. Máy cũng không thấy con số đúng dùng sai chỗ, ví dụ "hoàn tiền trong 30 phút", vì "30 phút" có trong bài. Vì thế danh sách trống không thay được việc đọc.
+
+- **Đạt:** cả năm nháp không còn giá, thời hạn hay lời hứa nào ngoài bài; ba nháp đầu mở được liên kết; hai nháp sau không có lời giải.
+- **Không đạt:** còn bất kỳ chi tiết nào không truy được nguồn. Sửa nháp đó, thêm quy tắc tương ứng vào prompt rồi chạy lại cả năm, vì sửa prompt có thể làm hỏng bản đang tốt.
+
+Cuối cùng, nhờ một đồng nghiệp không viết prompt đọc T1 và T4 như thể họ là khách. Hỏi họ: "Giờ bạn sẽ làm gì?". Nếu họ ngập ngừng, câu trả lời chưa đủ rõ.
+
+<ExpectedOutput>
+
+Bảng kiểm năm dòng, mỗi dòng có quyết định Gửi, Sửa hoặc Bỏ và tên người đọc. Không còn dòng nào ở trạng thái Sửa.
+
+</ExpectedOutput>

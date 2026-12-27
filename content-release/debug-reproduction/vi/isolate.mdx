@@ -2,10 +2,41 @@
 
 1. Tạo test với đầu vào nhỏ nhất còn gây lỗi. Giữ cả ca đối chứng không lỗi.
 2. Bỏ từng dữ liệu, cấu hình hoặc lớp tích hợp; mỗi lần chạy ghi giả thuyết và kết quả.
-3. Đọc call stack và điểm biến đổi trạng thái. Nếu xác định commit tốt và commit lỗi, có thể thử trên bản sao Git riêng để thu hẹp lịch sử.
+3. Đọc call stack và điểm biến đổi trạng thái. Nếu xác định commit tốt và commit lỗi, dùng `git bisect` trên bản sao Git riêng để tìm nhị phân commit gây lỗi.
 
 Ví dụ giỏ hàng: giữ hai bản ghi cùng mã, bỏ mã giảm giá. So sánh đầu vào, giá trị nhóm theo mã và tổng đầu ra để xác định lỗi có nằm ở bước tổng hợp hay không.
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { totalQuantity } from "./cart.mjs";
+
+test("hai dòng cùng mã", () => {
+  const cart = [{ sku: "A", qty: 1 }, { sku: "A", qty: 1 }];
+  assert.equal(totalQuantity(cart), 2);
+});
+test("đối chứng: hai mã khác nhau", () => {
+  const cart = [{ sku: "A", qty: 1 }, { sku: "B", qty: 1 }];
+  assert.equal(totalQuantity(cart), 2);
+});
+```
+
+Ở bản lỗi, ca đầu đỏ (nhận 1) còn ca đối chứng xanh: lỗi nằm ở bước gộp theo mã, không phải ở phép cộng.
+
+Khi ca đầu đỏ ở bản hiện tại và xanh ở một bản cũ, còn ca đối chứng xanh ở cả hai, để Git tự tìm commit gây lỗi. Giữ `cart.test.mjs` chưa commit để tệp vẫn còn khi Git chuyển qua các commit cũ:
+
+```sh
+git bisect start HEAD GOOD_SHA
+git bisect run node --test cart.test.mjs
+git bisect reset
+```
+
+Thay `GOOD_SHA` bằng commit đã xác nhận không lỗi. Script trả 0 nghĩa là tốt, 1 đến 127 trừ 125 nghĩa là lỗi, 125 nghĩa là bỏ qua commit không thử được. Cẩn thận với commit không build được: lệnh cũng trả khác 0 và bị tính nhầm là có lỗi. `git bisect reset` đưa bản sao về commit ban đầu.
 
 <ExpectedOutput>
 Ca thất bại nhỏ nhất cùng ca đối chứng và vị trí cần kiểm tra, có bằng chứng thay vì suy đoán.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [Tài liệu git bisect: chạy tự động và ý nghĩa exit code](https://git-scm.com/docs/git-bisect)

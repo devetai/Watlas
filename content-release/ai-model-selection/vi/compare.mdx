@@ -2,8 +2,32 @@
 
 Tạo bảng có phiên bản, cỡ mẫu, tỷ lệ đạt, lỗi chặn, độ trễ đo được, chi phí, trạng thái quyền xử lý dữ liệu và điều kiện thử. Chỉ so sánh kết quả có phép đo tương đương.
 
-- Loại hoặc đánh dấu chưa đủ bằng chứng đối với ứng viên không đạt yêu cầu cứng.
+- Loại ứng viên đã đo và không đạt yêu cầu cứng. Chỉ đánh dấu chưa đủ bằng chứng khi yêu cầu đó chưa đo hoặc chưa xác minh.
 - Đối với phần còn lại, xếp theo ưu tiên đã chọn.
 - Nếu kết quả gần nhau trong một bộ thử nhỏ, ghi chưa phân biệt được và đề xuất thêm mẫu.
 
+Ví dụ minh họa theo ngưỡng đã đặt:
+
+```csv
+ứng_viên,đạt,lỗi_chặn,trung_vị_giây,đồng_mỗi_kết_quả_đạt,trạng_thái
+A,19/20,0,2.4,200,hợp lệ
+B,18/20,0,1.1,100,hợp lệ
+C,17/20,0,0.6,50,loại: dưới 18/20
+D,chưa đo,chưa đo,chưa đo,chưa đo,quyền chưa xác minh
+```
+
+C rẻ và nhanh nhất nhưng đã trượt cổng chất lượng. Nếu ưu tiên hiệu quả, chọn B để thử. Nếu ưu tiên chất lượng, một ca chênh giữa A và B chưa đủ để phân thắng bại; hãy chạy thêm mẫu ở nhóm dài trước khi trả gấp đôi cho A.
+
 Không biến dữ liệu benchmark từ người khác thành kết quả tự đo. Nếu chưa chạy, ghi rõ cột chưa đo.
+
+<ExpectedOutput>
+
+Bảng so sánh có đủ ứng viên, lý do loại và ô chưa đo. Checkpoint đạt khi người khác áp dụng cùng ngưỡng vào bảng và ra cùng danh sách ứng viên hợp lệ.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Cộng điểm có trọng số trước khi áp cổng cứng:** ứng viên chưa có quyền dữ liệu vẫn đứng đầu nhờ giá rẻ. Loại theo yêu cầu bắt buộc trước, rồi mới xếp hạng.
+- **Chỉ tinh chỉnh prompt cho mô hình quen dùng:** ứng viên mới thua vì chạy với prompt viết cho mô hình cũ. Cho mỗi ứng viên cùng công sức chỉnh trên tập phát triển.
+- **So giá niêm yết theo token:** hai mô hình có thể đếm token khác nhau cho cùng câu tiếng Việt và cần số lần thử lại khác nhau. So tổng chi phí thật trên mỗi kết quả đạt.

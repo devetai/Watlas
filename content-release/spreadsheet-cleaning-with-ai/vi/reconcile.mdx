@@ -1,0 +1,58 @@
+## Chứng minh không mất gì và không đổi lén gì
+
+Script tự so hai file rồi mới xem nhật ký có giải thích đủ không. Lưu thành `doi_chieu.py`:
+
+```python
+import csv, re
+from collections import Counter
+
+def doc(p):
+    return list(csv.DictReader(open(p, newline="", encoding="utf-8-sig")))
+
+a, b = doc("khach.csv"), doc("sach.csv")
+log = doc("sach.csv.log.csv")
+for ten, f in [("số dòng", len),
+               ("khóa duy nhất", lambda t: len({r["ma_kh"] for r in t})),
+               ("tổng tiền", lambda t: sum(int(r["doanh_thu"]) for r in t))]:
+    print(ten, f(a), f(b), "khớp" if f(a) == f(b) else "LỆCH")
+
+goc = {r["ma_kh"]: r for r in a}
+khac = {(x["ma_kh"], c, x[c], y[c])
+        for y in b for x in [goc[y["ma_kh"]]]
+        for c in x if x[c] != y[c]}
+ghi = {(d["ma_kh"], d["cot"], d["cu"], d["moi"]) for d in log}
+print("ô khác không có trong nhật ký:", len(khac ^ ghi))
+print("ô bị xóa trắng:", sum(bool(d["cu"]) and not d["moi"] for d in log))
+print(Counter(d["quy_tac"] for d in log))
+MAU = {"dien_thoai": r"0\d{9}", "ngay_dk": r"\d{4}-\d\d-\d\d",
+       "tinh": "Hà Nội|Đà Nẵng|TP Hồ Chí Minh"}
+for cot, m in MAU.items():
+    print(cot, "chưa chuẩn:", sum(not re.fullmatch(m, r[cot]) for r in b))
+```
+
+Kết quả với file mẫu:
+
+```text
+số dòng 200 200 khớp
+khóa duy nhất 200 200 khớp
+tổng tiền 743700000 743700000 khớp
+ô khác không có trong nhật ký: 0
+ô bị xóa trắng: 0
+Counter({'R3': 79, 'R2': 36, 'R1': 25, 'DUYET': 16})
+dien_thoai chưa chuẩn: 0
+ngay_dk chưa chuẩn: 0
+tinh chưa chuẩn: 1
+```
+
+Ô chưa chuẩn là KH0143, đã có trong danh sách chưa rõ. Chỉ dùng quy tắc thì còn 14 ngày và 3 tỉnh: dấu hiệu chọn nhầm nhánh.
+
+Chạy tiếp `python3 lam_sach.py sach.csv lan2.csv`. Kết quả phải là `0 ô đã đổi`.
+
+- **Đạt:** ba số khớp, 0 ô ngoài nhật ký, 0 ô bị xóa trắng, mọi ô chưa chuẩn đều có tên trong danh sách chưa rõ, lần hai đổi 0 ô.
+- **Không đạt:** sửa quy tắc rồi chạy lại từ file gốc, không vá trên `sach.csv`.
+
+<ExpectedOutput>
+
+Bản đối chiếu khớp toàn bộ, kèm lời giải thích cho từng ô chưa chuẩn còn lại.
+
+</ExpectedOutput>

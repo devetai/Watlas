@@ -1,0 +1,260 @@
+{
+  "id": "reusable-ai-context-pack",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Soạn bộ ngữ cảnh dùng lại khi làm việc với AI",
+  "summary": "Viết một trang ngữ cảnh về dự án, người đọc và quy ước để không phải giải thích lại mỗi lần mở cuộc trò chuyện, rồi thử ba tác vụ có và không có file để chỉ giữ dòng có ích.",
+  "domain": "ai",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "ngữ cảnh cho AI",
+    "file ngữ cảnh",
+    "context pack",
+    "custom instructions",
+    "hướng dẫn cố định cho AI",
+    "AI quên thông tin dự án"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "collect-repeats",
+      "type": "action",
+      "label": "Gom điều phải nhắc AI nhiều lần",
+      "contentFile": "collect-repeats.mdx",
+      "checklist": [
+        {
+          "id": "list",
+          "label": "Mỗi thông tin gắn với một lần phải sửa hoặc nhắc",
+          "required": true
+        },
+        {
+          "id": "count",
+          "label": "Đã ghi số lần gặp của từng thông tin",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "where-it-belongs",
+      "type": "decision",
+      "label": "Thông tin này cần cho tác vụ nào?",
+      "contentFile": "where-it-belongs.mdx",
+      "options": [
+        {
+          "id": "all",
+          "label": "Mọi tác vụ"
+        },
+        {
+          "id": "one-kind",
+          "label": "Chỉ một loại tác vụ"
+        },
+        {
+          "id": "none",
+          "label": "Không tác vụ nào dùng"
+        }
+      ]
+    },
+    {
+      "id": "write-core",
+      "type": "action",
+      "label": "Viết phần chính trong một trang",
+      "contentFile": "write-core.mdx",
+      "checklist": [
+        {
+          "id": "short",
+          "label": "Phần chính dưới một trang",
+          "required": true
+        },
+        {
+          "id": "dated",
+          "label": "Có ngày cập nhật và người giữ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-task-file",
+      "type": "action",
+      "label": "Tách file riêng cho một loại việc",
+      "contentFile": "write-task-file.mdx",
+      "checklist": [
+        {
+          "id": "when",
+          "label": "Dòng đầu ghi khi nào dùng file",
+          "required": true
+        },
+        {
+          "id": "no-repeat",
+          "label": "Không lặp hoặc trái với phần chính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "drop-line",
+      "type": "action",
+      "label": "Bỏ thông tin không ai dùng",
+      "contentFile": "drop-line.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Mỗi dòng bị bỏ có lý do và khi nào xem lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "clean-and-place",
+      "type": "action",
+      "label": "Gỡ điều mật và đặt file một chỗ",
+      "contentFile": "clean-and-place.mdx",
+      "checklist": [
+        {
+          "id": "no-secrets",
+          "label": "Đã đọc và quét, không còn thông tin mật",
+          "required": true
+        },
+        {
+          "id": "one-place",
+          "label": "File gốc nằm ở một nơi cố định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "try-three-tasks",
+      "type": "action",
+      "label": "Thử ba tác vụ có và không có file",
+      "contentFile": "try-three-tasks.mdx",
+      "checklist": [
+        {
+          "id": "criteria",
+          "label": "Điều kiểm được viết trước khi chạy",
+          "required": true
+        },
+        {
+          "id": "fresh",
+          "label": "Mỗi lần chạy ở một cuộc trò chuyện mới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prove-each-line",
+      "type": "checkpoint",
+      "label": "Chứng minh từng dòng có ích",
+      "contentFile": "prove-each-line.mdx",
+      "checklist": [
+        {
+          "id": "better",
+          "label": "Ba tác vụ đạt điều kiểm khi có file",
+          "required": true
+        },
+        {
+          "id": "each-line",
+          "label": "Mỗi dòng còn lại có lỗi mà nó chặn",
+          "required": true
+        },
+        {
+          "id": "reader",
+          "label": "Một đồng nghiệp đọc hiểu trong hai phút",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "keep-it-current",
+      "type": "action",
+      "label": "Giao người giữ và lịch xem lại",
+      "contentFile": "keep-it-current.mdx",
+      "checklist": [
+        {
+          "id": "owner",
+          "label": "Có người giữ và ngày xem lại kế tiếp",
+          "required": true
+        },
+        {
+          "id": "copies",
+          "label": "Đã liệt kê nơi đang dán bản sao",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "collect-repeats"
+    },
+    {
+      "id": "edge-2",
+      "source": "collect-repeats",
+      "target": "where-it-belongs"
+    },
+    {
+      "id": "edge-3",
+      "source": "where-it-belongs",
+      "target": "write-core",
+      "option": "all"
+    },
+    {
+      "id": "edge-4",
+      "source": "where-it-belongs",
+      "target": "write-task-file",
+      "option": "one-kind"
+    },
+    {
+      "id": "edge-5",
+      "source": "where-it-belongs",
+      "target": "drop-line",
+      "option": "none"
+    },
+    {
+      "id": "edge-6",
+      "source": "write-core",
+      "target": "clean-and-place"
+    },
+    {
+      "id": "edge-7",
+      "source": "write-task-file",
+      "target": "clean-and-place"
+    },
+    {
+      "id": "edge-8",
+      "source": "drop-line",
+      "target": "clean-and-place"
+    },
+    {
+      "id": "edge-9",
+      "source": "clean-and-place",
+      "target": "try-three-tasks"
+    },
+    {
+      "id": "edge-10",
+      "source": "try-three-tasks",
+      "target": "prove-each-line"
+    },
+    {
+      "id": "edge-11",
+      "source": "prove-each-line",
+      "target": "keep-it-current"
+    },
+    {
+      "id": "edge-12",
+      "source": "keep-it-current",
+      "target": "end"
+    }
+  ]
+}

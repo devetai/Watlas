@@ -1,0 +1,20 @@
+## Viết rõ cả phần chưa kiểm tra
+
+```text
+Phạm vi: /invoices, bản a81f2c, môi trường thử, 10/03
+Kết quả đầu: 3/4 endpoint cho B truy cập (xuất, sửa, xóa)
+Sửa: gom kiểm quyền vào findOwned
+Kết quả sau: 12/12 ô khớp; 4 test trong CI
+Chưa kiểm tra: hóa đơn chia sẻ, vai trò kế toán
+Việc tiếp: rà /customers cùng mẫu - Minh, 17/03
+```
+
+Giữ báo cáo trong nhóm cần biết tới khi bản sửa ra production. Hỏi người phụ trách bảo mật đã xem log truy cập chéo trong quá khứ chưa.
+
+Dọn dữ liệu thử của A và B, thu hồi token đã dùng. Hẹn chạy lại ma trận khi thêm endpoint, đổi vai trò hoặc cho đối tác kết nối.
+
+<ExpectedOutput>
+
+Báo cáo có phiên bản mã, kết quả trước/sau, phần chưa kiểm tra và người nhận việc.
+
+</ExpectedOutput>

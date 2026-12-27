@@ -1,0 +1,44 @@
+## Quyết định trước khi tim đập nhanh
+
+Đi từng dòng trong bảng bước, hỏi "chỗ này hỏng thì tôi nhìn thấy gì?" rồi ghi dự phòng và đúng câu sẽ nói. Ví dụ:
+
+```text
+Cổng 4000 bận      EADDRINUSE lúc khởi động; mở ảnh mốc 1
+                   "Cổng đang bận, ta xem ảnh chụp bước này"
+Bộ nhận tắt        curl báo (7) Failed to connect; mở ảnh mốc 2
+                   "Trong ảnh, hai tin đang nằm chờ"
+Worker không bật   không có dòng "xử lý"; mở ảnh mốc 3
+                   "Đây là kết quả khi worker chạy lại"
+Gõ sai hai lần     lỗi lạ; phát đoạn quay
+                   "Tôi chuyển sang bản quay để giữ giờ"
+Mất hình           màn chiếu đen; vẽ hai ô chờ và xong lên bảng
+                   "Worker chết thì tin nằm lại ở ô này"
+```
+
+Đặt một luật cứng: thử lại đúng một lần, quá 30 giây thì chuyển. Không mở tệp mã ra sửa trước mặt khán giả.
+
+Đi nhánh nào cũng quay màn hình một lượt diễn tốt và chụp ảnh từng mốc làm dự phòng chung. Mở sẵn đoạn quay và ảnh ở cửa sổ kế bên, đã dừng đúng khung hình đầu.
+
+<PromptBlock title="Tìm điểm hỏng còn sót">
+
+```text
+Đây là bảng bước demo và danh sách dự phòng của tôi: [dán vào].
+Đóng vai người phụ trách kỹ thuật của hội trường.
+Nêu tối đa 5 điểm hỏng tôi chưa tính tới, mỗi điểm gồm:
+dấu hiệu nhìn thấy, bước bị ảnh hưởng, cách chuẩn bị trước.
+Không đề xuất thêm tính năng cho demo.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+
+Bảng điểm hỏng phủ mọi bước; dự phòng nào cũng mở được trên máy, không cần mạng.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ tập ở bàn mình.** Tới nơi mới biết chữ quá nhỏ hoặc Wi-Fi bắt đăng nhập. Tập ở cỡ chữ trình bày, đứng cách màn hình vài mét.
+- **Giới thiệu bản quay như đang chạy thật.** Người xem hỏi "thử đổi số xem" là lộ. Nói trước, ghi ngày lên hình.
+- **Gỡ lỗi trên sân khấu.** Năm phút trôi qua, thông điệp bị quên. Bấm giờ 30 giây rồi chuyển.

@@ -1,0 +1,32 @@
+## Chặn sớm và báo đúng người sửa được
+
+Lỗi đầu vào do người dùng sửa; lỗi khóa do nhóm bạn sửa. Lưu `guard.mjs`, một lớp bọc quanh `once` hoặc `callAI`:
+
+```js
+const MAX_CHARS = 12000; // số ví dụ, thay bằng giới hạn dịch vụ của bạn
+
+export const guard = (call, alertTeam) => async (url, body) => {
+  const over = body.text.length - MAX_CHARS;
+  if (over > 0) return { kind: "input", tries: 0, over };
+  const r = await call(url, body);
+  if (["input", "config", "unknown"].includes(r.kind))
+    alertTeam(`Lời gọi AI cần nhóm kiểm tra: ${r.kind}`);
+  return { ...r, tries: r.tries ?? 1 };
+};
+```
+
+Ghi chú 15.000 ký tự cho `over: 3000` để giao diện báo phần vượt mà không tốn lượt gọi. Mô hình thường giới hạn theo token, nên vẫn giữ xử lý mã 400. Yêu cầu đã qua kiểm độ dài mà vẫn bị 400 có thể do mã của bạn, vì vậy nhóm cũng được báo.
+
+Kênh cảnh báo cần gộp tin trùng: khóa hết hạn làm mọi yêu cầu cùng hỏng.
+
+<Warning>
+
+Không đưa khóa API hoặc nguyên văn ghi chú vào log và cảnh báo. Loại lỗi, mã HTTP, độ dài và mã yêu cầu là đủ.
+
+</Warning>
+
+<ExpectedOutput>
+
+`too-long` và `bad-key` đều dừng sau tối đa một lần gọi; mỗi ca gửi nhóm một cảnh báo ghi loại lỗi, ví dụ “Lời gọi AI cần nhóm kiểm tra: config”.
+
+</ExpectedOutput>

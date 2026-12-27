@@ -1,0 +1,24 @@
+## Thử cài trên một nhánh nháp
+
+Tạo nhánh rồi cài bản đích. Lệnh cài sửa `package.json`, lockfile và `node_modules`; muốn bỏ thì chạy `git restore package.json package-lock.json` rồi `npm ci`.
+
+```bash
+git switch -c upgrade/date-kit-3
+npm install date-kit@3
+```
+
+Xét theo thứ tự:
+
+1. **Có cảnh báo hoặc lỗi `ERESOLVE` không?** Có một gói khác chưa chấp nhận major mới. Chọn “Vướng thư viện khác”, trừ khi gói đó đã có bản tương thích.
+2. **Danh sách nơi phải sửa có nằm trong mức 10 tệp không?** Mẫu có một tệp. Chọn “Ít nơi”.
+3. **Quá 10 tệp, hoặc nhiều nhóm cùng sở hữu mã phải sửa?** Chọn “Nhiều nơi”.
+
+Ở npm 10.9, khi `date-picker` 1.4.0 còn đòi `date-kit` 2.x, lệnh trên chỉ in cảnh báo và vẫn thoát với mã 0:
+
+```text
+npm warn ERESOLVE overriding peer dependency
+npm warn Could not resolve dependency:
+npm warn peer date-kit@"^2.0.0" from date-picker@1.4.0
+```
+
+Ứng dụng mẫu không dùng `date-picker` nên đi nhánh đầu. Cùng thư viện này nhưng có 40 tệp gọi trực tiếp thì đi nhánh thứ hai.

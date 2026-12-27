@@ -1,0 +1,35 @@
+## Mỗi chỗ phải đoán đổi thành một dòng cụ thể
+
+Đi qua nhật ký và chọn cách xử lý cho từng chỗ kẹt. Có thứ thuộc phần yêu cầu, có thứ là một lệnh.
+
+```text
+Chỗ kẹt                         Bổ sung vào README
+không rõ phiên bản Node.js      Yêu cầu: Node.js 24 trở lên, kiểm bằng node -v
+thiếu config.json               lệnh: cp config.example.json config.json
+npm install có thể đổi lockfile dùng npm ci, vì repository đã có package-lock.json
+```
+
+Lý do cần Node.js 24 là mã gọi `RegExp.escape`, hàm mà bản 22 đã thử không có. Ghi thêm `"engines": { "node": ">=24" }` vào `package.json` để npm cảnh báo khi cài sai phiên bản.
+
+Bản clone vừa dùng đã có `config.json` và thư viện nên không còn sạch. Tạo bản mới, chạy từ đầu:
+
+```bash
+cd ~/thu-readme
+git clone <địa-chỉ-repository> lan-2
+cd lan-2
+npm ci
+cp config.example.json config.json
+npm start
+```
+
+Kết quả đã chạy với ví dụ: `Đọc 3 dòng, bỏ 1 dòng trùng, ghi 2 dòng vào out/khach-sach.csv`. Còn kẹt thì thêm dòng thiếu và clone lại lần nữa.
+
+<ExpectedOutput>
+
+Danh sách chỗ kẹt đã khớp từng dòng bổ sung, và một nhật ký thứ hai không còn chỗ nào phải đoán.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [npm ci: cài đúng theo lockfile và không sửa lockfile](https://docs.npmjs.com/cli/v11/commands/npm-ci/)

@@ -1,0 +1,36 @@
+## Lấy bằng chứng khi nó còn đó
+
+Log và biểu đồ có hạn lưu, nên gom trước, hỏi người sau. Các nguồn cần xem:
+
+- log ứng dụng và gateway, biểu đồ, cảnh báo đã gửi và nơi nhận;
+- lịch sử triển khai, thay đổi cấu hình, chứng chỉ, DNS;
+- kênh trao đổi lúc sự cố, phiếu hỗ trợ khách hàng.
+
+Bỏ dữ liệu khách hàng, mật khẩu và khóa trước khi chép sang nơi chung.
+
+Ví dụ xuyên suốt là một sự cố giả lập: chứng chỉ TLS của API nội bộ hết hạn, trang đặt lịch hỏng 47 phút. Đọc hạn từ tệp chứng chỉ cũ:
+
+```bash
+openssl x509 -in old.pem -noout -enddate
+```
+
+```text
+notAfter=Mar 14 07:00:00 2026 GMT
+```
+
+Ảnh hưởng phải là số, kèm cách ra số đó:
+
+```text
+14:00-14:47 ngày 14/03, trang đặt lịch không dùng được
+1.880 lời gọi lỗi: đếm dòng "certificate has expired" ở gateway
+96 khách: số tài khoản khác nhau trong các lời gọi đó
+Dữ liệu: không mất, vì yêu cầu hỏng trước khi ghi
+```
+
+Chưa đếm được thì viết “chưa rõ” và cách sẽ đếm.
+
+<ExpectedOutput>
+
+Thư mục bằng chứng đã lưu và đoạn ảnh hưởng có khoảng giờ, con số, cách tính.
+
+</ExpectedOutput>

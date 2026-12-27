@@ -1,0 +1,20 @@
+## Để lịch sử sửa cảm giác
+
+Tìm hai hoặc ba việc giống nhất trong lịch sử pull request, lấy thời gian từ lúc bắt đầu tới lúc chạy trên production. Nếu nhóm đã từng làm nút xuất cho trang khác, bảng có thể như sau (số giả định):
+
+```csv
+việc cũ,ước lượng,thực tế,tỷ lệ
+xuất khách hàng,3 ngày,4 ngày,1.33
+xuất tồn kho,4 ngày,5 ngày,1.25
+nhập giá từ CSV,5 ngày,8 ngày,1.6
+```
+
+Cả ba đều lâu hơn dự kiến, từ 1,25 đến 1,6 lần. Đừng nhân cả bảng với 1,6; mở lại từng việc xem số ngày đội lên nằm ở đâu rồi sửa đúng dòng đó.
+
+Giả sử nhóm đã quen xuất tệp lớn: phần 2 chỉ còn 4–6 giờ, cả bảng là 19–36 giờ, tức 4–8 ngày. Việc cũ đội lên vì sửa dữ liệu mẫu và chờ review, nên dòng 4 thành 6–12 giờ, dòng 5 thành 6–14 giờ, ghi tên việc cũ làm lý do. Số thấp cũng tăng vì chưa lần nào đạt được nó. Tổng mới là 23–45 giờ, chia 5 được 4,6 và 9, tức **5–9 ngày**. Muốn giữ khoảng cũ, bạn cần nêu được điều gì lần này khác.
+
+Hai việc cũ chưa phải thống kê, nhưng đáng tin hơn trí nhớ. Không tìm được việc nào tương tự nghĩa là chưa quen như bạn nghĩ; quay lại phân loại nguồn gốc của độ rộng.
+
+<ExpectedOutput>
+Hai hoặc ba việc cũ có số ngày thực tế và khoảng mới đã chỉnh, kèm lý do nếu không chỉnh.
+</ExpectedOutput>

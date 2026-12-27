@@ -1,0 +1,22 @@
+## Chụp từng mốc để nhảy tới được
+
+Demo chạy trọn trên máy vẫn có thể hỏng vì gõ sai, hết pin hay cổng bận. Đi lại kịch bản, dừng ở mỗi dòng trong bảng bước và chụp toàn cửa sổ ở đúng cỡ chữ sẽ trình bày. Đặt tên theo mốc: `1-gui-mot.png`, `2-worker-tat.png`, `3-bat-lai.png`.
+
+Viết thêm lệnh dựng thẳng mốc khó nhất. Với ví dụ, `toi-moc-2.sh` tạo sẵn hai tin đang chờ và một tin đã xong:
+
+```bash
+#!/usr/bin/env bash
+cd "$(dirname "$0")" || exit 1
+bash dat-lai.sh
+echo '{}' > xong/don-01.json
+echo '{}' > cho/don-02.json
+echo '{}' > cho/don-03.json
+```
+
+Chạy `toi-moc-2.sh` khi worker đang tắt, rồi bật worker: hai tin được xử lý và bộ đếm về `chờ: 0, xong: 3`. Dán ảnh mốc vào trang ẩn ngay sau trang demo trong bộ slide.
+
+<ExpectedOutput>
+
+Ảnh chụp cho từng mốc nằm trong bộ slide và một lệnh dựng lại mốc giữa, đã thử.
+
+</ExpectedOutput>

@@ -1,0 +1,49 @@
+## So hai bản để tìm chỗ nghĩa bị xê dịch
+
+Để máy đếm trước. Lưu đoạn sau thành `so-dieu-kien.mjs`:
+
+```js
+import { readFileSync } from "node:fs";
+const mau =
+  /chỉ (?:khi|xảy ra)|trong bản thử này|trừ khi|có thể|\d+/giu;
+const dem = tep => {
+  const m = new Map();
+  const chu = readFileSync(tep, "utf8").normalize("NFC")
+    .replace(/\s+/g, " ");
+  for (const [t] of chu.matchAll(mau)) {
+    const k = t.toLowerCase();
+    m.set(k, (m.get(k) ?? 0) + 1);
+  }
+  return m;
+};
+const [cu, moi] = [dem(process.argv[2]), dem(process.argv[3])];
+for (const [k, n] of cu)
+  if ((moi.get(k) ?? 0) < n)
+    console.log("MẤT", k, n, "->", moi.get(k) ?? 0);
+```
+
+`truoc.txt` là bản gốc đã lưu lúc khóa điều kiện, `sau.txt` là bản vừa sửa xong. Chạy `node so-dieu-kien.mjs truoc.txt sau.txt`. Một bản sửa vội của câu kết luận, viết "Job gửi email chạy hai lần vì xử lý lâu hơn thời gian ẩn. Thời gian ẩn là 60 giây, còn xử lý mất 75 đến 90 giây", cho ra:
+
+```text
+MẤT chỉ xảy ra 1 -> 0
+MẤT trong bản thử này 1 -> 0
+```
+
+Bản sửa đúng ở bước trước không in dòng nào. Thêm vào biểu thức những từ có trong danh sách điều kiện của bạn. Công cụ chỉ đếm chữ, không hiểu nghĩa, nên xem tiếp bằng mắt với `git diff --no-index --word-diff truoc.txt sau.txt`.
+
+Ghi các chỗ cần tác giả quyết định:
+
+```text
+T1  cắt đoạn 2, 3, 18           mất lịch sử; không mất điều kiện
+T2  gộp bốn đoạn giả thuyết     bỏ chi tiết lịch chạy của cron
+T3  đoạn 12
+    trước: Xử lý thường mất 75 đến 90 giây.
+    sau:   Trong bản thử này, xử lý mất 75 đến 90 giây.
+    ảnh hưởng: hẹp hơn bản gốc, xin xác nhận
+```
+
+<ExpectedOutput>
+
+Danh sách thay đổi có mã, số đoạn, chữ trước và sau khi sửa, ảnh hưởng tới nghĩa; mọi dòng "MẤT" đã có lý do hoặc được khôi phục.
+
+</ExpectedOutput>

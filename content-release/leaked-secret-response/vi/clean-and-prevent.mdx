@@ -1,0 +1,36 @@
+## Quyết định về lịch sử, rồi dựng hàng rào
+
+Khóa đã chết thì thường không cần viết lại lịch sử: việc đó đổi mã commit, buộc cả nhóm clone lại, mà không chạm tới bản fork. Chỉ làm khi thứ bị lộ không thu hồi được, như dữ liệu cá nhân. Ở ví dụ, nhóm giữ nguyên lịch sử và xóa log CI có in khóa.
+
+Hook mẫu này bắt giá trị viết thẳng cạnh tên giống khóa:
+
+```bash
+#!/bin/sh
+if git diff --cached -U0 | grep -qiE \
+  '^\+.*(_key|secret|token|password)[^:=]*[:=] *["'\'']?[A-Za-z0-9_-]{12,}'
+then
+  echo "Dừng commit: có vẻ có khóa trong thay đổi." >&2
+  exit 1
+fi
+```
+
+Lưu vào `.git/hooks/pre-commit` rồi `chmod +x`; nếu `git config core.hooksPath` in ra thư mục khác thì đặt ở đó. Đã có hook thì thêm đoạn này vào. Hook không đi theo repository: mỗi người tự cài.
+
+Thử bằng khóa giả: `storage_key: GIA-thu-hook-00001111` và `STORAGE_KEY=GIA-thu-hook-00001111` đều bị chặn, còn `extra_key: ${EXTRA}` đi qua. Mẫu này còn bỏ sót nhiều dạng và hook có thể bị bỏ qua, nên bật thêm công cụ quét khóa ở máy chủ Git hoặc CI.
+
+## Lỗi thường gặp
+
+- **Xóa tệp ở commit mới rồi yên tâm:** `git log -S` vẫn tìm ra khóa. Chỉ thu hồi mới làm khóa mất tác dụng.
+- **Viết lại lịch sử trước khi thu hồi:** khóa vẫn mở được cửa trong lúc cả nhóm phối hợp. Thu hồi luôn đi đầu.
+- **Dán khóa vào ticket để mô tả sự cố:** thêm một nơi lộ. Dùng bốn ký tự nhận dạng.
+
+<ExpectedOutput>
+
+Quyết định về lịch sử có lý do; ba lần thử hàng rào: hai bị chặn, một được qua.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [GitHub Docs: thu hồi trước, và khi nào mới nên viết lại lịch sử](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+- [OWASP: quản lý vòng đời, thu hồi và xoay vòng khóa bí mật](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)

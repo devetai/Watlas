@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { titleOf } from "./library";
+
+const blogTitle = titleOf("technical-blog");
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
@@ -33,7 +36,7 @@ test("bookmarks, progress and completion remain separate and persist through das
   await expect(current.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", ai);
   await expect(done.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", blog);
   await expect(current.getByRole("link", { name: /Tiếp tục workflow: .*AI Coding Agent/ })).toHaveAttribute("href", ai + workspace);
-  await expect(done.getByRole("link", { name: /Xem lại workflow: .*Technical Blog/ })).toHaveAttribute("href", blog + workspace);
+  await expect(done.getByRole("link", { name: `Xem lại workflow: ${blogTitle}` })).toHaveAttribute("href", blog + workspace);
   await page.reload();
   await expect(saved.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ })).toHaveAttribute("aria-pressed", "true");
   await saved.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ }).click();
@@ -45,7 +48,7 @@ test("bookmarks, progress and completion remain separate and persist through das
   await expect(page).toHaveURL(ai + workspace);
   await expect(page.locator(".workspace-guide").getByRole("heading", { name: "Xác định yêu cầu", level: 2 })).toBeInViewport();
   await page.goto(my);
-  await done.getByRole("link", { name: /Xem lại workflow: .*Technical Blog/ }).click();
+  await done.getByRole("link", { name: `Xem lại workflow: ${blogTitle}` }).click();
   await expect(page).toHaveURL(blog + workspace);
   await expect(guide.getByRole("heading", { name: "Hoàn thành workflow", level: 2 })).toBeInViewport();
 });
@@ -138,7 +141,7 @@ test("dashboard gives known progress a meter but does not guess a branching work
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await page.goto(my);
   const region = page.getByRole("region", { name: /Đang thực hiện/ });
-  const known = region.getByRole("progressbar", { name: /Technical Blog/ });
+  const known = region.getByRole("progressbar", { name: blogTitle });
   await expect(known).toHaveAttribute("value", "1");
   await expect(known).toHaveAttribute("max", "2");
   await expect(region.getByText("1/2 bước")).toBeVisible();

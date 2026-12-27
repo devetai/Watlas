@@ -4,6 +4,37 @@ Chạy cài dependency theo lockfile rồi lint, kiểm tra kiểu, unit test v�
 
 Tách cache cho nhánh không tin cậy khỏi cache có thể thực thi hoặc dùng bởi job đặc quyền. Pin hoặc review nguồn action/image bên ngoài theo chuẩn dự án. Không dùng continue-on-error cho gate bắt buộc.
 
+Cấu hình minh họa theo cú pháp GitHub Actions; nền tảng khác có khái niệm tương đương. Thay `FULL_COMMIT_SHA` bằng SHA đầy đủ của bản bạn đã xem.
+
+```yaml
+name: ci
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@FULL_COMMIT_SHA
+      - uses: actions/setup-node@FULL_COMMIT_SHA
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+```
+
+Một job tuần tự là điểm bắt đầu tốt vì chỉ cài dependency một lần. Tách thành nhiều job khi cần kết quả riêng cho từng gate hoặc khi đo được rằng chạy song song nhanh hơn. Đặt timeout khoảng hai đến ba lần thời lượng đã đo để job treo không giữ runner hàng giờ.
+
 <ExpectedOutput>
 Cấu hình pipeline dự thảo, quyền đọc tối thiểu và kết quả chạy trên nhánh thử.
 </ExpectedOutput>
+
+## Tham khảo
+
+- [GitHub Actions: cú pháp workflow, permissions và timeout-minutes](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+- [GitHub Actions: pin action theo SHA và rủi ro khi checkout mã chưa tin cậy](https://docs.github.com/en/actions/reference/security/secure-use)

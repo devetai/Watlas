@@ -1,0 +1,20 @@
+## Tắt màn hình và gửi biểu mẫu
+
+Làm hai lượt trên bản đã sửa, cùng dữ liệu `an@` và `31/02/1998`.
+
+**Lượt bàn phím:** không chạm chuột. Đi từ ô đầu tới nút gửi, gửi, tìm lỗi, sửa, gửi lại. Bật mô phỏng không màu trong DevTools, mục Rendering: vẫn phải nhận ra ô sai bằng chữ.
+
+**Lượt nghe:** bật trình đọc màn hình (NVDA: Ctrl+Alt+N để mở, Insert+Q để thoát; VoiceOver: Command+F5 để bật và tắt), rồi quay mặt đi. Tab để qua từng ô, Enter để theo liên kết. Chỉ ghi điều nghe được.
+
+Đạt khi trả lời được cả bốn câu chỉ bằng tai:
+
+- Biểu mẫu đã gửi được chưa?
+- Ô nào sai? Có tóm tắt thì phải nghe được số ô sai và tên từng ô. Focus thẳng vào ô đầu tiên thì sửa xong, gửi lại, phải được đưa tới ô sai kế tiếp cho đến hết.
+- Vì sao `31/02/1998` sai và cần nhập gì?
+- Ô đúng còn giá trị cũ không?
+
+Không đạt nếu phải dò cả trang mới thấy lỗi, nghe cùng một lỗi hai lần liền, hoặc vẫn nghe lỗi cũ sau khi đã sửa. Lỗi không được đọc: quay về bước trong nhánh của bạn. Đọc được mà không rõ của ô nào: quay về bước gắn nhãn.
+
+<ExpectedOutput>
+Bốn câu trả lời từ lượt nghe, phiên bản trình đọc màn hình, trình duyệt và kết luận.
+</ExpectedOutput>

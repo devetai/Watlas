@@ -1,0 +1,35 @@
+## Tính đáp án bằng tay khi chưa có truy vấn
+
+Tạo năm đến mười dòng, mỗi dòng gài một cái bẫy.
+
+Không cần quyền tạo bảng: trong PostgreSQL, tên CTE che tên bảng thật, nên tập nhỏ nằm gọn trong câu lệnh chỉ đọc. Lưu thành `tiny.sql`:
+
+```sql
+WITH orders(id, status, total, created_at) AS (VALUES
+  (1, 'paid',      100000, timestamptz '2026-11-05 10:00+07'),
+  (2, 'paid',      250000, timestamptz '2026-11-01 00:30+07'),
+  (3, 'cancelled',  80000, timestamptz '2026-11-10 09:00+07'),
+  (4, NULL,         70000, timestamptz '2026-11-12 14:00+07'),
+  (5, 'paid',       40000, timestamptz '2026-12-01 00:00+07'),
+  (6, 'paid',       60000, timestamptz '2026-11-20 08:00+07')
+), order_items(order_id, product, qty) AS (VALUES
+  (1, 'A', 1), (1, 'B', 2), (2, 'A', 3),
+  (3, 'A', 1), (4, 'C', 1), (5, 'B', 1)
+)
+```
+
+Từng đơn có việc riêng: đơn 1 có hai dòng hàng, đơn 2 nằm sát đầu tháng theo giờ Việt Nam, đơn 3 bị hủy, đơn 4 thiếu trạng thái, đơn 5 đúng mốc kết thúc, đơn 6 không có dòng hàng.
+
+Tính tay: đơn hợp lệ là 1, 2 và 6. Doanh thu 100.000 + 250.000 + 60.000 = **410.000**. Sản phẩm (1 + 2) + 3 + 0 = **6**.
+
+<Warning>
+
+CTE chỉ che tên viết trần. Nếu truy vấn ghi `public.orders`, nó sẽ đọc bảng thật và bạn tưởng đang thử trên tập nhỏ.
+
+</Warning>
+
+<ExpectedOutput>
+
+Tệp `tiny.sql` cùng đáp án ghi sẵn: 3 đơn, 410.000 đồng, 6 sản phẩm.
+
+</ExpectedOutput>

@@ -1,0 +1,40 @@
+## Một máy chủ khác, không phải một tên khác
+
+Dựng máy chủ PostgreSQL riêng. Cơ sở dữ liệu mới trên cùng máy production chỉ cách dữ liệu thật một lần gõ nhầm.
+
+<Warning>
+
+Không dùng `--clean` hoặc `--create` với `pg_restore` trong bài này: chúng xóa đối tượng hoặc nạp vào cơ sở dữ liệu mang tên gốc. Trước mỗi lệnh ghi, chạy câu kiểm tra bên dưới.
+
+</Warning>
+
+```bash
+export PGHOST=drill-db.example PGPORT=5432
+psql -X -d postgres -c \
+  "SELECT current_user, inet_server_addr(), version()"
+```
+
+Bản khôi phục chứa dữ liệu thật cần được bảo vệ như production: ít người truy cập, không gửi email hay gọi thanh toán từ ứng dụng thử, có ngày xóa.
+
+Kiểm tra tệp trước khi nạp:
+
+```bash
+sha256sum -c shop.dump.sha256   # bỏ qua nếu chưa lưu mã băm
+pg_restore --list shop.dump | head -14
+pg_restore --list shop.dump | grep -c "TABLE DATA"
+```
+
+Thiếu mã băm thì tạo từ lần sao lưu tới. Phần đầu danh mục cho biết giờ tạo và phiên bản máy nguồn. Dòng cuối phải in `5`, đúng số bảng. Dùng máy chủ thử cùng phiên bản major với nguồn. Tệp SQL thuần thì nạp bằng `psql -X -v ON_ERROR_STOP=1`, không dùng `pg_restore`.
+
+Tìm thêm tệp vai trò. `pg_dump` không xuất vai trò của cụm; phần đó đến từ `pg_dumpall --globals-only`. Tệp này chứa mật khẩu dạng băm, nên giữ kín như khóa; để diễn tập, xuất với `--no-role-passwords`.
+
+<ExpectedOutput>
+
+Địa chỉ máy chủ thử đã xác nhận, danh mục trong tệp có đủ bảng, và tệp vai trò hoặc ghi chú là đang thiếu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: pg_dump, pg_dumpall và cách nạp lại](https://www.postgresql.org/docs/current/backup-dump.html)
+- [PostgreSQL: định dạng và tương thích phiên bản của pg_dump](https://www.postgresql.org/docs/current/app-pgdump.html)

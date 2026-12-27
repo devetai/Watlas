@@ -1,0 +1,36 @@
+## Đọc số dịch vụ báo về, đừng đếm ký tự
+
+Gửi 5–10 yêu cầu đại diện qua đúng prompt sẽ chạy thật: có tin ngắn, tin dài và ca kèm nhiều tài liệu. Hầu hết API trả số token vào và ra trong từng phản hồi.
+
+Quy đổi "bốn ký tự một token" thường lấy từ tiếng Anh. Thử hai bộ tách token công khai của OpenAI, `o200k_base` và `cl100k_base`, trên hai câu cùng dài 64 ký tự; dịch vụ khác tách khác, nên đây chỉ là minh họa:
+
+```text
+Khách hàng yêu cầu đổi địa chỉ giao hàng sau khi đơn đã rời kho.
+  o200k_base: 18    cl100k_base: 27
+The customer asks to change the delivery address after dispatch.
+  o200k_base: 11    cl100k_base: 11
+```
+
+Câu tiếng Việt tốn gấp 1,6 đến 2,5 lần.
+
+Tách đầu vào thành hai phần bằng cách gửi một yêu cầu gần như rỗng: số token còn lại chính là phần cố định. Kết quả đo ở ví dụ:
+
+```text
+hướng dẫn + mẫu câu trả lời (cố định)     1.800 token
+tin nhắn + tài liệu (thay đổi)  trung bình 1.200, cao nhất 2.700
+đầu ra                          trung bình   400, cao nhất   600
+```
+
+Có hội thoại nhiều lượt thì đo riêng. Nếu mỗi lượt gửi lại toàn bộ lịch sử, khởi đầu 2.000 token và tăng 600 token mỗi lượt, thì lượt thứ mười gửi 7.400 token; trung bình cả cuộc là 4.700, gấp hơn hai lần lượt đầu.
+
+<Warning>
+
+Tin nhắn thật có thể chứa dữ liệu cá nhân. Thay tên, số điện thoại, mã đơn bằng dữ liệu giả dài tương tự.
+
+</Warning>
+
+<ExpectedOutput>
+
+Bảng token của ít nhất năm yêu cầu, có trung bình, cao nhất, và phần cố định tách khỏi phần thay đổi.
+
+</ExpectedOutput>

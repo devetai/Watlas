@@ -1,6 +1,7 @@
 # ADR-013: Term-partitioned search data
 
-Status: Accepted for Phase 12 under the owner's delegated authority. Refines ADR-007.
+Status: Accepted for Phase 12 under the owner's delegated authority. Refines ADR-007. Encoding and size thresholds
+refined by ADR-017.
 
 ## Context
 

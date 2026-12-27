@@ -1,7 +1,7 @@
 {
   "id": "short-video-edit",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Dựng video kỹ thuật ngắn từ footage",
   "summary": "Biên tập tư liệu sẵn có thành video kỹ thuật ngắn có nhịp rõ ràng, chữ dễ đọc, âm thanh phù hợp và bản xuất đã được kiểm tra.",

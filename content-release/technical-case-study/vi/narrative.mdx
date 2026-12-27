@@ -6,6 +6,20 @@
 - Viết phần “Khi nào không nên áp dụng” và việc bạn sẽ thử tiếp. Phân biệt kết quả hiện tại với kế hoạch.
 - Nếu dùng sơ đồ hoặc ảnh, tự tạo từ dữ liệu hợp lệ và chú thích đúng.
 
+Bộ khung đã điền cho ví dụ dữ liệu mẫu:
+
+```text
+Vấn đề: mỗi lần đổi đơn hàng mẫu phải sửa ba nơi
+Tiêu chí: sửa một nơi, người đọc test vẫn thấy dữ liệu
+Đã loại: sinh dữ liệu ngẫu nhiên, vì khó tái hiện lỗi
+Chọn: một fixture dùng chung
+Kết quả: trung vị từ 13 xuống 5 phút, 5 lần mỗi cách, một người
+Không nên dùng khi: mỗi ca kiểm thử cần dữ liệu khác hẳn nhau
+Thử tiếp: nhờ một người mới vào nhóm làm lại phép đo
+```
+
+Ở nhánh định tính, dòng kết quả đổi thành “số nơi phải sửa giảm từ ba xuống một; chưa đo thời gian”.
+
 <ExpectedOutput>
 Bản thảo case study có phương án, bằng chứng, bài học và giới hạn áp dụng.
 </ExpectedOutput>

@@ -1,0 +1,28 @@
+## Để lại phiếu mà người khác làm tiếp được
+
+Gộp kết quả vào một phiếu ngắn, đặt cạnh cấu hình RAG trong kho mã:
+
+```text
+Câu  Lớp lỗi      Bằng chứng                      Việc tiếp theo
+L1   Tách đoạn    Hàng bảng mất tiêu đề, hạng 5   Nay hạng 3; đáp đúng [x]/3
+L2   Nguồn        Bản 2024 và 2026 cùng chỉ mục   Lọc theo hiệu lực
+L3   Tài liệu     PDF scan trích ra trang trắng   Xin bản gốc hoặc OCR
+L4   Truy vấn     Đổi "WFH" thì lên hạng 1        Thêm từ đồng nghĩa
+L5   Sinh         Đoạn đúng hạng 1, đáp án sai    Thử prompt ngoại lệ
+
+Thay đổi: lặp tiêu đề trong đoạn. Chỉ mục: handbook-v2-header
+Top 3: 8/11 thành 9/11. Hồi quy truy xuất: 6/6 giữ nguyên
+Trả lời đúng: L1 [x]/3; D1–D6 [y]/18 (điền số đo của bạn)
+Chỉ chuyển cấu hình đang phục vụ sang v2 khi bước kiểm Đạt cả hai mức
+Quay lại: trỏ cấu hình về handbook-v1, giữ v1 thêm 14 ngày
+```
+
+Xử lý các dòng còn lại theo từng vòng, mỗi vòng một thay đổi và chạy lại cả bộ. Ở ví dụ, L2 đi kế tiếp vì trả sai số tiền gây hậu quả nặng nhất.
+
+Thêm cả năm câu lỗi vào bộ hồi quy sau khi chúng đúng.
+
+<ExpectedOutput>
+
+Phiếu đủ năm câu, một thay đổi có số trước/sau, tên chỉ mục để quay lại và câu cho vòng kế tiếp.
+
+</ExpectedOutput>

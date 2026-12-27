@@ -1,0 +1,30 @@
+## Bỏ chữ “agent” ra khỏi đề bài
+
+“Làm một con agent chăm sóc khách hàng” là tên giải pháp. Viết lại bằng năm dòng, không nhắc đến công nghệ.
+
+Hai tác vụ giả lập của cùng một cửa hàng, sẽ dẫn đến hai kết luận khác nhau:
+
+```text
+TÁC VỤ A: trả lời khách
+Đầu vào:   tin nhắn của khách đã đăng nhập, "đơn của tôi đang ở đâu?"
+Kết quả:   trạng thái và ngày dự kiến đúng như hệ thống đơn hàng
+Dữ liệu:   bảng đơn hàng
+Bị cấm:    nói về đơn của người khác, hứa ngày giao, hoàn tiền
+Khi bí:    chuyển nhân viên
+
+TÁC VỤ B: tìm nguyên nhân cho nhân viên vận hành
+Đầu vào:   mã đơn và câu "vì sao đơn này giao chậm?"
+Kết quả:   một nguyên nhân kèm bản ghi làm căn cứ
+Dữ liệu:   đơn hàng, kho, ghi chú của người giao, lịch hẹn,
+           vận đơn của đối tác
+Bị cấm:    sửa đơn, nhắn khách, hoàn tiền
+Khi bí:    nói rõ đã xem gì và còn thiếu gì
+```
+
+Dòng “Kết quả” phải so được với dữ liệu; “khách hài lòng” thì không.
+
+<ExpectedOutput>
+
+Mỗi tác vụ có một phiếu năm dòng được người vận hành đồng ý.
+
+</ExpectedOutput>

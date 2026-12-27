@@ -1,0 +1,45 @@
+## Một nguồn cụ thể, trên mọi phản hồi
+
+Xem header của phản hồi `PUT`, không phải của `OPTIONS`. Với request có cookie, phản hồi phải nêu đích danh nguồn và cho phép credentials:
+
+```http
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Credentials: true
+Vary: Origin
+```
+
+Trong ví dụ, phản hồi `PUT` đang trả `Access-Control-Allow-Origin: *`. Bỏ dòng đó và đặt đoạn này ở đầu hàm xử lý:
+
+```js
+const ALLOWED = new Set(["http://localhost:5173"]);
+
+// Đầu hàm xử lý (req, res):
+res.setHeader("Vary", "Origin");
+const origin = req.headers.origin;
+if (ALLOWED.has(origin)) {
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+}
+```
+
+Các chỗ hay sai:
+
+- **Header chỉ có khi thành công.** Lỗi 422 hoặc 500 đi qua một đoạn khác và mất header. Đặt header trước khi xử lý nghiệp vụ.
+- **Hai lớp cùng thêm.** Gateway và ứng dụng mỗi bên thêm một lần, phản hồi có hai giá trị nguồn và bị từ chối. Chọn một nơi duy nhất.
+- **Thiếu `Vary: Origin`.** Bộ nhớ đệm có thể đưa phản hồi dành cho nguồn này sang nguồn khác.
+- **So nguồn bằng cách tìm chuỗi con.** `https://vidu.example.ke-xau.example` cũng chứa `https://vidu.example`. So bằng nhau với từng mục trong danh sách.
+
+Đoạn mã trên xử lý ba điểm; riêng header bị thêm hai lần thì phải tắt ở gateway hoặc ở ứng dụng.
+
+Request đạt mà API báo chưa đăng nhập thì xem cookie. Hai cổng của `localhost` vẫn cùng site nên cookie được gửi; khi trang và API ở hai site khác nhau, cookie cần `SameSite=None; Secure` và vẫn có thể bị trình duyệt chặn như cookie bên thứ ba.
+
+<ExpectedOutput>
+
+Phản hồi của request chính, cả khi thành công lẫn khi lỗi, có đúng một nguồn cụ thể và cho phép credentials.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: request có credentials không được dùng dấu sao, và chính sách cookie bên thứ ba](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+- [MDN: thuộc tính SameSite của cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)

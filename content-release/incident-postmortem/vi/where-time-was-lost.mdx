@@ -1,0 +1,16 @@
+## Để số phút chọn hướng ưu tiên
+
+Nhìn bảng các chặng và trả lời theo thứ tự:
+
+1. **Tổng thời gian nằm trong mức nhóm chấp nhận, ví dụ 10 phút?** Chọn “Xử lý nhanh nhưng dễ xảy ra lại”: việc còn lại là gỡ điều kiện khởi phát.
+2. **Quá mức đó, và phát hiện dài hơn chẩn đoán cộng khắc phục?** Chọn “Phát hiện muộn”.
+3. **Quá mức đó, và chẩn đoán cộng khắc phục dài hơn?** Chọn “Khắc phục chậm”.
+
+Sự cố mẫu: 31 phút phát hiện, 16 phút còn lại. Chọn “Phát hiện muộn”. Người báo đầu tiên là khách hàng thì luôn thêm một hành động về cảnh báo, dù nhánh chính là nhánh khác.
+
+Số khác thì hướng khác:
+
+- Cảnh báo sau 2 phút, nhưng mất 41 phút khắc phục vì không tìm được người có quyền: khắc phục chậm.
+- Cảnh báo sau 1 phút, thay chứng chỉ trong 5 phút, nhưng đây là lần thứ ba trong năm: dễ xảy ra lại.
+
+Nhánh nào cũng cần một hành động cho điều kiện khởi phát.

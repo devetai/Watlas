@@ -1,0 +1,44 @@
+## Trang gọi máy chủ của bạn, máy chủ gọi đối tác
+
+CORS chỉ ràng buộc trình duyệt. Khi API là của bên khác, để máy chủ phục vụ trang gọi thay. Đọc điều khoản của API trước: có nơi cấm chuyển tiếp hoặc lưu lại dữ liệu.
+
+Ví dụ trang cần tỷ giá từ một đối tác giả định:
+
+```js
+const PARTNER = "https://api.doi-tac.example";
+
+export async function rates(req, res) {
+  try {
+    const upstream = await fetch(`${PARTNER}/v1/rates`, {
+      headers: { "x-api-key": process.env.PARTNER_KEY },
+      signal: AbortSignal.timeout(5000),
+    });
+    const body = await upstream.text();
+    res.writeHead(upstream.status, {
+      "Content-Type": "application/json",
+    });
+    res.end(body);
+  } catch {
+    res.writeHead(502, { "Content-Type": "application/json" });
+    res.end('{"error":"đối tác không trả lời"}');
+  }
+}
+```
+
+Đọc hết nội dung rồi mới gửi header. Làm ngược lại, đối tác ngắt giữa chừng sẽ khiến `writeHead` chạy hai lần và tiến trình Node.js có thể dừng.
+
+Trang gọi `/api/rates` cùng nguồn nên không cần CORS. Bản chạy thử với một máy chủ giả làm đối tác trả 200; khóa chỉ có trong request từ máy chủ, cookie của người dùng không bị chuyển đi.
+
+<Warning>
+
+Đừng nhận URL đích từ trình duyệt, kiểu `/proxy?url=...`. Người ngoài sẽ dùng máy chủ của bạn để gọi vào mạng nội bộ. Cố định địa chỉ, giới hạn tần suất, và yêu cầu đăng nhập nếu dữ liệu không công khai.
+
+</Warning>
+
+Proxy trong công cụ phát triển giao diện chỉ chạy trên máy bạn. Bản production cần một đường dẫn thật như trên.
+
+<ExpectedOutput>
+
+Một đường dẫn trên máy chủ của bạn trả dữ liệu đối tác, có hạn chờ, địa chỉ cố định và khóa nằm ở biến môi trường.
+
+</ExpectedOutput>

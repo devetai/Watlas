@@ -1,0 +1,38 @@
+## Tìm dòng CSS đã tắt nó
+
+Tìm trong mã nguồn và trong thư viện giao diện:
+
+```bash
+grep -rnE "outline: ?(none|0)" src/
+```
+
+Trang dự án có `*:focus { outline: none }`, thêm vào vì không thích viền hiện khi bấm chuột. Dùng `:focus-visible`: với nút và liên kết, trình duyệt thường chỉ khớp nó khi người dùng đi bằng bàn phím.
+
+```css
+/* Xóa: *:focus { outline: none } */
+:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+/* Chỉ thêm khi trang có giao diện tối */
+@media (prefers-color-scheme: dark) {
+  :focus-visible { outline-color: #8ab4f8; }
+}
+```
+
+Nếu grep còn thấy `.btn:focus { outline: none }`, xóa cả dòng đó: bộ chọn này có độ ưu tiên cao hơn `:focus-visible` nên vẫn tắt viền của nút.
+
+Đừng thay bằng `box-shadow` đơn thuần: chế độ tương phản cao của hệ điều hành có thể bỏ bóng đổ. Mức tương phản tối thiểu cho thành phần giao diện là 3:1. Viền `#1a5fb4` trên nền trắng đạt khoảng 6,3:1, nhưng trên nền tối `#121212` chỉ còn khoảng 2,98:1, không đạt. Vì vậy nền tối dùng `#8ab4f8`, khoảng 8,9:1. Nền khác thì đo lại bằng DevTools; trang đổi giao diện bằng lớp CSS thì đặt màu này trong lớp đó.
+
+Nhìn từng phần tử: khung cha có `overflow: hidden` cắt mất viền, và thanh đầu trang cố định có thể che phần tử đang focus.
+
+<ExpectedOutput>
+
+Mọi điểm dừng của Tab trong luồng có viền thấy rõ ở giao diện sáng và tối, kể cả các nút trong hộp thoại.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C: Hiểu tiêu chí 2.4.7 Focus nhìn thấy](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
+- [W3C: Hiểu tiêu chí 1.4.11 Tương phản phi văn bản](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)

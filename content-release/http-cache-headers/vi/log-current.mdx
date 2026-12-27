@@ -1,0 +1,43 @@
+## Hỏi máy chủ trước khi đoán
+
+Liệt kê loại tài nguyên, mỗi loại chọn một URL đại diện: trang HTML, tệp JS/CSS từ build, ảnh tên cố định, API dùng chung, API theo người dùng. Ví dụ xuyên suốt là một trang thử chạy ở máy cá nhân, cổng 3200:
+
+```text
+/                 index.html, đổi sau mỗi lần phát hành
+/app.3f9c1.js     tên chứa mã băm nội dung, 48.000 byte
+/logo.png         tên cố định, thỉnh thoảng thay ảnh, 12.420 byte
+/me               hồ sơ của người đang đăng nhập
+```
+
+Lưu đoạn sau thành `check.sh`. Nó chỉ đọc: tải mỗi URL một lần, rồi tải lại và gửi kèm ETag vừa nhận.
+
+```bash
+base=${1:-http://127.0.0.1:3200}
+jar=${2:-/dev/null} # tệp cookie của tài khoản thử
+for u in / /app.3f9c1.js /logo.png /me; do
+  h=$(curl -s -b "$jar" -D - -o /dev/null "$base$u" | tr -d '\r')
+  code=$(echo "$h" | sed -n '1s/^[^ ]* \([0-9]*\).*/\1/p')
+  tag=$(echo "$h" | sed -n 's/^etag: //Ip')
+  cc=$(echo "$h" | sed -n 's/^cache-control: //Ip')
+  again=$(curl -s -b "$jar" -o /dev/null -w '%{http_code} %{size_download}' \
+    -H "If-None-Match: $tag" "$base$u")
+  echo "$u | $code | ${cc:-(không có)} | lần hai: $again"
+done
+```
+
+Trang thử trả một hồ sơ mẫu nên không cần đăng nhập. Với trang thật, lưu cookie của tài khoản thử vào `a.txt` (định dạng của `curl -c`) rồi chạy `bash check.sh https://trang-thu.example a.txt`. `/me` trả 401 hay 302 nghĩa là bạn đang đo nhầm phản hồi. Tệp cookie dùng xong thì xóa, đừng commit.
+
+Chạy `bash check.sh | tee truoc.txt`. Kết quả trước khi sửa, dung lượng tính bằng byte:
+
+```text
+/ | 200 | (không có) | lần hai: 200 76
+/app.3f9c1.js | 200 | (không có) | lần hai: 200 48000
+/logo.png | 200 | (không có) | lần hai: 200 12420
+/me | 200 | (không có) | lần hai: 200 31
+```
+
+Không có `Cache-Control` không đồng nghĩa với không lưu. Trình duyệt được phép tự ước lượng thời hạn, chẳng hạn từ `Last-Modified`, nên người dùng có thể gặp bản cũ mà bạn chưa hề cấu hình gì.
+
+<ExpectedOutput>
+Một dòng cho mỗi loại URL: mã trạng thái, quy tắc hiện có, mã và số byte ở lần tải hai. Giữ `truoc.txt` để so sánh.
+</ExpectedOutput>

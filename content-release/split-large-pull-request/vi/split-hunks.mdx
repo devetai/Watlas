@@ -1,0 +1,50 @@
+## Tạo phần cơ học bằng công cụ, phần còn lại chọn tay
+
+Đổi tên thì chạy lại lệnh đổi tên trên commit gốc, đừng chọn tay 166 tệp:
+
+```bash
+git switch -c split/1-rename $BASE
+git grep -lw getData -- src \
+  | xargs sed -i 's/\bgetData\b/listOrders/g'
+npm test
+git commit -am "Đổi tên getData thành listOrders"
+```
+
+Trên macOS, `sed -i` cần thêm tham số rỗng và không hiểu `\b`; hãy dùng chức năng đổi tên của trình soạn thảo.
+
+Khi đoạn đổi tên đã nằm ở phần 1, tệp chung chỉ còn khác ở `note`:
+
+```bash
+git switch -c split/2-note
+git restore -p --source=goc/order-filter -- src/orders.js
+```
+
+```diff
+     id: order.id,
+     total: order.total,
++    note: order.note ?? '',
+   };
+(1/1) Apply this hunk to worktree [y,n,q,a,d,e,?]?
+```
+
+Trả lời `y`. Hai thay đổi nằm trong một đoạn thì gõ `s` để chia nhỏ; dính liền nhau quá thì `e` cho sửa tay. Thêm tệp riêng của phần này rồi commit:
+
+```bash
+git restore --source=goc/order-filter -- migrations test/note.test.js
+npm test
+git add src/orders.js migrations test/note.test.js
+git commit -m "Thêm cột ghi chú cho đơn hàng"
+```
+
+Mẫu cho phần 1: 1 test đạt, phần 2: 2 test đạt. Chọn nhầm đoạn thì `git restore src/orders.js` đưa tệp về commit gần nhất để làm lại.
+
+<ExpectedOutput>
+
+Mỗi thay đổi trong tệp chung nằm ở đúng một commit, test đạt sau từng commit.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: git restore với --source và --patch](https://git-scm.com/docs/git-restore)
+- [Git: ý nghĩa các phím y, n, s, e khi chọn đoạn](https://git-scm.com/docs/git-add)

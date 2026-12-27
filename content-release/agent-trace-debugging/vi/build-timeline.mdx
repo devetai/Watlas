@@ -1,0 +1,39 @@
+## Biến vết chạy thành dòng thời gian
+
+Script sau in mỗi bước một dòng và gắn cờ kết quả rỗng, lời gọi lặp y hệt. Lưu `dong_thoi_gian.py`:
+
+```python
+import json, sys
+da_goi = {}
+for dong in open(sys.argv[1], encoding="utf-8"):
+    s = json.loads(dong)
+    vao = json.dumps(s.get("vao", ""), ensure_ascii=False)
+    ra = json.dumps(s["ra"], ensure_ascii=False)
+    khoa, co = (s.get("ten"), vao), []
+    if s["loai"] == "cong_cu":
+        if khoa in da_goi:
+            co.append(f"LẶP bước {da_goi[khoa]}")
+        da_goi.setdefault(khoa, s["b"])
+        if s["ra"] in ([], None, "", {}):
+            co.append("RỖNG")
+    print(s["b"], s.get("ten", s["loai"]), vao, "->", ra, *co)
+```
+
+Chạy `python3 dong_thoi_gian.py vet.jsonl`:
+
+```text
+1 nguoi "" -> "Đơn DH 10482 tới đâu rồi?"
+2 find_order {"code": "DH 10482"} -> [] RỖNG
+3 find_order {"code": "10482"} -> [] RỖNG
+4 find_order {"code": "dh10482"} -> [] RỖNG
+5 find_order {"code": "DH 10482"} -> [] LẶP bước 2 RỖNG
+6 tra_loi "" -> "Đơn hàng của bạn không tồn tại."
+```
+
+Cờ chỉ gợi ý: bước sai nặng có thể không có cờ.
+
+<ExpectedOutput>
+
+Dòng thời gian một màn hình, có tham số, kết quả và cờ RỖNG, LẶP.
+
+</ExpectedOutput>

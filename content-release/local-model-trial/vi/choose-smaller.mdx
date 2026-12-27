@@ -1,0 +1,21 @@
+## Hai cách nhẹ đi, hai cái giá
+
+Với máy B còn 4 GiB:
+
+```text
+Ứng viên        Ước tính   Còn dư    Nhận xét
+7B Q2_K         3,92 GiB   0,08      dư dưới 1 GiB, không vừa
+1.5B Q4_K_M     2,10 GiB   1,90      vừa, năng lực thấp hơn
+```
+
+Giảm bit giữ nguyên mô hình nhưng lưu trọng số kém chính xác hơn; giảm tham số thì đổi hẳn sang mô hình yếu hơn. Ở đây loại `Q2_K` vì thiếu chỗ trống, chưa phải vì đã biết nó kém.
+
+Giảm ngữ cảnh từ 2.048 token chỉ lợi thêm vài chục MiB, không cứu được trường hợp này.
+
+Chạy lại `uoc.py` với tệp mới. Nếu vẫn không vừa, quay về bước quyết định và chọn dừng thay vì cố nạp: máy sẽ đẩy bộ nhớ ra đĩa (swap), số đo tốc độ khi đó vô nghĩa.
+
+<ExpectedOutput>
+
+Một ứng viên mới có ước tính thấp hơn bộ nhớ trống ít nhất 1 GiB, kèm lý do loại bản còn lại.
+
+</ExpectedOutput>

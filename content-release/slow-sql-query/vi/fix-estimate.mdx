@@ -1,0 +1,44 @@
+## Cho bộ lập kế hoạch dữ liệu mới
+
+Tình huống mẫu: vừa chuyển 5.000 đơn sang trạng thái chưa từng có, rồi chạy báo cáo hoàn tiền ngay. Dòng `ALTER TABLE` tắt autovacuum chỉ để lỗi lặp lại được trên bảng thử:
+
+```sql
+ALTER TABLE orders SET (autovacuum_enabled = off);
+CREATE TABLE refund_requests (order_id bigint, reason text);
+INSERT INTO refund_requests
+SELECT g * 50, 'reason-' || g % 7 FROM generate_series(1, 20000) g;
+ANALYZE refund_requests;
+SET max_parallel_workers_per_gather = 0;  -- cần cho ví dụ này
+UPDATE orders SET status = 'returning' WHERE id % 200 = 0;
+
+EXPLAIN ANALYZE
+SELECT r.reason, count(*), sum(o.total)
+FROM orders o JOIN refund_requests r ON r.order_id = o.id
+WHERE o.status = 'returning'
+GROUP BY r.reason ORDER BY r.reason;
+```
+
+Lưu lại `query.sql` và `before.txt` với câu báo cáo này trước khi sửa. PostgreSQL đoán `orders` trả 1 dòng, thực tế 5.000. Vì tưởng chỉ có một dòng, nó quét lại 20.000 yêu cầu hoàn tiền cho từng đơn, mất khoảng 8,8 giây. Cập nhật thống kê, thao tác không đổi dữ liệu của bạn:
+
+```sql
+ANALYZE orders;
+```
+
+Ước lượng lên khoảng 5.000 (mỗi lần `ANALYZE` lấy mẫu sẽ hơi khác), cách ghép đổi sang `Hash Join`, thời gian còn khoảng 45–60 ms. Nhớ bật lại: `ALTER TABLE orders RESET (autovacuum_enabled);`.
+
+Lệnh `UPDATE` ở trên đổi thật 5.000 đơn giả. Muốn quay lại ví dụ chính, xóa `refund_requests` và `orders`, dựng lại bảng rồi lưu lại `before.txt`.
+
+Ước lượng vẫn lệch sau `ANALYZE` thì xét tiếp:
+
+- Hai cột đi cùng nhau, như tỉnh và kho: tạo thống kê mở rộng bằng `CREATE STATISTICS` rồi `ANALYZE` lại.
+- Điều kiện bọc cột trong hàm, như `date(created_at) = '2026-03-04'`: viết thành khoảng từ đầu ngày tới trước đầu ngày kế tiếp.
+
+<ExpectedOutput>
+
+Ước lượng và thực tế ở nút từng lệch, trước và sau; cách ghép bảng cùng thời gian mới.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: thống kê của bộ lập kế hoạch và thống kê mở rộng](https://www.postgresql.org/docs/current/planner-stats.html)

@@ -1,0 +1,28 @@
+## Để người khác kể, bạn chỉ nghe
+
+Gửi đúng tệp ADR cho một người không dự thảo luận. Không giải thích thêm. Sau năm phút, nhờ họ đóng tệp và trả lời:
+
+1. Nhóm chọn gì, vì lý do nào?
+2. Phương án nào bị loại, nó hơn ở điểm gì?
+3. Chúng ta phải chịu bất lợi nào?
+4. Khi nào nên xem lại? Quyết định đang ở trạng thái gì?
+
+**Đạt** khi cả bốn câu đúng ý mà bạn không phải nhắc. **Chưa đạt** thì sửa văn bản, đừng giải thích miệng rồi bỏ qua.
+
+Lần đọc thử của ADR 0012 có thể diễn ra như sau:
+
+```text
+Người đọc: "Chọn bảng trong PostgreSQL vì nó nhanh hơn."
+Cần nghe:  "Vì tải nhỏ, nhóm khỏi vận hành thêm một hệ thống."
+Sửa:       đưa phép tính 0,22 email/giây lên đầu Bối cảnh
+```
+
+Sửa xong, nhờ một người chưa đọc.
+
+Tự kiểm thêm hai điểm: mỗi số liệu còn truy được nguồn, và tệp không chứa mật khẩu, tên khách hàng hay lời chê cá nhân.
+
+<ExpectedOutput>
+
+Bốn câu trả lời của người đọc, kết luận đạt hoặc chưa, và chỗ đã sửa trong văn bản.
+
+</ExpectedOutput>

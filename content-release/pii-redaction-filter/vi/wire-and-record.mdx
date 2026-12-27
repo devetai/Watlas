@@ -1,0 +1,36 @@
+## Chỉ chừa một cửa ra ngoài
+
+Gói bộ lọc và lời gọi vào một hàm; chỉ hàm này giữ khóa API:
+
+```python
+from bo_loc import mask_all
+
+def send_to_model(text, call, log):
+    masked, why = mask_all(text)
+    if why:
+        log({"event": "held", "reasons": len(why)})
+        return None                  # vào hàng chờ nội bộ
+    log({"event": "sent", "labels": masked.count("[")})
+    return call(masked)
+```
+
+Thử với câu của chị Hạnh và câu "bạn tuấn bảo tai nghe chỉ kêu một bên":
+
+```text
+{'event': 'sent', 'labels': 3}
+ĐÃ GỬI: Chị [TEN_1] gọi từ [SDT_1], đơn [MA_DON_1].
+{'event': 'held', 'reasons': 1}
+None
+```
+
+Khi `mask_all` ném lỗi, hàm dừng trước lời gọi; đừng bọc `try` rồi gửi bản gốc. Lý do giữ có thể chứa tên bị nghi, nên log chỉ đếm.
+
+Ghi một trang cạnh mã: loại được che, kết quả đo, lỗ đã biết và người xử lý hàng chờ. Lỗ gồm số đọc bằng chữ như "chín một hai"; ở nhánh có tên còn thêm ba lỗ tên và địa chỉ đã liệt kê.
+
+Mỗi lỗ của loại bắt buộc phải được người phụ trách dữ liệu ký chấp nhận trước khi bật bộ lọc. Chưa có chữ ký thì giữ mọi câu của trường đó cho người đọc. Ca lọt mới được viết lại bằng dữ liệu bịa rồi thêm vào tập phát triển.
+
+<ExpectedOutput>
+
+Một hàm gửi duy nhất, log không có nội dung gốc, trang giới hạn có chữ ký.
+
+</ExpectedOutput>

@@ -1,0 +1,33 @@
+## Giữ bản gốc trước khi sửa một chữ
+
+Chép câu hỏi và nguyên văn câu trả lời vào một file riêng. Nếu vừa đọc vừa sửa, sau mười phút bạn sẽ không còn phân biệt được câu nào của AI, câu nào của mình và câu nào đã kiểm.
+
+Ngay trên đầu file, ghi ba dòng: dán vào đâu, ai đọc, họ sẽ làm gì dựa vào nó.
+
+Ví dụ xuyên suốt là một câu trả lời giả lập, có cài sẵn vài lỗi thường gặp:
+
+```text
+Dùng ở: tài liệu tích hợp API gửi đối tác
+Người đọc: lập trình viên của đối tác
+Họ sẽ: viết mã tự động gửi lại request theo tài liệu này
+
+AI trả lời:
+Theo RFC 9110, mục 10.2.4, máy chủ chỉ gửi header Retry-After khi
+trả mã 503. Giá trị là số giây hoặc một mốc HTTP-date, ví dụ 120
+nghĩa là chờ 2 phút. Vì vậy client nên tự động gửi lại mọi request,
+kể cả POST, khi hết thời gian chờ. Theo một khảo sát năm 2024, 87%
+API công khai đã hỗ trợ header này. Tên header không phân biệt hoa
+thường, và đa số thư viện HTTP tự đọc nó giúp bạn.
+```
+
+Đọc lướt thì đoạn này rất ổn: có số hiệu tiêu chuẩn, có số mục, có phần trăm. Nhưng giọng văn chắc chắn không phải là bằng chứng.
+
+<ExpectedOutput>
+
+Một file có câu hỏi, câu trả lời nguyên văn và ba dòng về nơi dùng, người đọc, việc họ sẽ làm.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [NIST AI 600-1, mục 2.2 Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf): mô tả việc AI tạo sinh trình bày nội dung sai một cách tự tin, gồm cả trích dẫn và lập luận bịa.

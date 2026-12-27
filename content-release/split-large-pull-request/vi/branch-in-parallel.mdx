@@ -1,0 +1,54 @@
+## Mỗi phần một nhánh, chung một gốc
+
+Lấy đúng tệp của từng phần từ bản gốc. `git restore` chép nội dung vào thư mục làm việc và ghi đè thay đổi chưa commit ở các tệp đó, nên chạy `git status --short` trước và chỉ tiếp tục khi nó không in gì.
+
+Ví dụ đưa cột ghi chú đi trước:
+
+```bash
+git switch -c split/2-note $BASE
+git restore --source=goc/order-filter -- migrations test/note.test.js
+git restore -p --source=goc/order-filter -- src/orders.js
+npm test
+git add migrations test/note.test.js src/orders.js
+git commit -m "Thêm cột ghi chú cho đơn hàng"
+```
+
+Lệnh có `-p` hỏi từng đoạn: trả lời `n` cho đoạn đổi tên, `y` cho đoạn `note`. Các phần không có tệp chung thì bỏ dòng này.
+
+Phần đổi tên cũng mọc từ gốc, tạo lại bằng công cụ (macOS: đổi tên bằng trình soạn thảo):
+
+```bash
+git switch -c split/1-rename $BASE
+git grep -lw getData -- src \
+  | xargs sed -i 's/\bgetData\b/listOrders/g'
+npm test
+git commit -am "Đổi tên getData thành listOrders"
+```
+
+Sau đó thử gộp trên một bản tạm không thuộc nhánh nào:
+
+```bash
+git switch --detach $BASE
+git merge --no-edit split/1-rename split/2-note
+npm test
+```
+
+Kho mẫu gộp không xung đột, 2 test đạt. Nếu có xung đột, hai phần không độc lập như bạn nghĩ: chạy `git merge --abort` rồi chuyển sang xếp chồng.
+
+Phần 3 chưa mở PR, nhưng phải có trong bản gộp để so với bản gốc:
+
+```bash
+git restore --source=goc/order-filter -- \
+  src/filter-screen.js test/filter.test.js
+npm test
+git add src/filter-screen.js test/filter.test.js
+git commit -m "Thử gộp màn hình lọc"
+```
+
+Lần này 20 test đạt. Đứng yên ở bản tạm cho bước đối chiếu. Khi hai PR đã vào `main`, tạo `split/3-filter` từ đó và lấy lại đúng hai tệp này.
+
+<ExpectedOutput>
+
+Các nhánh cùng xuất phát từ commit gốc chung, mỗi nhánh qua test, bản gộp tạm không xung đột.
+
+</ExpectedOutput>

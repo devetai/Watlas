@@ -1,0 +1,26 @@
+## Giữ mọi khối ở cùng một mức
+
+Quyết định một khối đại diện cho cái gì rồi giữ nguyên trong cả hình. Ở mức này, mỗi khối là một thứ chạy riêng hoặc lưu dữ liệu riêng: ứng dụng, worker, kho dữ liệu, hệ thống bên ngoài. Hàm `enqueue` nằm bên trong API nên không được vẽ thành khối ngang hàng.
+
+Câu hỏi mẫu "Dịch vụ nào cần kết nối tới hàng đợi?" cho ra nguồn Mermaid sau:
+
+```text
+flowchart LR
+    B["Trình duyệt<br/>(ứng dụng)"]
+    A["API đơn hàng<br/>(ứng dụng)"]
+    Q[("Hàng đợi email<br/>(kho dữ liệu)")]
+    W["Worker email<br/>(ứng dụng)"]
+    S["Dịch vụ email<br/>(hệ thống ngoài)"]
+    B -->|"gửi đơn, HTTPS"| A
+    A -->|"ghi job"| Q
+    W -->|"đọc và ghi lại job"| Q
+    W -->|"gửi thư, SMTP"| S
+```
+
+Hai mũi tên chạm vào hàng đợi chính là câu trả lời. Mũi tên đi từ bên chủ động gọi: worker tự tới lấy job, nên mũi tên xuất phát từ worker dù dữ liệu chảy theo chiều ngược lại. Ghi quy ước đó vào chú giải.
+
+<ExpectedOutput>
+
+Sơ đồ thành phần có mỗi khối kèm loại, mỗi đường nối kèm động từ và giao thức khi có.
+
+</ExpectedOutput>

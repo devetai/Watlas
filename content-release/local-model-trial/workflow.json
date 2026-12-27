@@ -1,0 +1,283 @@
+{
+  "id": "local-model-trial",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thử một mô hình ngôn ngữ chạy trên máy của bạn",
+  "summary": "Đọc giấy phép, ước lượng bộ nhớ, chạy một mô hình trọng số mở trên máy của bạn rồi chấm 10 ca khi đã ngắt mạng để kết luận có đủ dùng cho một tác vụ cụ thể hay không.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "chạy LLM trên máy cá nhân",
+    "local LLM",
+    "GGUF",
+    "llama.cpp",
+    "mô hình AI offline",
+    "lượng tử hóa mô hình"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-trial-bar",
+      "type": "action",
+      "label": "Chốt tác vụ, 10 ca và ngưỡng đạt",
+      "contentFile": "set-trial-bar.mdx",
+      "checklist": [
+        {
+          "id": "cases",
+          "label": "Đã có 10 ca kèm đáp án viết trước khi chạy",
+          "required": true
+        },
+        {
+          "id": "bar",
+          "label": "Ngưỡng điểm, tốc độ và bộ nhớ được ghi trước",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "read-model-terms",
+      "type": "action",
+      "label": "Đọc giấy phép và chọn tệp",
+      "contentFile": "read-model-terms.mdx",
+      "checklist": [
+        {
+          "id": "license",
+          "label": "Giấy phép cho phép đúng mục đích của bạn",
+          "required": true
+        },
+        {
+          "id": "pinned",
+          "label": "Đã ghi commit, tên tệp và cỡ tệp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "estimate-memory",
+      "type": "action",
+      "label": "Ước lượng bộ nhớ trước khi tải",
+      "contentFile": "estimate-memory.mdx",
+      "checklist": [
+        {
+          "id": "parts",
+          "label": "Đã cộng trọng số, bộ nhớ ngữ cảnh và dự phòng",
+          "required": true
+        },
+        {
+          "id": "free",
+          "label": "Đã đo bộ nhớ trống khi mở ứng dụng thường dùng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fits-in-memory",
+      "type": "decision",
+      "label": "Ước tính có vừa bộ nhớ trống?",
+      "contentFile": "fits-in-memory.mdx",
+      "options": [
+        {
+          "id": "fits",
+          "label": "Vừa"
+        },
+        {
+          "id": "too-large",
+          "label": "Không vừa, còn bản nhỏ hơn"
+        },
+        {
+          "id": "no-candidate",
+          "label": "Không còn ứng viên phù hợp"
+        }
+      ]
+    },
+    {
+      "id": "choose-smaller",
+      "type": "action",
+      "label": "Đổi bản nhỏ hơn rồi ước lại",
+      "contentFile": "choose-smaller.mdx",
+      "checklist": [
+        {
+          "id": "reestimate",
+          "label": "Ước tính bản mới thấp hơn bộ nhớ trống ít nhất 1 GiB",
+          "required": true
+        },
+        {
+          "id": "tradeoff",
+          "label": "Đã ghi lý do chọn giảm bit hay giảm tham số",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-and-measure",
+      "type": "action",
+      "label": "Tải mô hình và chạy 10 ca",
+      "contentFile": "run-and-measure.mdx",
+      "checklist": [
+        {
+          "id": "checksum",
+          "label": "Tệp tải về khớp mã SHA-256 trên trang mô hình",
+          "required": true
+        },
+        {
+          "id": "numbers",
+          "label": "Đã ghi điểm, tốc độ và đỉnh RAM từ máy của bạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "score-offline",
+      "type": "checkpoint",
+      "label": "Ngắt mạng, chạy lại, chấm ngưỡng",
+      "contentFile": "score-offline.mdx",
+      "checklist": [
+        {
+          "id": "offline",
+          "label": "Mô hình trả lời đủ 10 ca khi máy không có mạng",
+          "required": true
+        },
+        {
+          "id": "bar-met",
+          "label": "Điểm được so với ngưỡng đã ghi, không sửa ngưỡng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-verdict",
+      "type": "action",
+      "label": "Viết kết luận dùng hay không",
+      "contentFile": "write-verdict.mdx",
+      "checklist": [
+        {
+          "id": "sheet",
+          "label": "Phiếu thử có đủ giấy phép, bộ nhớ, tốc độ, điểm",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Kết luận nêu tác vụ, máy và điều kiện thử lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-stop",
+      "type": "action",
+      "label": "Ghi lý do dừng và lối đi khác",
+      "contentFile": "record-stop.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Lý do dừng gắn với số đo hoặc điều khoản cụ thể",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Có một phương án thay thế và người quyết định",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-stop",
+      "type": "checkpoint",
+      "label": "Soát lại quyết định dừng",
+      "contentFile": "check-stop.mdx",
+      "checklist": [
+        {
+          "id": "recomputed",
+          "label": "Người khác tính lại được từng lý do loại",
+          "required": true
+        },
+        {
+          "id": "missed",
+          "label": "Đã xem còn ứng viên hợp lệ nào bị bỏ sót",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-trial-bar"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-trial-bar",
+      "target": "read-model-terms"
+    },
+    {
+      "id": "edge-3",
+      "source": "read-model-terms",
+      "target": "estimate-memory"
+    },
+    {
+      "id": "edge-4",
+      "source": "estimate-memory",
+      "target": "fits-in-memory"
+    },
+    {
+      "id": "edge-5",
+      "source": "fits-in-memory",
+      "target": "run-and-measure",
+      "option": "fits"
+    },
+    {
+      "id": "edge-6",
+      "source": "fits-in-memory",
+      "target": "choose-smaller",
+      "option": "too-large"
+    },
+    {
+      "id": "edge-7",
+      "source": "fits-in-memory",
+      "target": "record-stop",
+      "option": "no-candidate"
+    },
+    {
+      "id": "edge-8",
+      "source": "choose-smaller",
+      "target": "run-and-measure"
+    },
+    {
+      "id": "edge-9",
+      "source": "run-and-measure",
+      "target": "score-offline"
+    },
+    {
+      "id": "edge-10",
+      "source": "score-offline",
+      "target": "write-verdict"
+    },
+    {
+      "id": "edge-11",
+      "source": "write-verdict",
+      "target": "end"
+    },
+    {
+      "id": "edge-12",
+      "source": "record-stop",
+      "target": "check-stop"
+    },
+    {
+      "id": "edge-13",
+      "source": "check-stop",
+      "target": "end"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+## So số tiền cắt được, không chỉ so độ lớn
+
+Tách kịch bản cơ sở rồi ước mỗi phần giảm được bao nhiêu:
+
+```text
+phần                    chi/tháng   cách cắt                 giảm
+đầu vào cố định         18,90       1.800 còn 900 token      9,45
+đầu ra                  16,80       400 còn 250 token        6,30
+đầu vào thay đổi        12,60       (để nguyên)              -
+số lượt gọi (cả bảng)   48,30       lọc bỏ 8% lượt thừa      3,86
+```
+
+- **Đầu vào lặp lại**: phần cố định giống hệt nhau giữa các lượt và khoản giảm của nó lớn nhất.
+- **Đầu ra dài**: người dùng chỉ dùng một phần câu trả lời, hoặc đơn giá ra cao tới mức cắt vài trăm token đã hơn các cách khác.
+- **Số lượt gọi**: nhật ký có nhiều lượt trùng hoặc không cần AI, hoặc tỷ lệ thử lại từ 10% trở lên (ngưỡng ví dụ).
+
+Ở ví dụ, đầu vào cố định cho khoản giảm lớn nhất nên chọn **đầu vào lặp lại**.

@@ -1,0 +1,33 @@
+## Viết để người vắng mặt cũng hiểu
+
+```text
+Sự cố: trang đặt lịch ngừng 47 phút, 14/03, 14:00-14:47
+Tóm tắt: chứng chỉ API nội bộ hết hạn; nhắc hạn gửi tới hòm thư
+  không ai nhận; khách báo sau 31 phút.
+Ảnh hưởng: 1.880 lời gọi lỗi, 96 khách, không mất dữ liệu
+Dòng thời gian: [chép từ bước trước]
+Điều kiện góp phần: gia hạn tay; hòm thư vô chủ;
+  không cảnh báo lỗi TLS
+Điều đã giúp: hướng dẫn cấp chứng chỉ còn đúng
+```
+
+Danh sách hành động để trong `actions.csv` cho dễ kiểm:
+
+```csv
+action,owner,due,verify
+Kiểm hạn chứng chỉ báo vào kênh trực,Hà,2026-03-21,Chứng chỉ thử 10 ngày làm kênh trực nhận tin
+Cảnh báo tỷ lệ lỗi trang đặt lịch,Nam,2026-03-28,Lỗi giả ở môi trường thử báo trong 5 phút
+Tự gia hạn chứng chỉ nội bộ,Linh,2026-04-30,Gia hạn ở môi trường thử không cần thao tác tay
+```
+
+Tên người chỉ xuất hiện ở cột người nhận. Trong phần kể, viết “người trực” hay “người phụ trách cũ”.
+
+<ExpectedOutput>
+
+Báo cáo hoàn chỉnh cùng danh sách hai đến bốn hành động, trong đó có hành động cho khoảng trễ lớn nhất và cho điều kiện khởi phát.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Workbook: báo cáo mẫu tốt và chưa tốt, hành động có người nhận và đo được](https://sre.google/workbook/postmortem-culture/)

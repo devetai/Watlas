@@ -1,0 +1,36 @@
+## Coi khóa đã đẩy lên là khóa đã lộ
+
+Repository riêng tư cũng vậy: người có quyền đọc, máy CI và bản clone đều đã nhận khóa. Lấy dữ kiện trong khoảng năm phút, chưa sửa lịch sử. Repository công khai, hoặc từng công khai trong thời gian lộ: **thu hồi ngay**, các việc còn lại làm sau.
+
+Ví dụ xuyên suốt: khóa kho tệp thử nghiệm, giá trị giả `GIA-kho-thu-7f3a91c2`, nằm trong `config.yml`. Tìm commit đưa khóa vào bằng một đoạn đủ nhận ra, không gõ cả khóa vì lệnh sẽ nằm lại trong lịch sử shell:
+
+```bash
+git fetch --all
+git log --all -S'GIA-kho-thu-7f3a' --format='%h %cI %an %s'
+git branch -a --contains 0a0535b
+```
+
+```text
+00c0e65 2026-03-05T10:05:00+07:00 Ban Thu Đọc khóa từ môi trường
+0a0535b 2026-03-02T16:40:00+07:00 Ban Thu Bật tải tệp
+  feature/anh-dai-dien
+* main
+```
+
+Dòng dưới thêm khóa, dòng trên gỡ khỏi tệp. Commit gỡ không cứu được gì: `git show 0a0535b:config.yml` vẫn in ra khóa. Giờ trong commit do máy người viết đặt; lấy giờ đẩy từ nhật ký của máy chủ Git nếu có, nếu không thì dùng mốc sớm nhất.
+
+Ghi vào biên bản, chỉ dùng bốn ký tự để gọi tên khóa:
+
+```text
+Khóa: kho tệp thử nghiệm, nhận dạng “7f3a”
+Quyền: đọc, ghi, liệt kê một kho; không có quyền xóa
+Chủ: nhóm Nội dung   Nơi dùng: dịch vụ ảnh, tác vụ nhập tệp
+Lộ từ: 02/03 16:40   Phát hiện: 05/03 10:02
+Bản sao: main, feature/anh-dai-dien, log của CI, 4 máy lập trình
+```
+
+<ExpectedOutput>
+
+Biên bản có tên khóa rút gọn, quyền, chủ, nơi dùng, thời gian lộ và nơi giữ bản sao.
+
+</ExpectedOutput>

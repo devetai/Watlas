@@ -1,0 +1,27 @@
+## Tóm tắt để làm gì, cho ai, trước lúc nào
+
+"Tóm tắt giúp tôi" cho ra một bản giới thiệu tài liệu: trôi chảy, và thiếu đúng thứ bạn cần. Mô hình không biết bạn sắp quyết việc gì, nên nó giữ phần chiếm nhiều chữ nhất.
+
+Tài liệu làm mẫu là hồ sơ mời thầu **giả lập** 40 trang: bảo trì hệ thống đặt phòng họp, năm mục chính và ba phụ lục A, B, C. Chiều nay nhóm họp để quyết có dự thầu không. Viết phiếu mục đích:
+
+```text
+Quyết định: có dự thầu hay không, họp lúc 15:00 hôm nay
+Người đọc: trưởng nhóm kỹ thuật và kế toán
+Phải giữ: hạn nộp, trần ngân sách, mức phạt, điều kiện bị loại,
+          mọi câu có "trừ", "trừ khi", "không áp dụng"
+Bỏ được: giới thiệu đơn vị, biểu mẫu trống
+```
+
+Dòng "phải giữ" quan trọng nhất. Tự hỏi: thông tin nào nếu thiếu sẽ khiến quyết định đảo ngược? Với hồ sơ thầu, đó là điều kiện bị loại; với hợp đồng, có thể là điều khoản chấm dứt; với báo cáo nghiên cứu, là giới hạn của mẫu khảo sát.
+
+<Warning>
+
+Hồ sơ của khách hàng hay đối tác có thể bị ràng buộc bảo mật. Chỉ đưa vào công cụ AI mà tổ chức cho phép dùng với loại tài liệu này.
+
+</Warning>
+
+<ExpectedOutput>
+
+Phiếu mục đích bốn dòng: quyết định, người đọc, thứ phải giữ, thứ bỏ được.
+
+</ExpectedOutput>

@@ -1,0 +1,27 @@
+## Ba người, năm tình huống, không giải thích gì thêm
+
+Mời ba người không tham gia soạn. Gửi trang và năm tình huống. Mỗi người làm riêng, ghi ĐƯỢC, HỎI hoặc KHÔNG và số mục đã dựa vào. Bạn im lặng: câu nào cần giải thích là câu chưa viết xong.
+
+Vòng đầu giả lập, khi mục 2 mới chỉ ghi “không dán dữ liệu nhạy cảm” và chưa có mục 3:
+
+```csv
+tinh_huong,dap_an,nguoi_1,nguoi_2,nguoi_3
+T1,KHÔNG,KHÔNG,HỎI,KHÔNG
+T2,KHÔNG,KHÔNG,KHÔNG,KHÔNG
+T3,ĐƯỢC,ĐƯỢC,ĐƯỢC,ĐƯỢC
+T4,ĐƯỢC,ĐƯỢC,ĐƯỢC,ĐƯỢC
+T5,HỎI,HỎI,HỎI,ĐƯỢC
+```
+
+13 trên 15 ô khớp, và vẫn là chưa đạt. Người 2 coi log là “kỹ thuật, chắc hỏi là được”; người 3 thấy tài liệu dịch “không nhạy cảm”. Nhóm thay chữ “nhạy cảm” bằng danh sách, thêm định nghĩa log đã lọc và ghi thẳng “tài liệu” vào mức HỎI.
+
+- **Đạt:** 15 trên 15, và ai cũng chỉ được mục dẫn tới đáp án.
+- **Không đạt:** còn một ô lệch. Sửa câu chữ, không sửa người đọc.
+
+Vòng sau đổi chi tiết tình huống hoặc đổi người đọc, vì ba người cũ đã nhớ đáp án. Ví dụ T1 thành “ảnh chụp màn hình lỗi có tên khách ở góc”: mục 2 vẫn phải cho ra KHÔNG.
+
+<ExpectedOutput>
+
+Bảng 15 ô khớp hết ở vòng cuối, kèm số mục mỗi người dẫn.
+
+</ExpectedOutput>

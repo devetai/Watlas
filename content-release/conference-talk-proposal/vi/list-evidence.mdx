@@ -1,0 +1,26 @@
+## Tách điều đã chứng minh khỏi điều bạn tin
+
+Viết thông điệp thành một câu, như ở bài mẫu: "Sau bài này, người nghe biết cách quyết định test end-to-end nào nên bỏ mà không mất lớp bảo vệ quan trọng."
+
+Bên dưới, liệt kê từng ý, bằng chứng và mức được phép công khai. Số liệu giả lập:
+
+```csv
+y,bang_chung,duoc_noi
+"Bỏ 42 trong 84 test end-to-end",lịch sử Git,nói được
+"Thời gian chạy từ 38 còn 17 phút",log CI trước và sau,nói được
+"Bỏ nhầm test thanh toán, lỗi lọt ra ngoài",biên bản sự cố,mức chung
+"Chi phí CI mỗi tháng",hóa đơn,bỏ
+"Đội nào cũng nên bỏ một nửa",không có,bỏ
+```
+
+Chi phí chưa được phép công bố nên không đưa vào, kể cả ở ghi chú riêng. Ý "đội nào cũng nên" chỉ dựa vào một dự án; đổi thành "tiêu chí để đội bạn tự quyết".
+
+Hỏi người có quyền duyệt một câu cụ thể: "Tôi muốn nói công khai rằng số test giảm từ 84 xuống 42 và thời gian chạy từ 38 còn 17 phút, không nêu tên khách hàng. Được không?".
+
+Chưa có trả lời thì coi như chưa được phép. Ghi "chờ duyệt", viết hồ sơ bằng câu không có số và đánh dấu chỗ sẽ điền; "giảm khoảng một nửa" cũng là số liệu cần duyệt. Chỉ điền khi có đồng ý bằng văn bản; sát hạn vẫn chưa có thì nộp bản không số.
+
+<ExpectedOutput>
+
+Một câu thông điệp và bảng bằng chứng; mỗi dòng có một trong ba kết luận: nói được, chỉ nói ở mức chung, bỏ; dòng đang đợi phép có thêm chữ "chờ duyệt".
+
+</ExpectedOutput>

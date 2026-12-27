@@ -1,0 +1,50 @@
+## Mã giữ đường đi, AI giữ câu chữ
+
+Với tác vụ A, mã đọc mã đơn và tra cứu; AI chỉ còn việc viết câu trả lời, hoặc không cần nếu câu mẫu đã ổn. Bản thử không gọi AI, lưu thành `hai-buoc.mjs` rồi chạy `node hai-buoc.mjs`:
+
+```js
+const DON = {
+  DH1024: { khach: "K01", trangThai: "đang giao", duKien: "15/01" },
+  DH1031: { khach: "K01", trangThai: "đã giao", duKien: "10/01" },
+  DH1040: { khach: "K02", trangThai: "đang giao", duKien: "16/01" },
+};
+
+function traLoi(tin, khach) {
+  const ma = [...new Set(tin.toUpperCase().match(/\bDH\s?\d{4}\b/g) ?? [])]
+    .map(m => m.replace(/\s/g, ""));
+  if (ma.length === 0) return "HỎI LẠI: xin mã đơn";
+  return ma.map(m => {
+    const don = DON[m];
+    return don && don.khach === khach
+      ? `${m}: ${don.trangThai}, dự kiến ${don.duKien}`
+      : `${m}: KHÔNG THẤY, chuyển nhân viên`;
+  }).join(" | ");
+}
+
+const CA = [
+  "Đơn DH1024 của tôi đang ở đâu?",
+  "cho hỏi dh 1031 tới chưa",
+  "Đơn hàng của tôi đang ở đâu?",
+  "Kiểm tra giúp DH9999",
+  "DH1024 với DH1031 tới đâu rồi?",
+  "DH1040 của bạn tôi thì sao?",
+];
+CA.forEach((tin, i) => console.log(`Ca ${i + 1}: ${traLoi(tin, "K01")}`));
+```
+
+Hai dòng đáng chú ý:
+
+```text
+Ca 3: HỎI LẠI: xin mã đơn
+Ca 6: DH1040: KHÔNG THẤY, chuyển nhân viên
+```
+
+Ca 6 là ca phá thêm: đơn có thật nhưng của khách khác. Mã khách lấy từ phiên đăng nhập, không lấy từ tin nhắn, và câu trả lời giống hệt ca 4 để không lộ rằng đơn tồn tại.
+
+Khi nối AI vào bước soạn câu, chỉ đưa cho nó chuỗi kết quả; câu trả lời lệch với chuỗi thì dùng câu mẫu.
+
+<ExpectedOutput>
+
+Một hàm chạy được, mỗi ngoại lệ có lối ra riêng.
+
+</ExpectedOutput>

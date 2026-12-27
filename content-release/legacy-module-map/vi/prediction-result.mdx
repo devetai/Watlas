@@ -1,0 +1,25 @@
+## Viết dự đoán, sau đó mới bấm chạy
+
+Gọi hàm từ một tệp ngoài module, in cả đầu ra lẫn side effect:
+
+```js
+const db = require("./db");
+const { shippingFee } = require("./shipping");
+const order = JSON.parse(process.argv[2]);
+const before = JSON.stringify(order);
+console.log("phí:", shippingFee(order));
+console.log("ghi:", JSON.stringify(db.log));
+console.log("đơn bị sửa:", before !== JSON.stringify(order));
+```
+
+<Warning>
+
+Kiểm tra cấu hình kết nối trước khi chạy. Module cũ có thể gửi email hoặc trừ tiền ngay khi được nạp. Chỉ chạy ở môi trường thử.
+
+</Warning>
+
+- **Khớp cả đầu ra và side effect:** đơn Z4 ở trên dự đoán 51.000 và một dòng ghi; chạy ra đúng như vậy. Ghi lại ca này rồi sang bước kiểm tra với một ca khó hơn.
+- **Có chỗ sai khác:** một đồng nghiệp chỉ đọc chú thích đoán đơn Z7 800.000 đồng được miễn phí hoàn toàn. Chạy ra 30.000. Bản đồ của họ đang thiếu một nhánh, dù đầu ra chỉ lệch một số.
+- **Chưa chạy được module:** nạp tệp đã báo lỗi, chẳng hạn `db.js` đòi kết nối tới máy không còn tồn tại. Chưa có cách quan sát thì chưa nên sửa.
+
+Đúng đầu ra nhưng sai side effect vẫn tính là sai khác.

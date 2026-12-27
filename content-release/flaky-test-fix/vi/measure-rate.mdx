@@ -1,0 +1,32 @@
+## Biến “thỉnh thoảng” thành một con số
+
+Lưu đoạn sau thành `measure.sh`. Nó chạy một lệnh nhiều lần, đếm số lần hỏng và giữ log từng lần:
+
+```bash
+#!/bin/bash
+# Cách dùng: ./measure.sh <số lần> <lệnh test...>
+n=$1; shift; fail=0
+for i in $(seq "$n"); do
+  "$@" > run.log 2>&1 || {
+    fail=$((fail + 1)); cp run.log "fail-$i.log"
+  }
+done
+echo "hỏng $fail/$n"
+```
+
+Đo riêng bài test nghi ngờ trước. Nếu nó không hỏng lần nào, đo tiếp cả nhóm thường chạy cùng nó, trên cùng commit và cùng máy, rồi mở `fail-*.log` để chắc đúng bài đó hỏng.
+
+```bash
+chmod +x measure.sh
+./measure.sh 200 node --test coupon.test.js
+```
+
+Lần đo mẫu mất khoảng 35 giây và in `hỏng 8/200`, tức 4%, gần với cảm giác “20 lần thì đỏ một”. Máy bạn sẽ cho số khác.
+
+200 lần đều đạt thì chưa được kết luận gì. Hãy bắt chước CI kỹ hơn: giới hạn CPU, tăng số tiến trình, chạy trong đúng image. Vẫn không hỏng thì lấy tỷ lệ từ lịch sử CI: số lần đỏ chia tổng số lần chạy của bài đó.
+
+<ExpectedOutput>
+
+Tỷ lệ hỏng khi chạy riêng, thêm khi chạy chung nếu cần, chẳng hạn “chạy riêng 0/200, chạy chung 99/200”, kèm lệnh và nơi đo.
+
+</ExpectedOutput>

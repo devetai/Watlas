@@ -1,0 +1,54 @@
+## Đi ngược từ bản gốc về bản tóm
+
+Soát từ bản tóm sang nguồn chỉ thấy cái sai, không thấy cái thiếu. Vì vậy cần cả hai chiều. Chiều thứ nhất dò bằng script, chạy `python3 soat.py tom.md`:
+
+```python
+import re, sys
+
+MA = r"\[mục ([^\],\s]+)[^\]]*\]"   # [mục C] hoặc [mục C, tr. 38]
+
+def cac_so(chu):
+    return {s.rstrip(".,:/") for s in re.findall(r"\d[\d.,:/]*", chu)}
+
+goc = open("goc.md", encoding="utf-8").read()
+tom = open(sys.argv[1], encoding="utf-8").read()
+muc = dict(re.findall(r"^# (\S+) ([\s\S]*?)(?=^# |\Z)", goc, re.M))
+co_mat = set(re.findall(MA, tom))
+print("Thiếu mục:", [m for m in muc if m not in co_mat])
+print("Mục lạ:", sorted(co_mat - set(muc)))
+for dong in tom.splitlines():
+    for m in re.findall(MA, dong):
+        la = cac_so(re.sub(MA, "", dong)) - cac_so(muc.get(m, ""))
+        for so in sorted(la):
+            print(f"Số {so} không có trong mục {m}")
+```
+
+Bản tóm một lượt của ví dụ cho kết quả:
+
+```text
+Thiếu mục: ['B', 'C']
+Mục lạ: []
+```
+
+Phụ lục C chính là điều kiện loại. Không có dòng này, cuộc họp sẽ quyết dự thầu mà không biết phải có bảo lãnh. Thiếu mục thì mở mục đó trong `goc.md`, tóm riêng bằng phiếu cho một mục, đưa vào bản tóm hoặc vào "Đã bỏ" kèm lý do, rồi chạy lại.
+
+Bản gộp từ tám phiếu của nhánh từng mục in `Thiếu mục: []` và `Mục lạ: []`. Với bản này, phần cần soi kỹ là chi tiết.
+
+Chiều thứ hai làm bằng mắt, vì script không hiểu nghĩa. Lấy năm chi tiết: ba thứ trong danh sách "phải giữ", hai thứ bốc ngẫu nhiên. Mở nguồn, so số, đơn vị, đối tượng và điều kiện. Bản gộp của ví dụ còn hai lỗi lọt qua script:
+
+- "Phản hồi trong 30 phút" mất đoạn "trừ ngày lễ" ở mục 3;
+- "Kỹ thuật 40 điểm, giá 60 điểm" bị đảo; nguồn là 60 và 40, cả hai số đều có trong mục 5 nên script không báo.
+
+**Đạt** khi không thiếu mục, không có mục lạ, không còn số bị báo mà chưa giải thích, và 5/5 chi tiết khớp. Sai một chi tiết thì sửa, rồi bốc **năm chi tiết khác**. Sai tiếp lần hai: làm lại mục đó từ nguồn, hoặc tự đọc. Nếu phần "Đã bỏ" chứa thứ thuộc danh sách phải giữ, cũng tính là trượt dù có lý do.
+
+## Lỗi thường gặp
+
+- Chỉ kiểm những câu có trong bản tóm. Mọi câu đều đúng nên ai cũng yên tâm, còn phụ lục C không được nhắc tới. Dò theo danh sách mục trước.
+- Lấy con số từ phiếu trung gian. "480 triệu" thành "480 triệu mỗi kỳ" sau hai lần viết lại. Chép số từ bản gốc ở lần gộp cuối.
+- Nhờ chính cuộc trò chuyện đó xác nhận "đã đủ chưa". Câu trả lời gần như luôn là đủ. Dùng danh sách bạn tự lập làm chuẩn.
+
+<ExpectedOutput>
+
+Kết quả dò không còn mục thiếu, kèm bảng năm chi tiết có vị trí nguồn và kết luận khớp.
+
+</ExpectedOutput>

@@ -1,0 +1,11 @@
+## Đọc các ca lệch rồi chọn hướng
+
+Xem hai người khớp nhau đến đâu trước, rồi mới xem hướng lệch của AI.
+
+- **Người cũng bất đồng:** kappa giữa hai người thấp hơn mức bạn đòi ở AI, hoặc nhiều ca AI sai trùng với ca hai người từng cãi. Nhánh này được ưu tiên dù AI lệch hướng nào.
+- **Bỏ lọt:** tỷ lệ này vượt ngưỡng, và là lỗi nặng hơn theo hậu quả đã chốt.
+- **Đánh oan:** bỏ lọt đã đạt nhưng tỷ lệ đánh oan vượt ngưỡng.
+
+Ví dụ: hai người khớp 0,85 nên tiêu chí dùng được. Bỏ lọt 44,4% so với ngưỡng 10%, đánh oan 2/22 là 9,1%. Chọn **bỏ lọt**, tức nhánh cho đạt bài đáng trượt.
+
+Cả ba đều trong ngưỡng? Chọn hướng có nhiều ca hơn, đọc các ca đó, không thấy mẫu chung thì giữ nguyên prompt.

@@ -1,0 +1,27 @@
+## Danh sách này là thước đo, nên phải tự lập
+
+Lướt tài liệu và ghi mọi đề mục cùng trang bắt đầu, gồm cả phụ lục, bảng đính kèm, chú thích dài. Đừng nhờ mô hình lập rồi dùng ngay: mục nó bỏ sót ở đây cũng sẽ biến mất khỏi khâu soát.
+
+Mục lục in ở đầu file cũng cần đối chiếu với thân bài, vì phụ lục hay được ghép vào sau cùng mà mục lục không cập nhật. Hồ sơ ví dụ đúng như vậy: mục lục dừng ở phụ lục B.
+
+```text
+mã  tên                         trang
+1   Phạm vi công việc           3-7
+2   Thời hạn nộp                8-9
+3   Yêu cầu kỹ thuật            10-21
+4   Ngân sách và thanh toán     22-26
+5   Tiêu chí chấm điểm          27-30
+A   Mẫu đơn dự thầu             31-33
+B   Bảng giá chi tiết           34-37
+C   Điều kiện loại              38-40   (không có trong mục lục)
+```
+
+Lưu văn bản thành `goc.md`, đặt mã ở đầu mỗi mục theo dạng `# 3 Yêu cầu kỹ thuật`. Mã này sẽ thành chỉ dẫn nguồn trong bản tóm tắt và là khóa để dò tự động.
+
+Mở mỗi mục nhìn qua một đoạn. Mục trống trơn hoặc toàn ký tự lạ nghĩa là trang đó là ảnh quét: xử lý phần chữ trước, vì mô hình sẽ tóm tắt như thể mục ấy không tồn tại.
+
+<ExpectedOutput>
+
+Danh sách tám mục có mã và số trang, cùng `goc.md` được đánh mã. Phụ lục C đã có mặt dù mục lục in thiếu.
+
+</ExpectedOutput>

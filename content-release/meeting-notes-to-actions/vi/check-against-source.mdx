@@ -1,0 +1,37 @@
+## Đi ngược từ từng mục về câu gốc
+
+Mở bản ghi cạnh biên bản. Với mỗi mục, tìm mốc giờ, đọc câu gốc cùng hai câu trước và sau, rồi trả lời ba câu: câu trích có thật không, người nhận có phải người nói câu đó không, hạn có được nói ra không.
+
+Sáu mục thì làm tay mất vài phút. Nếu tuần nào cũng làm, ghi các mục vào `muc.csv` với cột `loai,noi_dung,nguoi,han,moc,trich` rồi để Python lo phần máy móc. Script chỉ đọc dòng dạng `[phút:giây] Tên: lời nói`, và mỗi dòng `muc.csv` ghi đúng một mốc: mục có hai mốc như câu hỏi 2 thì tách thành hai dòng. Ghi chú đánh số `D01` hoặc mốc có cả giờ thì đối chiếu bằng tay.
+
+```python
+import csv, re
+
+dong = {}
+for d in open("ban-ghi.txt", encoding="utf-8"):
+    m = re.match(r"\[(\d\d:\d\d)\] ([^:]+): (.*)", d)
+    if m:
+        dong[m[1]] = (m[2], m[3])
+
+for x in csv.DictReader(open("muc.csv", encoding="utf-8", newline="")):
+    noi, cau = dong.get(x["moc"], ("?", ""))
+    loi = []
+    if not x["trich"] or x["trich"] not in cau:
+        loi.append("trích dẫn không có ở mốc này")
+    if x["loai"] == "viec" and x["nguoi"] != noi:
+        loi.append(f"người nói là {noi}, không phải {x['nguoi']}")
+    print(x["moc"], x["noi_dung"], "->", "; ".join(loi) or "khớp")
+```
+
+Với mục sai của AI, script in `12:15 Gửi bản thử -> người nói là Minh, không phải Lan`. Nó không hiểu nghĩa, nên “chắc” hay “nhưng” vẫn do bạn đọc.
+
+Sau đó quét chiều ngược: tìm “để mình”, “để em”, “chốt”, “bàn sau” trong bản ghi và xem câu nào chưa có mặt trong biên bản.
+
+- **Đạt:** mọi mục có câu gốc đúng mốc, mọi người nhận tự nói lời nhận (chỉ có ghi chú gõ tay: đã nhắn xác nhận, có ngày), không sót câu nào ở lượt quét.
+- **Không đạt:** còn một mục phải giải thích bằng “chắc ý là”. Chuyển nó sang câu hỏi mở và kiểm lại.
+
+<ExpectedOutput>
+
+Sáu mục của ví dụ đều chỉ về được câu gốc; không người nhận hay hạn nào do suy đoán.
+
+</ExpectedOutput>

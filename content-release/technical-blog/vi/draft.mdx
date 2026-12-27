@@ -2,12 +2,12 @@
 
 Diễn giải ý chính, thêm ví dụ có thể tái hiện và nêu giới hạn.
 
-1. Mở bài bằng tình huống cụ thể, giải thích tại sao vấn đề đáng quan tâm.
+1. Mở bài bằng tình huống cụ thể, giải thích tại sao vấn đề đáng quan tâm. Mở bài mẫu: “Giỏ hàng trống làm trang thanh toán báo TypeError. Lỗi nằm ở một lời gọi reduce thiếu giá trị khởi tạo.”
 2. Mô tả cách làm theo dàn ý, dùng đoạn mã ngắn và giải thích cơ chế thay vì chỉ chép lệnh.
 3. Chạy lại ví dụ trong môi trường cục bộ. Ghi kết quả thực tế; nếu chưa chạy thì ghi rõ là kết quả dự kiến.
 4. Nêu trường hợp không áp dụng, giả định và cách người đọc có thể mở rộng ví dụ.
 
-Ví dụ độc lập bằng JavaScript: chỉ xét mảng số hữu hạn, không cần thư viện bên ngoài.
+Ví dụ độc lập bằng JavaScript: chỉ xét mảng số hữu hạn, không cần thư viện bên ngoài. Lưu thành `sum.mjs` rồi chạy `node sum.mjs`, hoặc dán vào bảng điều khiển của trình duyệt.
 
 ```javascript
 const sum = values => values.reduce((total, value) => total + value, 0);
@@ -16,7 +16,7 @@ console.log(sum([2, 3]));   // mong đợi: 5
 console.log(sum([-2, 2]));  // mong đợi: 0
 ```
 
-Giải thích giá trị đầu tiên của phép reduce và vì sao ví dụ chỉ giới hạn ở mảng số. Không kết luận hiệu năng hay hành vi của dữ liệu ngoài phạm vi khi chưa có phép đo.
+Giải thích vai trò của số `0` ở cuối: đó là giá trị khởi tạo của `reduce`, không phải phần tử đầu tiên của mảng. Nhờ nó, mảng rỗng cho kết quả 0; bỏ nó đi, `[].reduce((a, b) => a + b)` ném `TypeError`. Nói rõ vì sao ví dụ chỉ giới hạn ở mảng số. Không kết luận hiệu năng hay hành vi của dữ liệu ngoài phạm vi khi chưa có phép đo.
 
 ## Rà soát bản thảo
 
@@ -26,6 +26,24 @@ Giải thích giá trị đầu tiên của phép reduce và vì sao ví dụ ch
 - Kiểm tra quyền sử dụng code, ảnh và trích dẫn; không xuất bản nếu quyền chưa rõ.
 - Chỉnh cấu trúc, câu chữ và chú thích hình để độc giả có thể thực hiện theo. Nhờ một người đọc thử nếu có thể.
 
+### Đăng hay giữ lại
+
+Dán đoạn mã trong bài vào một tệp trống, chạy và so từng dòng kết quả với bài.
+
+- **Đăng** khi kết quả trùng khớp, câu kết trả lời đúng câu hỏi ở tiêu đề và mọi tư liệu đều có quyền dùng. Với ví dụ này, máy phải in 0, 5, 0.
+- **Thu hẹp** khi ví dụ đúng nhưng bài nói rộng hơn ví dụ, chẳng hạn “reduce an toàn với mọi dữ liệu”. Sửa thành “với mảng số hữu hạn”.
+- **Giữ lại** khi kết quả khác bài mà bạn chưa giải thích được. Ghi khác biệt đó vào đầu bản nháp để lần sau xử lý trước.
+
 <ExpectedOutput>
 Bài viết có cấu trúc rõ ràng và ví dụ thực tế, kèm kết quả kiểm tra, giả định và giới hạn; sẵn sàng để người viết quyết định xuất bản sau khi rà soát quyền sử dụng.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Dán kết quả theo trí nhớ.** Người đọc chạy ra số khác và mất tin vào cả bài. Chép kết quả từ lần chạy cuối, sau khi đã sửa xong đoạn mã trong bài.
+- **Đoạn mã thiếu phần khai báo.** Chạy được trong dự án của bạn nhưng báo biến chưa định nghĩa khi đứng riêng. Dán đúng đoạn trong bài vào một tệp trống rồi chạy.
+- **Phần kết trả lời câu hỏi khác tiêu đề.** Tiêu đề hỏi về mảng rỗng, kết bài lại khuyên viết nhiều test hơn. Đặt hai câu cạnh nhau; nếu lệch thì sửa tiêu đề hoặc cắt phần lạc đề.
+
+## Tham khảo
+
+- [MDN: Array.prototype.reduce(), phần giá trị khởi tạo và mảng rỗng](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)

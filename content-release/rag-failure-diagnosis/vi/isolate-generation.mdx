@@ -1,0 +1,44 @@
+## Cho mô hình một bài dễ hơn
+
+Giữ nguyên prompt và mô hình, chạy câu lỗi ba lần với **chỉ đoạn đúng** làm ngữ cảnh, rồi ba lần với ngữ cảnh đầy đủ. Cặp kết quả chỉ ra hướng sửa:
+
+- Đoạn đơn lẻ đúng, ngữ cảnh đầy đủ sai: các đoạn khác đang gây nhiễu. Kiểm tra số đoạn, vị trí đoạn đúng và nguồn mâu thuẫn.
+- Cả hai đều sai: chỉ dẫn mơ hồ, đoạn khó hiểu hoặc mô hình không làm được loại suy luận này.
+- Cả hai lúc đúng lúc sai: tăng số lần chạy trước khi kết luận.
+
+Một nghiên cứu năm 2023 thấy độ đúng thường giảm khi thông tin cần thiết nằm giữa ngữ cảnh thay vì ở đầu hoặc cuối. Hãy đo lại trên mô hình của bạn.
+
+Kết quả minh họa (số giả định, không đo trên mô hình cụ thể):
+
+```text
+Câu  Chỉ đoạn đúng  Ngữ cảnh đầy đủ  Kết luận
+L2   3/3 đúng       0/3 đúng         Nguồn: còn bản 2024
+L5   0/3 đúng       0/3 đúng         Sinh: bỏ qua ngoại lệ
+```
+
+Với L2, hai đoạn ghi 300.000 và 400.000 đồng. Không prompt nào thay được dữ kiện "bản nào còn hiệu lực", nên lỗi thuộc **nguồn**: loại bản 2024 khỏi chỉ mục hoặc lọc theo ngày hiệu lực. Với L5, đoạn đúng nói rõ ngoại lệ nhưng câu trả lời lấy quy định chung; đó là lỗi **sinh**. Thử chỉ dẫn sau:
+
+<PromptBlock title="Ưu tiên ngoại lệ đúng đối tượng">
+
+```text
+Trả lời chỉ từ các đoạn được cung cấp.
+1. Xác định đối tượng trong câu hỏi (ví dụ: thử việc, chính thức).
+2. Trích nguyên văn câu áp dụng cho đúng đối tượng đó.
+3. Nếu có cả quy định chung và ngoại lệ, dùng ngoại lệ.
+4. Nếu hai đoạn mâu thuẫn, nêu cả hai kèm mã nguồn, không tự chọn.
+
+Đoạn: [DÁN NGỮ CẢNH]
+Câu hỏi: [CÂU HỎI]
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+
+Với mỗi câu: số lần đúng trên ba lần chạy ở hai kiểu ngữ cảnh, kết luận "sinh" hoặc "nguồn" kèm câu trích làm bằng chứng.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Lost in the Middle: ảnh hưởng của vị trí thông tin trong ngữ cảnh dài](https://arxiv.org/abs/2307.03172)

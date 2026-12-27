@@ -7,8 +7,25 @@ Chạy các quality gate theo tài liệu dự án trong môi trường cô lậ
 - Ghi chính xác lệnh, commit được kiểm tra, kết quả và tình huống chưa chạy. Nếu thiếu dependency hoặc quyền, báo lý do.
 - Nếu người triển khai sửa code, xác minh diff mới, chạy test cần thiết lại và đóng phát hiện chỉ khi có bằng chứng.
 
-Ví dụ bản ghi kết quả không thay thế test thực tế: tiêu chí giữ giá trị 0; file test của hàm xử lý count; ghi PASS hoặc FAIL chỉ sau khi chạy đúng lệnh. Không bỏ assertion để làm test pass.
+Bản ghi mẫu cho hai PR ví dụ (SHA và kết quả là minh họa; chỉ điền PASS hoặc FAIL sau khi đã chạy):
+
+```text
+PR nhãn số đếm, head 1a2b3c4
+  labelCount(0) trả "0"           npm test    FAIL
+PR quyền xem hóa đơn, head 5d6e7f8
+  B mở hóa đơn 101, bị từ chối    npm test    PASS
+  B xuất PDF hóa đơn 101          chưa chạy   thiếu dịch vụ tạo PDF
+```
+
+PR đầu cần yêu cầu chỉnh sửa. PR sau chưa đủ bằng chứng để duyệt vì đường xuất PDF chưa được kiểm tra. Không bỏ assertion để test đạt.
 
 <ExpectedOutput>
 Bảng tiêu chí và bằng chứng, kết quả chạy thực tế, phần chưa xác minh, liên kết nhận xét với test tái hiện và các phát hiện còn mở.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chuyển nguyên văn nhận xét của AI vào PR:** tác giả hỏi lại và không ai chỉ ra được đầu vào gây lỗi. Tự tái hiện hoặc lần theo mã trước khi đăng; chưa làm được thì ghi là giả thuyết.
+- **Chỉ xem các dòng trong diff:** bỏ sót nơi gọi hàm vẫn dựa vào hành vi cũ. Tìm mọi nơi gọi của hàm đổi hành vi, kể cả trong job nền và script.
+- **Dùng kết quả test của commit cũ:** CI xanh nhưng tác giả vừa đẩy thêm commit. So SHA trong báo cáo test với head hiện tại trước khi kết luận.
+- **Hiểu “AI không thấy lỗi” là đạt:** verdict không có bằng chứng nào của riêng nó. Mỗi tiêu chí nghiệm thu cần một test hoặc một đoạn mã đã được người đọc xác nhận.

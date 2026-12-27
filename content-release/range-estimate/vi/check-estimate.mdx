@@ -1,0 +1,17 @@
+## Thử bác bỏ bảng của chính mình
+
+Đọc bảng như một người sẽ phải giữ lời thay bạn. Kiểm tra từng ý:
+
+- Che cột số, đọc “Xong khi”: một đồng nghiệp có biết lúc nào dừng không?
+- Mỗi số cao có một sự việc cụ thể đứng sau, không phải “phòng hờ”?
+- Có test, review, sửa góp ý, phát hành và thời gian chờ?
+- Tổng có đúng khi cộng lại, và giờ đã chia cho số giờ tập trung thật?
+- Đã trừ ngày nghỉ, lịch trực và việc đang làm dở?
+
+Với bản CSV sau thử nghiệm: 4+4+3+4+4 = 19 và 8+8+5+8+9 = 38, chia 5 được 3,8 và 7,6, làm tròn lên 4–8 ngày làm việc. Tuần tới có một ngày nghỉ, nên nếu bắt đầu thứ Hai, ngày sớm nhất và muộn nhất đều lùi thêm một ngày trên lịch.
+
+**Đạt** khi mọi câu trả lời là có, và một người trong nhóm đọc bảng ba phút không tìm ra phần thiếu. **Không đạt** nếu số cao gấp hơn ba lần số thấp mà không có giải thích, hoặc một phần chỉ có một con số. Quay về bước cho khoảng để sửa đúng dòng đó, đừng nhân cả bảng với một hệ số.
+
+<ExpectedOutput>
+Bảng đã soát, tên người đọc lại, khoảng ngày trên lịch và những dòng đã sửa nếu có.
+</ExpectedOutput>

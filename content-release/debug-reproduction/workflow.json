@@ -1,7 +1,7 @@
 {
   "id": "debug-reproduction",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Tái hiện và khoanh vùng lỗi phần mềm",
   "summary": "Biến báo cáo lỗi thành ca tái hiện tối thiểu, thu hẹp giả thuyết theo bằng chứng và kiểm tra hồi quy trước khi kết luận.",

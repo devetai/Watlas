@@ -12,6 +12,16 @@ function labelCount(count) {
 
 Nếu yêu cầu cho phép số không, kết quả mong muốn cho count bằng không là chuỗi 0, không phải trạng thái thiếu dữ liệu. Đề xuất test cho 0, một giá trị dương và giá trị thiếu. Chỉ coi đây là lỗi khi đã xác nhận hợp đồng đầu vào; ví dụ trên không phải bản vá dùng chung.
 
+Nhận xét hoàn chỉnh cho lỗi này (tên tệp và số dòng là minh họa):
+
+```text
+[Chặn merge] src/label.js:2
+Điều kiện: labelCount(0)
+Thực tế: "Chưa có dữ liệu". Mong muốn: "0" (tiêu chí nghiệm thu số 2).
+Nguyên nhân: 0 là giá trị falsy nên rơi vào nhánh thiếu dữ liệu.
+Đề xuất: so sánh count == null; thêm test cho 0, 7, null và undefined.
+```
+
 Viết nhận xét theo cấu trúc: mức độ, file/dòng, điều kiện tái hiện, hành vi sai và test đề xuất. Tách lỗi hành vi khỏi góp ý đặt tên hoặc định dạng không chặn merge.
 
 <ExpectedOutput>

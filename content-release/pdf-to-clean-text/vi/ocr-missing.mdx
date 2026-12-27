@@ -1,0 +1,32 @@
+## Bù phần thiếu mà không làm hỏng phần tốt
+
+```bash
+ocrmypdf -l vie --skip-text --deskew --output-type pdf \
+  quy-che.pdf quy-che-co-chu.pdf
+```
+
+`--skip-text` bỏ qua mọi trang đã có chữ, nên chỉ đúng khi trang thiếu có 0 ký tự. Trang đóng thêm số trang hoặc có chữ rác cũng bị bỏ qua; hãy chỉ đích danh những trang đó:
+
+```bash
+ocrmypdf -l vie --pages 10-12 --force-ocr --deskew \
+  --output-type pdf quy-che.pdf quy-che-co-chu.pdf
+```
+
+Đừng dùng `--force-ocr` mà thiếu `--pages`: nó biến mọi trang thành ảnh rồi nhận dạng lại, kể cả chín trang vốn đúng. Còn bảng là ảnh nằm trong trang có chữ tốt thì cắt ra OCR riêng hoặc gõ tay.
+
+Đếm lại ký tự như bước trước, đổi `f` thành `quy-che-co-chu.pdf`. Các trang 1–9 phải giữ **nguyên** con số. Khi chạy thử file ví dụ với OCRmyPDF 15.2 và quên `--output-type pdf`, kết quả là:
+
+```text
+          gốc    mặc định (PDF/A)   --output-type pdf
+trang 1   1012   666                1012
+trang 4   242    185                242
+trang 11  0      235                235
+```
+
+Khâu chuyển sang PDF/A đã làm rơi các chữ có dấu: "Điều 5. Phương tiện" còn "iu 5. Phng tin". Phông và phiên bản khác có thể không gặp.
+
+<ExpectedOutput>
+
+File `quy-che-co-chu.pdf`: trang 1–9 giữ đúng số ký tự cũ, trang 10–12 đã có chữ.
+
+</ExpectedOutput>

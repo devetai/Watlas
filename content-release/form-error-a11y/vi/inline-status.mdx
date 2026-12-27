@@ -1,0 +1,49 @@
+## Chờ người dùng rời ô rồi mới nói
+
+Lần đầu báo khi rời ô; ô đã sai thì gỡ lỗi ngay khi giá trị đúng. Báo từ ký tự đầu tiên thì ai gõ `a` cũng bị mắng.
+
+Đặt sẵn một vùng thông báo, ẩn khỏi mắt bằng CSS kiểu `visually-hidden`, không dùng `display: none`:
+
+```html
+<p id="live" role="status" class="visually-hidden"></p>
+```
+
+```js
+const live = document.querySelector("#live");
+for (const id of Object.keys(rules)) {
+  const input = document.getElementById(id);
+  input.addEventListener("blur", () => {
+    if (!input.value) return; // ô trống để dành cho lúc gửi
+    const text = show(input);
+    live.textContent = text && `Lỗi: ${text}`;
+  });
+  input.addEventListener("input", () => {
+    live.textContent = "";
+    if (input.getAttribute("aria-invalid")) show(input);
+  });
+}
+document.querySelector("#f").addEventListener("submit", (e) => {
+  const bad = Object.keys(rules)
+    .map((id) => document.getElementById(id))
+    .filter((input) => show(input));
+  if (!bad.length) return;
+  e.preventDefault();
+  const here = document.activeElement;
+  bad[0].focus();
+  live.textContent = here === bad[0] ? `Lỗi: ${show(here)}` : "";
+});
+```
+
+`role="status"` khiến lời báo được đọc sau câu đang nói, dù focus đã sang ô khác. Chỉ ghi khi rời ô, hoặc khi nhấn Enter ngay trong ô sai vì focus đứng yên; ghi ở mỗi phím sẽ bị đọc lặp. Tạo vùng cùng lúc với nội dung thì nhiều trình đọc bỏ qua.
+
+Chromium im lặng khi Tab ngang ô trống và khi đang gõ `an@`; Tab đi thì vùng thông báo có “Lỗi: Email cần có dạng ten@tenmien.vn.”. Quay lại gõ thêm `example.com`, cả hai lời báo biến mất.
+
+Nếu kiểm tra cần gọi máy chủ, hãy bỏ phản hồi đến muộn của giá trị cũ.
+
+<ExpectedOutput>
+Lời báo chỉ xuất hiện sau khi rời ô có dữ liệu sai, biến mất khi sửa đúng, và bấm gửi vẫn bắt được ô bỏ trống.
+</ExpectedOutput>
+
+## Tham khảo
+
+- [WCAG 2.2: thông báo trạng thái không nhận focus](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)

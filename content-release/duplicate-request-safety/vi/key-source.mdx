@@ -1,0 +1,7 @@
+## Hỏi: hai yêu cầu giống hệt nhau có thể đều hợp lệ không?
+
+- **Có khóa nghiệp vụ:** không bao giờ được có hai bản ghi cho cùng giá trị đó. Một giỏ hàng chỉ thành một đơn.
+- **Client gửi khóa:** hai yêu cầu giống nhau có thể đều thật, máy chủ không tự phân biệt được.
+- **Gọi hệ thống bên ngoài:** thao tác gồm thu tiền, gửi hàng, gọi API đối tác. Rollback không kéo lại được việc đã xảy ra ở bên kia. Tiêu chí này thắng hai tiêu chí trên.
+
+Trong ví dụ, đặt từ giỏ hàng đi nhánh thứ nhất với `cart_id`. Đơn mua nhanh không có giỏ, khách được mua hai lần cùng món, nên `POST /orders` đi nhánh thứ hai. Bước thu tiền đi nhánh thứ ba, thành lượt riêng.

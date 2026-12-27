@@ -1,0 +1,43 @@
+## Hành vi trước, câu chuyện sau
+
+Thứ tự dễ đọc: điều quan sát được, mã, kết quả, lý do, cách xử lý, giới hạn. Bài hoàn chỉnh:
+
+````markdown
+Trong JavaScript, `[10, 9, 1].sort()` trả về `[1, 10, 9]`.
+
+Không truyền hàm so sánh thì `sort()` đổi phần tử (trừ undefined,
+luôn bị đẩy xuống cuối) thành chuỗi rồi mới so.
+"10" đứng trước "9" vì "1" đứng trước "9".
+
+```js
+console.log([10, 9, 1].sort());                // [1, 10, 9]
+console.log([10, 9, 1].sort((a, b) => a - b)); // [1, 9, 10]
+```
+
+Lưu ý:
+- Mảng có NaN hoặc BigInt cần hàm so sánh khác.
+- sort() sửa ngay mảng gốc; muốn giữ, sao chép trước: [...a].sort()
+
+Dễ lọt qua test vì [5, 3, 8].sort() vẫn ra đúng.
+Chạy trên Node.js v24.24.0. Tài liệu: MDN, Array.prototype.sort
+````
+
+Muốn bỏ `console.log` cho gọn thì vẫn giữ dấu chấm phẩy: thiếu nó, dòng sau mở đầu bằng `[` sẽ bị nối vào dòng trước và báo TypeError.
+
+Câu mở không cần “99% lập trình viên không biết điều này”. Bạn không có số liệu ấy, còn đoạn mã đã đủ lạ để người ta dừng lại.
+
+Nơi đăng không hỗ trợ định dạng mã thì dán mã dạng chữ thường và giữ từng dòng ngắn. Ảnh chỉ dùng kèm, không thay cho chữ, vì trình đọc màn hình và người muốn chạy thử đều cần chữ.
+
+Đọc lại và xóa câu nào không giúp người ta tái hiện, hiểu hoặc tránh lỗi.
+
+## Lỗi thường gặp
+
+- **Mở bài bằng câu giật gân.** Dấu hiệu: đọc hết hai dòng vẫn chưa biết chuyện gì xảy ra. Đưa đầu vào và kết quả lên dòng đầu.
+- **Kết luận cả ngôn ngữ “bị hỏng”.** Dấu hiệu: bình luận đầu tiên dẫn đặc tả. Nêu hành vi có tài liệu và điều kiện của nó.
+- **Chỉ đăng ảnh chụp mã.** Dấu hiệu: có người gõ lại sai rồi báo không tái hiện được. Dán mã dạng chữ.
+
+<ExpectedOutput>
+
+Bài đăng khoảng 100–150 từ, có mã, kết quả, lý do, giới hạn, phiên bản và nguồn.
+
+</ExpectedOutput>

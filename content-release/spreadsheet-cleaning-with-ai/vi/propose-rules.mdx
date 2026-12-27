@@ -1,0 +1,63 @@
+## Gửi dạng giá trị, nhận về quy tắc
+
+Chỉ dán bảng đếm ở bước trước; dữ liệu từng khách ở lại máy bạn.
+
+<PromptBlock title="Đề xuất quy tắc làm sạch">
+
+```text
+Dưới đây là dạng giá trị và số ô của ba cột CSV, chữ số đã thay bằng 9.
+
+Hãy đề xuất quy tắc làm sạch, mỗi quy tắc gồm:
+mã | cột | điều kiện nhận ra | cách đổi | cách đếm số ô khớp | rủi ro sai.
+
+- Chỉ đề xuất khi cùng đầu vào luôn cho cùng đầu ra.
+- Giá trị hiểu được theo hai cách: xếp vào nhóm "cần hỏi nguồn",
+  nêu câu hỏi cụ thể, không chọn giúp.
+- Không xóa dòng, không gộp khách hàng, không trả lại bảng dữ liệu.
+
+[dán bảng dạng giá trị]
+```
+
+</PromptBlock>
+
+Soát từng quy tắc với người hiểu nguồn trước khi nhận. AI không đếm được vì chữ số đã bị che, nên bạn tự đếm trên file gốc bằng `dem_o.py`:
+
+```python
+import csv, re
+
+r1, r2, hoi = 0, 0, []
+for r in csv.DictReader(open("khach.csv", newline="", encoding="utf-8-sig")):
+    r1 += bool(re.fullmatch(r"[35789]\d{8}", r["dien_thoai"]))
+    m = re.fullmatch(r"(\d\d)/(\d\d)/\d{4}", r["ngay_dk"])
+    if m and (int(m[1]) > 12 or m[1] == m[2]):
+        r2 += 1
+    elif m:
+        hoi.append([r["ma_kh"], "ngay_dk", r["ngay_dk"], "", ""])
+    if r["tinh"] == "HN-HCM":
+        hoi.append([r["ma_kh"], "tinh", "HN-HCM", "", ""])
+with open("can_hoi.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows(
+        [["ma_kh", "cot", "cu", "moi", "nguoi_duyet"], *hoi])
+print("R1:", r1, "| R2:", r2, "| cần hỏi:", len(hoi))
+```
+
+File mẫu in `R1: 25 | R2: 36 | cần hỏi: 17`; 17 dòng đó nằm trong `can_hoi.csv`. R3 cộng từ bảng đếm: 40 + 39. Bản đã chốt:
+
+```text
+R1 dien_thoai  9 chữ số, bắt đầu bằng 3, 5, 7, 8 hoặc 9
+               -> thêm 0 ở đầu                                 25 ô
+R2 ngay_dk     dd/mm/yyyy, số đầu lớn hơn 12 hoặc hai số
+               bằng nhau -> yyyy-mm-dd                         36 ô
+R3 tinh        bỏ khoảng trắng, chữ thường, khớp "tp.hcm" hoặc
+               "tp hồ chí minh" -> TP Hồ Chí Minh              79 ô
+Hỏi nguồn      ngày gạch chéo còn lại                          14 ô
+Hỏi nguồn      HN-HCM                                           3 ô
+```
+
+R1 chỉ đúng vì người xuất file xác nhận cột này toàn số di động trong nước. Thiếu xác nhận đó, 25 ô này cũng cần hỏi.
+
+<ExpectedOutput>
+
+Danh sách quy tắc có mã, điều kiện, số ô dự kiến, và `can_hoi.csv` gồm giá trị phải hỏi nguồn.
+
+</ExpectedOutput>

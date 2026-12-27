@@ -1,0 +1,249 @@
+{
+  "id": "architecture-decision-record",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Viết ADR cho một quyết định kỹ thuật",
+  "summary": "Ghi một quyết định kỹ thuật trong một trang: bối cảnh có số liệu, phương án bị loại, hệ quả tốt lẫn xấu và trạng thái, để người vào sau hiểu vì sao chọn.",
+  "domain": "development",
+  "estimatedMinutes": 45,
+  "aliases": [
+    "ADR",
+    "architecture decision record",
+    "ghi quyết định kỹ thuật",
+    "hồ sơ quyết định kiến trúc",
+    "decision log"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "frame-question",
+      "type": "action",
+      "label": "Gói quyết định thành một câu hỏi",
+      "contentFile": "frame-question.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Đã có một câu hỏi duy nhất và phạm vi",
+          "required": true
+        },
+        {
+          "id": "deciders",
+          "label": "Đã ghi người quyết định và người bị ảnh hưởng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "gather-context",
+      "type": "action",
+      "label": "Gom bối cảnh từ chat và số liệu",
+      "contentFile": "gather-context.mdx",
+      "checklist": [
+        {
+          "id": "facts",
+          "label": "Mỗi dữ kiện có nguồn hoặc được ghi là giả định",
+          "required": true
+        },
+        {
+          "id": "criteria",
+          "label": "Đã chọn 3–4 tiêu chí trước khi so phương án",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-options",
+      "type": "action",
+      "label": "So phương án và viết hệ quả",
+      "contentFile": "compare-options.mdx",
+      "checklist": [
+        {
+          "id": "rejected",
+          "label": "Mỗi phương án bị loại có điểm mạnh và lý do loại",
+          "required": true
+        },
+        {
+          "id": "downside",
+          "label": "Phương án chọn có ít nhất một hệ quả bất lợi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "readiness",
+      "type": "decision",
+      "label": "Quyết định đã đủ để chốt chưa?",
+      "contentFile": "readiness.mdx",
+      "options": [
+        {
+          "id": "unknown",
+          "label": "Còn một ẩn số có thể đổi lựa chọn"
+        },
+        {
+          "id": "replaces",
+          "label": "Đủ thông tin, thay một ADR đã chấp nhận"
+        },
+        {
+          "id": "ready",
+          "label": "Đủ thông tin, chưa có ADR cũ"
+        }
+      ]
+    },
+    {
+      "id": "accept-decision",
+      "type": "action",
+      "label": "Chốt và ghi người duyệt",
+      "contentFile": "accept-decision.mdx",
+      "checklist": [
+        {
+          "id": "accepted",
+          "label": "Trạng thái có ngày và người duyệt thật",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "propose-trial",
+      "type": "action",
+      "label": "Để đề xuất và thử có giới hạn",
+      "contentFile": "propose-trial.mdx",
+      "checklist": [
+        {
+          "id": "trial",
+          "label": "Thử nghiệm có câu hỏi, ngưỡng, hạn chót và người làm",
+          "required": true
+        },
+        {
+          "id": "closed",
+          "label": "Khi có kết quả: đã ghi số đo và xét lại trạng thái",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "supersede-old",
+      "type": "action",
+      "label": "Tạo ADR mới, giữ lại bản cũ",
+      "contentFile": "supersede-old.mdx",
+      "checklist": [
+        {
+          "id": "links",
+          "label": "Hai ADR trỏ tới nhau, nội dung cũ không bị sửa",
+          "required": true
+        },
+        {
+          "id": "approved",
+          "label": "ADR mới có ngày và người duyệt đã xác nhận",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "outsider-read",
+      "type": "checkpoint",
+      "label": "Nhờ người ngoài cuộc đọc và kể lại",
+      "contentFile": "outsider-read.mdx",
+      "checklist": [
+        {
+          "id": "retell",
+          "label": "Người đọc nêu đúng lý do, một phương án loại, một bất lợi",
+          "required": true
+        },
+        {
+          "id": "length",
+          "label": "ADR đọc xong trong khoảng năm phút",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "file-and-link",
+      "type": "action",
+      "label": "Lưu cạnh mã và nối vào công việc",
+      "contentFile": "file-and-link.mdx",
+      "checklist": [
+        {
+          "id": "stored",
+          "label": "ADR đã merge và có liên kết từ nơi người ta sẽ tìm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "frame-question"
+    },
+    {
+      "id": "edge-2",
+      "source": "readiness",
+      "target": "accept-decision",
+      "option": "ready"
+    },
+    {
+      "id": "edge-3",
+      "source": "readiness",
+      "target": "propose-trial",
+      "option": "unknown"
+    },
+    {
+      "id": "edge-4",
+      "source": "readiness",
+      "target": "supersede-old",
+      "option": "replaces"
+    },
+    {
+      "id": "edge-5",
+      "source": "frame-question",
+      "target": "gather-context"
+    },
+    {
+      "id": "edge-6",
+      "source": "gather-context",
+      "target": "compare-options"
+    },
+    {
+      "id": "edge-7",
+      "source": "compare-options",
+      "target": "readiness"
+    },
+    {
+      "id": "edge-8",
+      "source": "accept-decision",
+      "target": "outsider-read"
+    },
+    {
+      "id": "edge-9",
+      "source": "propose-trial",
+      "target": "outsider-read"
+    },
+    {
+      "id": "edge-10",
+      "source": "supersede-old",
+      "target": "outsider-read"
+    },
+    {
+      "id": "edge-11",
+      "source": "outsider-read",
+      "target": "file-and-link"
+    },
+    {
+      "id": "edge-12",
+      "source": "file-and-link",
+      "target": "end"
+    }
+  ]
+}

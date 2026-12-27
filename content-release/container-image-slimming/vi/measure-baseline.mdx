@@ -1,0 +1,50 @@
+## Chụp lại trạng thái trước khi sửa
+
+Ví dụ là dịch vụ ghi chú thử bằng Node.js và TypeScript, có `/health` và `/notes` để ghi rồi đọc một tệp. Dockerfile ban đầu:
+
+```dockerfile
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN npm install
+RUN npm run build
+CMD ["npm", "start"]
+```
+
+Đo từ image, không đoán từ Dockerfile:
+
+```bash
+docker build -t notes:old .
+docker images notes
+docker history notes:old
+docker run --rm notes:old id -u
+docker run --rm notes:old ls -a /app
+```
+
+Trên máy thử, cột dung lượng báo 1,67 GB. `id -u` in `0`, tức root. Trong `/app` có cả `.env`, `.git`, `src` và Dockerfile; trong image còn `git` và `gcc`.
+
+<Warning>
+
+Nếu `.env` thật đã nằm trong một image từng đẩy lên registry, coi các khóa trong đó là đã lộ: thu hồi và cấp lại. Xóa tag không đủ, vì người khác có thể đã tải về.
+
+</Warning>
+
+Thử luồng chính trên image cũ và lưu kết quả; bước cuối so lại đúng các request này:
+
+```bash
+docker run -d --name notes-old -p 3000:3000 notes:old
+curl -s -X POST -H 'content-type: text/plain' \
+  -d 'xin chao' localhost:3000/notes
+curl -s localhost:3000/notes
+docker rm -f notes-old
+```
+
+Ví dụ trả `Created` rồi `xin chao`. Lệnh cuối xóa container thử cùng ghi chú bên trong nó.
+
+Ghi cả cách bạn đo. Docker có thể hiển thị dung lượng trên đĩa hoặc dung lượng nén để truyền, và hai số lệch nhau nhiều: 1,67 GB so với 416 MB ở ví dụ. Chỉ so các số cùng loại.
+
+<ExpectedOutput>
+
+Dung lượng, UID, danh sách tệp thừa và lệnh thử luồng chính đã chạy đúng trên image cũ.
+
+</ExpectedOutput>

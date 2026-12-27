@@ -1,0 +1,27 @@
+## Nêu điều cần thấy, bỏ lời giới thiệu
+
+Đọc alt như thể bạn đang đọc bài qua điện thoại cho một đồng nghiệp: tới chỗ ảnh, bạn sẽ nói gì? Ba bản cho ảnh terminal:
+
+```text
+Kém:   ảnh chụp màn hình
+Dài:   Ảnh chụp cửa sổ terminal nền đen chữ trắng, có con trỏ nhấp nháy,
+       dòng thứ hai màu đỏ, trong đó hiển thị một lỗi của hàng đợi
+Dùng:  Lệnh gửi job thất bại với lỗi QUEUE_FULL, giới hạn 1000 job.
+```
+
+Trình đọc màn hình đã báo đây là hình ảnh, nên không mở đầu bằng "Hình ảnh của". Giữ loại ảnh khi loại đó có nghĩa, chẳng hạn "Bản phác tay" trong bài về quá trình thiết kế. Màu, vị trí chỉ được nhắc nếu đoạn văn dựa vào chúng.
+
+Lệnh, mã lỗi, cấu hình phải có thêm ở dạng chữ trong bài, vì ai cũng cần sao chép và tìm kiếm chúng:
+
+```html
+<p>Khi hàng đợi đầy, lệnh gửi trả về lỗi:</p>
+<pre><code>Error: QUEUE_FULL (limit 1000)</code></pre>
+```
+
+Thêm khối mã này xong, ảnh terminal trở thành bản lặp. Bạn có hai cách tốt: bỏ ảnh, hoặc giữ ảnh với `alt=""`. Chỉ giữ alt đầy đủ khi ảnh còn cho biết điều mà khối mã không có.
+
+<ExpectedOutput>
+
+Alt một hoặc hai câu chứa thông tin cần thấy; mọi lệnh và mã lỗi trong ảnh đã có ở dạng chữ.
+
+</ExpectedOutput>

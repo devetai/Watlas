@@ -1,0 +1,45 @@
+## Chỉ cầm một mã, kể lại được câu chuyện
+
+Gửi một request thành công (`sku=A1`) và một request bị treo (`sku=A2`, bên kho chờ 800 ms). Kèm một token giả và số điện thoại giả để thử rò rỉ. Lấy mã từ header `x-trace-id` rồi tra; ghi `trace_id` vào biến `T`:
+
+```bash
+grep -h "\"trace_id\":\"$T\"" web.log stock.log | sort
+grep -ciE 'authorization|bearer|0900000000' web.log stock.log
+```
+
+Hai nhánh kia cần chỉnh lệnh:
+
+- **Giữ `x-request-id`:** lấy mã từ log của cổng vào hoặc của `web`, rồi tìm `request_id` thay cho `trace_id`.
+- **Có hàng đợi:** thêm tệp log của bên nhận vào **cả hai** lệnh.
+
+Kết quả của ca lỗi, rút gọn trường:
+
+```text
+34.050 stock info  stock.read.start   sku=A2
+34.350 web   error stock.call.failed  reason=TimeoutError
+34.350 web   info  order.request.end  status=500 ms=301
+34.851 stock info  stock.read.end     status=200 ms=801
+```
+
+Giờ câu “stock nói ổn” đã có lời giải: `web` bỏ cuộc sau 300 ms, còn `stock` vẫn làm xong ở 801 ms mà không biết bên gọi đã đi. Việc tiếp theo là xem vì sao đọc A2 chậm, không phải tăng thời gian chờ ngay.
+
+Đạt khi:
+
+- Ca thành công có dòng bắt đầu, kết thúc ở `stock` và dòng kết thúc ở `web`; ca có hàng đợi có thêm dòng của bên nhận.
+- Ca lỗi chỉ ra chặng hỏng đầu tiên, lý do và thời gian mà không cần mở mã nguồn.
+- Lệnh tìm dữ liệu nhạy cảm trả 0 ở mọi tệp.
+- Một đồng nghiệp chưa đọc mã làm được việc tra này chỉ với mã và bản quy ước.
+
+Thiếu dòng của một dịch vụ thì xem lại header hoặc metadata ở chặng ngay trước nó. Thứ tự dòng khác thường giữa hai máy có thể do lệch đồng hồ; hãy dựa vào `parent_id`, hoặc vào thứ tự gọi đã vẽ ở bước đầu nếu hệ thống chỉ có `request_id`.
+
+## Lỗi thường gặp
+
+- **Dịch vụ nào cũng tự sinh mã:** tra một mã chỉ ra log của một nơi. Chỉ sinh khi mã nhận vào thiếu hoặc sai.
+- **Ghi nguyên header hoặc body cho tiện:** token nằm trong log và mọi người xem log đều đọc được. Chỉ ghi trường trong danh sách cho phép; nếu đã lộ, thu hồi token trước rồi mới dọn log.
+- **Log bằng chuỗi ghép tay:** ký tự xuống dòng trong đầu vào tạo ra dòng log giả. `JSON.stringify` thoát ký tự này.
+
+<ExpectedOutput>
+
+Kết quả tra của hai ca, số dòng nhạy cảm bằng 0 và tên người đã tra thử độc lập.
+
+</ExpectedOutput>

@@ -1,0 +1,19 @@
+## Mở ảnh gốc và ghi lý do cho từng tờ
+
+Trước khi sửa, sao `trich.json` thành `trich-goc.json`; chỉ sửa `trich.json`, kể cả `khong_ro` của trường đã đọc được.
+
+Người xem đọc tờ giấy trước, rồi mới nhìn số của AI, để không bị số có sẵn dẫn mắt. Mỗi tờ kết thúc bằng một trong ba trạng thái:
+
+- **Nhận sau khi sửa:** CT01 in 45.000. Sửa dòng thứ ba, chạy lại script, thấy 250.000 + 20.000 = 270.000 rồi mới nhận.
+- **Loại:** CT04 là bản quét của CT02, cùng người bán, ký hiệu và số. CT06 là phiếu giao hàng, không phải hóa đơn.
+- **Cần xem:** CT05 mờ, đã nhắn người nộp chụp lại. Giữ nguyên trạng thái này đến khi có ảnh mới, không điền số nhớ được.
+
+`trich-goc.json` giữ giá trị AI đọc; ghi thay đổi ở cột lý do. Nếu tờ giấy tự nó cộng sai, đừng sửa giúp: ghi "chứng từ gốc lệch" và hỏi nhà cung cấp hoặc kế toán.
+
+Hai hóa đơn cùng tiền, cùng ngày nhưng khác số vẫn là hai hóa đơn. Chỉ loại khi khóa trùng và ảnh xác nhận.
+
+<ExpectedOutput>
+
+Mỗi tờ lệch, trùng hoặc không đọc được có trạng thái, lý do và tên người xem. Tờ nào đã sửa đều qua lại bốn phép kiểm.
+
+</ExpectedOutput>

@@ -1,0 +1,230 @@
+{
+  "id": "api-object-access-test",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Kiểm tra API có để lộ dữ liệu của người khác không",
+  "summary": "Dùng hai tài khoản thử để kiểm tra từng endpoint nhận ID có chặn người không sở hữu dữ liệu, rồi biến kết quả thành ma trận và test tự động.",
+  "domain": "development",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "BOLA",
+    "IDOR",
+    "kiểm tra phân quyền API",
+    "broken object level authorization",
+    "test quyền truy cập",
+    "lộ dữ liệu người khác"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-scope",
+      "type": "action",
+      "label": "Chốt phạm vi và hai tài khoản thử",
+      "contentFile": "set-scope.mdx",
+      "checklist": [
+        {
+          "id": "permission",
+          "label": "Đã có quyền kiểm thử và phạm vi ghi bằng văn bản",
+          "required": true
+        },
+        {
+          "id": "accounts",
+          "label": "Hai tài khoản thử hoạt động và không chung dữ liệu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "list-endpoints",
+      "type": "action",
+      "label": "Lập ma trận kết quả mong đợi",
+      "contentFile": "list-endpoints.mdx",
+      "checklist": [
+        {
+          "id": "matrix",
+          "label": "Mọi endpoint nhận ID đều có mã mong đợi cho từng vai trò",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-matrix",
+      "type": "action",
+      "label": "Chạy ma trận và ghi kết quả thật",
+      "contentFile": "run-matrix.mdx",
+      "checklist": [
+        {
+          "id": "observed",
+          "label": "Mỗi ô có mã phản hồi thật và trạng thái dữ liệu của A",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "cross-access",
+      "type": "decision",
+      "label": "B có chạm được dữ liệu của A không?",
+      "contentFile": "cross-access.mdx",
+      "options": [
+        {
+          "id": "leak",
+          "label": "Có, ít nhất một ô"
+        },
+        {
+          "id": "blocked",
+          "label": "Không, mọi ô đều bị chặn"
+        }
+      ]
+    },
+    {
+      "id": "fix-ownership",
+      "type": "action",
+      "label": "Chặn ở nơi lấy dữ liệu",
+      "contentFile": "fix-ownership.mdx",
+      "checklist": [
+        {
+          "id": "central",
+          "label": "Kiểm quyền nằm ở một hàm hoặc một điều kiện truy vấn chung",
+          "required": true
+        },
+        {
+          "id": "siblings",
+          "label": "Đã rà các endpoint cùng mẫu lỗi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "probe-side-paths",
+      "type": "action",
+      "label": "Thử các đường vào gián tiếp",
+      "contentFile": "probe-side-paths.mdx",
+      "checklist": [
+        {
+          "id": "side",
+          "label": "Đã thử ID trong body, bộ lọc, thao tác hàng loạt và đối tượng con",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "automate-denials",
+      "type": "action",
+      "label": "Viết test cho các ca bị từ chối",
+      "contentFile": "automate-denials.mdx",
+      "checklist": [
+        {
+          "id": "tests",
+          "label": "Có test cho từng ca truy cập chéo",
+          "required": true
+        },
+        {
+          "id": "red",
+          "label": "Đã thấy test đỏ khi bỏ kiểm quyền",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-matrix",
+      "type": "checkpoint",
+      "label": "Chạy lại toàn bộ ma trận",
+      "contentFile": "verify-matrix.mdx",
+      "checklist": [
+        {
+          "id": "denied",
+          "label": "Mọi ca truy cập chéo bị từ chối và dữ liệu của A không đổi",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Chủ sở hữu vẫn dùng được các chức năng của mình",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-result",
+      "type": "action",
+      "label": "Ghi kết quả và xử lý phần tồn",
+      "contentFile": "record-result.mdx",
+      "checklist": [
+        {
+          "id": "report",
+          "label": "Báo cáo có phạm vi, kết quả và phần chưa kiểm tra",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-scope"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-scope",
+      "target": "list-endpoints"
+    },
+    {
+      "id": "edge-3",
+      "source": "list-endpoints",
+      "target": "run-matrix"
+    },
+    {
+      "id": "edge-4",
+      "source": "run-matrix",
+      "target": "cross-access"
+    },
+    {
+      "id": "edge-5",
+      "source": "cross-access",
+      "target": "fix-ownership",
+      "option": "leak"
+    },
+    {
+      "id": "edge-6",
+      "source": "cross-access",
+      "target": "probe-side-paths",
+      "option": "blocked"
+    },
+    {
+      "id": "edge-7",
+      "source": "fix-ownership",
+      "target": "probe-side-paths"
+    },
+    {
+      "id": "edge-8",
+      "source": "probe-side-paths",
+      "target": "automate-denials"
+    },
+    {
+      "id": "edge-9",
+      "source": "automate-denials",
+      "target": "verify-matrix"
+    },
+    {
+      "id": "edge-10",
+      "source": "verify-matrix",
+      "target": "record-result"
+    },
+    {
+      "id": "edge-11",
+      "source": "record-result",
+      "target": "end"
+    }
+  ]
+}

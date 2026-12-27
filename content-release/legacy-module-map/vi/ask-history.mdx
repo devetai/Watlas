@@ -1,0 +1,36 @@
+## Nhánh kỳ lạ thường có lý do
+
+Trong hàm, `Z7` bị cộng 30.000 đồng mà không có lời giải thích. Bắt đầu bằng `git blame`, nhưng đừng dừng ở đó:
+
+```bash
+git blame -s -L 16,18 shipping.js
+git log --format='%h %as %s' -S'"Z7"' -- shipping.js
+git log -L 14,14:shipping.js
+```
+
+Số dòng lấy theo tệp thật của ví dụ: nhánh `Z7` ở dòng 16–18, ngưỡng miễn phí ở dòng 14. Thay bằng số dòng của bạn.
+
+`git blame` chỉ trả về commit “Định dạng lại mã nguồn” năm 2025. Tùy chọn `-S` tìm commit làm thay đổi số lần xuất hiện của chuỗi, và cho ra lý do thật:
+
+```text
+5206dbb 2023-06-14 Phụ thu phà cho Z7, hãng thu cả đơn miễn phí (SHIP-212)
+```
+
+Vậy nhánh này có chủ ý, kể cả với đơn miễn phí. Lệnh `-L` cho dòng 14 lại cho thấy ngưỡng đã nâng từ 500k lên 700k vào tháng 1/2024, còn chú thích phía trên vẫn ghi 500k. Đó là câu trả lời cho nửa đầu câu hỏi: đơn 600.000 đồng bị tính phí vì ngưỡng thật là 700.000, còn chú thích đã cũ. Khi hai thứ khác nhau, tin mã đang chạy.
+
+Ghi vào bản đồ kèm nhãn để người đọc biết mức chắc chắn:
+
+- **Đã thấy:** đơn từ 700.000 đồng có phí gốc bằng 0.
+- **Suy ra:** phụ thu Z7 còn hiệu lực, theo mã SHIP-212.
+- **Chưa biết:** hãng vận chuyển còn thu tiền phà không; hỏi bộ phận vận hành.
+
+<ExpectedOutput>
+
+Mỗi nhánh lạ có commit gốc, lý do hoặc dòng “chưa biết” kèm người có thể trả lời.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: tùy chọn -S và -L của git log](https://git-scm.com/docs/git-log)
+- [Git: git blame theo khoảng dòng](https://git-scm.com/docs/git-blame)

@@ -1,7 +1,7 @@
 {
   "id": "release-readiness",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Chuẩn bị phát hành và khôi phục phiên bản",
   "summary": "Lập kế hoạch phát hành theo rủi ro, kiểm chứng artifact đúng phiên bản và xác định điều kiện dừng hoặc khôi phục trước deploy.",

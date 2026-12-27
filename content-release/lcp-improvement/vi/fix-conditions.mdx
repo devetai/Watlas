@@ -1,0 +1,25 @@
+## Chọn một trang, một kiểu màn hình
+
+LCP (Largest Contentful Paint) là thời điểm phần tử lớn nhất trong khung nhìn đầu tiên được vẽ: thường là ảnh bìa, đôi khi là một khối chữ. Mức tốt là từ 2,5 giây trở xuống, tính ở phân vị 75 của các lượt tải thật, tách riêng di động và máy tính.
+
+Đừng đo “cả website”. Chọn đúng loại trang bị phản ánh, rồi ghi hai nguồn số liệu tách biệt:
+
+- **Người dùng thật:** Search Console, PageSpeed Insights hoặc hệ thống đo của bạn. Đây là con số cần cải thiện, nhưng nó cập nhật chậm.
+- **Phòng thí nghiệm:** máy bạn, cấu hình cố định. Dùng để tìm nguyên nhân và so hai phiên bản, không dùng để tuyên bố người dùng đang thấy bao nhiêu giây.
+
+Mở DevTools, tab Network: bật **Disable cache**, chọn mức mạng **Fast 4G**. Tab Performance: đặt CPU **4x slowdown**. Bật khung thiết bị di động. Dùng cửa sổ ẩn danh để tiện ích mở rộng không xen vào.
+
+Ví dụ xuyên suốt là trang chủ một blog thử, có ảnh bìa JPEG 3000 × 1688 điểm ảnh nặng 1,7 MB:
+
+```text
+Trang: /            Màn hình: 412 x 823, mật độ 1,75
+Mạng: Fast 4G       CPU: chậm 4 lần      Cache: tắt
+Bản đo: commit trước khi sửa
+Số liệu người dùng thật: chưa có (trang thử)
+```
+
+<ExpectedOutput>
+
+Một phiếu điều kiện đo như trên. Người khác đọc phiếu có thể đo lại mà không cần hỏi bạn thêm.
+
+</ExpectedOutput>

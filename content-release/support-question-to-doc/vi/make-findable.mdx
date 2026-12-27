@@ -1,0 +1,42 @@
+## Viết tiêu đề bằng chữ người ta sẽ dán vào ô tìm kiếm
+
+So ba tiêu đề:
+
+- "Xung đột tiến trình khi khởi tạo socket": đúng kỹ thuật, không ai tìm.
+- "Lỗi khi chạy server": quá chung.
+- "Sửa lỗi EADDRINUSE: address already in use khi chạy server": dùng câu này.
+
+Đặt lỗi nguyên văn trong khối mã ngay đầu trang, gồm cả hai dạng `:::3000` và `0.0.0.0:3000`. Tiếp theo là một câu giải thích lỗi.
+
+Câu trả lời trong kênh hỗ trợ phải đủ cho người vội và dẫn tới trang:
+
+```text
+Cổng 3000 đã có nơi giữ, thường là một chương trình khác. Chạy
+lsof -nP -iTCP:3000 -sTCP:LISTEN để xem đó là gì trước khi tắt.
+Muốn chạy ngay: PORT=3001 node server.mjs
+Hướng dẫn đầy đủ, có cả Windows: <liên kết trang>
+```
+
+Ở nhánh lỗi sản phẩm, thêm dòng "Bản 1.4.0 có lỗi để lại server sau Ctrl+C, theo dõi tại issue 57". Ở nhánh chưa tái hiện, tiêu đề đổi thành "Gặp lỗi EADDRINUSE: cần gửi thông tin gì", bỏ câu giải thích ý nghĩa, và câu trả lời chỉ xin thông tin:
+
+```text
+Bọn mình chưa tái hiện được lỗi này nên chưa có cách sửa chắc chắn.
+Bạn gửi giúp kết quả của năm mục ở <liên kết trang>,
+nhớ xóa tên đăng nhập và token. Có nguyên nhân, mình trả lời tại đây.
+```
+
+<ExpectedOutput>
+
+Tiêu đề chứa triệu chứng, lỗi nguyên văn ở dạng chữ, một câu trả lời ngắn không quá năm dòng.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Đặt tên trang theo nguyên nhân nội bộ.** Ô tìm kiếm trả về trống nên câu hỏi vẫn lặp lại. Lấy tiêu đề từ thông báo lỗi.
+- **Khuyên tắt mọi tiến trình hoặc xóa thư mục ngay dòng đầu.** Người đọc mất việc đang chạy dở mà cổng vẫn bận. Đặt lệnh chỉ đọc lên trước.
+- **Dán ảnh chụp lỗi.** Không tìm, không sao chép được. Chép thành chữ.
+
+## Tham khảo
+
+- [Diátaxis: cách viết và đặt tên trang hướng dẫn](https://diataxis.fr/how-to-guides/)

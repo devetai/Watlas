@@ -1,0 +1,42 @@
+## Khóa bản video, giữ nguyên tệp gốc
+
+Chỉ bắt đầu khi video không còn cắt ghép: bỏ đi ba giây ở phút đầu là mọi mốc phía sau lệch theo.
+
+Ví dụ giả lập xuyên suốt là video 4 phút về Git. Tệp tự động `tu-dong.srt` có đoạn:
+
+```text
+1
+00:00:12,000 --> 00:00:15,200
+bây giờ mình chạy ghít ri bây men
+
+2
+00:00:15,200 --> 00:00:15,700
+nó báo xung đột
+
+3
+00:00:17,900 --> 00:00:21,400
+ở tệp con phích chấm gia xon
+trên nhánh phít chơ lót in
+
+4
+00:00:21,000 --> 00:00:23,000
+mình mở tệp này ra và giữ lại cả hai dòng cổng và địa chỉ máy chủ nhé
+```
+
+Đổi đuôi tệp là chưa đủ: WebVTT cần dòng đầu `WEBVTT`, và phần nghìn giây đứng sau dấu chấm. Để FFmpeg chuyển, tệp gốc không bị sửa:
+
+```bash
+ffmpeg -i tu-dong.srt nhap.vtt
+```
+
+Mở `nhap.vtt`: dòng đầu là `WEBVTT`, mốc đầu tiên thành `00:12.000 --> 00:15.200`. Mỗi khối gồm mốc giờ và chữ như vậy gọi là một cue.
+
+<ExpectedOutput>
+
+Ba tệp cạnh nhau: video cuối, phụ đề tự động gốc và `nhap.vtt` mã hóa UTF-8, đọc được dấu tiếng Việt.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C: định dạng WebVTT, gồm chữ ký đầu tệp và cú pháp mốc giờ](https://www.w3.org/TR/webvtt1/)

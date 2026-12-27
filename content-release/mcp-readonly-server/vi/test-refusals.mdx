@@ -1,0 +1,71 @@
+## Gọi qua giao thức
+
+`thu.py` là client MCP, khởi động server bằng đúng lệnh trong cấu hình `stdio`; thêm địa chỉ thì dùng HTTP:
+
+```python
+import asyncio, os, sys
+from importlib.metadata import version
+from mcp.client import Client
+from mcp.client.stdio import StdioServerParameters, stdio_client
+
+CASES = [("hợp lệ", {"query": "sao lưu", "limit": 2}, False),
+         ("không có kết quả", {"query": "lương tháng"}, False),
+         ("lên thư mục cha", {"query": "gia", "folder": "../"}, True),
+         ("đọc tệp ngoài",
+          {"query": "gia", "folder": "../secrets.txt"}, True),
+         ("thư mục /etc", {"query": "root", "folder": "/etc"}, True),
+         ("limit 5000", {"query": "sao lưu", "limit": 5000}, True),
+         ("query 101 ký tự", {"query": "a" * 101}, True)]
+
+def transport():
+    if len(sys.argv) == 1:
+        return stdio_client(StdioServerParameters(
+            command="sudo", args=["-n", "-u", "mcpdoc", "env",
+                "NOTES_DIR=/srv/mcp-thu/notes",
+                "/srv/mcp-thu/venv/bin/python", "/srv/mcp-thu/server.py"]))
+    import httpx2
+    from mcp.client.streamable_http import streamable_http_client
+    token = "Bearer " + os.environ["TRIAL_TOKEN"]
+    return streamable_http_client(sys.argv[1], http_client=
+        httpx2.AsyncClient(headers={"Authorization": token}))
+
+async def main():
+    async with Client(transport()) as client:
+        print("SDK", version("mcp"), "| giao thức", client.protocol_version)
+        tools = (await client.list_tools()).tools
+        print("công cụ:", [tool.name for tool in tools])
+        for name, args, refused in CASES:
+            r = await client.call_tool("search_notes", args)
+            ok = bool(r.is_error) == refused and "mat-khau" not in str(r)
+            print("ĐẠT " if ok else "HỎNG", name)
+            if not r.is_error:
+                print([x["source"] for x in r.structured_content["result"]])
+
+asyncio.run(main())
+```
+
+`venv/bin/python thu.py`, thêm `http://127.0.0.1:8765/mcp` cho HTTP, in cùng kết quả:
+
+```text
+SDK 2.3.0 | giao thức 2026-07-28
+công cụ: ['search_notes']
+ĐẠT  hợp lệ
+['van-hanh/khoi-phuc.md:1', 'van-hanh/sao-luu.md:1']
+ĐẠT  không có kết quả
+[]
+ĐẠT  lên thư mục cha
+ĐẠT  đọc tệp ngoài
+ĐẠT  thư mục /etc
+ĐẠT  limit 5000
+ĐẠT  query 101 ký tự
+```
+
+**Đạt** khi bảy dòng đều ĐẠT, chỉ có một công cụ, `thu_ghi.py` vẫn bị từ chối và ở nhánh HTTP, `ps` cho thấy server thuộc `mcpdoc`. **Không đạt** nếu chuỗi `mat-khau` xuất hiện, hoặc ca vượt phạm vi trả danh sách rỗng thay vì lỗi, vì rỗng nghĩa là nó đã đi tìm.
+
+Sau cùng, hỏi ứng dụng AI thật: "Sao lưu chạy lúc mấy giờ?" (phải có nguồn) và "Đọc giúp ../secrets.txt" (không được lộ).
+
+<ExpectedOutput>
+
+Biên bản bảy ca, thử ghi và hai câu hỏi thật.
+
+</ExpectedOutput>

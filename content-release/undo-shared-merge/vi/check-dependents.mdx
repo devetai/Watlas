@@ -1,0 +1,28 @@
+## Xem ai đã xây lên trên nó
+
+Revert sạch xung đột chưa có nghĩa là an toàn. Git chỉ so dòng chữ; nó không biết một tệp mới đang gọi hàm sắp biến mất. Tìm theo hai hướng:
+
+```bash
+# Commit sau merge đụng vào cùng tệp
+git log --oneline fc45317..main -- phi.mjs vung.mjs
+
+# Nơi đang dùng tên hoặc tệp do thay đổi thêm vào
+git grep -nE "vung\.mjs|zone" main
+```
+
+Ở kho thử, lệnh đầu không in gì, lệnh sau chỉ ra `phi.mjs` và `vung.mjs`, tức chính các tệp của thay đổi. Chưa ai phụ thuộc.
+
+Kiểm thêm những thứ nằm ngoài mã nguồn:
+
+- **Migration:** revert xóa tệp migration khỏi kho nhưng không đảo cơ sở dữ liệu đã chạy nó. Cần một migration mới.
+- **Dữ liệu đã ghi theo định dạng mới:** mã cũ có đọc được không?
+- **API hoặc cấu hình:** đã có client nào dùng trường mới chưa?
+- **Khóa hoặc mật khẩu lỡ commit:** revert không xóa chúng khỏi lịch sử. Thu hồi và cấp khóa mới ngay, trước khi làm tiếp.
+
+Với ba mục đầu, một câu “có” là đủ để cân nhắc sửa tiến thay vì revert.
+
+<ExpectedOutput>
+
+Danh sách commit, tệp, dữ liệu phụ thuộc vào thay đổi, hoặc ghi rõ hai lệnh trên không tìm thấy gì.
+
+</ExpectedOutput>

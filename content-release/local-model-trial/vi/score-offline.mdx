@@ -1,0 +1,32 @@
+## Kiểm cả lời hứa riêng tư lẫn chất lượng
+
+Tắt Wi-Fi và rút cáp, hoặc trên Linux chạy trong không gian mạng rỗng:
+
+```bash
+unshare -rn curl -m 5 https://huggingface.co   # phải thất bại
+unshare -rn venv/bin/python thu.py $F
+```
+
+Trong lần thử, `curl` báo lỗi kết nối còn cả hai mô hình vẫn chạy đủ 10 ca. Vậy mô hình **không cần** mạng, nhưng chưa chắc ứng dụng không gửi gì khi có mạng: với ứng dụng có giao diện, tắt telemetry, đồng bộ, mô hình đám mây trong cài đặt và chặn ở tường lửa.
+
+Chấm theo ngưỡng cũ:
+
+```text
+Bản    Máy   Đúng ≥ 8/10   Dưới 5 s/ca   RAM trong mức trống
+1.5B   B     6/10 trượt    0,5 đạt       2,1/4 GiB đạt
+7B     A     9/10 đạt      2,0 đạt       8,6/12 GiB đạt
+```
+
+**Đạt** khi chạy đủ 10 ca lúc ngắt mạng và mọi ngưỡng đều qua: bản 7B trên máy A. **Không đạt** thì đọc ca sai trước khi đổi mô hình. Bản 7B viết `thanhtoan` thay cho `thanh_toan`: lỗi định dạng, sửa được bằng cách ràng buộc đầu ra. Bản 1.5B xếp "Áo giao về bị rách" vào `khac`: lỗi hiểu nghĩa. Nếu sửa prompt, viết 10 ca mới để chấm.
+
+## Lỗi thường gặp
+
+- **Chỉ tính trọng số:** mô hình nạp được rồi bị hệ điều hành tắt khi văn bản dài. Tính cả ngữ cảnh và đo đỉnh RAM.
+- **Kết luận riêng tư chỉ vì chạy trên máy:** tường lửa vẫn thấy ứng dụng gọi ra ngoài. Kiểm khi có mạng, không chỉ khi ngắt.
+- **Hạ ngưỡng sau khi thấy điểm:** 6/10 bỗng thành "tạm ổn", rồi người dùng phải sửa tay. Giữ ngưỡng, ghi trượt.
+
+<ExpectedOutput>
+
+Kết quả khi ngắt mạng, bảng so ngưỡng và phân loại từng ca sai.
+
+</ExpectedOutput>

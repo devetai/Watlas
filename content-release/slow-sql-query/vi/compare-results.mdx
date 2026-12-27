@@ -1,0 +1,36 @@
+## Nhanh hơn nhưng phải vẫn đúng
+
+Chạy lại với cùng tham số, cùng dữ liệu, rồi so tệp. Nếu đã viết lại điều kiện, `query.sql` lúc này chứa câu mới:
+
+```bash
+psql "$DB_URL" -At -f query.sql > after.txt
+cmp before.txt after.txt && echo "giống hệt"
+```
+
+Câu có `LIMIT` mà thứ tự chưa duy nhất có thể trả các dòng khác nhau một cách hợp lệ; vì thế ví dụ sắp thêm theo `id`.
+
+Hai nhánh sau đo khác một chút:
+
+- **Gộp lời gọi:** so ở ứng dụng. Lưu JSON của đúng trang cũ vào `page-after.json` rồi `cmp` với `page-before.json`. Đếm số câu SQL của một lượt tải (21 còn 2) và đo thời gian phản hồi cả trang, không đo riêng câu SQL.
+- **Sửa ước lượng:** so báo cáo trước và sau `ANALYZE`. Chi phí cần ghi là lịch chạy `ANALYZE`, không phải chi phí của chỉ mục.
+
+Đạt khi câu hoặc trang đủ bốn điều:
+
+- Kết quả giống hệt. Ví dụ: 20 dòng, `cmp` không báo khác.
+- Trung vị năm lần chạy đạt mục tiêu. Ví dụ từ 30 ms xuống 0,013 ms, dưới mục tiêu 5 ms.
+- Thử thêm ba tham số: ít dữ liệu, nhiều dữ liệu, không có dữ liệu. Không trường hợp nào chậm đi rõ rệt.
+- Chi phí của thay đổi đã được ghi lại và người phụ trách bảng chấp nhận.
+
+Không đạt thì gỡ thay đổi trước khi thử hướng khác. Chồng ba chỉ mục lên nhau rồi thấy nhanh, bạn không biết cái nào có ích mà vẫn trả chi phí cho cả ba.
+
+## Lỗi thường gặp
+
+- **Phân tích lệnh ghi mà quên nó chạy thật:** dữ liệu thử biến mất sau `EXPLAIN ANALYZE DELETE`. Bọc trong giao dịch và `ROLLBACK`.
+- **Kết luận từ bảng nhỏ:** máy lập trình nhanh, production vẫn chậm và kế hoạch khác nhau. Sinh dữ liệu giả đủ lớn, phân bố gần thật.
+- **Tạo chỉ mục giữa giờ cao điểm:** các lệnh ghi xếp hàng chờ khóa. Dùng `CONCURRENTLY`, chọn giờ thấp tải và theo dõi.
+
+<ExpectedOutput>
+
+Bảng đo trước/sau cho từng tham số và kết luận giữ hay gỡ.
+
+</ExpectedOutput>

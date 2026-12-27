@@ -1,0 +1,9 @@
+## Lấy chỗ tắc sớm nhất, trừ khi có bẫy bàn phím
+
+Mỗi lượt sửa một loại, vì chỗ tắc trước che chỗ tắc sau: chưa tới được nút thì chưa thể thử hộp thoại bằng bàn phím. Nhìn vào HTML của thành phần trong tab Elements để phân loại:
+
+- **Nút hoặc liên kết giả:** phần tử bấm được bằng chuột nhưng là `div`, `span` hoặc thẻ `a` không có `href`. Tab bỏ qua nó, hoặc tới được mà Enter không ăn. Cùng nhánh: `tabindex` dương hoặc CSS đảo vị trí làm Tab nhảy sai thứ tự.
+- **Hộp thoại hoặc menu tự viết:** các nút bên trong đều là nút thật, nhưng mở ra thì focus không vào, Tab đi xuống nền hoặc đóng lại thì mất chỗ. Cùng nhánh: menu đang đóng mà Tab vẫn đi vào các liên kết ẩn, hoặc vào rồi không ra được (bẫy bàn phím, sửa trước mọi dòng khác).
+- **Chỉ mất viền focus:** mọi phím hoạt động đúng, bạn chỉ không thấy mình đang ở đâu. Đoạn mã ở bước trước in `outline: none` và phần tử cũng không đổi nền hay viền. Kiểm thêm `document.activeElement`: nếu nó nằm trong menu đang đóng thì đây không phải lỗi viền.
+
+Trang dự án có đủ ba loại, nên cần ba lượt: nút giả trước, hộp thoại kế tiếp, viền focus sau cùng. Sau mỗi lượt, đi qua bước thử lại rồi mở nhánh tiếp theo với dòng chưa đạt kế tiếp trong bảng.

@@ -1,0 +1,227 @@
+{
+  "id": "undo-shared-merge",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Hoàn tác một merge đã lên nhánh chung",
+  "summary": "Đảo ngược một thay đổi đã merge vào nhánh nhiều người dùng mà không viết lại lịch sử, kiểm chứng bằng diff và test, rồi để lại đường đưa thay đổi trở lại.",
+  "domain": "development",
+  "estimatedMinutes": 40,
+  "aliases": [
+    "git revert merge",
+    "hoàn tác merge",
+    "revert pull request",
+    "git revert -m 1",
+    "undo merge",
+    "gỡ PR đã merge"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "locate-change",
+      "type": "action",
+      "label": "Xác định commit và ảnh hưởng",
+      "contentFile": "locate-change.mdx",
+      "checklist": [
+        {
+          "id": "commit",
+          "label": "Đã ghi mã commit đưa thay đổi vào và các tệp nó đụng",
+          "required": true
+        },
+        {
+          "id": "hold",
+          "label": "Đã báo nhóm tạm dừng merge vào nhánh chung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-dependents",
+      "type": "action",
+      "label": "Tìm phần đã dựa vào thay đổi",
+      "contentFile": "check-dependents.mdx",
+      "checklist": [
+        {
+          "id": "dependents",
+          "label": "Đã kiểm lịch sử tệp và nơi dùng mã từ sau merge",
+          "required": true
+        },
+        {
+          "id": "data",
+          "label": "Đã kiểm migration hoặc dữ liệu đi kèm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "change-shape",
+      "type": "decision",
+      "label": "Thay đổi vào nhánh dưới dạng nào?",
+      "contentFile": "change-shape.mdx",
+      "options": [
+        {
+          "id": "single",
+          "label": "Commit thường hoặc squash"
+        },
+        {
+          "id": "merge",
+          "label": "Merge commit, chưa ai phụ thuộc"
+        },
+        {
+          "id": "dependent",
+          "label": "Đã có mã sau phụ thuộc vào nó"
+        }
+      ]
+    },
+    {
+      "id": "revert-commit",
+      "type": "action",
+      "label": "Revert một commit",
+      "contentFile": "revert-commit.mdx",
+      "checklist": [
+        {
+          "id": "reverted",
+          "label": "Đã revert trên nhánh riêng, không có xung đột bỏ sót",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "revert-merge",
+      "type": "action",
+      "label": "Revert merge với đúng nhánh cha",
+      "contentFile": "revert-merge.mdx",
+      "checklist": [
+        {
+          "id": "parent",
+          "label": "Đã xác nhận cha số 1 là nhánh chung trước khi chạy",
+          "required": true
+        },
+        {
+          "id": "merge-reverted",
+          "label": "Đã tạo commit hoàn tác trên nhánh riêng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-forward",
+      "type": "action",
+      "label": "Sửa tiến bằng bản vá nhỏ",
+      "contentFile": "fix-forward.mdx",
+      "checklist": [
+        {
+          "id": "patch",
+          "label": "Bản vá chỉ chặn lỗi và giữ mã phụ thuộc chạy được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-branch",
+      "type": "checkpoint",
+      "label": "Kiểm cây mã, test và lịch sử",
+      "contentFile": "verify-branch.mdx",
+      "checklist": [
+        {
+          "id": "tree",
+          "label": "Diff của các tệp liên quan đúng như dự kiến",
+          "required": true
+        },
+        {
+          "id": "tests",
+          "label": "Test đạt, có ca bắt đúng lỗi ban đầu",
+          "required": true
+        },
+        {
+          "id": "history",
+          "label": "Nhánh chung chỉ thêm commit, không force push",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "return-path",
+      "type": "action",
+      "label": "Ghi cách đưa thay đổi trở lại",
+      "contentFile": "return-path.mdx",
+      "checklist": [
+        {
+          "id": "note",
+          "label": "Ghi chú có lý do, mã commit và lệnh đưa trở lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "locate-change"
+    },
+    {
+      "id": "edge-2",
+      "source": "change-shape",
+      "target": "revert-commit",
+      "option": "single"
+    },
+    {
+      "id": "edge-3",
+      "source": "change-shape",
+      "target": "revert-merge",
+      "option": "merge"
+    },
+    {
+      "id": "edge-4",
+      "source": "change-shape",
+      "target": "fix-forward",
+      "option": "dependent"
+    },
+    {
+      "id": "edge-5",
+      "source": "locate-change",
+      "target": "check-dependents"
+    },
+    {
+      "id": "edge-6",
+      "source": "check-dependents",
+      "target": "change-shape"
+    },
+    {
+      "id": "edge-7",
+      "source": "revert-commit",
+      "target": "verify-branch"
+    },
+    {
+      "id": "edge-8",
+      "source": "revert-merge",
+      "target": "verify-branch"
+    },
+    {
+      "id": "edge-9",
+      "source": "fix-forward",
+      "target": "verify-branch"
+    },
+    {
+      "id": "edge-10",
+      "source": "verify-branch",
+      "target": "return-path"
+    },
+    {
+      "id": "edge-11",
+      "source": "return-path",
+      "target": "end"
+    }
+  ]
+}

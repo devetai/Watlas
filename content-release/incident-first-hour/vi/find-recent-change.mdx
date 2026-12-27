@@ -1,0 +1,31 @@
+## Lập danh sách thay đổi quanh mốc 10:12
+
+Lấy khoảng một đến hai giờ trước khi lỗi bắt đầu, từ đủ các nguồn:
+
+- Lịch sử deploy, migration cơ sở dữ liệu, biến môi trường và cờ tính năng.
+- Hạ tầng: chứng chỉ, DNS, tường lửa, co giãn máy chủ, tác vụ định kỳ vừa chạy.
+- Bên ngoài: nhà cung cấp, chiến dịch làm lưu lượng tăng.
+
+Với mã nguồn, xem phần khác giữa hai phiên bản. Thay `v41` và `v42` bằng nhãn của bạn:
+
+```bash
+git log --oneline v41..v42
+git diff --name-only v41 v42 | grep -iE 'migrat|schema|\.sql$'
+```
+
+Lệnh cuối không in gì vẫn chưa đủ. Mở phần diff ghi dữ liệu và tự hỏi: bản cũ có đọc được những gì bản mới vừa ghi không?
+
+Ghi cả thay đổi có vẻ vô can:
+
+```text
+10:21  Thay đổi từ 08:30 tới 10:12:
+       10:02  phát hành v42: đổi thư viện gọi cổng thanh toán
+              không có migration, định dạng đơn hàng không đổi
+       09:00  tác vụ dọn ảnh tạm, chạy hằng ngày
+```
+
+<ExpectedOutput>
+
+Danh sách thay đổi có giờ, người làm và phần dữ liệu bị chạm; hoặc “không tìm thấy” kèm những nguồn đã xem.
+
+</ExpectedOutput>

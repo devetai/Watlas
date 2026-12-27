@@ -1,0 +1,30 @@
+## Chuyển phần còn giá trị đi trước, đặt chuyển hướng sau
+
+So hai bài theo từng mục, đánh dấu điều chỉ bài cũ mới có: một mẹo gỡ lỗi, một ca hiếm, một bình luận hữu ích. Ở ví dụ, "node-fetch căn bản" có đoạn giải thích giới hạn chờ mà bài đích còn thiếu. Chép đoạn đó sang, thử lại ví dụ, đăng bài đích, rồi mới đụng tới URL cũ.
+
+Tìm liên kết nội bộ để trỏ thẳng tới đích thay vì đi vòng:
+
+```bash
+grep -rn "/bai/node-fetch-co-ban" noi-dung/
+```
+
+<Warning>
+
+Trình duyệt có thể nhớ chuyển hướng vĩnh viễn, nên đặt nhầm sẽ khó rút lại với người đã ghé. Thử quy tắc ở bản xem trước, giữ bản gốc của bài và ghi lại dòng cấu hình vừa thêm để gỡ được khi cần.
+
+</Warning>
+
+Quy tắc cần có: `/bai/node-fetch-co-ban` trả 301 với `Location: /bai/goi-api-node`. Cú pháp tùy máy chủ hoặc nền tảng xuất bản. Với trang đọc bằng GET, 301 và 308 đều dùng được; khác biệt là 308 không cho đổi phương thức của yêu cầu.
+
+Máy chủ tĩnh không đặt được quy tắc? Google cũng hiểu thẻ meta refresh 0 giây là chuyển hướng vĩnh viễn, nhưng ưu tiên chuyển hướng ở máy chủ khi có thể. Dùng thẻ này thì để thêm một liên kết thường tới bài đích.
+
+<ExpectedOutput>
+
+Bài đích đã nhận phần nội dung riêng, liên kết nội bộ đã sửa và một quy tắc 301 hoặc 308 (hay thẻ meta refresh 0 giây) đi thẳng tới bài cùng chủ đề.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 9110: ý nghĩa của mã 301 và 308](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Google Search: các cách chuyển hướng vĩnh viễn và tạm thời](https://developers.google.com/search/docs/crawling-indexing/301-redirects)

@@ -1,0 +1,66 @@
+## Chạy đúng tệp, ghi đúng số
+
+Lệnh dưới tải bản 1.5B (1,1 GB) và 7B (4,7 GB) vào thư mục hiện tại; bỏ bản không cần, xóa tệp `.gguf` là hoàn tác. `llama-cpp-python` có thể cần trình biên dịch C++.
+
+```bash
+python3 -m venv venv && venv/bin/pip install llama-cpp-python
+Q=https://huggingface.co/Qwen
+R=91cad51170dc346986eccefdc2dd33a9da36ead9
+F=qwen2.5-1.5b-instruct-q4_k_m.gguf
+curl -LO $Q/Qwen2.5-1.5B-Instruct-GGUF/resolve/$R/$F
+R7=bb5d59e06d9551d752d08b292a50eb208b07ab1f
+for i in 1 2; do curl -LO $Q/Qwen2.5-7B-Instruct-GGUF/resolve/$R7/\
+qwen2.5-7b-instruct-q4_k_m-0000$i-of-00002.gguf; done
+sha256sum *.gguf   # 6a1a2eb6d156…, dfce12e3862a…, 539cf93f78e8…
+```
+
+Bản 7B cần đủ hai tệp nhưng chỉ truyền tệp đầu. Lưu `thu.py`:
+
+```python
+import json, resource, sys, time
+from llama_cpp import Llama
+
+RULE = ("Phân loại ghi chú vào đúng một nhãn: giao_hang (vận chuyển, "
+        "giờ giao), thanh_toan (trừ tiền, hoàn tiền), san_pham (hàng "
+        "lỗi, hỏng), khac. Chỉ trả về nhãn.")
+llm = Llama(sys.argv[1], n_ctx=2048, n_threads=4, seed=1, verbose=False)
+
+def ask(messages, limit):
+    start = time.time()
+    r = llm.create_chat_completion(messages, temperature=0,
+                                   max_tokens=limit)
+    text = r["choices"][0]["message"]["content"].strip().lower()
+    return text, r["usage"]["completion_tokens"], time.time() - start
+
+right, slowest = 0, 0
+for line in open("ca.jsonl", encoding="utf-8"):
+    c = json.loads(line)
+    got, _, spent = ask([{"role": "system", "content": RULE},
+                         {"role": "user", "content": c["note"]}], 12)
+    right, slowest = right + (got == c["want"]), max(slowest, spent)
+    if got != c["want"]:
+        print(c["id"], got, "<- cần", c["want"])
+_, n, spent = ask([{"role": "user", "content":
+                    "Giới thiệu một cửa hàng đồ gia dụng."}], 128)
+unit = 1024**3 if sys.platform == "darwin" else 1024**2   # byte hay KiB
+ram = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit
+print(f"đúng {right}/10, chậm nhất {slowest:.1f} s/ca, "
+      f"{n / spent:.1f} token/s, đỉnh RAM {ram:.1f} GiB")
+```
+
+`venv/bin/python thu.py $F` trên máy ảo Linux 4 nhân, không card đồ họa, thư viện 0.3.38:
+
+```text
+1.5B  đúng 6/10, chậm nhất 0.5 s/ca, 24.5 token/s, đỉnh RAM 2.1 GiB
+7B    đúng 9/10, chậm nhất 2.0 s/ca, 7.0 token/s, đỉnh RAM 8.6 GiB
+```
+
+Bản 1.5B khớp ước tính, bản 7B vượt 3 GiB: log cho thấy thư viện tạo thêm một bản trọng số đóng gói lại cho CPU này, trong khi tệp gốc vẫn được ánh xạ vào RAM. Hãy lấy số đo làm chuẩn.
+
+Windows không có mô-đun `resource`: chạy trong WSL2, hoặc bỏ hai dòng tính `ram` và đọc đỉnh bộ nhớ trong Task Manager.
+
+<ExpectedOutput>
+
+Một dòng số đo cho mỗi ứng viên và danh sách ca sai.
+
+</ExpectedOutput>

@@ -1,0 +1,16 @@
+## So công sửa với công làm lại
+
+Dùng bảng lỗi vừa đếm. Ngưỡng dưới đây là quy ước của ví dụ, không phải tiêu chuẩn.
+
+- **Lỗi rải rác, thời gian khớp:** phần lớn cue chỉ sai thuật ngữ hoặc một hai từ, chữ hiện cùng lúc với tiếng ở cả đầu lẫn cuối video. Nếu hai phút mẫu có 30 cue, 8 cue sai và 5 trong số đó là thuật ngữ, sửa trên tệp tự động.
+- **Sai nhiều câu hoặc lệch thời gian:** quá một phần ba số cue phải gõ lại nguyên câu, hoặc chữ đi trước hay chậm hơn tiếng trên một giây và độ lệch không đều. Ví dụ 14 trên 30 cue sai cả câu vì thu âm vọng.
+
+Lệch đều một khoảng từ đầu đến cuối thì chưa phải làm lại: FFmpeg dời được toàn bộ mốc, ví dụ muộn thêm 1,5 giây:
+
+```bash
+ffmpeg -itsoffset 1.5 -i nhap.vtt nhap-doi.vtt
+```
+
+Cue bắt đầu ở 12 giây sẽ thành 13,5 giây. Dời ngay lúc này, vì FFmpeg làm mất vị trí `line:` thêm ở bước sau. Đếm lại lỗi thời gian rồi mới chọn nhánh, và dùng `nhap-doi.vtt` thay cho `nhap.vtt`.
+
+Bốn cue mẫu có thuật ngữ sai và hai mốc cục bộ, phần còn lại khớp, nên đi nhánh thứ nhất.

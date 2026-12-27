@@ -1,0 +1,25 @@
+## Hai người kiểm hai thứ khác nhau
+
+**Người đọc thử** chưa xem bản nháp. Cho họ đọc riêng mở bài rồi cất đi, hỏi ba câu:
+
+```text
+1. Bài trả lời câu hỏi gì?            job gửi email chạy hai lần vì sao
+2. Câu trả lời là gì?                 xử lý lâu hơn thời gian ẩn 60 giây
+3. Nguyên nhân này cần điều kiện gì?  worker chưa xác nhận trước giây 60
+```
+
+Người đọc nói "xác nhận kịp thì không bao giờ chạy hai lần" là đã hiểu rộng hơn bài. Sau đó cho đọc hết bài, yêu cầu chỉ ra chỗ nói cách sửa và ghi lại chỗ họ phải quay lên đọc lại. Không có ai thì tự làm sau một đêm nghỉ và ghi rõ đây là tự kiểm.
+
+**Tác giả** nhận danh sách thay đổi có thể đổi nghĩa, trả lời từng mục: đồng ý, khôi phục, hoặc viết lại. "Nhìn chung ổn" không tính là duyệt. Trong ví dụ, tác giả đồng ý T1 và T3, còn T2 yêu cầu giữ một câu về lịch chạy của cron.
+
+- **Đạt:** người đọc nói đúng ý câu 1 và 2, không khẳng định rộng hơn ở câu 3; mọi mục T đã có quyết định; danh sách điều kiện và số liệu có mặt đủ trong bản cuối.
+- **Chưa đạt vì câu 1 hoặc 2 sai:** mở bài còn chôn câu trả lời, quay lại thứ tự các đoạn.
+- **Chưa đạt vì câu 3 sai:** điều kiện nằm quá xa kết luận, đưa hai câu lại gần nhau.
+
+Sửa xong, kiểm lại với người khác.
+
+<ExpectedOutput>
+
+Câu trả lời nguyên văn của người đọc, quyết định của tác giả cho từng thay đổi, kết luận đạt hoặc chưa.
+
+</ExpectedOutput>

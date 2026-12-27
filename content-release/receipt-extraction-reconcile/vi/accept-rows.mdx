@@ -1,0 +1,18 @@
+## Nhận dòng khớp, vẫn soi những gì phép cộng không thấy
+
+Số học không bắt được ngày sai, tên nhà cung cấp sai hoặc hai lỗi triệt tiêu nhau. Trước khi ghi trạng thái "nhận", mở ảnh gốc của:
+
+- mọi hóa đơn vượt ngưỡng tiền nhóm bạn đặt, ví dụ từ 1.000.000 đồng;
+- thêm một phần ngẫu nhiên của số còn lại, ví dụ 1 trong 10 tờ, tối thiểu một tờ.
+
+Với mỗi tờ, so ba trường: ngày, người bán, số hóa đơn. CT02 trị giá 1.674.000 nên phải xem; ngày in là 09/01/2027, khớp. Bộ ví dụ còn mỗi CT03 nên CT03 cũng được xem: tờ giấy đúng là không có dòng thuế.
+
+Ngày `03/04/2027` đọc được hai cách. Ghi theo dạng `2027-04-03` và kiểm rằng ngày nằm trong kỳ đang nhập; ngày ngoài kỳ chuyển sang cần xem.
+
+Tờ lấy ngẫu nhiên có lỗi thì xem hết các tờ của cùng nhà cung cấp.
+
+<ExpectedOutput>
+
+Các dòng khớp có trạng thái "nhận", đường dẫn file gốc và dấu cho biết tờ nào đã được người mở xem.
+
+</ExpectedOutput>

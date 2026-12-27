@@ -1,0 +1,250 @@
+{
+  "id": "ai-output-error-analysis",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Phân tích đầu ra AI bị lỗi để chọn việc sửa trước",
+  "summary": "Đọc 50 đầu ra AI, ghi lỗi bằng lời, gom thành 4–7 nhóm có định nghĩa kiểm chứng được và chọn một nhóm để sửa trước theo hậu quả lẫn tần suất.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "phân tích lỗi AI",
+    "error analysis LLM",
+    "AI lúc được lúc không",
+    "phân loại lỗi đầu ra",
+    "đánh giá chất lượng AI",
+    "failure modes"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "draw-sample",
+      "type": "action",
+      "label": "Lấy mẫu 50 đầu ra không chọn lọc",
+      "contentFile": "draw-sample.mdx",
+      "checklist": [
+        {
+          "id": "sample",
+          "label": "Mẫu được rút ngẫu nhiên và chạy lại ra đúng danh sách cũ",
+          "required": true
+        },
+        {
+          "id": "privacy",
+          "label": "Đã che dữ liệu cá nhân trước khi chia sẻ bảng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-notes",
+      "type": "action",
+      "label": "Đọc từng cặp và ghi lỗi bằng lời",
+      "contentFile": "write-notes.mdx",
+      "checklist": [
+        {
+          "id": "read-all",
+          "label": "Đã đọc đủ 50 cặp đầu vào và đầu ra",
+          "required": true
+        },
+        {
+          "id": "notes",
+          "label": "Mỗi ghi chú nêu bằng chứng, chưa gán nhóm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "form-groups",
+      "type": "action",
+      "label": "Gom ghi chú thành nhóm có định nghĩa",
+      "contentFile": "form-groups.mdx",
+      "checklist": [
+        {
+          "id": "groups",
+          "label": "Có 4–7 nhóm, mỗi nhóm gợi ra một hướng sửa",
+          "required": true
+        },
+        {
+          "id": "definitions",
+          "label": "Mỗi định nghĩa có dấu hiệu tính và không tính",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "agreement-check",
+      "type": "checkpoint",
+      "label": "Nhờ người thứ hai gán nhóm 10 mẫu",
+      "contentFile": "agreement-check.mdx",
+      "checklist": [
+        {
+          "id": "independent",
+          "label": "Người thứ hai gán mà không thấy nhãn của bạn",
+          "required": true
+        },
+        {
+          "id": "resolved",
+          "label": "Mọi ca lệch đã làm rõ định nghĩa hoặc được ghi lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rank-groups",
+      "type": "action",
+      "label": "Xếp hạng theo hậu quả rồi số lượng",
+      "contentFile": "rank-groups.mdx",
+      "checklist": [
+        {
+          "id": "counts",
+          "label": "Số đếm các nhóm và số đạt cộng lại bằng cỡ mẫu",
+          "required": true
+        },
+        {
+          "id": "choice",
+          "label": "Đã chọn một nhóm và ghi lý do",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "machine-checkable",
+      "type": "decision",
+      "label": "Máy có bắt được nhóm lỗi này không?",
+      "contentFile": "machine-checkable.mdx",
+      "options": [
+        {
+          "id": "rule",
+          "label": "Có, viết được quy tắc"
+        },
+        {
+          "id": "judgement",
+          "label": "Không, cần người đọc hiểu"
+        }
+      ]
+    },
+    {
+      "id": "write-rule-check",
+      "type": "action",
+      "label": "Viết phép kiểm và đo độ tin cậy",
+      "contentFile": "write-rule-check.mdx",
+      "checklist": [
+        {
+          "id": "tested",
+          "label": "Đã chạy phép kiểm trên cả ca lỗi và ca đạt",
+          "required": true
+        },
+        {
+          "id": "false-alarms",
+          "label": "Đã đọc các ca báo nhầm và bỏ sót",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-labelled-examples",
+      "type": "action",
+      "label": "Viết cặp ví dụ đạt và không đạt",
+      "contentFile": "write-labelled-examples.mdx",
+      "checklist": [
+        {
+          "id": "pairs",
+          "label": "Có ít nhất ba cặp, gồm một ca sát ranh giới",
+          "required": true
+        },
+        {
+          "id": "reasons",
+          "label": "Mỗi nhãn kèm lý do dẫn về đầu vào",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-fix",
+      "type": "action",
+      "label": "Chốt một việc sửa và cách đo lại",
+      "contentFile": "choose-fix.mdx",
+      "checklist": [
+        {
+          "id": "fix",
+          "label": "Việc sửa nhắm một nhóm, có người phụ trách",
+          "required": true
+        },
+        {
+          "id": "measure",
+          "label": "Đã ghi số hiện tại, mục tiêu và mẫu đo lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "draw-sample"
+    },
+    {
+      "id": "edge-2",
+      "source": "draw-sample",
+      "target": "write-notes"
+    },
+    {
+      "id": "edge-3",
+      "source": "write-notes",
+      "target": "form-groups"
+    },
+    {
+      "id": "edge-4",
+      "source": "form-groups",
+      "target": "agreement-check"
+    },
+    {
+      "id": "edge-5",
+      "source": "agreement-check",
+      "target": "rank-groups"
+    },
+    {
+      "id": "edge-6",
+      "source": "rank-groups",
+      "target": "machine-checkable"
+    },
+    {
+      "id": "edge-7",
+      "source": "machine-checkable",
+      "target": "write-rule-check",
+      "option": "rule"
+    },
+    {
+      "id": "edge-8",
+      "source": "machine-checkable",
+      "target": "write-labelled-examples",
+      "option": "judgement"
+    },
+    {
+      "id": "edge-9",
+      "source": "write-rule-check",
+      "target": "choose-fix"
+    },
+    {
+      "id": "edge-10",
+      "source": "write-labelled-examples",
+      "target": "choose-fix"
+    },
+    {
+      "id": "edge-11",
+      "source": "choose-fix",
+      "target": "end"
+    }
+  ]
+}

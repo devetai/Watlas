@@ -1,0 +1,39 @@
+## Cho mỗi phần một số phút và một việc phải xong
+
+Trừ phần hỏi đáp trước, rồi chia phần còn lại.
+
+Lưu dàn ý thành `dan-y.csv`:
+
+```csv
+bối cảnh,4
+tiêu chí chọn,7
+sai lầm,6
+cách áp dụng,5
+hỏi đáp,3
+```
+
+Cho máy cộng giúp, thay 25 bằng thời lượng của bạn:
+
+```bash
+awk -F, -v han=25 '{t+=$2; printf "%2d-%2d  %s\n", t-$2, t, $1}
+  END {print "tổng " t "/" han " phút"}' dan-y.csv
+```
+
+```text
+ 0- 4  bối cảnh
+ 4-11  tiêu chí chọn
+11-17  sai lầm
+17-22  cách áp dụng
+22-25  hỏi đáp
+tổng 25/25 phút
+```
+
+Chọn phần khó nhất, bấm giờ và nói to một lượt không dừng. Bài mẫu: phần tiêu chí chọn dự kiến 7 phút, nói hết 9; bỏ một trong ba ví dụ minh họa, đừng lấn sang hỏi đáp.
+
+Bài ngắn 5 phút dùng cùng cách: quan sát 1, lý do ngại 2, câu hỏi mở 1, hỏi đáp 1.
+
+<ExpectedOutput>
+
+Dàn ý có mốc phút, tổng không vượt thời lượng, và ghi chú số phút thật của phần đã nói thử.
+
+</ExpectedOutput>

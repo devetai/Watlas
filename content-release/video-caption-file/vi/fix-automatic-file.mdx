@@ -1,0 +1,37 @@
+## Thay thuật ngữ bằng máy, sửa lời bằng tai
+
+Lưu đoạn mã thay theo bảng thuật ngữ thành `sua-thuat-ngu.mjs`:
+
+```js
+import { readFileSync, writeFileSync } from "node:fs";
+const [bang, vao, ra] = process.argv.slice(2);
+let chu = readFileSync(vao, "utf8");
+const dong = readFileSync(bang, "utf8").trim().split(/\r?\n/).slice(1);
+for (const d of dong) {
+  const [sai, dung, thua] = d.split(",");
+  if (!sai || !dung || thua) { console.log("BỎ QUA:", d); continue; }
+  console.log(chu.split(sai).length - 1, "lần:", sai, "->", dung);
+  chu = chu.replaceAll(sai, dung);
+}
+writeFileSync(ra, chu);
+```
+
+```bash
+node sua-thuat-ngu.mjs thuat-ngu.csv nhap.vtt phu-de.vtt
+```
+
+```text
+1 lần: ghít ri bây men -> git rebase main
+1 lần: con phích chấm gia xon -> config.json
+1 lần: phít chơ lót in -> feature/login
+```
+
+Dòng trống hoặc thuật ngữ có dấu phẩy bị bỏ qua kèm thông báo; những cụm đó sửa bằng tay. Số lần bằng 0 nghĩa là bộ nhận dạng viết cụm đó theo cách khác, hoặc cụm bị cắt qua hai dòng; tìm bằng mắt. Số lần lớn bất ngờ thì mở từng chỗ ra nghe.
+
+Phần còn lại vừa nghe vừa sửa bằng tay. Giữ đúng lời nói, kể cả câu chưa gọn. Bỏ được tiếng đệm "ờ, à" không mang nghĩa, nhưng không rút "giữ lại cả hai dòng" thành "sửa tệp".
+
+<ExpectedOutput>
+
+Tệp `phu-de.vtt` có lời khớp với tiếng, tên lệnh và tên tệp đúng chính tả; `nhap.vtt` vẫn còn nguyên để so sánh.
+
+</ExpectedOutput>

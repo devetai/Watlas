@@ -1,0 +1,24 @@
+## Hỏi đúng một câu dễ trả lời
+
+Đưa lựa chọn thay vì câu hỏi mở, và luôn có lối gặp người:
+
+```text
+Khách: Nó không chạy
+Bot:   Bạn đang gặp vấn đề với phần nào?
+       1. Sạc hoặc cáp   2. Ứng dụng   3. Mã giảm giá
+       4. Gặp nhân viên
+```
+
+Sau câu trả lời chỉ có ba kết cục:
+
+- khách chọn 2, có bài phù hợp: bot trả lời rồi hỏi “Đã ổn chưa?”, nếu chưa thì chuyển;
+- khách nhắc đến tiền, an toàn, tài khoản hoặc chọn 4: chuyển ngay;
+- vẫn mơ hồ, ví dụ “thì nó không chạy đó”: chuyển kèm ghi chú “chưa rõ sản phẩm”.
+
+Lưu một biến `da_hoi` trong phiên, đặt thành đúng ngay khi bot gửi câu hỏi. Biến này gắn với cả hội thoại.
+
+<ExpectedOutput>
+
+Một câu hỏi tối đa bốn lựa chọn, có lối gặp nhân viên, và quy tắc chuyển khi vẫn chưa rõ.
+
+</ExpectedOutput>

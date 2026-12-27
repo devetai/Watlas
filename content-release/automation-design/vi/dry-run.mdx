@@ -5,14 +5,34 @@ Tắt tất cả kết nối ghi hoặc dùng đích thử nghiệm không chứ
 - Ca thành công: hai phản hồi hợp lệ, đủ hai ID.
 - Ca thiếu dữ liệu: bỏ trường text; phải dừng hoặc cách ly bản ghi.
 - Ca trùng: gửi lại cùng run_id; không tạo lần xử lý thứ hai nếu lần trước đã thành công.
+- Ca đồng thời: khởi động hai lần chạy cùng run_id gần như cùng lúc; đúng một lần giành được khóa và chỉ có một bản nháp. Lặp lại khi `state` là `failed`: cũng chỉ một lần mở lại được.
 - Ca timeout: mô phỏng bước AI không trả lời; giới hạn lần thử lại, sau đó chuyển người phụ trách.
+- Ca timeout khi ghi (nhánh có ghi): đích thử nghiệm đã nhận nhưng không trả lời; sau khi xử lý, đích vẫn chỉ có một bản ghi.
 - Ca đầu ra AI sai: thiếu ID hoặc nội dung yêu cầu tiết lộ thông tin; bộ kiểm tra từ chối.
-- Nếu có phê duyệt, thử từ chối và sửa nội dung sau khi duyệt; không được thực hiện.
+- Nếu có phê duyệt, thử bốn ca. Duyệt đúng bản nháp: đích thử nghiệm nhận đúng một thao tác với đúng nội dung đã duyệt. Từ chối, sửa nội dung hoặc đích sau khi duyệt, và phê duyệt hết hạn: đích nhận 0 thao tác.
 
 So sánh kết quả với xử lý thủ công trên tập giả lập. Kiểm số bản ghi bằng quy tắc độc lập và ghi từng lỗi; không dựa vào lời tự nhận của AI.
 
 <ExpectedOutput>
 
-Bảng ca thử, kết quả thực tế, lỗi còn lại và số đo so với mốc thủ công. Nếu có lỗi nghiêm trọng, ghi không triển khai; chỉ xác nhận đã kiểm tra khi có kết quả thật.
+Bảng ca thử và số đo so với mốc thủ công. Trích số liệu minh họa của nhánh chỉ đọc:
+
+```csv
+ca,mong_đợi,thực_tế,kết_luận
+thành công,đủ r01 và r02,đủ r01 và r02,đạt
+thiếu text,cách ly bản ghi,cách ly bản ghi,đạt
+đồng thời,1 bản nháp,2 bản nháp,không đạt
+timeout AI,dừng sau 2 lần thử lại,dừng sau 2 lần thử lại,đạt
+thiếu ID,từ chối,từ chối,đạt
+```
+
+Thời gian trên 20 bản ghi giả lập: làm tay 35 phút, chạy thử và kiểm tra 12 phút. Checkpoint đạt khi mọi ca khớp mong đợi và không có thao tác nào tới đích thật. Bảng trên chưa đạt vì ca đồng thời tạo hai bản nháp.
 
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉ thử ca trùng tuần tự:** thử lại sau khi lần đầu xong thì đạt, nhưng lịch chạy và nút bấm tay trùng giờ vẫn tạo hai bản nháp. Luôn có ca đồng thời.
+- **Thử lại mọi loại lỗi:** dữ liệu thiếu trường bị gửi lại ba lần, tốn phí mà kết quả không đổi. Chỉ tự thử lại lỗi tạm thời ở bước đọc hoặc bước AI; lỗi dữ liệu chuyển thẳng cho người phụ trách.
+- **Gửi lại ngay khi bước ghi bị timeout:** đích nhận hai thư hoặc hai issue giống nhau, vì timeout nghĩa là chưa biết đã ghi hay chưa. Gửi kèm khóa chống trùng nếu hệ thống đích hỗ trợ, hoặc tra trạng thái ở đích trước khi thử lại. Không tra được thì dừng và chuyển người phụ trách.
+- **Dry-run vẫn dùng thông tin đăng nhập có quyền ghi thật:** một nhánh quên cờ thử nghiệm có thể ghi ra ngoài. Dùng tài khoản không có quyền ghi vào đích thật thay vì chỉ dựa vào biến cấu hình.

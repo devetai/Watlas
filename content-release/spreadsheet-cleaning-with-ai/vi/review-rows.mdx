@@ -1,0 +1,28 @@
+## AI gợi ý, người duyệt, file duyệt là bằng chứng
+
+Chép `can_hoi.csv` thành `duyet.csv`: 17 dòng chỉ gồm mã khách, cột và giá trị hiện tại. Sửa bằng trình soạn văn bản, vì bảng tính có thể tự đổi kiểu ngày ở cột `cu`.
+
+14 ngày mơ hồ thực ra là một câu hỏi duy nhất cho người quản lý hệ thống xuất file. Với cột ghi chú tự do, AI có thể đề xuất giá trị từng dòng kèm lý do; bạn đọc và ký tên. Dòng không ai xác nhận được thì để trống cột `moi`; script bỏ qua và giữ giá trị cũ.
+
+Trong tình huống giả lập này, Hà ở nhóm CRM trả lời: file xuất từ một biểu mẫu luôn ghi ngày trước tháng sau; KH0017 ở Hà Nội, KH0090 ở TP Hồ Chí Minh; KH0143 chưa liên lạc được. Điền `moi` và `nguoi_duyet` cho 16 dòng đã rõ, gồm 14 ngày và 2 tỉnh. Ba trong số đó:
+
+```csv
+ma_kh,cot,cu,moi,nguoi_duyet
+KH0017,tinh,HN-HCM,Hà Nội,Hà
+KH0028,ngay_dk,01/05/2026,2026-05-01,Hà
+KH0032,ngay_dk,05/09/2026,2026-09-05,Hà
+```
+
+KH0143 để trống `moi`, giữ nguyên `HN-HCM` và vào danh sách chưa rõ.
+
+## Lỗi thường gặp
+
+- **Dán cả bảng cho AI và nhận lại bảng mới.** Bảng gọn nhưng có thể hụt dòng hoặc bị đổi số. Chỉ nhận quy tắc và đề xuất từng dòng; script mới là thứ ghi.
+- **Đoán ngày hay tháng.** Báo cáo tháng lệch mà không báo lỗi. Hỏi nguồn, ghi tên người trả lời.
+- **Để mã khách, số điện thoại ở dạng số.** Số 0 đầu biến mất, mã dài có thể thành dạng `9E+08`. Đặt kiểu văn bản ngay lúc nhập file.
+
+<ExpectedOutput>
+
+`duyet.csv` ghi giá trị cũ, giá trị mới và người duyệt; các ô chưa rõ nằm ở danh sách riêng.
+
+</ExpectedOutput>

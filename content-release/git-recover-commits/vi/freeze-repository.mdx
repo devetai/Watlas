@@ -1,0 +1,40 @@
+## Đừng để thao tác tiếp theo ghi đè dấu vết
+
+Hầu hết commit “biến mất” vẫn nằm trong `.git`; chỉ là không còn nhánh nào trỏ tới. Thứ dễ mất thật là tệp trong thư mục làm việc, và mỗi lệnh `reset`, `checkout` hay `clean` chạy thêm trong lúc hoảng có thể xóa nốt chúng. Dừng ở đây. **Giữ nguyên mọi cửa sổ soạn thảo đang mở** và đừng nạp lại tệp từ đĩa: lịch sử hoàn tác trong đó có thể là nơi duy nhất còn phần chưa add. Chỉ tạm dừng tác vụ tự chạy lệnh Git, như script theo dõi tệp hoặc chế độ tự fetch của trình soạn thảo.
+
+Để tập trước trên dữ liệu giả, dựng đúng tình huống của bài trong một thư mục trống. Ba commit, một tệp đã add và một dòng sửa chưa add cùng mất sau lệnh cuối:
+
+```bash
+mkdir don-hang && cd don-hang && git init -q -b main
+echo "export const orders = [];" > orders.js
+git add orders.js && git commit -qm "Khởi tạo danh sách đơn"
+git switch -qc feature/loc-don-hang
+echo "export const byStatus = s => o => o.status === s;" > filter.js
+git add filter.js && git commit -qm "Lọc theo trạng thái"
+echo "export const byDate = d => o => o.date >= d;" >> filter.js
+git commit -qam "Lọc theo ngày"
+echo "// kiểm thử hai bộ lọc" > filter.test.js
+git add filter.test.js && git commit -qm "Thêm test bộ lọc"
+echo "export const toCsv = rows => rows.join();" > export.js
+git add export.js                              # đã add, chưa commit
+echo "export const first = () => orders[0];" >> orders.js   # chưa add
+echo "việc còn lại" > notes.md                 # tệp chưa theo dõi
+git reset --hard HEAD~3
+```
+
+Với repository thật, bắt đầu từ đây. Đứng trong thư mục dự án, chép cả thư mục rồi ghi lại trạng thái:
+
+```bash
+cp -a ../don-hang ../don-hang-saoluu
+git config gc.auto 0        # tạm tắt dọn rác tự động ở repo này
+git status -sb
+git rev-parse HEAD          # ghi mã này vào ghi chú
+```
+
+Lập danh sách từng thứ bị mất: tên tệp, lần cuối nhìn thấy, đã commit hay chưa. Trong ví dụ, `notes.md` vẫn còn vì `reset --hard` thường không đụng tệp chưa theo dõi, trừ khi nó cản đường tệp của commit đích. Đừng tìm cứu thứ chưa mất.
+
+<ExpectedOutput>
+
+Một bản sao đầy đủ, mã HEAD hiện tại (ví dụ `79c2101`) và danh sách: ba commit bộ lọc, `export.js`, dòng `first` trong `orders.js`.
+
+</ExpectedOutput>

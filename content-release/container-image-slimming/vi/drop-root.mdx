@@ -1,0 +1,57 @@
+## Quyền ghi chỉ ở nơi cần ghi
+
+Đặt `USER` bằng số, sau mọi bước cần quyền root. Số cố định giúp gán quyền volume và giúp nền tảng triển khai kiểm tra được rằng tiến trình không phải root.
+
+Mã và dependency nên thuộc root, để tiến trình đọc mà không sửa được. Đừng `chown -R` cả `/app` cho tiện. Chỉ `/data` thuộc UID 10001.
+
+Với nền Debian, phần cuối Dockerfile như sau; nhánh runtime gọn đã có sẵn, còn nền rỗng chỉ cần dòng `USER`:
+
+```dockerfile
+ENV NODE_ENV=production DATA_DIR=/data
+WORKDIR /app
+RUN mkdir /data && chown 10001:10001 /data
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER 10001:10001
+CMD ["node", "dist/server.js"]
+```
+
+Quên gán quyền cho `/data`, ứng dụng vẫn khởi động và `/health` vẫn xanh. Lỗi chỉ hiện khi ghi:
+
+```text
+Error: EACCES: permission denied, open '/data/note.txt'
+```
+
+Volume đã tạo từ thời chạy bằng root giữ nguyên chủ cũ. Dừng container đang dùng volume, sao lưu, xem chủ cũ rồi đổi chủ một lần:
+
+```bash
+docker stop <tên>         # container đang dùng volume
+docker run --rm -v notes-data:/data -v "$PWD":/backup \
+  debian:stable-slim tar -czf /backup/notes-data.tgz -C /data .
+docker run --rm -v notes-data:/data debian:stable-slim ls -lnR /data
+docker run --rm -v notes-data:/data debian:stable-slim \
+  chown -R 10001:10001 /data
+```
+
+Dùng image phụ vì `scratch` và distroless không có `chown`. Lệnh cuối sửa quyền trên dữ liệu thật: giữ kết quả `ls -ln` để đổi về được.
+
+Khi chạy, khóa thêm ba lớp:
+
+```bash
+docker run -d --name notes --read-only --cap-drop all \
+  --security-opt no-new-privileges \
+  -v notes-data:/data -p 3000:3000 notes:new
+```
+
+Cổng 3000 không cần quyền đặc biệt. Ứng dụng cũ nghe cổng 80 thì đổi cổng bên trong container và ánh xạ ở bên ngoài.
+
+<ExpectedOutput>
+
+Container chạy với UID khác 0, hệ thống tệp chỉ đọc và đúng một thư mục ghi được.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Docker: USER, UID cố định và cài gói trong Dockerfile](https://docs.docker.com/build/building/best-practices/)
+- [OWASP: giảm quyền của container](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)

@@ -1,0 +1,26 @@
+## Lấy hạn chót và thay đổi từ thông báo gốc
+
+Đọc trang vòng đời mô hình và hướng dẫn chuyển đổi của chính nhà cung cấp. Bạn cần bốn thông tin: ngày ngừng, bản thay thế được đề xuất, tham số bị đổi hoặc bỏ, và điều gì xảy ra sau ngày ngừng.
+
+Hai điểm hay bị hiểu sai:
+
+- "Deprecated" thường nghĩa là vẫn gọi được nhưng đã có ngày ngừng. Sau ngày ngừng, yêu cầu sẽ lỗi, nên bản cũ hết là đường lui.
+- Thời hạn báo trước khác nhau theo nhà cung cấp và loại bản. Bản xem trước thường ngắn hơn bản chính thức.
+
+Trong ví dụ, bản thay thế là `vendor-small-2026-11`, gọi tắt là bản 11; bản cũ `vendor-small-2026-03` là bản 03 và ngừng ngày 31/3. Lập lịch lùi từ ngày đó:
+
+```text
+05/03  chạy xong ca thử trên cả hai bản
+10/03  mở 10% lượng ticket cho bản mới
+17/03  100% dùng bản mới, bản cũ còn gọi được
+24/03  hạn cuối để quyết định quay lại
+31/03  bản cũ ngừng
+```
+
+Chuyển hết ít nhất hai tuần trước hạn để còn thời gian quay lại thật sự. Nếu đọc thông báo khi chỉ còn vài ngày, ưu tiên nơi gọi có hậu quả nặng nhất và chuẩn bị phương án tắt tính năng.
+
+<ExpectedOutput>
+
+Một lịch có ngày ngừng, ngày hết khả năng quay lại và danh sách tham số cần kiểm, kèm đường dẫn tới thông báo.
+
+</ExpectedOutput>

@@ -178,8 +178,8 @@ test("clipboard denial gives manual copy guidance and the prompt remains readabl
   await page.goto(ai);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await showNode(page, "planning");
-  await expect(guide(page).getByText(/Analyze the requirements and propose an implementation plan/)).toBeVisible();
-  await guide(page).getByRole("button", { name: "Sao chép", exact: true }).click();
+  await expect(guide(page).getByText(/Phân tích yêu cầu và đề xuất kế hoạch triển khai/)).toBeVisible();
+  await guide(page).getByRole("button", { name: "Sao chép", exact: true }).first().click();
   await expect(guide(page).getByText(/sao chép thủ công|chọn.*sao chép/i)).toBeVisible();
 });
 
@@ -215,8 +215,9 @@ test("copy button passes the exact visible prompt to clipboard and reports succe
   await page.goto(ai);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await showNode(page, "planning");
-  const prompt = await guide(page).locator("pre code").textContent();
-  await guide(page).getByRole("button", { name: "Sao chép", exact: true }).click();
+  const block = guide(page).locator(".code-block").first();
+  const prompt = await block.locator("pre code").textContent();
+  await block.getByRole("button", { name: "Sao chép", exact: true }).click();
   await expect(guide(page).getByText("Đã sao chép", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => Reflect.get(window, "__copiedPrompt"))).toBe(prompt);
 });

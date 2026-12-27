@@ -1,0 +1,29 @@
+## Đừng bấm chạy lại vội
+
+Log của lần hỏng là manh mối khó có lại. Chép nó ra khỏi CI trước khi hết hạn lưu, kèm bốn thông tin: commit, tên bài test, phiên bản runtime, số tiến trình chạy song song. Nếu bộ chạy test có in hạt giống ngẫu nhiên (seed) hoặc thứ tự chạy, lấy luôn.
+
+Ví dụ đi suốt workflow là một cửa hàng giả lập, viết bằng Node.js. Bài test phiếu giảm giá đỏ khoảng một lần trong 20 lần chạy, theo cảm nhận của nhóm:
+
+```js
+test("phiếu hết hạn sau 100 ms", async () => {
+  createCoupon("TET", 100);
+  await sleep(100);
+  assert.equal(isExpired("TET"), true);
+});
+```
+
+Hàm sản phẩm `isExpired` chỉ có một phép so: giờ hiện tại `>=` giờ hết hạn. Phần đáng giữ trong log:
+
+```text
+not ok 1 - phiếu hết hạn sau 100 ms
+  error: Expected values to be strictly equal: false !== true
+  duration_ms: 100.749477
+```
+
+Tiếp theo, viết một câu về điều bài test bảo vệ, chưa nhìn tới cách nó được cài đặt: “Tới đúng mốc hết hạn thì phiếu không dùng được nữa.” Câu này là thước đo ở cuối: bản sửa nào làm mất nó đều không đạt.
+
+<ExpectedOutput>
+
+Một ghi chú có log hỏng, commit, môi trường chạy và một câu mô tả hành vi được bảo vệ.
+
+</ExpectedOutput>

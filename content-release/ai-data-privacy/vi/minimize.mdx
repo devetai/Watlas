@@ -2,8 +2,40 @@
 
 Ví dụ phân loại lỗi giao diện cần loại thiết bị và hành vi quan sát, không cần tên người dùng, địa chỉ IP hay nguyên văn cookie. Tạo danh sách trường được phép, không lấy nguyên cả payload rồi cố tìm tất cả bí mật để xóa.
 
+Ví dụ một bản ghi hoàn toàn giả lập trước và sau khi áp dụng danh sách trường:
+
+```json
+{
+  "before": {
+    "ticket": "T-0001",
+    "user": "Người dùng mẫu",
+    "ip": "192.0.2.10",
+    "time": "2026-12-07T09:14:32+07:00",
+    "device_type": "điện thoại",
+    "symptom": "Nút Lưu bị khung quảng cáo che"
+  },
+  "after": {
+    "case_id": "c01",
+    "device_type": "điện thoại",
+    "symptom": "Nút Lưu bị khung quảng cáo che"
+  }
+}
+```
+
+`time` bị bỏ hẳn vì phân loại không cần nó và chưa ai duyệt trường này. Chỉ khi tác vụ cần xu hướng theo tuần, hãy xin duyệt một trường `period` đã làm thô, ví dụ `2026-W50`.
+
 - Loại trường thừa, làm thô thông tin không cần chính xác (ví dụ khoảng thời gian thay vì timestamp).
 - Nếu cần gắn ID để ghép kết quả, tạo ID mới; giữ bảng liên kết riêng nếu thực sự cần và được phép.
 - Kiểm tra file, tên file, header và đoạn văn tự do; mặc định giữ lại nội bộ khi bộ lọc không chắc chắn.
 
 Đổi mã nhận dạng không tự động biến dữ liệu thành vô danh. Ghi điều kiện truy cập, lưu giữ và người review dữ liệu đã biến đổi.
+
+<ExpectedOutput>
+
+Danh sách trường được phép, bản ghi mẫu trước và sau biến đổi, cùng kết quả đọc soát trường tự do. Trường mới xuất hiện trong nguồn phải bị loại theo mặc định cho tới khi có người duyệt.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [NIST SP 800-122](https://csrc.nist.gov/pubs/sp/800/122/final): hướng dẫn bảo vệ thông tin nhận dạng cá nhân, có phần giảm thiểu và khử nhận dạng (mục 4.2).

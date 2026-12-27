@@ -1,0 +1,25 @@
+## Phản biện mình trước khi người khác làm
+
+Viết kết luận thành một câu rồi cố bẻ gãy nó. Câu đầu tiên thường quá rộng:
+
+```text
+Nháp:  sort() trong JavaScript sắp xếp số sai.
+Thử 1: [5, 3, 8].sort()              → [3, 5, 8]    vẫn đúng
+Thử 2: [3, NaN, 1] với a - b         → [3, NaN, 1]  không sắp được
+Thử 3: [10n, 9n] với a - b           → TypeError với BigInt
+Sửa:   sort() không có hàm so sánh thì so phần tử như chuỗi,
+       trừ undefined luôn bị đẩy xuống cuối.
+       Với mảng số thường không có NaN, dùng (a, b) => a - b.
+```
+
+Bản sửa hẹp hơn nhưng đứng vững. Nó cũng công bằng hơn: ngôn ngữ làm đúng điều tài liệu mô tả, còn người viết mã mong một điều khác.
+
+Bạn không cần đưa cả ba phép thử vào bài. Giữ chúng trong ghi chú; khi có người hỏi “còn NaN thì sao?”, bạn đã có kết quả chạy sẵn.
+
+Gặp chữ “luôn”, “không bao giờ”, “nhanh hơn” trong câu kết luận thì hỏi: trên phiên bản nào, dữ liệu nào, đo ra sao? Không trả lời được thì bỏ chữ đó.
+
+<ExpectedOutput>
+
+Một câu kết luận có điều kiện, cùng hai hoặc ba phép thử đã chạy và kết quả.
+
+</ExpectedOutput>

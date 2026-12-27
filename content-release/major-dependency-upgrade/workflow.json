@@ -1,0 +1,283 @@
+{
+  "id": "major-dependency-upgrade",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Nâng thư viện lên phiên bản major",
+  "summary": "Nâng một thư viện lên major mới trong một PR hoàn tác được: đọc thay đổi phá vỡ, đối chiếu với nơi mã đang dùng, chạy thật luồng liên quan và dừng đúng lúc khi chi phí vượt mức.",
+  "domain": "development",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "nâng cấp thư viện",
+    "major version",
+    "breaking change",
+    "nâng cấp dependency",
+    "npm ERESOLVE",
+    "semver"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-limits",
+      "type": "action",
+      "label": "Chốt lý do, phiên bản đích và mức dừng",
+      "contentFile": "set-limits.mdx",
+      "checklist": [
+        {
+          "id": "reason",
+          "label": "Đã ghi lý do nâng, phiên bản đang dùng và phiên bản đích",
+          "required": true
+        },
+        {
+          "id": "stop",
+          "label": "Đã ghi thời gian tối đa và dấu hiệu phải dừng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "list-breaking-changes",
+      "type": "action",
+      "label": "Lập bảng thay đổi phá vỡ",
+      "contentFile": "list-breaking-changes.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "Mỗi thay đổi có hành vi cũ, hành vi mới và nguồn",
+          "required": true
+        },
+        {
+          "id": "silent",
+          "label": "Đã đánh dấu thay đổi không gây lỗi build",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "find-usage",
+      "type": "action",
+      "label": "Tìm nơi mã đang dùng",
+      "contentFile": "find-usage.mdx",
+      "checklist": [
+        {
+          "id": "places",
+          "label": "Mỗi thay đổi phá vỡ có danh sách nơi bị chạm hoặc ghi không dùng",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Hành vi cũ dễ đổi đã có test đạt trên phiên bản cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "how-far-it-reaches",
+      "type": "decision",
+      "label": "Thay đổi chạm vào mã đến đâu?",
+      "contentFile": "how-far-it-reaches.mdx",
+      "options": [
+        {
+          "id": "few-places",
+          "label": "Ít nơi, sửa trọn trong một PR"
+        },
+        {
+          "id": "many-places",
+          "label": "Nhiều nơi, phải chuyển dần"
+        },
+        {
+          "id": "blocked",
+          "label": "Vướng thư viện khác chưa hỗ trợ"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-directly",
+      "type": "action",
+      "label": "Nâng và sửa trong một PR",
+      "contentFile": "upgrade-directly.mdx",
+      "checklist": [
+        {
+          "id": "single",
+          "label": "Chỉ một thư viện được nâng trong nhánh này",
+          "required": true
+        },
+        {
+          "id": "fixed",
+          "label": "Mọi nơi trong danh sách đã sửa, test đạt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "wrap-then-move",
+      "type": "action",
+      "label": "Bọc thư viện rồi chuyển từng nhóm",
+      "contentFile": "wrap-then-move.mdx",
+      "checklist": [
+        {
+          "id": "wrapper",
+          "label": "Mã ứng dụng chỉ gọi thư viện qua lớp bọc",
+          "required": true
+        },
+        {
+          "id": "plan",
+          "label": "Có thứ tự chuyển từng nhóm và ngày gỡ lớp bọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-the-wait",
+      "type": "action",
+      "label": "Ghi điều kiện chờ và cách giảm rủi ro",
+      "contentFile": "record-the-wait.mdx",
+      "checklist": [
+        {
+          "id": "condition",
+          "label": "Điều kiện mở lại quan sát được, có ngày và người xem lại",
+          "required": true
+        },
+        {
+          "id": "clean",
+          "label": "Nhánh thử đã bỏ, lockfile về như cũ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-the-real-flow",
+      "type": "checkpoint",
+      "label": "Kiểm lockfile, test và luồng thật",
+      "contentFile": "run-the-real-flow.mdx",
+      "checklist": [
+        {
+          "id": "lock",
+          "label": "Mọi thay đổi trong lockfile đều giải thích được",
+          "required": true
+        },
+        {
+          "id": "flow",
+          "label": "Đã chạy thật luồng dùng thư viện, cả dữ liệu đúng và sai",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "check-the-wait",
+      "type": "checkpoint",
+      "label": "Kiểm quyết định chờ có đứng vững không",
+      "contentFile": "check-the-wait.mdx",
+      "checklist": [
+        {
+          "id": "evidence",
+          "label": "Người khác chạy lại lệnh và thấy cùng xung đột",
+          "required": true
+        },
+        {
+          "id": "risk",
+          "label": "Rủi ro khi ở lại bản cũ có người chấp nhận và hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-pull-request",
+      "type": "action",
+      "label": "Viết PR hoàn tác được",
+      "contentFile": "write-pull-request.mdx",
+      "checklist": [
+        {
+          "id": "table",
+          "label": "PR có bảng ảnh hưởng, kết quả kiểm tra và cách hoàn tác",
+          "required": true
+        },
+        {
+          "id": "watch",
+          "label": "Đã ghi tín hiệu cần theo dõi sau phát hành",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-limits"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-limits",
+      "target": "list-breaking-changes"
+    },
+    {
+      "id": "edge-3",
+      "source": "list-breaking-changes",
+      "target": "find-usage"
+    },
+    {
+      "id": "edge-4",
+      "source": "find-usage",
+      "target": "how-far-it-reaches"
+    },
+    {
+      "id": "edge-5",
+      "source": "how-far-it-reaches",
+      "target": "upgrade-directly",
+      "option": "few-places"
+    },
+    {
+      "id": "edge-6",
+      "source": "how-far-it-reaches",
+      "target": "wrap-then-move",
+      "option": "many-places"
+    },
+    {
+      "id": "edge-7",
+      "source": "how-far-it-reaches",
+      "target": "record-the-wait",
+      "option": "blocked"
+    },
+    {
+      "id": "edge-8",
+      "source": "upgrade-directly",
+      "target": "run-the-real-flow"
+    },
+    {
+      "id": "edge-9",
+      "source": "wrap-then-move",
+      "target": "run-the-real-flow"
+    },
+    {
+      "id": "edge-10",
+      "source": "record-the-wait",
+      "target": "check-the-wait"
+    },
+    {
+      "id": "edge-11",
+      "source": "run-the-real-flow",
+      "target": "write-pull-request"
+    },
+    {
+      "id": "edge-12",
+      "source": "write-pull-request",
+      "target": "end"
+    },
+    {
+      "id": "edge-13",
+      "source": "check-the-wait",
+      "target": "end"
+    }
+  ]
+}

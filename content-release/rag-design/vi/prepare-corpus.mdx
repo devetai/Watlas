@@ -15,7 +15,9 @@ Ví dụ định dạng bản ghi đoạn:
 }
 ```
 
-Tạo một tài liệu khác giả lập quyền hạn chế và không cho tài khoản thử nghiệm truy xuất. Không đưa tài liệu chưa được phép vào chỉ mục chung. Dùng mã nguồn ổn định để ánh xạ câu trả lời về đúng phiên bản.
+Tạo thêm một tài liệu giả lập hạn chế và **vẫn lập chỉ mục** nó với nhóm quyền khác, ví dụ `"access_group": "managers"`. Bộ lọc quyền phải chạy lúc truy vấn. Nếu bỏ tài liệu này khỏi chỉ mục, phép thử quyền luôn đạt kể cả khi bộ lọc hỏng.
+
+Tài liệu thật chưa được phép dùng thì không đưa vào chỉ mục. Dùng mã nguồn ổn định để ánh xạ câu trả lời về đúng phiên bản.
 
 <Tip>
 

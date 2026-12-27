@@ -1,0 +1,65 @@
+## Che phần chắc, giữ phần ngờ
+
+Ngoài che và cho qua, cần thêm kết cục **giữ lại cho người đọc**. Lưu thành `bo_loc.py`:
+
+```python
+import re
+from loc_mau import bare, label, leftovers, mask_patterns
+
+UP = "".join(c for c in map(chr, range(0x1F00)) if c.isupper())
+WORD = rf"[{UP}][^\W\d_]*"
+TITLE = (r"(?i:anh|chị|cô|chú|bác|ông|bà|em|bạn|tên là|tên|khách|cháu|dì|"
+         r"dượng|thím|cậu|mợ|thầy|sếp)")
+NAME = rf"\b{TITLE} ({WORD}(?: {WORD}){{0,3}})"
+ADDR = r"\b((?i:số nhà|số|ngõ|hẻm) \d{1,4}\b[^,.;]*)"
+GIVEN = {"Hạnh", "Dũng", "Lan"}      # nạp từ danh sách khách nội bộ
+SAFE = {"App", "Zalo", "Email"}
+NOT_NAME = ("ấy|này|ơi|đã|gọi|hỏi|báo|muốn|cần|nhận|người|cho|với|để|yêu|"
+            "khen|chưa|không|hàng")
+
+def mask_all(text):
+    text = label(mask_patterns(text), "DIA_CHI", ADDR, 0)
+    text = label(text, "TEN", NAME, 0)
+    return text, leftovers(text) + doubts(text)
+
+def doubts(text):
+    rest, why = bare(text), []
+    words = re.findall(r"[^\W\d_]+|[.!?]", rest)
+    for before, word in zip(["."] + words, words):
+        first = before in ".!?"
+        if word[0].isupper() and word not in SAFE:
+            if not first or word in GIVEN:
+                why.append(f"chữ hoa: {word}")
+    if re.search(rf"\b{TITLE} (?!(?:{NOT_NAME})\b)[^\W\d_#]", rest):
+        why.append("tên viết thường?")
+    if re.search(r"\b(?i:đường|phố|phường|chung cư|quận|huyện|xã|thôn|ấp) "
+                 r"|\b\d{1,4}/\d{1,4} [^\W\d_]", rest):
+        why.append("địa chỉ?")
+    return why
+```
+
+Đừng thay `UP` bằng `[À-Ỹ]`: dải này lẫn chữ thường, "ạ" cũng khớp.
+
+```text
+Chị [TEN_1] gọi từ [SDT_1], đơn [MA_DON_1] chưa tới.   gửi
+chị hạnh nhắn là chưa nhận được hàng                   giữ: tên viết thường?
+Đồng nghiệp Oanh sẽ nhận hộ.                           giữ: chữ hoa: Oanh
+```
+
+Ba lỗ đã biết vẫn đi qua:
+
+- tên lạ viết hoa đầu câu: "Oanh đã nhận hàng.";
+- tên viết thường không kèm từ xưng hô: "hoa gọi hỏi hàng";
+- địa chỉ viết thường không có từ chỉ nơi chốn: "giao 12 nguyễn trãi gần chợ".
+
+Nạp `GIVEN` từ danh sách khách để thu hẹp lỗ đầu. Muốn bịt tiếp, thêm mô hình nhận dạng tên chạy nội bộ và đo bằng cùng tập câu.
+
+<ExpectedOutput>
+
+Tập phát triển không còn mục lọt; mỗi câu bị giữ có lý do đọc được.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [W3C: tên người trên thế giới khác nhau về thứ tự, số phần và cách xưng hô](https://www.w3.org/International/questions/qa-personal-names)

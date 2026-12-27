@@ -4,7 +4,17 @@
 - Mô tả trường bắt buộc, tùy chọn, kiểu dữ liệu, giới hạn kích thước và ý nghĩa khi trường vắng hoặc rỗng.
 - Liệt kê phản hồi thành công, input không hợp lệ, tài nguyên không tồn tại, không có quyền và lỗi tạm thời.
 
-Ví dụ: API danh sách ghi chú thử có ID và tiêu đề; chỉ trả ghi chú thuộc tài khoản đang xác thực. Trường tiêu đề là chuỗi không rỗng; ID không do bên gọi tự gán. Với ghi dữ liệu, xác định hành vi khi request đi lặp.
+Ví dụ: API danh sách ghi chú thử có ID và tiêu đề; chỉ trả ghi chú thuộc tài khoản đang xác thực. Trường tiêu đề là chuỗi không rỗng; ID không do bên gọi tự gán. Với ghi dữ liệu, xác định hành vi khi cùng một request được gửi lại.
+
+```text
+Tác vụ   : xem danh sách ghi chú của chính mình
+Bên gọi  : ứng dụng di động, đã đăng nhập
+Request  : GET /v1/notes?limit=20&cursor=...
+Giới hạn : limit từ 1 đến 100, mặc định 20
+Thành công: danh sách id, title; nextCursor là null ở trang cuối
+Lỗi      : limit sai, chưa đăng nhập, quá tải tạm thời
+Câu hỏi  : ghi chú đã xóa mềm có xuất hiện không? (hỏi owner)
+```
 
 <ExpectedOutput>
 Bảng tác vụ, quyền, input/output và lỗi dự kiến; ví dụ dùng dữ liệu giả.

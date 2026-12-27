@@ -1,0 +1,31 @@
+## Từ nền rỗng, thêm đúng thứ còn thiếu
+
+`scratch` không có gì cả: không shell, không chứng chỉ, không danh sách người dùng. Một dịch vụ Go nhỏ có `/health`:
+
+```dockerfile
+FROM golang:1.27 AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -o /health .
+
+FROM scratch
+COPY --from=build /health /health
+USER 10001:10001
+CMD ["/health"]
+```
+
+Image cuối trên máy thử là 13,6 MB và `/health` trả `uid=10001`. `USER` phải là số vì không có tệp `/etc/passwd` để tra tên.
+
+Những thứ hay thiếu:
+
+- **Chứng chỉ CA:** ứng dụng gọi HTTPS ra ngoài sẽ báo lỗi chứng chỉ. Chép `/etc/ssl/certs/ca-certificates.crt` từ giai đoạn build.
+- **Múi giờ:** chuyển đổi giờ theo tên vùng cần dữ liệu `zoneinfo`.
+- **Thư mục tạm:** `scratch` không có `/tmp`; gắn `tmpfs` khi chạy nếu ứng dụng cần.
+
+Không có shell nên `docker exec ... sh` báo “executable file not found”. Chuẩn bị cách chẩn đoán khác trước khi cần: log đủ thông tin, và một image gỡ lỗi build từ giai đoạn `build` bằng `--target build`.
+
+<ExpectedOutput>
+
+Tệp chạy trên nền rỗng, danh sách thứ đã bổ sung và cách gỡ lỗi khi không có shell.
+
+</ExpectedOutput>

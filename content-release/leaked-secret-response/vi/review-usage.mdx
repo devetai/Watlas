@@ -1,0 +1,23 @@
+## Giải thích từng dòng từ lúc lộ tới lúc thu hồi
+
+Giờ khóa đã chết, rà kỹ toàn bộ khoảng 02/03 16:40 tới 05/03 10:50, không chỉ 24 giờ cuối. In những dòng không đến từ nguồn hợp lệ:
+
+```bash
+awk -F, 'NR > 1 && $2 == "7f3a" && $3 != "203.0.113.10"' usage.csv
+```
+
+```text
+2026-03-03T23:52:00+07:00,7f3a,198.51.100.77,LIST,0
+```
+
+Với mỗi dòng, ghi ai xác nhận và bằng cách nào. Trong ví dụ, đồng nghiệp chỉ ra lệnh tương ứng trong lịch sử shell lúc 23:52.
+
+Xem cả nguồn hợp lệ: giờ chạy có đúng lịch, số tệp và dung lượng có quanh mức thường không. Khóa bị dùng ngay trên máy CI sẽ mang địa chỉ quen thuộc.
+
+Còn dòng không giải thích được thì chuyển sang xử lý như bị lạm dụng: cắt quyền sinh từ khóa, lưu nhật ký, báo người bảo mật. Nhật ký không giữ đủ lâu thì ghi rõ khoảng trống.
+
+<ExpectedOutput>
+
+Bảng nguồn truy cập đủ thời gian lộ, có người xác nhận từng nguồn, và phần không thể kiểm tra.
+
+</ExpectedOutput>

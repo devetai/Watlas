@@ -1,0 +1,8 @@
+## Đọc riêng các dòng của B
+
+- **Có, ít nhất một ô:** B nhận mã 2xx, phần trả về có bất kỳ trường nào của A, hoặc dữ liệu của A đổi, dù mã phản hồi là lỗi. API mẫu có ba ô như vậy: xuất, sửa, xóa. Sửa trước, rồi mới mở rộng phép thử.
+- **Không, mọi ô đều bị chặn:** tất cả dòng của B trả đúng mã từ chối đã định, giống mã không có, và hóa đơn của A còn nguyên. Chuyển thẳng sang các lối gián tiếp.
+
+Mã 500 không được tính là bị chặn: yêu cầu có thể đã qua bước kiểm quyền rồi mới hỏng. Sửa lỗi ấy trước khi phân loại. Mã 429 là bị giới hạn tần suất, chạy lại chậm hơn.
+
+Lỗi nằm trên hệ thống đang có người dùng thật thì báo ngay người phụ trách bảo mật theo kênh kín. Họ cần xem log để biết đã có ai lợi dụng chưa.

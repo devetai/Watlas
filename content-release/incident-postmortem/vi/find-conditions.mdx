@@ -1,0 +1,36 @@
+## Vì sao điều đó có vẻ hợp lý vào lúc ấy?
+
+Chia 47 phút thành các chặng:
+
+```text
+Phát hiện    14:00 -> 14:31   31 phút   66%
+Chẩn đoán    14:31 -> 14:38    7 phút   15%
+Khắc phục    14:38 -> 14:47    9 phút   19%
+```
+
+Rồi hỏi từng người tham gia: lúc đó bạn thấy gì, thiếu thông tin nào, công cụ cản ở đâu?
+
+Một sự cố thường cần nhiều điều kiện cùng đúng. Với ví dụ:
+
+- **Khởi phát:** chứng chỉ 90 ngày được gia hạn bằng tay, không có lịch chung.
+- **Che khuất:** thư nhắc gửi tới hòm thư mà người phụ trách cũ đã rời nhóm, không ai nhận lại.
+- **Kéo dài:** gateway trả mã 502 chung chung, không có cảnh báo nào về lỗi TLS.
+- **Làm nhẹ bớt:** hướng dẫn cấp chứng chỉ còn đúng, nên khắc phục chỉ mất 9 phút.
+
+Mỗi điều kiện cần một bằng chứng. Thử hỏi ngược: bỏ nó đi thì sự cố có ngắn hơn hoặc không xảy ra không?
+
+## Lỗi thường gặp
+
+- **Dừng ở “do bất cẩn”:** hành động sẽ là “cẩn thận hơn”, không kiểm chứng được. Hỏi tiếp vì sao hệ thống để một lần quên gây ra 47 phút lỗi.
+- **Chép dòng thời gian theo trí nhớ:** mốc nào cũng tròn 5 phút. Lấy giờ từ log và tin nhắn.
+- **Ghi hai mươi hành động:** vài tuần sau không việc nào xong. Giữ hai đến bốn việc tác động lớn nhất.
+
+<ExpectedOutput>
+
+Thời gian từng chặng cộng đúng bằng tổng, và danh sách điều kiện góp phần có bằng chứng.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Google SRE Book: tập trung vào điều kiện góp phần, không buộc tội cá nhân](https://sre.google/sre-book/postmortem-culture/)

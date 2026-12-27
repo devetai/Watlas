@@ -1,0 +1,25 @@
+## Đóng vai người dùng quay lại
+
+Dùng trình duyệt thật trên môi trường thử. Mở DevTools, tab Network, và chắc rằng ô **Disable cache** không được chọn. Mở trang bằng thanh địa chỉ, đừng bấm tải lại vì thao tác đó có thể ép hỏi lại nhiều hơn bình thường.
+
+1. Mở trang lần đầu, sang trang trống, rồi mở lại.
+2. Phát hành bản mới: `app.b71e0.js` và `index.html` trỏ tới nó.
+3. Mở trang lần ba, không xóa cache.
+4. Đăng nhập tài khoản thử A, mở `/me` hai lần. Cả hai phải là 200 từ máy chủ, không ghi disk cache hay memory cache. Rồi mở bằng tài khoản B qua tên miền có CDN: phải thấy dữ liệu của B, và `Age` hoặc `X-Cache`, nếu CDN có gửi, không báo trúng cache.
+
+Nhật ký máy chủ của trang thử khi mở bằng Chromium:
+
+```text
+lần 1:  / 200    /app.3f9c1.js 200    /logo.png 200
+lần 2:  / 304    /logo.png 304
+lần 3:  / 200    /app.b71e0.js 200    /logo.png 304
+bước 4: /me 200  /me 200
+```
+
+Lần hai không có dòng nào cho `app.3f9c1.js`: đúng dự định. Để thấy lỗi trông ra sao, thử nghiệm đối chứng đặt `max-age=31536000` cho `index.html`. Lần ba, trang vẫn hiện nội dung v1 và máy chủ không nhận được yêu cầu nào cho `/`.
+
+**Đạt** khi cả ba lần khớp bảng quy tắc, lần ba hiện bản mới, mỗi lần mở `/me` đều tới máy chủ và B không thấy dữ liệu của A. Trang thử chỉ có một hồ sơ mẫu, nên phần hai tài khoản phải làm trên hệ thống của bạn. **Không đạt** nếu phải bấm tải lại mới thấy bản mới, tệp có mã băm vẫn được tải lại, hoặc `/me` hiện nguồn từ cache. Khi hỏng, xem đúng URL sai rồi quay về nhánh của nó; đừng thêm chỉ thị cho tất cả.
+
+<ExpectedOutput>
+Log ba lần mở và hai lần gọi `/me`, số byte tiết kiệm ở lần hai và ảnh chụp tab Network có cột trạng thái, kèm kết luận đạt hoặc URL cần sửa.
+</ExpectedOutput>

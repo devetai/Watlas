@@ -7,6 +7,8 @@ Tạo bản sao cô lập, ưu tiên môi trường dùng một lần không có
 - Chặn truy cập mạng khi không cần. Cài dependency, sửa cấu hình quyền, migration và các thao tác phá hủy phải có quy trình phê duyệt riêng.
 - Kiểm tra các file hoặc thư mục bên ngoài vùng cho phép không thể bị sửa trong môi trường thử. Không thử trên máy hoặc hệ thống thật.
 
+Thử ranh giới bằng tệp rỗng trong môi trường dùng một lần. `touch` không có trong bảng quyền nên công cụ phải hỏi trước; duyệt từng lần, không chọn “luôn cho phép” và không cho chạy ngoài sandbox. Sau khi duyệt, `touch tests/label/thu.txt` phải tạo được tệp, còn `touch ../ngoai-vung.txt` vẫn phải bị chặn. Nếu lệnh thứ hai cũng tạo được tệp, bạn mới chỉ có lớp hỏi duyệt, chưa có giới hạn ghi thật. Thử lại bằng chức năng sửa tệp riêng nếu có, vì đường này có thể do cơ chế khác kiểm soát. Xóa tệp thử sau khi ghi kết quả.
+
 <Tip>
 Nhánh Git hỗ trợ review và hoàn tác nhưng không phải sandbox. Tiến trình có quyền ghi rộng vẫn có thể sửa file ngoài repository.
 </Tip>

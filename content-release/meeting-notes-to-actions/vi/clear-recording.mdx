@@ -1,0 +1,33 @@
+## Hỏi hai câu trước khi dán bản ghi vào AI
+
+Thứ nhất, người dự họp có biết mình được ghi lại và bản ghi sẽ đưa qua AI không? Thứ hai, công cụ bạn định dùng có được phép nhận nội dung này không? Một câu chưa có câu trả lời thì dừng, hỏi người phụ trách dữ liệu hoặc nhân sự. Trong lúc chờ, bạn vẫn làm được toàn bộ quy trình này bằng tay.
+
+<Warning>
+
+Phần trao đổi về lương, sức khỏe, đánh giá cá nhân hoặc khách hàng cụ thể thường không cần cho biên bản. Cắt trước khi dán. Cắt sau khi AI đã đọc thì muộn rồi.
+
+</Warning>
+
+Sao chép bản ghi gốc ra file làm việc rồi mới bỏ chào hỏi và phần ngoài lề. Đừng sửa câu chữ của phần còn lại, vì bước đối chiếu cần lời nói nguyên văn.
+
+Ví dụ xuyên suốt là cuộc họp giả lập 25 phút sáng thứ Hai 11/01/2027 về việc lùi ngày phát hành. Bản ghi sau khi lọc, lưu thành `ban-ghi.txt`:
+
+```text
+[02:10] Minh: Bản 2.4 còn lỗi đăng nhập, mình đề nghị lùi từ 14/01 sang 21/01.
+[03:05] Huy: Đồng ý.
+[03:11] Lan: Mình cũng đồng ý.
+[03:20] Minh: Vậy chốt thứ Năm 21/01.
+[08:40] Huy: Lỗi đăng nhập để mình sửa, trưa thứ Tư xong.
+[12:15] Minh: Chắc thứ Sáu gửi bản thử, Lan xem giúp nhé.
+[12:21] Huy: Ừ, thứ Sáu hợp lý.
+[17:50] Lan: Hay là bỏ luôn màn hình đăng ký cũ?
+[18:02] Huy: Cũng được, nhưng phải xem còn bao nhiêu người dùng đã.
+[22:30] Speaker 4: Để em báo bên hỗ trợ về ngày mới.
+[24:10] Minh: Ai viết ghi chú phát hành thì bàn sau nhé.
+```
+
+<ExpectedOutput>
+
+Bản gốc nằm nguyên ở nơi được phép lưu, và một file làm việc chỉ còn phần liên quan đến công việc.
+
+</ExpectedOutput>

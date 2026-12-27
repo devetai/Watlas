@@ -1,0 +1,35 @@
+## Cố tình giết tiến trình một lần
+
+Gặp nhiều `429` thì giảm số luồng một nửa.
+
+```bash
+cp lo.db thu50.db
+python3 chay.py v1 99999 5000 &
+until python3 bang.py | awk '/done/ && $3>=700 {ok=1} END {exit !ok}'
+do sleep 0.1; done
+kill -9 $!           # chỉ giết tiến trình trên
+python3 bang.py      # mở lại để SQLite khôi phục
+cp lo.db truoc.db    # chụp để đối soát
+```
+
+Đợt giả lập chỉ mất vài giây; lỡ chạy hết thì `cp thu50.db lo.db` rồi làm lại.
+
+Trạng thái lúc tiến trình chết (số của bạn sẽ lệch chút ít):
+
+```text
+v1 done 705 735
+v1 failed 6 7
+v1 pending 1276 0
+v1 running 8 10
+v1 skipped 5 0
+```
+
+Tám dòng `running` chưa kịp ghi sẽ được gọi lại, có thể bị tính tiền hai lần.
+
+Thử luôn trần chi: `python3 chay.py v1 99999 3000` dừng ở đúng 3.000, còn 578 dòng `pending`. Rồi làm nốt với trần 5.000.
+
+<ExpectedOutput>
+
+Đợt chạy hết `pending` và `running`.
+
+</ExpectedOutput>

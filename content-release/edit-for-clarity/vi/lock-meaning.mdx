@@ -1,0 +1,30 @@
+## Lập danh sách những thứ không được rơi mất
+
+Trước khi sửa chữ nào, lưu nguyên bản nháp thành `truoc.txt`. Cả hai nhánh đều cần bản này để so nghĩa và để quay lại.
+
+Câu vướng víu nhất thường là câu mang điều kiện kỹ thuật. Quét bản nháp và chép ra ba loại:
+
+```text
+ĐIỀU KIỆN
+C1 chỉ xảy ra khi worker chưa xác nhận trước giây thứ 60   đoạn 14
+C2 số đo chỉ đúng trong bản thử này, 1 worker, 200 job      đoạn 12, 17
+C3 khóa chống trùng cần lưu lâu hơn thời gian thử lại       đoạn 16
+
+SỐ LIỆU
+S1 thời gian ẩn 60 giây          S2 xử lý 75–90 giây
+S3 đặt lại thời gian ẩn 180 giây
+
+THUẬT NGỮ (chọn một tên, bỏ các tên kia)
+thời gian ẩn   bản nháp còn dùng: "timeout", "khoảng chờ"
+job            bản nháp còn dùng: "tác vụ", "message"
+```
+
+Từ khóa giúp tìm điều kiện: "chỉ khi", "trừ khi", "có thể", "thường", "trong bản thử này", phiên bản phần mềm, đơn vị đo. Chọn thuật ngữ theo tên người đọc sẽ thấy trong công cụ, giải thích ở lần dùng đầu.
+
+Thấy số liệu đáng ngờ, ghi thành câu hỏi cho tác giả.
+
+<ExpectedOutput>
+
+Danh sách điều kiện, số liệu có mã và số đoạn; bảng thuật ngữ mỗi khái niệm một tên.
+
+</ExpectedOutput>

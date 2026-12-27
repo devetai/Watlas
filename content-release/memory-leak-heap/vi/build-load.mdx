@@ -1,0 +1,58 @@
+## Tạo một phép thử lặp lại được
+
+Biểu đồ production lẫn nhiều nguyên nhân: tải khác nhau, bộ gom rác chưa chạy, cache đang đầy dần. Trên máy thử, bạn giữ cố định được số request và thời điểm đo.
+
+Dịch vụ mẫu `app.js` cố ý có lỗi: mỗi request đăng ký một listener vào `bus` dùng chung và không gỡ. Biến `FIX=1` để dành cho phần sau.
+
+```js
+const http = require("node:http");
+const { EventEmitter } = require("node:events");
+const v8 = require("node:v8");
+const bus = new EventEmitter(); // sống suốt tiến trình
+bus.setMaxListeners(0); // dòng này che mất cảnh báo
+
+http.createServer((req, res) => {
+  const report = { id: req.url, rows: new Array(500).fill(req.url) };
+  const onReload = () => report.rows.length;
+  bus.on("reload", onReload);
+  if (process.env.FIX === "1")
+    res.once("close", () => bus.off("reload", onReload));
+  res.end("ok " + report.rows.length);
+}).listen(3100, "127.0.0.1");
+
+const mb = (n) => +(n / 1048576).toFixed(1);
+http.createServer((req, res) => { // cổng chẩn đoán, chỉ nghe nội bộ
+  if (req.url === "/snap") return res.end(v8.writeHeapSnapshot());
+  global.gc(); global.gc();
+  const m = process.memoryUsage();
+  res.end(JSON.stringify({ rss: mb(m.rss), heap: mb(m.heapUsed),
+    external: mb(m.external), listeners: bus.listenerCount("reload") }));
+}).listen(3101, "127.0.0.1");
+```
+
+Công cụ tải `load.js` gửi 1.000 request mỗi vòng, 20 request cùng lúc:
+
+```js
+const rounds = Number(process.argv[2]);
+const get = async (u) =>
+  (await fetch("http://127.0.0.1:" + u)).text();
+async function round() {
+  for (let i = 0; i < 50; i++)
+    await Promise.all(Array.from({ length: 20 },
+      (_, k) => get(`3100/r${i * 20 + k}`)));
+  await new Promise((r) => setTimeout(r, 200));
+}
+(async () => {
+  await round(); // khởi động ấm
+  for (let r = 0; r <= rounds; r++) {
+    if (r) await round();
+    console.log(r, await get("3101/mem"));
+  }
+})();
+```
+
+Với dịch vụ của bạn, chọn một đường xử lý bị nghi và giữ nguyên cách gọi. Cổng chẩn đoán không được mở ra mạng.
+
+<ExpectedOutput>
+Hai lệnh chạy được trên máy thử, mỗi vòng gửi đúng 1.000 request và trả một dòng số đo sau khi gom rác.
+</ExpectedOutput>

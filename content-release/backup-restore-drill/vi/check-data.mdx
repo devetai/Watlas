@@ -1,0 +1,40 @@
+## Dữ liệu đúng và dùng được, không chỉ “nạp xong”
+
+Chuẩn bị `recon.sql` từ trước và chạy nó ngay sau mỗi lần sao lưu, lưu kết quả cạnh tệp. Có cả tổng, vì đếm dòng không phát hiện giá trị sai:
+
+```sql
+SELECT 'customers' AS bang, count(*), max(id)::text FROM customers
+UNION ALL SELECT 'products', count(*), max(id)::text FROM products
+UNION ALL SELECT 'orders', count(*), max(created_at)::text FROM orders
+UNION ALL SELECT 'order_items', count(*), sum(qty)::text FROM order_items
+UNION ALL SELECT 'payments', count(*), sum(amount)::text FROM payments
+ORDER BY 1;
+```
+
+```bash
+export PGTZ=Asia/Ho_Chi_Minh
+psql -X -d shop_drill -At -F, -f recon.sql > after.csv
+diff before.csv after.csv && echo "khớp"
+```
+
+Ở ví dụ, hai tệp giống hệt: 1.000.000 đơn, đơn cuối lúc 01:59:30, tổng thanh toán 99.950.000.000.
+
+Lần đầu chưa có `before.csv`, hoặc dữ liệu vẫn được ghi sau giờ sao lưu? Chạy truy vấn chỉ đọc trên máy nguồn với điều kiện `created_at` trước giờ đó, rồi chạy đúng truy vấn ấy trên bản khôi phục. Dòng bị sửa hoặc xóa về sau, và bảng không có cột thời gian, sẽ gây lệch; ghi rõ trong biên bản.
+
+Tiếp theo thử bằng vai trò của ứng dụng, không bằng siêu người dùng:
+
+```bash
+psql -X -U shop_app -d shop_drill -c "BEGIN" \
+  -c "INSERT INTO orders (customer_id, created_at)
+      VALUES (1, now()) RETURNING id" -c "ROLLBACK"
+```
+
+Lệnh trả `1000001`: ghi được, và bộ đếm mã tiếp nối đúng chỗ. Sau đó trỏ ứng dụng thử vào đây để mở đơn cũ, tạo đơn mới.
+
+Đạt khi truy vấn khớp hoặc giải thích được mọi sai khác, ứng dụng đọc ghi được, và khoảng mất đã tính ra số. Không đạt thì ghi “bản sao chưa dùng được” và sửa cách sao lưu trước.
+
+<ExpectedOutput>
+
+Kết quả đối chiếu, bằng chứng ứng dụng đọc ghi được và khoảng mất: ví dụ 12 giờ, tức 719 đơn tạo sau 02:00.
+
+</ExpectedOutput>

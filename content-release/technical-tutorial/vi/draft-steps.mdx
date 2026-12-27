@@ -5,8 +5,33 @@ Chia thành ba đến năm thay đổi nhỏ. Mỗi bước bắt đầu bằng 
 - Nêu thao tác, tên tệp hoặc vị trí, và giải thích lý do.
 - Cho thấy kết quả sau thao tác: lệnh trả về thành công, bản ghi hiển thị hoặc giá trị đầu ra mong đợi.
 - Thêm một lỗi thường gặp, triệu chứng và cách kiểm tra nguyên nhân thay vì khuyên chạy lại tùy tiện.
-- Kết thúc bằng một bài tập biến thể nhỏ có tiêu chí tự kiểm. Ví dụ thêm nhãn Y và thử khi danh sách không có nhãn đó.
+- Kết thúc bằng một bài tập biến thể nhỏ có tiêu chí tự kiểm. Ví dụ lọc theo nhãn Y khi danh sách không có nhãn đó.
+
+Một bước mẫu cho bài bộ lọc. Người học cần Node.js, đứng ở thư mục `filter-demo`, thay toàn bộ nội dung `filter.mjs` (chưa có thì tạo mới) bằng đoạn dưới rồi chạy `node filter.mjs`:
+
+```javascript
+const items = [
+  { title: "Đọc log", tag: "X" },
+  { title: "Sửa README", tag: "Z" },
+  { title: "Viết test", tag: "X" },
+];
+const byTag = (list, tag) =>
+  tag === "" ? list : list.filter((item) => item.tag === tag);
+
+console.log(byTag(items, "X").length); // 2
+console.log(byTag(items, "").length);  // 3: bỏ chọn, hiện lại tất cả
+```
+
+- Lý do ghi kèm: chuỗi rỗng nghĩa là chưa chọn nhãn, nên trả về nguyên danh sách.
+- Điểm tự kiểm: in ra 2 rồi 3. Nếu dòng thứ hai là 0, hàm đang so sánh nhãn với chuỗi rỗng thay vì bỏ qua bộ lọc.
+- Đáp án bài tập: `byTag(items, "Y")` trả về mảng rỗng, không báo lỗi.
 
 <ExpectedOutput>
 Bản tutorial gồm các bước, điểm tự kiểm giữa chừng, xử lý lỗi và bài tập mở rộng.
 </ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Nhảy bước vì bạn đã quen tay.** Người học dừng ở chỗ “mở dự án” do không biết đang đứng ở thư mục nào. Ghi thư mục hiện tại và tên tệp trước mỗi lệnh.
+- **Gộp nhiều thay đổi vào một bước.** Khi hỏng, không ai biết dòng nào gây ra. Nếu một bước thêm hai hành vi không liên quan, tách nó làm hai; hai phép thử cho cùng một hàm như ở mẫu trên vẫn là một bước.
+- **Mã trong bài lệch với dự án mẫu.** Tên hàm ở bước 2 và bước 4 không giống nhau sau một lần sửa. Chép lại mã từ bản vừa chạy, đừng sửa riêng trong bài.

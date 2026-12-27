@@ -1,0 +1,24 @@
+## Dừng lời bot và chuyển trong cùng lượt đó
+
+Ở nhánh này bot chỉ làm ba việc: xác nhận đã hiểu, nói ai sẽ xử lý, gửi phiếu. Không trích chính sách, không hứa kết quả.
+
+```text
+Khách: Tôi bị trừ tiền hai lần cho đơn DH-10482
+Bot:   Mình đã ghi nhận đơn DH-10482 bị trừ tiền hai lần và chuyển
+       cho nhóm thanh toán. Bạn không cần kể lại từ đầu.
+       Nhân viên sẽ trả lời tại khung chat này.
+```
+
+Câu cuối đổi theo khung giờ; ngoài giờ dùng câu ở bước viết trạng thái chờ.
+
+Thiếu mã đơn thì vẫn chuyển trước, rồi mời khách bổ sung trong lúc chờ.
+
+Với tín hiệu an toàn, thêm một câu do bộ phận kỹ thuật duyệt sẵn, ví dụ “Hãy ngừng dùng sản phẩm”. Với tài khoản, không hỏi mật khẩu hay mã xác thực trong chat.
+
+Chỉ khóa quyền trả lời của bot sau khi hệ thống trả về mã phiếu; tạo phiếu lỗi thì báo khách kênh liên hệ khác và cảnh báo người trực. Bot hoạt động lại khi nhân viên bấm kết thúc. Trong lúc chờ, quy tắc an toàn vẫn chạy trên tin nhắn mới để nâng ưu tiên của phiếu và gửi câu an toàn đã duyệt.
+
+<ExpectedOutput>
+
+Mẫu câu chuyển cho bốn tín hiệu tiền, an toàn, tài khoản, gặp người; mỗi mẫu dưới năm câu, và cách xử lý khi tạo phiếu lỗi.
+
+</ExpectedOutput>

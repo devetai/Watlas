@@ -1,0 +1,255 @@
+{
+  "id": "llm-batch-processing",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xử lý hàng nghìn bản ghi bằng AI theo lô",
+  "summary": "Gắn nhãn hoặc viết lại hàng nghìn bản ghi bằng AI với bảng trạng thái, để dừng giữa chừng vẫn chạy tiếp, không gọi trùng dòng đã xong, không vượt ngân sách và đối soát được số vào ra.",
+  "domain": "ai",
+  "estimatedMinutes": 90,
+  "aliases": [
+    "xử lý hàng loạt bằng AI",
+    "LLM batch processing",
+    "batch API",
+    "gắn nhãn dữ liệu hàng loạt",
+    "chạy tiếp khi script bị ngắt",
+    "resume job SQLite"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-run-limits",
+      "type": "action",
+      "label": "Chốt đầu ra, ngưỡng và ngân sách",
+      "contentFile": "set-run-limits.mdx",
+      "checklist": [
+        {
+          "id": "contract",
+          "label": "Tập đầu ra hợp lệ kiểm được bằng mã",
+          "required": true
+        },
+        {
+          "id": "budget",
+          "label": "Có số lời gọi dự kiến, trần chi và ngưỡng chất lượng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "create-state-table",
+      "type": "action",
+      "label": "Tạo bảng trạng thái cho từng dòng",
+      "contentFile": "create-state-table.mdx",
+      "checklist": [
+        {
+          "id": "key",
+          "label": "Khóa chính gồm mã bản ghi và phiên bản prompt",
+          "required": true
+        },
+        {
+          "id": "reload",
+          "label": "Nạp lại cùng tệp không tạo dòng trùng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-worker",
+      "type": "action",
+      "label": "Viết phần gọi và kiểm từng dòng",
+      "contentFile": "write-worker.mdx",
+      "checklist": [
+        {
+          "id": "validate",
+          "label": "Đầu ra ngoài tập nhãn bị ghi lỗi, không lưu như kết quả",
+          "required": true
+        },
+        {
+          "id": "retry",
+          "label": "Chỉ lỗi tạm thời được gọi lại, có số lần tối đa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pilot-fifty",
+      "type": "action",
+      "label": "Chạy thử và soát tay 50 dòng",
+      "contentFile": "pilot-fifty.mdx",
+      "checklist": [
+        {
+          "id": "read",
+          "label": "Đã đọc từng kết quả trong lần chạy thử",
+          "required": true
+        },
+        {
+          "id": "cost",
+          "label": "Đã tính lại chi phí toàn đợt từ số đo thử",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "choose-deadline",
+      "type": "decision",
+      "label": "Cần kết quả sớm hay chờ nhiều giờ được?",
+      "contentFile": "choose-deadline.mdx",
+      "options": [
+        {
+          "id": "need-soon",
+          "label": "Cần sớm"
+        },
+        {
+          "id": "can-wait",
+          "label": "Chờ được và dịch vụ có chế độ lô"
+        }
+      ]
+    },
+    {
+      "id": "run-direct",
+      "type": "action",
+      "label": "Gọi song song, thử ngắt giữa chừng",
+      "contentFile": "run-direct.mdx",
+      "checklist": [
+        {
+          "id": "kill",
+          "label": "Đã ngắt đột ngột rồi chạy tiếp thành công",
+          "required": true
+        },
+        {
+          "id": "rate",
+          "label": "Số luồng nằm dưới giới hạn tốc độ của tài khoản",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "run-batch-file",
+      "type": "action",
+      "label": "Gửi theo lô và ghép bằng ID",
+      "contentFile": "run-batch-file.mdx",
+      "checklist": [
+        {
+          "id": "custom-id",
+          "label": "Mỗi yêu cầu mang ID gồm mã bản ghi và phiên bản",
+          "required": true
+        },
+        {
+          "id": "job-id",
+          "label": "Mã lô được lưu ngay khi gửi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "type": "checkpoint",
+      "label": "Đối soát số vào với số ra",
+      "contentFile": "reconcile.mdx",
+      "checklist": [
+        {
+          "id": "balance",
+          "label": "Số vào bằng tổng done, failed và skipped, không mất dòng",
+          "required": true
+        },
+        {
+          "id": "no-repeat",
+          "label": "Dòng đã xong trước khi ngắt không bị gọi lại",
+          "required": true
+        },
+        {
+          "id": "sample",
+          "label": "Đã soát tay một mẫu ngẫu nhiên mới của cả đợt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "close-failures",
+      "type": "action",
+      "label": "Xử lý dòng lỗi và bàn giao",
+      "contentFile": "close-failures.mdx",
+      "checklist": [
+        {
+          "id": "failures",
+          "label": "Mỗi nhóm lỗi được sửa, gọi lại hoặc chuyển người",
+          "required": true
+        },
+        {
+          "id": "report",
+          "label": "Báo cáo ghi phiên bản, số đếm, chi phí và giới hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-run-limits"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-run-limits",
+      "target": "create-state-table"
+    },
+    {
+      "id": "edge-3",
+      "source": "create-state-table",
+      "target": "write-worker"
+    },
+    {
+      "id": "edge-4",
+      "source": "write-worker",
+      "target": "pilot-fifty"
+    },
+    {
+      "id": "edge-5",
+      "source": "pilot-fifty",
+      "target": "choose-deadline"
+    },
+    {
+      "id": "edge-6",
+      "source": "choose-deadline",
+      "target": "run-direct",
+      "option": "need-soon"
+    },
+    {
+      "id": "edge-7",
+      "source": "choose-deadline",
+      "target": "run-batch-file",
+      "option": "can-wait"
+    },
+    {
+      "id": "edge-8",
+      "source": "run-direct",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-9",
+      "source": "run-batch-file",
+      "target": "reconcile"
+    },
+    {
+      "id": "edge-10",
+      "source": "reconcile",
+      "target": "close-failures"
+    },
+    {
+      "id": "edge-11",
+      "source": "close-failures",
+      "target": "end"
+    }
+  ]
+}

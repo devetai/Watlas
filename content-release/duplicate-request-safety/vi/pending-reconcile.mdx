@@ -1,0 +1,53 @@
+## Ghi ý định trước, gọi sau, rồi đi hỏi lại
+
+Đừng giữ transaction mở khi gọi cổng thanh toán: commit trạng thái chờ, gọi kèm mã cố định, rồi cập nhật.
+
+```sql
+create table payments (
+  order_id bigint primary key,
+  request_id uuid not null unique default gen_random_uuid(),
+  amount bigint not null,
+  state text not null default 'pending'
+    check (state in ('pending', 'done', 'failed')),
+  gateway_ref text,
+  created_at timestamptz not null default now()
+);
+```
+
+Chỉ nơi `insert ... on conflict do nothing` thành công mới gọi cổng. Yêu cầu khác đọc trạng thái, trả 202 nếu còn chờ và 409 nếu số tiền khác bản đã lưu. Cổng **từ chối rõ ràng** thì ghi `failed`; **hết thời gian chờ** thì giữ `pending`, vì có thể đã trừ tiền.
+
+Tác vụ định kỳ xử lý phần chờ:
+
+```js
+async function reconcile() {
+  const { rows } = await pool.query(
+    `select order_id, request_id, amount,
+       created_at > now() - interval '24 hours' as fresh
+     from payments where state = 'pending'
+       and created_at < now() - interval '1 minute'`);
+  for (const p of rows) {
+    try {
+      let r = await gateway.find(p.request_id);
+      if (!r && p.fresh) r = await gateway.charge(p.request_id, p.amount);
+      const state = { succeeded: 'done', declined: 'failed' }[r?.status];
+      if (!state) continue; // giữ pending
+      await pool.query(
+        `update payments set state = $3, gateway_ref = $2
+         where order_id = $1 and state = 'pending'`,
+        [p.order_id, r.ref, state]);
+    } catch (e) { console.error(p.order_id, e); }
+  }
+}
+```
+
+Chỉ ghi `done` khi cổng xác nhận đã thu. Đơn lỗi không được chặn đơn sau.
+
+Chạy thử hai tác vụ cùng lúc với cổng giả lập: đơn lỗi mạng và đơn đã chờ 2 ngày giữ `pending`; đơn mất phản hồi và đơn chưa tới cổng thành `done`, mỗi đơn thu một lần; đơn bị từ chối thành `failed`.
+
+Cổng giả nhận ra `request_id` lặp. Cổng thật thường chỉ nhớ mã trong một thời hạn; tra tài liệu rồi thay mốc 24 giờ. Khoản chờ lâu hơn không gọi `charge` nữa, chuyển cho người xử lý. Cổng không chống trùng thì bỏ hẳn `charge`.
+
+<ExpectedOutput>
+
+Bảng trạng thái và tác vụ đối soát đã thử.
+
+</ExpectedOutput>

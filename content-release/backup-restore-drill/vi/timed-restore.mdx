@@ -1,0 +1,48 @@
+## Bấm giờ cả những phút không gõ lệnh
+
+Ghi giờ từng chặng, từ lúc tìm tệp và chờ quyền tới lúc ứng dụng nối được.
+
+Làm đúng hướng dẫn đang có để lộ chỗ sai. Ở ví dụ, nó chỉ có hai lệnh:
+
+```bash
+createdb -T template0 shop_drill
+time pg_restore --exit-on-error -d shop_drill shop.dump
+```
+
+Sau gần năm giây, nó dừng:
+
+```text
+pg_restore: error: could not execute query:
+ERROR:  role "shop_app" does not exist
+```
+
+Nạp vai trò trước rồi làm lại trên cơ sở dữ liệu trống:
+
+```bash
+psql -X -d postgres -f globals.sql
+dropdb shop_drill          # chỉ xóa bản thử vừa tạo
+# chạy lại đúng hai lệnh ở trên, rồi:
+psql -X -d shop_drill -c "ANALYZE"   # cập nhật thống kê
+```
+
+Dòng `role "postgres" already exists` khi nạp vai trò là bình thường; các lỗi khác thì không. Nếu tệp có mật khẩu, `ALTER ROLE` trong đó đổi cả mật khẩu `postgres` của máy thử thành mật khẩu máy nguồn; hãy đặt lại. Lần này lệnh nạp mất 4,6 giây.
+
+Bảng giờ mẫu, số giả định:
+
+```csv
+chặng,bắt đầu,kết thúc
+tìm tệp và xin quyền,14:00,14:25
+tải tệp và dựng máy chủ,14:25,14:50
+"nạp, gồm lần lỗi vai trò",14:50,15:00
+đối chiếu và nối ứng dụng,15:00,15:20
+```
+
+<ExpectedOutput>
+
+Bảng giờ từng chặng, lệnh chạy không lỗi và chỗ hướng dẫn cũ còn thiếu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [PostgreSQL: các tùy chọn của pg_restore](https://www.postgresql.org/docs/current/app-pgrestore.html)

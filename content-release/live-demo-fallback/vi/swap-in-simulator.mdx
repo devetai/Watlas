@@ -1,0 +1,35 @@
+## Giữ nguyên hình dạng dữ liệu, thay nơi gửi
+
+Lấy một webhook mẫu từ môi trường thử của dịch vụ thật. Xóa khóa, chữ ký và thông tin khách hàng, chỉ giữ cấu trúc, lưu thành `mau-webhook.json`:
+
+```json
+{"su_kien":"don_moi","ma_don":"DH-TEST-01"}
+```
+
+`gui.sh` đóng vai dịch vụ bán hàng:
+
+```bash
+#!/usr/bin/env bash
+# Bản giả lập của dịch vụ gửi webhook thật
+for i in $(seq 1 "${1:-1}"); do
+  curl -sS -X POST localhost:4000 -d @mau-webhook.json
+done
+```
+
+Chạy `bash gui.sh` rồi tắt worker và chạy `bash gui.sh 2`. Bộ đếm lần lượt là:
+
+```text
+chờ: 0, xong: 1      sau tin đầu
+chờ: 2, xong: 1      worker đang tắt
+chờ: 0, xong: 3      bật lại worker, đợi khoảng 2 giây
+```
+
+Đã thử chuỗi này trong môi trường không có đường ra Internet: ba con số không đổi, trong khi gọi `https://example.com` báo không phân giải được tên máy.
+
+Nói rõ ngay khi mở cửa sổ: "Tin nhắn này do script trên máy tôi gửi, thay cho dịch vụ bán hàng. Hàng đợi và worker là thật." Dán nhãn "giả lập" vào tiêu đề cửa sổ để người vào muộn cũng biết.
+
+<ExpectedOutput>
+
+Kịch bản chạy hết khi đã ngắt mạng, dữ liệu mẫu không chứa bí mật và câu giới thiệu phần giả lập đã nằm trong bảng bước.
+
+</ExpectedOutput>

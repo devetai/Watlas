@@ -1,0 +1,27 @@
+## Đưa cả tờ bị loại vào bảng
+
+Lưu bảng thành `chi_phi.csv` (UTF-8). Bảng giữ đủ sáu mã, vì tờ bị loại không có dòng sẽ trông giống tờ bị quên.
+
+```csv
+ma,file,ngay,ncc,so_hd,tong,trang_thai,ly_do
+CT01,anh-0118.jpg,2027-01-05,"Văn phòng phẩm A, CN 2",K27A-118,270000,nhận,"sửa dòng 3 thành 45.000, đã xem ảnh"
+CT02,hd-0042.pdf,2027-01-09,Thiết bị B,C27B-42,1674000,nhận,
+CT03,anh-0907.jpg,2027-01-12,Quán C,C27M-907,66500,nhận,
+CT04,scan-0042.pdf,2027-01-09,Thiết bị B,C27B-42,1674000,loại,trùng CT02
+CT05,anh-mo.jpg,,,,,cần xem,"ảnh mờ, chờ chụp lại"
+CT06,phieu-giao.jpg,,,,,loại,phiếu giao hàng
+```
+
+Trường có dấu phẩy phải nằm trong ngoặc kép; hãy để thư viện CSV hoặc chức năng xuất của bảng tính làm, đừng nối chuỗi bằng tay. Mã số thuế và số hóa đơn nhập dạng văn bản, nếu không số 0 ở đầu sẽ mất.
+
+Cột tổng chi phí chỉ cộng dòng "nhận". Trong bảng tính vùng Việt Nam, với `tong` ở cột F và `trang_thai` ở cột G:
+
+```text
+=SUMIF(G2:G7;"nhận";F2:F7)
+```
+
+<ExpectedOutput>
+
+Một bảng có đủ mọi mã chứng từ, trạng thái, lý do cho dòng sửa hoặc loại, và đường dẫn mở được file gốc.
+
+</ExpectedOutput>

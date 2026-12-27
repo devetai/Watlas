@@ -1,0 +1,22 @@
+## Ghi rõ bản nào đã được thử
+
+```text
+MCP server ghi-chu-noi-bo      Ngày thử: ____
+SDK Python mcp 2.3.0, giao thức 2026-07-28
+Truyền qua: stdio | HTTP chỉ trên 127.0.0.1
+Dữ liệu: bản sao notes, cập nhật bởi ____ mỗi ____
+Kết quả: 7/7 ca, thử ghi bị từ chối
+Giới hạn: tìm đúng cụm từ, chỉ tệp .md dưới 200 KB
+Tắt: gỡ mục "ghi-chu" khỏi client; dừng tiến trình HTTP;
+     sudo rm /etc/sudoers.d/mcp-thu; sudo userdel mcpdoc
+```
+
+MCP còn thay đổi: khóa `mcp==2.3.0` và chạy lại `thu.py` mỗi lần nâng SDK, đổi client hoặc thêm công cụ.
+
+Ghi chú đi vào ngữ cảnh của mô hình. Nếu đó là dịch vụ bên ngoài, xác nhận loại ghi chú này được phép gửi đi.
+
+<ExpectedOutput>
+
+Biên bản đã điền đủ, có người phụ trách.
+
+</ExpectedOutput>

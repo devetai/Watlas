@@ -1,0 +1,27 @@
+## Đổi chuỗi sang số nguyên đồng
+
+Dấu chấm trên hóa đơn Việt Nam thường ngăn hàng nghìn, trong khi nhiều ngôn ngữ lập trình coi đó là dấu thập phân. Thử trong Python:
+
+```text
+float("250.000")   -> 250.0
+float("66.500")    -> 66.5
+float("1.250.000") -> lỗi: could not convert string to float
+```
+
+Hai dòng đầu nguy hiểm hơn dòng thứ ba, vì không báo gì mà số tiền nhỏ đi một nghìn lần. Bảng tính đổi theo cài đặt vùng, nên nhập cột tiền dạng văn bản trước.
+
+Quy tắc chặt: chỉ nhận dạng `1.250.000` hoặc `1250000`. Mọi dạng khác như `1.250,50`, `12.50`, `-5.000` hay `45.O00` (chữ O) phải bị từ chối và chuyển người xem.
+
+Trong bảng tính đặt vùng Việt Nam, khi A2 là văn bản, dùng:
+
+```text
+=VALUE(SUBSTITUTE(A2;".";""))
+```
+
+Hàm này không tự từ chối `45.50`; cần thêm cột kiểm rằng mỗi nhóm sau dấu chấm có đủ ba chữ số.
+
+<ExpectedOutput>
+
+Cột số nguyên đồng cho mọi chuỗi đúng dạng và danh sách chuỗi bị từ chối kèm mã chứng từ.
+
+</ExpectedOutput>

@@ -10,15 +10,56 @@ date: string YYYY-MM-DD hoặc null
 status: confirmed, tentative hoặc unknown
 evidence: đoạn trích nguyên văn hoặc null
 Không suy luận ngày tương đối thiếu ngày tham chiếu.
+Nếu ghi chú có nhiều ngày mâu thuẫn: date là null,
+status là unknown, evidence trích đoạn chứa các ngày đó.
 Ghi chú: Demo bản mẫu vào tuần sau, chưa chốt lịch.
 ```
 
 </PromptBlock>
 
+Kết quả đúng cho ghi chú này:
+
+```json
+{
+  "title": "Demo bản mẫu",
+  "date": null,
+  "status": "tentative",
+  "evidence": "Demo bản mẫu vào tuần sau, chưa chốt lịch."
+}
+```
+
+`date` là `null` vì không biết "tuần sau" tính từ ngày nào. `status` là `tentative` vì ghi chú nói chưa chốt.
+
 Đưa đầu ra vào parser JSON nghiêm ngặt, không dùng biểu thức chính quy để chắp dữ liệu bị thiếu hoặc chạy chuỗi như mã. Nếu phản hồi sai cấu trúc, đánh dấu lỗi; có thể thử lại hữu hạn theo chính sách mà không thay đổi nghĩa nguồn.
+
+Kiểm tra cả khóa trùng. Nhiều parser âm thầm lấy giá trị cuối, nên `{"status": "tentative", "status": "confirmed"}` thành `confirmed`. Module `json` của Python còn nhận cả `NaN` và `Infinity`, vốn không phải JSON. Đoạn sau chặn hai trường hợp; `raw` là chuỗi phản hồi nguyên văn của mô hình:
+
+```python
+import json
+
+def no_duplicates(pairs):
+    keys = [key for key, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("Khóa JSON bị trùng")
+    return dict(pairs)
+
+def reject_constant(name):
+    raise ValueError("Hằng không hợp lệ: " + name)
+
+data = json.loads(
+    raw,
+    object_pairs_hook=no_duplicates,
+    parse_constant=reject_constant,
+)
+```
 
 <ExpectedOutput>
 
 Prompt có contract rõ và parser từ chối phản hồi ngoài định dạng.
 
 </ExpectedOutput>
+
+## Tham khảo
+
+- [RFC 8259, mục 4](https://www.rfc-editor.org/rfc/rfc8259#section-4): tên khóa trong một đối tượng nên là duy nhất; hành vi với khóa trùng không đoán trước được.
+- [Python: module json](https://docs.python.org/3/library/json.html): mặc định giữ giá trị cuối của khóa trùng và nhận `NaN`, `Infinity`; `parse_constant` cho phép từ chối.

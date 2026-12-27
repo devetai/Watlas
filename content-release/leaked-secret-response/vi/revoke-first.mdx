@@ -1,0 +1,24 @@
+## Tắt khóa trước khi làm việc khác
+
+<Warning>
+
+Thu hồi thường không đảo ngược được, và nơi nào còn dùng khóa sẽ hỏng ngay. Nếu tạm vô hiệu hóa được, chọn cách đó trước khi xóa.
+
+</Warning>
+
+Sẽ không cấp khóa mới thì gọi thử trước một thao tác chỉ đọc bằng khóa cũ, nhập khóa qua `read -rs`. Ghi địa chỉ và mã 200 làm mốc so sánh; repository công khai thì bỏ qua, thu hồi luôn.
+
+1. Mở trang quản lý khóa, tìm theo mã nhận dạng `7f3a`, đọc lại tên và quyền rồi mới bấm thu hồi.
+2. Ghi giờ. Đây là điểm cuối của thời gian lộ.
+3. Xem nhật ký lỗi 401 và 403 trong 10 phút. Nơi nào kêu lên là nơi bạn đã bỏ sót khi liệt kê.
+4. Chỉ cấp khóa mới nếu còn cần, với quyền hẹp hơn: kho thử chỉ để tải ảnh thì bỏ quyền liệt kê.
+
+Khóa mới đi thẳng vào kho bí mật hoặc biến môi trường, không qua tệp trong repository, ticket hay tin nhắn.
+
+Với ví dụ, nếu chỉ có tác vụ nhập tệp chạy lúc 01:00 dùng khóa, bạn thu hồi lúc 10:20, cấp khóa mới lúc 10:30 rồi chạy tay tác vụ một lần.
+
+<ExpectedOutput>
+
+Giờ thu hồi, nơi báo lỗi trong 10 phút sau đó và khóa mới quyền hẹp hơn, nếu còn cần.
+
+</ExpectedOutput>

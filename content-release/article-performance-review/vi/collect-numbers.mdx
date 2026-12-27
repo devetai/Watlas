@@ -1,0 +1,38 @@
+## Chép số vào phiếu, không chỉ chụp màn hình
+
+Trong Search Console, mở báo cáo hiệu suất tìm kiếm, lọc đúng URL của bài rồi đặt hai kỳ đã chốt. Ghi số rồi mở thẻ truy vấn. Lấy thêm hai bài khác trên cùng blog làm mốc.
+
+```csv
+bai,ky,hien_thi,nhap
+A,truoc,3900,43
+A,nay,4000,40
+B,nay,60,3
+C,nay,4200,210
+```
+
+A là “Mẹo Docker”. Hai truy vấn lớn nhất của A và truy vấn chính của C trong kỳ này:
+
+```text
+A  giảm kích thước image docker         2.900 hiển thị   36 nhấp  vị trí 6,8
+A  docker                                 800 hiển thị    2 nhấp  vị trí 19
+C  chạy postgres bằng docker compose    3.000 hiển thị  156 nhấp  vị trí 6,1
+```
+
+Ghi định nghĩa ngay cạnh số:
+
+- **Lượt hiển thị:** liên kết có mặt trên trang kết quả hiện tại, kể cả khi người tìm chưa cuộn tới.
+- **Vị trí trung bình:** trung bình của vị trí cao nhất mà trang đạt ở mỗi lần hiển thị. Hai truy vấn của A gộp lại cho khoảng 9,4, vị trí không truy vấn nào có.
+- **Truy vấn ẩn danh:** truy vấn quá hiếm không có trong bảng nhưng vẫn nằm trong tổng. Vì vậy 2.900 + 800 = 3.700, không phải 4.000.
+
+Tiếp theo, gom bình luận, thư và câu hỏi trong nhóm chat. Bài A có ba câu, cả ba đều hỏi về bước cài đặt. Chép ý chính, bỏ tên và địa chỉ thư.
+
+<ExpectedOutput>
+
+Tệp `bai.csv`, danh sách truy vấn chính và các câu hỏi của người đọc, tất cả đều có ngày và nguồn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Search Console: cách tính lượt hiển thị, vị trí và lượt nhấp](https://support.google.com/webmasters/answer/7042828)
+- [Google Search Central: truy vấn ẩn danh và chênh lệch giữa bảng với tổng](https://developers.google.com/search/blog/2022/10/performance-data-deep-dive)

@@ -1,0 +1,25 @@
+## Hai câu hỏi cho mỗi phần
+
+Với từng phần, hỏi: “Nếu mọi giả định đều đúng thì mất bao lâu?” rồi “Nếu gặp trục trặc mà tôi hình dung được thì bao lâu?”. Hai câu trả lời là số thấp và số cao, tính bằng giờ làm tập trung. Điều đứng sau số cao phải viết ra được.
+
+```csv
+phần,thấp,cao,giả định của số thấp,điều đẩy lên số cao
+1. truy vấn,4,8,dùng lại bộ lọc có sẵn,quyền theo chi nhánh phải viết thêm
+2. tệp CSV,4,20,tạo ngay trong một request,vượt hạn 30 giây nên phải chạy nền
+3. giao diện,3,5,có sẵn nút và thông báo,thêm trạng thái chờ lâu
+4. test,4,8,có dữ liệu mẫu,phải dựng dữ liệu nhiều dòng
+5. review và phát hành,4,9,một vòng góp ý và một lần chờ,hai vòng và hai lần chờ
+tổng,19,50,,
+```
+
+Đổi sang ngày bằng số giờ tập trung thật, không phải tám. Nhóm này đếm được khoảng 5 giờ mỗi ngày sau khi trừ họp và hỗ trợ: 19 ÷ 5 = 3,8 và 50 ÷ 5 = 10, tức **4–10 ngày làm việc**.
+
+Thời gian chờ không phải giờ làm nên phải quy đổi: chờ review nửa ngày mà không còn phần nào khác để làm thì ghi 2,5 giờ. Dòng 5 gồm 1,5 giờ làm và một lần chờ ở số thấp, 4 giờ làm và hai lần chờ ở số cao.
+
+Cộng tất cả số cao là trường hợp mọi thứ cùng trục trặc, nên nghiêng về phía an toàn. Với một tính năng vài phần, cách cộng này đủ dùng và dễ giải thích hơn công thức.
+
+Phần 2 rộng 16 giờ, bằng hơn nửa độ rộng 31 giờ của cả bảng. Đánh dấu nó: đi tìm lý do ở đây có lợi hơn chỉnh bốn phần còn lại.
+
+<ExpectedOutput>
+Bảng có tổng thấp, tổng cao, khoảng ngày làm việc và một phần được đánh dấu là rộng nhất.
+</ExpectedOutput>

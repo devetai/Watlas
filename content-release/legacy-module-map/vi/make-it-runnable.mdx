@@ -1,0 +1,25 @@
+## Việc đầu tiên là có một lệnh chạy được
+
+Ghi rõ vào nhiệm vụ: “chưa quan sát được module, cần dựng cách chạy”. Đó là một kết quả hợp lệ của giai đoạn đọc hiểu, và nó đổi ước lượng của việc sửa.
+
+Dựng phần nhỏ nhất: thay phụ thuộc bên ngoài bằng bản giả, giữ nguyên mã cần hiểu. Với Node.js dùng CommonJS, đặt bản giả vào bộ nhớ đệm trước khi nạp module:
+
+```js
+const log = [];
+require.cache[require.resolve("./db")] = { exports: { log } };
+const { shippingFee } = require("./shipping");
+const order = JSON.parse(process.argv[2]);
+console.log("phí:", shippingFee(order), "ghi:", JSON.stringify(log));
+```
+
+Khi thử với một `db.js` luôn báo `ECONNREFUSED`, tệp này vẫn chạy và trả 51.000 cho đơn Z4, đúng dự đoán ở bước lần theo một ca. Nếu của bạn lệch, tìm chỗ lệch đầu tiên trước khi đi tiếp. Module dùng ES module hoặc ngôn ngữ khác cần cách thay phụ thuộc riêng.
+
+Nếu lỗi nằm ở phiên bản runtime, đọc tệp CI, Dockerfile hoặc lockfile cũ để tìm phiên bản từng dùng, rồi dựng đúng bản đó thay vì nâng cấp mã.
+
+Ghi phần bản giả không chứng minh được: ràng buộc của cơ sở dữ liệu, giao dịch, lỗi mạng. Hết giờ mà vẫn chưa chạy được thì dừng, báo blocker cùng thông báo lỗi nguyên văn; bước kiểm tra ghi là chưa đạt và chưa chọn điểm sửa.
+
+<ExpectedOutput>
+
+Một lệnh chạy lặp lại được, hoặc blocker nêu rõ lỗi, thứ còn thiếu và ước lượng để dựng môi trường.
+
+</ExpectedOutput>

@@ -1,0 +1,34 @@
+## Cho quy tắc xử lý ba kết cục giả
+
+Đưa ba bộ số cho một người chưa viết kế hoạch. Họ chỉ được dùng quy tắc, không hỏi bạn.
+
+```text
+A: TAY 41, AI 35, lỗi 1 và 1, không lỗi nặng
+B: TAY 41, AI 39, lỗi 1 và 0, không lỗi nặng
+C: TAY 41, AI 30, lỗi 1 và 1, một lỗi nặng ở nhóm AI
+```
+
+Đáp án theo quy tắc ví dụ: A tiếp tục; B chưa kết luận vì chỉ giảm 2 phút; C không mua dù nhanh nhất.
+
+Với nhánh ít lượt, mỗi hồ sơ có hai ca, ghi tổng thực tế/dự đoán:
+
+```text
+A: 165/200 và 150/170, lỗi được bắt hết  -> tiếp tục thử
+B: 165/200 và 180/170, lỗi được bắt hết  -> chưa kết luận
+C: 150/200 và 140/170, một lỗi nặng đã gửi -> không mua
+```
+
+**Đạt** khi:
+
+- người thử ra đúng một kết luận cho mỗi bộ số;
+- mốc có ít nhất năm lượt, hoặc đã giao người và ngày đo trước khi thử;
+- xóa cột soát khỏi bản sao thì kết quả đổi, chứng tỏ công thức có dùng cột đó;
+- ngày chốt quy tắc đứng trước ngày của lượt thử đầu tiên.
+
+**Chưa đạt** nếu người thử trả lời "còn tùy". Sửa đúng câu gây lưỡng lự rồi thử lại với một người khác.
+
+<ExpectedOutput>
+
+Ba kết luận do người khác suy ra từ quy tắc, khớp đáp án bạn ghi trước, và bốn điều kiện đều đạt.
+
+</ExpectedOutput>

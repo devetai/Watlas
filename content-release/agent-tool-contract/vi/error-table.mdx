@@ -1,0 +1,23 @@
+## Lỗi là lời nhắn gửi cho mô hình
+
+Mỗi lỗi cần nêu điều gì sai, dạng đúng là gì, và nên **sửa rồi gọi lại**, **hỏi người dùng** hay **dừng**.
+
+```text
+Mã lỗi          Nội dung chính                     Agent nên làm
+UNKNOWN_FIELD   Bỏ trường ['user']                 Sửa, gọi lại một lần
+BAD_ORDER_CODE  Cần DH- và sáu chữ số              Hỏi người dùng
+NOT_FOUND       Không có đơn này trong tài khoản   Nhờ kiểm lại mã
+UNAVAILABLE     Hệ thống đơn hàng đang gián đoạn   Báo người dùng, dừng
+```
+
+`NOT_FOUND` dùng chung cho đơn không tồn tại và đơn của người khác. Nếu tách thành "không có quyền", người lạ sẽ dò được mã nào có thật.
+
+Qua MCP, đưa nội dung này vào kết quả có `isError: true`; đặc tả dành loại lỗi đó cho phản hồi giúp mô hình tự sửa.
+
+Đặt thêm giới hạn trong ứng dụng, chẳng hạn hai lần thất bại liên tiếp thì ngừng gọi và báo người dùng. Giữ stack trace và câu SQL trong log, không đưa vào thông báo.
+
+<ExpectedOutput>
+
+Bảng lỗi phủ mọi đường trả về và giới hạn gọi lặp nằm trong mã ứng dụng.
+
+</ExpectedOutput>

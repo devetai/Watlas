@@ -1,0 +1,43 @@
+## Sửa câu bằng ba lượt, mỗi lượt một việc
+
+Đi qua bài ba lần:
+
+1. **Ai làm gì.** Đưa chủ thể và động từ lên đầu câu, tách câu mang nhiều hơn một ý.
+2. **Thuật ngữ.** Tìm từng tên cũ trong bảng ("timeout", "khoảng chờ") và thay bằng tên đã chọn. Lặp từ ở đây là tốt.
+3. **Chữ thừa.** Bỏ "có thể thấy rằng", "được thực hiện bởi", "trong đó". Giữ mọi chữ mang điều kiện.
+
+Câu kết luận trước khi sửa, 56 chữ:
+
+```text
+Việc job gửi email bị thực thi hai lần được gây ra bởi thời gian xử lý
+kéo dài hơn khoảng thời gian ẩn, và điều này chỉ xảy ra khi worker chưa
+xác nhận trước giây thứ 60, trong đó thời gian xử lý đo được trong bản
+thử này là 75 đến 90 giây.
+```
+
+Sau khi sửa, ba câu, 38 chữ:
+
+```text
+Job gửi email chạy hai lần vì xử lý lâu hơn thời gian ẩn. Lỗi chỉ xảy ra
+khi worker chưa xác nhận trước giây thứ 60. Trong bản thử này, xử lý mất
+75 đến 90 giây.
+```
+
+Đọc thành tiếng từng đoạn; chỗ hụt hơi hoặc vấp là chỗ cần tách. Với chỉ dẫn, đặt điều kiện trước hành động: "Nếu worker xử lý quá 60 giây, tăng thời gian ẩn".
+
+<ExpectedOutput>
+
+Bản đã sửa câu, mỗi khái niệm một tên trong toàn bài, không còn câu nào phải đọc lại mới hiểu.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Chỉnh câu trong đoạn sẽ bị cắt.** Dấu hiệu là bạn tiếc, không dám cắt đoạn vừa sửa đẹp. Chốt cấu trúc xong mới vào bước này.
+- **Đổi từ cho đỡ lặp.** "Thời gian ẩn" ở đoạn trên, "khoảng chờ" ở đoạn dưới, người đọc đi tìm hai tham số. Giữ một tên.
+- **Xóa "chỉ khi" hoặc "trong bản thử này" cho gọn.** Câu ngắn hơn nhưng tuyên bố rộng hơn bằng chứng. Đối chiếu danh sách điều kiện sau mỗi đoạn.
+
+## Tham khảo
+
+- [Google Technical Writing: tự biên tập, đọc thành tiếng, nhờ người khác đọc](https://developers.google.com/tech-writing/two/editing)
+- [Digital.gov: nguyên tắc ngôn ngữ dễ hiểu](https://digital.gov/guides/plain-language/principles)

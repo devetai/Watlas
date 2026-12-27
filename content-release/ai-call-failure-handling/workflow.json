@@ -1,0 +1,235 @@
+{
+  "id": "ai-call-failure-handling",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Xử lý lời gọi AI bị lỗi, chậm hoặc bị giới hạn",
+  "summary": "Thêm timeout, thử lại có giới hạn và trạng thái dự phòng cho một lời gọi AI, rồi chứng minh bằng sáu lỗi mô phỏng trên máy chủ giả.",
+  "domain": "ai",
+  "estimatedMinutes": 75,
+  "aliases": [
+    "AI timeout",
+    "retry AI API",
+    "lỗi 429 rate limit",
+    "exponential backoff jitter",
+    "AI bị treo",
+    "Retry-After"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "map-call",
+      "type": "action",
+      "label": "Khoanh một lời gọi và ngân sách chờ",
+      "contentFile": "map-call.mdx",
+      "checklist": [
+        {
+          "id": "budget",
+          "label": "Đã ghi tổng thời hạn, hạn mỗi lần và số lần tối đa",
+          "required": true
+        },
+        {
+          "id": "one-layer",
+          "label": "Chỉ còn một tầng được phép thử lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fake-server",
+      "type": "action",
+      "label": "Dựng máy chủ giả sáu tình huống",
+      "contentFile": "fake-server.mdx",
+      "checklist": [
+        {
+          "id": "server-runs",
+          "label": "Đã thấy 429 rồi 200 từ máy chủ giả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "classify-errors",
+      "type": "action",
+      "label": "Viết lời gọi có hạn giờ và phân loại lỗi",
+      "contentFile": "classify-errors.mdx",
+      "checklist": [
+        {
+          "id": "error-table",
+          "label": "Đã đối chiếu bảng loại lỗi với tài liệu dịch vụ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "can-retry",
+      "type": "decision",
+      "label": "Lỗi này thử lại có thể thành công không?",
+      "contentFile": "can-retry.mdx",
+      "options": [
+        {
+          "id": "transient",
+          "label": "Có thể: 429, 503, mất kết nối"
+        },
+        {
+          "id": "permanent",
+          "label": "Không: 400, 401, đầu vào quá dài"
+        }
+      ]
+    },
+    {
+      "id": "retry-budget",
+      "type": "action",
+      "label": "Thử lại trong tổng thời hạn",
+      "contentFile": "retry-budget.mdx",
+      "checklist": [
+        {
+          "id": "retry-after",
+          "label": "Không gọi sớm hơn Retry-After",
+          "required": true
+        },
+        {
+          "id": "bounded",
+          "label": "Vòng lặp dừng theo cả số lần và thời hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "stop-clearly",
+      "type": "action",
+      "label": "Dừng ngay và báo đúng nguyên nhân",
+      "contentFile": "stop-clearly.mdx",
+      "checklist": [
+        {
+          "id": "no-retry",
+          "label": "Lỗi đầu vào và cấu hình không bị gọi lại",
+          "required": true
+        },
+        {
+          "id": "no-secret",
+          "label": "Log và cảnh báo không chứa khóa hay nội dung",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "user-state",
+      "type": "action",
+      "label": "Viết trạng thái người dùng nhìn thấy",
+      "contentFile": "user-state.mdx",
+      "checklist": [
+        {
+          "id": "all-kinds",
+          "label": "Mọi loại lỗi có câu hiển thị và việc làm tiếp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "verify-failures",
+      "type": "checkpoint",
+      "label": "Chạy sáu tình huống lỗi",
+      "contentFile": "verify-failures.mdx",
+      "checklist": [
+        {
+          "id": "six-pass",
+          "label": "Sáu tình huống đều ĐẠT",
+          "required": true
+        },
+        {
+          "id": "within-limit",
+          "label": "Không ca nào vượt tổng thời hạn",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "roll-out",
+      "type": "action",
+      "label": "Nối vào tính năng và ghi log",
+      "contentFile": "roll-out.mdx",
+      "checklist": [
+        {
+          "id": "log-tries",
+          "label": "Log có loại kết quả, số lần gọi và thời gian",
+          "required": true
+        },
+        {
+          "id": "kill-switch",
+          "label": "Đã thử cờ tắt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "map-call"
+    },
+    {
+      "id": "edge-2",
+      "source": "map-call",
+      "target": "fake-server"
+    },
+    {
+      "id": "edge-3",
+      "source": "fake-server",
+      "target": "classify-errors"
+    },
+    {
+      "id": "edge-4",
+      "source": "classify-errors",
+      "target": "can-retry"
+    },
+    {
+      "id": "edge-5",
+      "source": "can-retry",
+      "target": "retry-budget",
+      "option": "transient"
+    },
+    {
+      "id": "edge-6",
+      "source": "can-retry",
+      "target": "stop-clearly",
+      "option": "permanent"
+    },
+    {
+      "id": "edge-7",
+      "source": "retry-budget",
+      "target": "user-state"
+    },
+    {
+      "id": "edge-8",
+      "source": "stop-clearly",
+      "target": "user-state"
+    },
+    {
+      "id": "edge-9",
+      "source": "user-state",
+      "target": "verify-failures"
+    },
+    {
+      "id": "edge-10",
+      "source": "verify-failures",
+      "target": "roll-out"
+    },
+    {
+      "id": "edge-11",
+      "source": "roll-out",
+      "target": "end"
+    }
+  ]
+}

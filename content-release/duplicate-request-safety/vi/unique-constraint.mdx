@@ -1,0 +1,47 @@
+## Giao quyền quyết định cho cơ sở dữ liệu
+
+Còn dữ liệu trùng thì không tạo được chỉ mục duy nhất, nên tìm trước:
+
+```sql
+select cart_id, count(*) from orders
+where cart_id is not null group by cart_id
+having count(*) > 1;
+```
+
+Nếu có, cùng người phụ trách nghiệp vụ chọn bản giữ lại. Đừng xóa đơn thừa: nó có thể đã thu tiền hoặc giao hàng. Lưu `id, cart_id` ra tệp để hoàn tác được, hủy đơn thừa theo quy trình nghiệp vụ rồi đặt `cart_id = null`. Sau đó:
+
+```sql
+create unique index concurrently orders_cart_uq on orders (cart_id);
+```
+
+<Warning>
+
+`concurrently` tránh chặn ghi nhưng không chạy được trong transaction. Lỗi giữa chừng sẽ để lại chỉ mục không hợp lệ: `drop index concurrently orders_cart_uq;` rồi tạo lại.
+
+Tạo xong chỉ mục mới phát hành mã dùng `on conflict`. Hoàn tác thì ngược lại: đưa mã cũ lên trước, rồi mới xóa chỉ mục. Làm sai thứ tự, mọi lần đặt từ giỏ lỗi 42P10.
+
+</Warning>
+
+Ghi thẳng rồi xử lý trường hợp đã có:
+
+```js
+const made = await pool.query(
+  `insert into orders (customer_id, cart_id, sku, qty)
+   values ($1, $2, $3, $4)
+   on conflict (cart_id) do nothing returning id`,
+  [customerId, cartId, sku, qty]);
+if (made.rowCount === 1) return { status: 201, id: made.rows[0].id };
+const { rows: [old] } = await pool.query(
+  'select * from orders where cart_id = $1', [cartId]);
+const same = old.customer_id === customerId
+  && old.sku === sku && old.qty === qty;
+return same ? { status: 200, id: old.id } : { status: 409 };
+```
+
+20 lời gọi đồng thời cho một phản hồi 201, mười chín 200 cùng `id`; đổi số lượng thì nhận 409. Phải so `customer_id` để người đoán được mã giỏ không đọc được đơn của khách khác.
+
+<ExpectedOutput>
+
+Chỉ mục duy nhất và câu ghi xử lý được xung đột.
+
+</ExpectedOutput>

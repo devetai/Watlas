@@ -1,7 +1,7 @@
 {
   "id": "database-migration-plan",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Lập kế hoạch migration cơ sở dữ liệu an toàn",
   "summary": "Phân tích thay đổi schema và dữ liệu, kiểm tra tương thích hai phiên bản và diễn tập trên cơ sở dữ liệu thử trước khi xin duyệt.",

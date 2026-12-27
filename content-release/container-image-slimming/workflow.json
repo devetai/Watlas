@@ -1,0 +1,247 @@
+{
+  "id": "container-image-slimming",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Thu gọn image container và bỏ quyền root",
+  "summary": "Tách build khỏi image chạy, chọn nền theo thứ ứng dụng thật sự cần và chạy bằng người dùng thường. Bạn có dung lượng trước/sau cùng kết quả kiểm tra container.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "docker multi-stage",
+    "giảm dung lượng docker image",
+    "distroless",
+    "non-root container",
+    "Dockerfile",
+    "image quá nặng"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "measure-baseline",
+      "type": "action",
+      "label": "Đo image hiện tại",
+      "contentFile": "measure-baseline.mdx",
+      "checklist": [
+        {
+          "id": "size",
+          "label": "Đã ghi dung lượng, người dùng chạy và các lớp nặng",
+          "required": true
+        },
+        {
+          "id": "flow",
+          "label": "Đã ghi lệnh thử luồng chính và kết quả ban đầu",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "split-build",
+      "type": "action",
+      "label": "Tách giai đoạn build",
+      "contentFile": "split-build.mdx",
+      "checklist": [
+        {
+          "id": "stages",
+          "label": "Image cuối chỉ nhận tệp qua COPY --from",
+          "required": true
+        },
+        {
+          "id": "context",
+          "label": "Đã có .dockerignore chặn .env, .git và node_modules",
+          "required": true
+        },
+        {
+          "id": "secrets",
+          "label": "Khóa khi build không đi qua ARG, ENV hoặc COPY",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "runtime-needs",
+      "type": "decision",
+      "label": "Lúc chạy cần gì ngoài mã đã build?",
+      "contentFile": "runtime-needs.mdx",
+      "options": [
+        {
+          "id": "static-binary",
+          "label": "Chỉ một tệp thực thi tĩnh"
+        },
+        {
+          "id": "language-runtime",
+          "label": "Runtime và thư viện của ngôn ngữ"
+        },
+        {
+          "id": "system-libraries",
+          "label": "Thêm thư viện hoặc lệnh hệ thống"
+        }
+      ]
+    },
+    {
+      "id": "empty-base",
+      "type": "action",
+      "label": "Dùng nền tối thiểu",
+      "contentFile": "empty-base.mdx",
+      "checklist": [
+        {
+          "id": "static",
+          "label": "Đã xác nhận tệp chạy được trên nền rỗng",
+          "required": true
+        },
+        {
+          "id": "extras",
+          "label": "Đã bổ sung chứng chỉ CA hoặc múi giờ nếu cần",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "slim-runtime",
+      "type": "action",
+      "label": "Dùng nền runtime gọn",
+      "contentFile": "slim-runtime.mdx",
+      "checklist": [
+        {
+          "id": "production-deps",
+          "label": "Image cuối không có dependency phát triển",
+          "required": true
+        },
+        {
+          "id": "base",
+          "label": "Đã chọn nền và ghi lý do",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compatible-base",
+      "type": "action",
+      "label": "Giữ nền tương thích, cài gói cần",
+      "contentFile": "compatible-base.mdx",
+      "checklist": [
+        {
+          "id": "packages",
+          "label": "Mỗi gói hệ thống có nơi dùng tương ứng",
+          "required": true
+        },
+        {
+          "id": "native",
+          "label": "Đã chạy thử module gốc hoặc lệnh hệ thống",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "drop-root",
+      "type": "action",
+      "label": "Chạy bằng người dùng thường",
+      "contentFile": "drop-root.mdx",
+      "checklist": [
+        {
+          "id": "uid",
+          "label": "USER dùng UID dạng số khác 0",
+          "required": true
+        },
+        {
+          "id": "writable",
+          "label": "Chỉ thư mục dữ liệu cho phép ghi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "test-container",
+      "type": "checkpoint",
+      "label": "Kiểm tra container thật",
+      "contentFile": "test-container.mdx",
+      "checklist": [
+        {
+          "id": "works",
+          "label": "Luồng chính, ghi dữ liệu và tắt êm đều đạt",
+          "required": true
+        },
+        {
+          "id": "clean",
+          "label": "Không còn công cụ build, mã nguồn hay khóa bí mật",
+          "required": true
+        },
+        {
+          "id": "compare",
+          "label": "Đã có bảng dung lượng trước/sau",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "measure-baseline"
+    },
+    {
+      "id": "edge-2",
+      "source": "measure-baseline",
+      "target": "split-build"
+    },
+    {
+      "id": "edge-3",
+      "source": "split-build",
+      "target": "runtime-needs"
+    },
+    {
+      "id": "edge-4",
+      "source": "runtime-needs",
+      "target": "empty-base",
+      "option": "static-binary"
+    },
+    {
+      "id": "edge-5",
+      "source": "runtime-needs",
+      "target": "slim-runtime",
+      "option": "language-runtime"
+    },
+    {
+      "id": "edge-6",
+      "source": "runtime-needs",
+      "target": "compatible-base",
+      "option": "system-libraries"
+    },
+    {
+      "id": "edge-7",
+      "source": "empty-base",
+      "target": "drop-root"
+    },
+    {
+      "id": "edge-8",
+      "source": "slim-runtime",
+      "target": "drop-root"
+    },
+    {
+      "id": "edge-9",
+      "source": "compatible-base",
+      "target": "drop-root"
+    },
+    {
+      "id": "edge-10",
+      "source": "drop-root",
+      "target": "test-container"
+    },
+    {
+      "id": "edge-11",
+      "source": "test-container",
+      "target": "end"
+    }
+  ]
+}

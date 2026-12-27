@@ -1,0 +1,26 @@
+## Đóng việc bằng một trang
+
+Gom ghi chú thành biên bản người ngoài cuộc đọc hiểu được:
+
+```text
+Khóa 7f3a, kho tệp thử nghiệm; đọc, ghi, liệt kê
+Lộ: 02/03 16:40 - 05/03 10:50 (66 giờ 10 phút), config.yml
+Phát hiện: 05/03 10:02, người review pull request
+Xử lý: chuyển sang b81e, thu hồi 7f3a lúc 10:50
+Kiểm chứng: 7f3a bị từ chối (403), b81e hoạt động, 10:55
+Nhật ký: 1 nguồn ngoài danh sách, đã xác nhận là đồng nghiệp
+Lịch sử Git: giữ nguyên vì khóa đã hết hiệu lực
+Bản sao: đã xóa log CI có in khóa; còn trong lịch sử ở 4 máy
+Chặn tái diễn: hook pre-commit đã thử với khóa giả
+Còn lại: bật quét khóa trong CI - Nam, 12/03
+```
+
+Kiểm tra biên bản, ticket và kênh chat không chứa giá trị khóa. Viết hệ thống để lọt ở đâu, không nêu lỗi cá nhân.
+
+Trước khi đóng, rà các khóa khác nằm cùng tệp hoặc cùng người quản lý.
+
+<ExpectedOutput>
+
+Biên bản ở nơi có kiểm soát truy cập, việc còn lại có tên người và hạn.
+
+</ExpectedOutput>

@@ -1,0 +1,43 @@
+## Nói cho Git biết bên nào là nhánh chung
+
+Merge commit có hai cha nên Git không tự biết “trước khi merge” là bên nào. Chạy thiếu `-m`, nó dừng lại và báo commit là merge mà không có tùy chọn `-m`. Kiểm tra cha số 1:
+
+```bash
+git log -1 --format='%h %s' fc45317^1
+git log -1 --format='%h %s' fc45317^2
+```
+
+```text
+24595e9 Cap nhat README
+2c418c8 Tinh phi theo vung
+```
+
+Cha số 1 là nhánh bạn đứng khi merge, thường là `main`. Xác nhận bằng mắt như trên, vì ai đó có thể đã merge ngược chiều. Sau đó:
+
+```bash
+git switch -c revert/tinh-phi main
+git revert -m 1 --no-edit fc45317
+```
+
+```text
+[revert/tinh-phi c619d73] Revert "Merge feature/tinh-phi"
+ 2 files changed, 1 insertion(+), 3 deletions(-)
+```
+
+Hai tệp, đúng bằng danh sách ở bước đầu. Dùng `-m 2` trên cùng kho cũng chạy trơn tru, nhưng nó xóa một dòng trong `README.md` của người khác và giữ nguyên lỗi tính phí. Lệnh không báo gì bất thường, chỉ danh sách tệp tố cáo.
+
+<Warning>
+
+Lỡ tạo commit sai trên nhánh riêng chưa đẩy lên: xem `git status` không còn thay đổi dở, rồi `git reset --hard main` để làm lại. Chỉ dùng lệnh này ở nhánh riêng của bạn; nó bỏ mọi thay đổi chưa commit.
+
+</Warning>
+
+<ExpectedOutput>
+
+Commit “Revert Merge…” trên nhánh riêng, đụng đúng các tệp của thay đổi ban đầu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Git: tài liệu git revert, tùy chọn -m](https://git-scm.com/docs/git-revert)

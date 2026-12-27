@@ -1,0 +1,34 @@
+## Theo một đối tượng từ lúc sinh ra tới lúc kết thúc
+
+Chọn đúng một đối tượng, ở đây là một job gửi email. Trạng thái là tình trạng hiện tại của đối tượng ("Chờ gửi"), còn sự kiện hoặc điều kiện nằm trên mũi tên ("worker lấy job"). Nếu tên trạng thái là một hành động của hệ thống, bạn đang vẽ nhầm sang sơ đồ tuần tự.
+
+Câu hỏi mẫu "Khi nào một job bị bỏ hẳn?" được trả lời bằng:
+
+```text
+stateDiagram
+    state "Chờ gửi" as ChoGui
+    state "Đang gửi" as DangGui
+    state "Đã gửi" as DaGui
+    state "Đã bỏ" as DaBo
+    [*] --> ChoGui: API ghi job
+    ChoGui --> DangGui: worker lấy job
+    DangGui --> DaGui: dịch vụ email chấp nhận
+    DangGui --> ChoGui: lỗi ở lần 1 hoặc 2, chờ 300 ms
+    DangGui --> DaBo: lỗi ở lần 3
+    DaGui --> [*]
+    DaBo --> [*]
+```
+
+Con số 3 và 300 ms lấy từ `worker.js` dòng 4 và 14. Soát từng trạng thái bằng hai câu: có đường vào không, có đường ra hoặc là điểm cuối không.
+
+Vòng lặp cũng cần lối thoát. Thiếu mũi tên "Đã bỏ", người đọc sẽ tin rằng email được thử lại mãi mãi.
+
+<ExpectedOutput>
+
+Sơ đồ của một đối tượng, mọi mũi tên giữa hai trạng thái có điều kiện, mọi vòng lặp có lối ra.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [Mermaid: cú pháp sơ đồ trạng thái và điểm bắt đầu, kết thúc](https://mermaid.js.org/syntax/stateDiagram.html)

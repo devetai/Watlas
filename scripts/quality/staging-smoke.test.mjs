@@ -22,7 +22,7 @@ async function fixture() {
   }).status, 0);
   try {
     for (const name of ["index.html", "404.html", "vi/explore/index.html", "vi/my-workflows/index.html"]) await put(name, privateHtml);
-    await put("vi/data/catalog.json", '{"workflows":[{"id":"demo"}]}');
+    await put("vi/data/catalog.json", '{"workflows":{"id":["demo"]}}');
     await put("vi/data/search/core.json", '{"documentCount":1}');
     await put("vi/data/execution/demo.json", '{"id":"demo"}');
     await put("robots.txt", "User-agent: *\nDisallow: /\n");
@@ -58,7 +58,7 @@ test("staging rejects unverified, changed and extra artifacts", async () => {
 });
 
 test("staging rejects a verified release whose catalog or search data is empty", async () => {
-  for (const [path, body] of [["vi/data/catalog.json", '{"workflows":[]}'], ["vi/data/search/core.json", '{"documentCount":0}']]) {
+  for (const [path, body] of [["vi/data/catalog.json", '{"workflows":{"id":[]}}'], ["vi/data/search/core.json", '{"documentCount":0}']]) {
     const { root, put, manifest } = await fixture();
     try {
       await put(path, body);

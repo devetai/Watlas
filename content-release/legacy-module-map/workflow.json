@@ -1,0 +1,242 @@
+{
+  "id": "legacy-module-map",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Đọc hiểu một module cũ trước khi sửa",
+  "summary": "Lập bản đồ một trang cho module lạ bằng cách theo một ca chạy thật, tra lịch sử nhánh khó hiểu và dự đoán kết quả trước khi chạy, để chọn được điểm sửa an toàn.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "legacy code",
+    "đọc code cũ",
+    "code archaeology",
+    "git blame",
+    "hiểu codebase",
+    "characterize legacy module"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "frame-change",
+      "type": "action",
+      "label": "Khoanh câu hỏi và điểm dừng",
+      "contentFile": "frame-change.mdx",
+      "checklist": [
+        {
+          "id": "question",
+          "label": "Đã viết thay đổi được giao thành câu hỏi về hành vi",
+          "required": true
+        },
+        {
+          "id": "stop",
+          "label": "Đã ghi giới hạn thời gian và phần không đọc",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "follow-one-case",
+      "type": "action",
+      "label": "Lần theo một ca từ vào đến ra",
+      "contentFile": "follow-one-case.mdx",
+      "checklist": [
+        {
+          "id": "callers",
+          "label": "Đã liệt kê nơi gọi và dữ liệu vào",
+          "required": true
+        },
+        {
+          "id": "effects",
+          "label": "Đã đánh dấu mọi side effect trên đường đi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ask-history",
+      "type": "action",
+      "label": "Tra lịch sử của nhánh lạ",
+      "contentFile": "ask-history.mdx",
+      "checklist": [
+        {
+          "id": "origin",
+          "label": "Đã tìm commit đưa nhánh lạ vào",
+          "required": true
+        },
+        {
+          "id": "labels",
+          "label": "Mỗi điều đã ghi có nhãn đã thấy, suy ra hoặc chưa biết",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "prediction-result",
+      "type": "decision",
+      "label": "Dự đoán có khớp ca chạy thật không?",
+      "contentFile": "prediction-result.mdx",
+      "options": [
+        {
+          "id": "matched",
+          "label": "Khớp cả đầu ra và side effect"
+        },
+        {
+          "id": "mismatched",
+          "label": "Có chỗ sai khác"
+        },
+        {
+          "id": "cannot-run",
+          "label": "Chưa chạy được module"
+        }
+      ]
+    },
+    {
+      "id": "chase-difference",
+      "type": "action",
+      "label": "Lần theo chỗ sai khác",
+      "contentFile": "chase-difference.mdx",
+      "checklist": [
+        {
+          "id": "first-diff",
+          "label": "Đã tìm biến đầu tiên lệch khỏi dự đoán",
+          "required": true
+        },
+        {
+          "id": "map-fixed",
+          "label": "Đã sửa bản đồ và gỡ log tạm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "make-it-runnable",
+      "type": "action",
+      "label": "Dựng cách chạy nhỏ nhất",
+      "contentFile": "make-it-runnable.mdx",
+      "checklist": [
+        {
+          "id": "runner",
+          "label": "Có một lệnh chạy được module với phụ thuộc giả",
+          "required": true
+        },
+        {
+          "id": "gap",
+          "label": "Đã ghi phần mà bản giả không chứng minh được",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "predict-new-case",
+      "type": "checkpoint",
+      "label": "Dự đoán một ca chưa từng chạy",
+      "contentFile": "predict-new-case.mdx",
+      "checklist": [
+        {
+          "id": "written",
+          "label": "Dự đoán được viết ra trước khi chạy",
+          "required": true
+        },
+        {
+          "id": "match",
+          "label": "Đầu ra và side effect khớp dự đoán",
+          "required": true
+        },
+        {
+          "id": "untouched",
+          "label": "Mã của module chưa bị sửa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pick-edit-point",
+      "type": "action",
+      "label": "Chọn điểm sửa và ca bảo vệ",
+      "contentFile": "pick-edit-point.mdx",
+      "checklist": [
+        {
+          "id": "point",
+          "label": "Đã chọn một điểm sửa và nêu phần bị ảnh hưởng",
+          "required": true
+        },
+        {
+          "id": "cases",
+          "label": "Đã liệt kê ca phải giữ nguyên kết quả",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "frame-change"
+    },
+    {
+      "id": "edge-2",
+      "source": "frame-change",
+      "target": "follow-one-case"
+    },
+    {
+      "id": "edge-3",
+      "source": "follow-one-case",
+      "target": "ask-history"
+    },
+    {
+      "id": "edge-4",
+      "source": "ask-history",
+      "target": "prediction-result"
+    },
+    {
+      "id": "edge-5",
+      "source": "prediction-result",
+      "target": "predict-new-case",
+      "option": "matched"
+    },
+    {
+      "id": "edge-6",
+      "source": "prediction-result",
+      "target": "chase-difference",
+      "option": "mismatched"
+    },
+    {
+      "id": "edge-7",
+      "source": "prediction-result",
+      "target": "make-it-runnable",
+      "option": "cannot-run"
+    },
+    {
+      "id": "edge-8",
+      "source": "predict-new-case",
+      "target": "pick-edit-point"
+    },
+    {
+      "id": "edge-9",
+      "source": "chase-difference",
+      "target": "predict-new-case"
+    },
+    {
+      "id": "edge-10",
+      "source": "make-it-runnable",
+      "target": "predict-new-case"
+    },
+    {
+      "id": "edge-11",
+      "source": "pick-edit-point",
+      "target": "end"
+    }
+  ]
+}

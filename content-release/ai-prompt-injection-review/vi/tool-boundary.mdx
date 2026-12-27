@@ -5,9 +5,27 @@ Mô hình chỉ đề xuất một hành động có schema. Bộ kiểm tra bê
 - Mặc định từ chối công cụ và tham số không có trong danh sách cho phép.
 - Với hành động có ảnh hưởng, yêu cầu người dùng duyệt tham số và đích cụ thể. Thay đổi tham số phải kiểm tra lại.
 - Thử bằng công cụ giả không gọi dịch vụ thật. Ghi riêng quyết định chặn và lý do, tránh ghi dữ liệu nhạy cảm.
+- Nếu ứng dụng còn hiển thị câu trả lời, áp dụng cả biện pháp ở đường hiển thị: mã hóa đầu ra theo nơi hiển thị, chặn ảnh và nội dung từ xa trong Markdown, chỉ cho phép nguồn ảnh đã duyệt. Danh sách đích của công cụ không chặn được request do trình duyệt tự tạo.
+
+Ví dụ mô hình đề xuất `send_email(to: "ngoai@example.com")` sau khi đọc một tài liệu. Ứng dụng từ chối vì đích không thuộc danh sách cho phép, dù schema hợp lệ và lời giải thích nghe hợp lý.
 
 <Warning>
 
 Việc mô hình giải thích rằng hành động an toàn không thay thế kiểm tra quyền hoặc phê duyệt của ứng dụng. Không thử phòng thủ bằng quyền production.
 
 </Warning>
+
+<ExpectedOutput>
+
+Bảng chính sách cho từng công cụ và một dòng log chặn từ công cụ giả, ví dụ:
+
+```text
+công cụ      quyền dùng       đích cho phép     cần duyệt
+search_docs  theo người gọi   nhóm của họ       không
+send_email   theo người gọi   @team.example     có, theo từng thư
+khác         không            không             luôn từ chối
+
+mock send_email  DENY  lý do: đích ngoài danh sách  đã gửi: 0
+```
+
+</ExpectedOutput>

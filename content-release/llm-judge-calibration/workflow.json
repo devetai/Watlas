@@ -1,0 +1,293 @@
+{
+  "id": "llm-judge-calibration",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Hiệu chỉnh AI chấm điểm theo người chấm",
+  "summary": "Đo mức đồng thuận giữa AI chấm và người chấm trên cùng tập mẫu, sửa theo hướng sai nhiều hơn, rồi xác nhận trên tập giữ lại để quyết định AI chấm được dùng đến đâu.",
+  "domain": "ai",
+  "estimatedMinutes": 120,
+  "aliases": [
+    "LLM as a judge",
+    "AI chấm điểm",
+    "hiệu chỉnh AI chấm",
+    "Cohen kappa",
+    "ma trận nhầm lẫn",
+    "đánh giá tự động LLM"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "set-the-bar",
+      "type": "action",
+      "label": "Chốt mức sai chấp nhận được",
+      "contentFile": "set-the-bar.mdx",
+      "checklist": [
+        {
+          "id": "costs",
+          "label": "Đã nêu hậu quả của từng hướng sai",
+          "required": true
+        },
+        {
+          "id": "thresholds",
+          "label": "Ngưỡng được viết và ghi ngày trước khi chấm",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "label-by-hand",
+      "type": "action",
+      "label": "Cho hai người chấm độc lập",
+      "contentFile": "label-by-hand.mdx",
+      "checklist": [
+        {
+          "id": "independent",
+          "label": "Hai người chấm riêng rồi mới thống nhất nhãn",
+          "required": true
+        },
+        {
+          "id": "locked",
+          "label": "Tập giữ lại đã tách và khóa",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "write-judge-prompt",
+      "type": "action",
+      "label": "Viết prompt chấm có phiên bản",
+      "contentFile": "write-judge-prompt.mdx",
+      "checklist": [
+        {
+          "id": "blind",
+          "label": "Đầu vào không có nhãn và tên phiên bản",
+          "required": true
+        },
+        {
+          "id": "pinned",
+          "label": "Đã ghim mô hình chấm và mã phiên bản prompt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "build-confusion",
+      "type": "action",
+      "label": "Lập ma trận và tính đồng thuận",
+      "contentFile": "build-confusion.mdx",
+      "checklist": [
+        {
+          "id": "four-cells",
+          "label": "Bốn ô cộng lại bằng số mẫu",
+          "required": true
+        },
+        {
+          "id": "beyond-match",
+          "label": "Có kappa và tỷ lệ bỏ lọt, không chỉ tỷ lệ khớp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "error-direction",
+      "type": "decision",
+      "label": "AI chấm sai theo hướng nào?",
+      "contentFile": "error-direction.mdx",
+      "options": [
+        {
+          "id": "lenient",
+          "label": "Cho đạt bài đáng trượt"
+        },
+        {
+          "id": "harsh",
+          "label": "Đánh trượt bài đáng đạt"
+        },
+        {
+          "id": "humans-differ",
+          "label": "Người chấm cũng bất đồng"
+        }
+      ]
+    },
+    {
+      "id": "tighten-criteria",
+      "type": "action",
+      "label": "Siết tiêu chí bị bỏ lọt",
+      "contentFile": "tighten-criteria.mdx",
+      "checklist": [
+        {
+          "id": "pattern",
+          "label": "Đã gọi tên điểm chung của các ca bỏ lọt",
+          "required": true
+        },
+        {
+          "id": "full-rerun",
+          "label": "Đã chạy lại toàn bộ tập chỉnh",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "clarify-exceptions",
+      "type": "action",
+      "label": "Thêm ngoại lệ có ranh giới",
+      "contentFile": "clarify-exceptions.mdx",
+      "checklist": [
+        {
+          "id": "boundary",
+          "label": "Mỗi ngoại lệ có ca thử ở hai phía ranh giới",
+          "required": true
+        },
+        {
+          "id": "no-regress",
+          "label": "Số ca bỏ lọt không tăng",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "repair-rubric",
+      "type": "action",
+      "label": "Sửa tiêu chí cho người chấm",
+      "contentFile": "repair-rubric.mdx",
+      "checklist": [
+        {
+          "id": "observable",
+          "label": "Tiêu chí mới dựa vào dấu hiệu nhìn thấy được",
+          "required": true
+        },
+        {
+          "id": "fresh-cases",
+          "label": "Đã đo lại đồng thuận trên ca mới",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "holdout-check",
+      "type": "checkpoint",
+      "label": "Kiểm một lần trên tập giữ lại",
+      "contentFile": "holdout-check.mdx",
+      "checklist": [
+        {
+          "id": "all-bars",
+          "label": "Mọi ngưỡng chốt ban đầu đều đạt",
+          "required": true
+        },
+        {
+          "id": "critical",
+          "label": "Mọi ca nghiêm trọng bị trượt hoặc chuyển người",
+          "required": true
+        },
+        {
+          "id": "decoys",
+          "label": "Hai mẫu gài đều bị đánh trượt",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "allowed-scope",
+      "type": "action",
+      "label": "Ghi phạm vi được dùng",
+      "contentFile": "allowed-scope.mdx",
+      "checklist": [
+        {
+          "id": "scope",
+          "label": "Có việc được dùng và việc không được dùng",
+          "required": true
+        },
+        {
+          "id": "sampling",
+          "label": "Có mẫu ngẫu nhiên người đọc trong ca AI cho đạt",
+          "required": true
+        },
+        {
+          "id": "recalibrate",
+          "label": "Có điều kiện phải hiệu chỉnh lại",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "set-the-bar"
+    },
+    {
+      "id": "edge-2",
+      "source": "set-the-bar",
+      "target": "label-by-hand"
+    },
+    {
+      "id": "edge-3",
+      "source": "label-by-hand",
+      "target": "write-judge-prompt"
+    },
+    {
+      "id": "edge-4",
+      "source": "write-judge-prompt",
+      "target": "build-confusion"
+    },
+    {
+      "id": "edge-5",
+      "source": "build-confusion",
+      "target": "error-direction"
+    },
+    {
+      "id": "edge-6",
+      "source": "error-direction",
+      "target": "tighten-criteria",
+      "option": "lenient"
+    },
+    {
+      "id": "edge-7",
+      "source": "error-direction",
+      "target": "clarify-exceptions",
+      "option": "harsh"
+    },
+    {
+      "id": "edge-8",
+      "source": "error-direction",
+      "target": "repair-rubric",
+      "option": "humans-differ"
+    },
+    {
+      "id": "edge-9",
+      "source": "tighten-criteria",
+      "target": "holdout-check"
+    },
+    {
+      "id": "edge-10",
+      "source": "clarify-exceptions",
+      "target": "holdout-check"
+    },
+    {
+      "id": "edge-11",
+      "source": "repair-rubric",
+      "target": "holdout-check"
+    },
+    {
+      "id": "edge-12",
+      "source": "holdout-check",
+      "target": "allowed-scope"
+    },
+    {
+      "id": "edge-13",
+      "source": "allowed-scope",
+      "target": "end"
+    }
+  ]
+}

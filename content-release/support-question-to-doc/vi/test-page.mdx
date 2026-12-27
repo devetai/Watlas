@@ -1,0 +1,28 @@
+## Tạo lại lỗi rồi quên hết những gì bạn biết
+
+Dựng lại đúng tình huống gây lỗi, mở trang và chỉ làm những gì trang viết. Nên nhờ người chưa đọc nháp.
+
+Kịch bản của ví dụ, đi hết từng cách sửa:
+
+```text
+A. Chạy hai server. Theo trang tìm PID, dừng server cũ.
+   Kiểm: lsof không in gì, mã thoát 1; chạy lại thì curl trả "ok".
+B. Chạy hai server. Theo trang đổi sang cổng 3001.
+   Kiểm: curl http://localhost:3001 trả "ok", server cũ vẫn sống.
+C. Dán lỗi dạng :::3000 rồi dạng 0.0.0.0:3000 vào ô tìm kiếm.
+   Kiểm: trang nằm trong ba kết quả đầu ở cả hai lần.
+```
+
+Tiêu chí theo nhánh:
+
+- **Trang xử lý:** A và B hết lỗi, người thử không phải hỏi thêm.
+- **Khắc phục tạm:** gỡ được lỗi trên đúng phiên bản đã ghi, và người thử chỉ ra được khi nào mục này hết hiệu lực.
+- **Bộ câu hỏi:** đưa cho một đồng nghiệp trả lời thay người dùng trong một tình huống bạn dựng sẵn, ví dụ cổng do container giữ. Đạt nếu chỉ đọc câu trả lời là bạn gọi tên được tình huống.
+
+Mọi nhánh đều cần đạt C. Nếu trang chưa đăng, thử C ở bản xem trước hoặc ngay sau khi đăng. Ghi "chưa kiểm" cho hệ điều hành chưa có ai chạy, đừng tính là đạt.
+
+<ExpectedOutput>
+
+Kết quả từng kịch bản kèm môi trường, danh sách hệ điều hành chưa kiểm, kết luận đạt hoặc quay lại sửa.
+
+</ExpectedOutput>

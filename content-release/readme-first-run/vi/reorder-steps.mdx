@@ -1,0 +1,21 @@
+## Rút phần đã chạy ra, cất phần còn lại đi
+
+Lấy từ nhật ký các lệnh nằm trên đường ngắn nhất tới dấu hiệu thành công, giữ đúng thứ tự đã chạy, rồi đưa lên ngay dưới câu mô tả dự án.
+
+Giả sử một bản README khác của `csv-clean` dài 140 dòng, trong đó:
+
+```text
+dòng 1–12     huy hiệu, danh sách công nghệ      -> cuối trang
+dòng 13–70    lịch sử phiên bản                  -> CHANGELOG.md
+dòng 71–96    mọi khóa cấu hình                  -> docs/cau-hinh.md
+dòng 97–104   npm ci, cp config..., npm start    -> ngay sau mô tả
+dòng 105–140  cách đóng góp                      -> CONTRIBUTING.md
+```
+
+Chuyển chứ đừng xóa: người dùng cũ vẫn cần các phần kia, và mỗi phần chuyển đi để lại một liên kết. Không thêm lệnh mới trong lúc sắp xếp. Nếu thấy cần thêm, nghĩa là nhật ký còn chỗ đoán và bạn đang ở nhánh thiếu hướng dẫn.
+
+<ExpectedOutput>
+
+Phần bắt đầu nhanh chỉ gồm lệnh có trong nhật ký, nằm ở màn hình đầu tiên; phần bị chuyển đều có liên kết mới.
+
+</ExpectedOutput>

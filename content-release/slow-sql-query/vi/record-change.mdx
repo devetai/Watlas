@@ -1,0 +1,25 @@
+## Để lại bằng chứng cho người sau
+
+Đưa thay đổi vào migration hoặc pull request, kèm ghi chú ngắn:
+
+```text
+Truy vấn: 20 đơn mới nhất của một khách (trang Lịch sử đơn)
+Vấn đề: Seq Scan 1.000.000 dòng, bỏ 999.825
+Thay đổi: orders_customer_created_idx
+          (customer_id, created_at DESC, id DESC)
+Trung vị: 30 ms -> 0,013 ms, PostgreSQL 16, bảng 1 triệu dòng giả
+Kết quả: giống hệt với 4 tham số
+Chi phí: +39 MB; INSERT 100.000 dòng 113 ms -> 370 ms
+Triển khai: CONCURRENTLY, ngoài giao dịch của công cụ migration
+Gỡ: DROP INDEX CONCURRENTLY orders_customer_created_idx;
+```
+
+Số đo trên máy thử không phải lời hứa cho production. Sau khi triển khai, kiểm tra chỉ mục không ở trạng thái `INVALID` bằng `\d orders`, rồi so thời gian phản hồi thật trong vài ngày. Hẹn một ngày xem `idx_scan` trong `pg_stat_user_indexes`: chỉ mục không được dùng thì nên gỡ.
+
+Với nhánh thống kê, ghi ai sẽ chạy `ANALYZE` sau các lần nạp dữ liệu lớn. Với nhánh gộp lời gọi, thêm test đếm số truy vấn để vòng lặp cũ không quay lại.
+
+<ExpectedOutput>
+
+Ghi chú tối ưu nằm cùng thay đổi mã nguồn, có lệnh gỡ và ngày kiểm tra lại trên production.
+
+</ExpectedOutput>

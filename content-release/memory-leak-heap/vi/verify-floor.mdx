@@ -1,0 +1,47 @@
+## Cùng phép tải, so hai đường
+
+Giữ nguyên `load.js`, số vòng, phiên bản Node.js. Chỉ đổi bản sửa:
+
+```bash
+FIX=1 node --expose-gc app.js &
+node load.js 5
+kill %1
+```
+
+```csv
+vòng,heap trước,heap sau,listeners sau
+0,9.3,5.3,0
+1,13.3,5.3,0
+2,17.4,5.3,0
+3,21.4,5.3,0
+4,25.5,5.3,0
+5,29.5,5.3,0
+```
+
+**Đạt** khi từ vòng 1 tới vòng 5 heap chênh dưới 1 MB, số listener về 0, và request vẫn trả `ok 500`. Ngưỡng 1 MB là của ví dụ: chọn ngưỡng nhỏ hơn hẳn lượng rò rỉ đã đo, ở đây là khoảng 16 MB cho bốn vòng.
+
+Người đi nhánh ngoài heap áp dụng cùng tiêu chí cho cột `external`; người đặt mức trần cho cache chạy số request đủ gấp đôi mức trần rồi mới đọc.
+
+Kiểm tra thêm chức năng dùng tới tham chiếu vừa gỡ, vì gỡ quá sớm cũng cho đường phẳng. Với mẫu, tạm trả lời chậm 2 giây và thêm một dòng vào đầu hàm xử lý của cổng chẩn đoán:
+
+```js
+// cổng 3100, thay cho res.end hiện có
+setTimeout(() => res.end("ok " + report.rows.length), 2000);
+// cổng 3101
+if (req.url === "/reload")
+  return res.end(String(bus.emit("reload")));
+```
+
+```bash
+curl -s http://127.0.0.1:3100/x & sleep 1
+curl -s http://127.0.0.1:3101/reload; sleep 2
+curl -s http://127.0.0.1:3101/reload
+```
+
+Lần gọi `/reload` đầu phải trả `true`: request đang mở còn nghe sự kiện. Lần sau phải trả `false`. Xong thì bỏ hai thay đổi này.
+
+**Không đạt** nếu độ dốc chỉ giảm: còn một đường giữ khác. Chụp lại hai snapshot trên bản đã sửa thay vì đoán.
+
+<ExpectedOutput>
+Bảng trước/sau cùng số vòng, kết quả kiểm tra chức năng và kết luận đạt hoặc đường giữ còn lại.
+</ExpectedOutput>

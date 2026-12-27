@@ -1,0 +1,31 @@
+## Soi từng mũi tên, rồi để người khác đọc
+
+**Phần 1, đối chiếu với hệ thống.** Đánh số mũi tên và so với danh sách bằng chứng theo cả hai chiều: mũi tên nào không có chứng cứ, chứng cứ nào trong phạm vi chưa được vẽ. Ba lỗi bắt được ở bản nháp đầu của ví dụ:
+
+```text
+Mũi tên             Bằng chứng            Kết luận
+API gọi worker      không có              SAI: worker tự lấy job
+202 đứng sau email  log +0013 và +0541    SAI: 202 có trước
+worker ghi lại job  worker.js dòng 14     đúng, nhưng thiếu nhãn
+```
+
+**Phần 2, thử với người đọc.** Đưa hình cho người chưa biết hệ thống, không giải thích. Hỏi câu đã chọn ở đầu, thêm một câu suy ra từ hình:
+
+- "Email được gửi trước hay sau khi API trả lời?" Đáp án: sau.
+- "Dịch vụ email lỗi một lần thì khách có thấy lỗi trên trình duyệt không?" Đáp án: không, vì 202 đã trả từ trước.
+
+Với hai loại hình kia, câu đầu lần lượt là "Dịch vụ nào cần kết nối tới hàng đợi?" (API và worker) và "Khi nào một job bị bỏ hẳn?" (lỗi ở lần 3). Câu suy ra: với sơ đồ thành phần, "Dịch vụ email ngừng thì khối nào gặp lỗi trực tiếp?" (worker); với sơ đồ trạng thái, "Job lỗi ở lần 2 thì sang trạng thái nào?" (quay về Chờ gửi).
+
+**Đạt** khi mọi mũi tên có nhãn và bằng chứng (trừ mũi tên dẫn vào điểm kết thúc của sơ đồ trạng thái), người đọc trả lời đúng cả hai câu trong khoảng một phút mà không hỏi lại ký hiệu. **Chưa đạt** thì ghi nguyên văn câu trả lời sai: nó chỉ ra mũi tên hoặc chú giải cần sửa. Sửa xong, thử với một người khác.
+
+<ExpectedOutput>
+
+Bảng đối chiếu mũi tên với bằng chứng, câu trả lời của người đọc thử và kết luận đạt hoặc chưa.
+
+</ExpectedOutput>
+
+## Lỗi thường gặp
+
+- **Trộn máy chủ, hàm và bước nghiệp vụ trên một hình.** Người đọc hỏi "khối này chạy ở đâu" mà không ai trả lời được. Khối nào khác loại thì chuyển sang hình khác.
+- **Mũi tên không nhãn.** Người này hiểu là lời gọi, người kia hiểu là dòng dữ liệu. Mỗi mũi tên cần một động từ hoặc tên thông điệp.
+- **Phân biệt loại khối chỉ bằng màu.** In đen trắng hoặc với người khó phân biệt màu, các khối giống hệt nhau. Viết loại khối thành chữ, màu chỉ để hỗ trợ.

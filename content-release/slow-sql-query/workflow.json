@@ -1,0 +1,227 @@
+{
+  "id": "slow-sql-query",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "progressVersion": 1,
+  "title": "Tối ưu một truy vấn SQL chậm bằng kế hoạch thực thi",
+  "summary": "Đọc kế hoạch thực thi trên PostgreSQL để biết một truy vấn chậm ở đâu, chọn đúng một cách sửa rồi đo lại bằng cùng tham số, kèm chi phí ghi và cách gỡ.",
+  "domain": "development",
+  "estimatedMinutes": 60,
+  "aliases": [
+    "explain analyze",
+    "slow query",
+    "truy vấn chậm",
+    "thêm index",
+    "n+1 query",
+    "tối ưu postgresql"
+  ],
+  "entryNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Bắt đầu"
+    },
+    {
+      "id": "capture-query",
+      "type": "action",
+      "label": "Chốt câu lệnh và môi trường đo",
+      "contentFile": "capture-query.mdx",
+      "checklist": [
+        {
+          "id": "query",
+          "label": "Đã có câu SQL, tham số và số dòng mong đợi",
+          "required": true
+        },
+        {
+          "id": "data",
+          "label": "Môi trường thử có lượng dữ liệu đủ gần production",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "measure-baseline",
+      "type": "action",
+      "label": "Đo và lưu kế hoạch ban đầu",
+      "contentFile": "measure-baseline.mdx",
+      "checklist": [
+        {
+          "id": "plan",
+          "label": "Đã lưu kế hoạch thực thi trước khi sửa",
+          "required": true
+        },
+        {
+          "id": "runs",
+          "label": "Đã chạy lặp lại và lưu kết quả truy vấn để so",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "main-problem",
+      "type": "decision",
+      "label": "Kế hoạch cho thấy vấn đề gì?",
+      "contentFile": "main-problem.mdx",
+      "options": [
+        {
+          "id": "wasted-rows",
+          "label": "Đọc nhiều dòng rồi bỏ"
+        },
+        {
+          "id": "wrong-estimate",
+          "label": "Ước lượng số dòng lệch xa"
+        },
+        {
+          "id": "repeated-call",
+          "label": "Câu nhanh nhưng gọi lặp nhiều lần"
+        }
+      ]
+    },
+    {
+      "id": "fit-index",
+      "type": "action",
+      "label": "Tạo chỉ mục khớp điều kiện và sắp xếp",
+      "contentFile": "fit-index.mdx",
+      "checklist": [
+        {
+          "id": "index",
+          "label": "Chỉ mục mới xuất hiện trong kế hoạch",
+          "required": true
+        },
+        {
+          "id": "write-cost",
+          "label": "Đã đo thời gian ghi trước và sau",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fix-estimate",
+      "type": "action",
+      "label": "Sửa ước lượng số dòng",
+      "contentFile": "fix-estimate.mdx",
+      "checklist": [
+        {
+          "id": "estimate",
+          "label": "Ước lượng mới đã gần số dòng thực tế",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "merge-calls",
+      "type": "action",
+      "label": "Gộp các lần gọi ở ứng dụng",
+      "contentFile": "merge-calls.mdx",
+      "checklist": [
+        {
+          "id": "calls",
+          "label": "Đã đếm số lần gọi trước và sau",
+          "required": true
+        },
+        {
+          "id": "mapping",
+          "label": "Dữ liệu ghép về đúng từng dòng cha",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "compare-results",
+      "type": "checkpoint",
+      "label": "So kết quả và thời gian trước/sau",
+      "contentFile": "compare-results.mdx",
+      "checklist": [
+        {
+          "id": "same",
+          "label": "Kết quả trước và sau giống hệt",
+          "required": true
+        },
+        {
+          "id": "faster",
+          "label": "Thời gian truy vấn hoặc lượt tải trang giảm qua nhiều lần chạy",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "record-change",
+      "type": "action",
+      "label": "Ghi chú và kế hoạch triển khai",
+      "contentFile": "record-change.mdx",
+      "checklist": [
+        {
+          "id": "note",
+          "label": "Ghi chú có số đo, chi phí ghi và lệnh gỡ",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "Hoàn thành"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "start",
+      "target": "capture-query"
+    },
+    {
+      "id": "edge-2",
+      "source": "capture-query",
+      "target": "measure-baseline"
+    },
+    {
+      "id": "edge-3",
+      "source": "measure-baseline",
+      "target": "main-problem"
+    },
+    {
+      "id": "edge-4",
+      "source": "main-problem",
+      "target": "fit-index",
+      "option": "wasted-rows"
+    },
+    {
+      "id": "edge-5",
+      "source": "main-problem",
+      "target": "fix-estimate",
+      "option": "wrong-estimate"
+    },
+    {
+      "id": "edge-6",
+      "source": "main-problem",
+      "target": "merge-calls",
+      "option": "repeated-call"
+    },
+    {
+      "id": "edge-7",
+      "source": "fit-index",
+      "target": "compare-results"
+    },
+    {
+      "id": "edge-8",
+      "source": "fix-estimate",
+      "target": "compare-results"
+    },
+    {
+      "id": "edge-9",
+      "source": "merge-calls",
+      "target": "compare-results"
+    },
+    {
+      "id": "edge-10",
+      "source": "compare-results",
+      "target": "record-change"
+    },
+    {
+      "id": "edge-11",
+      "source": "record-change",
+      "target": "end"
+    }
+  ]
+}

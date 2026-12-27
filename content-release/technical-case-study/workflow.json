@@ -1,7 +1,7 @@
 {
   "id": "technical-case-study",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "progressVersion": 1,
   "title": "Viết case study kỹ thuật có bằng chứng",
   "summary": "Tổng hợp một vấn đề, lựa chọn kỹ thuật, kết quả và bài học thành case study minh bạch về dữ liệu, giới hạn và quyền chia sẻ.",

@@ -1,0 +1,23 @@
+## Tìm mọi chỗ nhận ID từ bên ngoài
+
+Lấy danh sách từ mã định tuyến hoặc tệp OpenAPI, rồi đối chiếu với tab Network khi bấm qua giao diện. Tài liệu hay thiếu endpoint xuất tệp, bản cũ `/v1` và đường dẫn cho ứng dụng di động.
+
+Với mỗi endpoint, điền mã mong đợi **trước khi** gọi. Người phụ trách nghiệp vụ trả lời các ô bạn không chắc:
+
+```csv
+method,path,A (chủ),B (người khác),không token
+GET,/invoices/{id},200,404,401
+GET,/invoices/{id}/export,200,404,401
+PATCH,/invoices/{id},200,404,401
+DELETE,/invoices/{id},204,404,401
+```
+
+Chọn 404 hay 403 cho B đều được, miễn mã không tồn tại cũng nhận phản hồi y như vậy; khác nhau là B dò được mã nào có thật. Bản mẫu dùng 404.
+
+Đánh dấu endpoint cố ý dùng chung, chẳng hạn hóa đơn được A chia sẻ. Chúng cần thêm một dòng cho người được chia sẻ, không được bỏ khỏi bảng.
+
+<ExpectedOutput>
+
+Ma trận có đủ đọc, xuất, sửa, xóa cho từng loại đối tượng; không ô nào trống hoặc ghi “chắc là chặn”.
+
+</ExpectedOutput>

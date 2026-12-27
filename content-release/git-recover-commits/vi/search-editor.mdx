@@ -1,0 +1,27 @@
+## Hỏi những công cụ đã lưu bản trước đó
+
+Dòng `first` trong `orders.js` chưa bao giờ vào Git, nên thử lần lượt từ nguồn dễ mất nhất. Tạo sẵn chỗ chứa ngoài repository bằng `mkdir -p ../tim-lai`.
+
+1. **Cửa sổ còn mở:** đừng nạp lại tệp từ đĩa. Thử hoàn tác (Ctrl+Z) tới khi thấy nội dung cũ, chép ra tệp mới ở `../tim-lai`.
+2. **Lịch sử cục bộ của trình soạn thảo:** VS Code có mục Timeline ở cuối Explorer, lưu một bản mỗi lần bạn lưu tệp. Tệp đã bị xóa thì gọi lệnh “Local History: Find Entry to Restore”. IDE của JetBrains có Local History trong menu chuột phải của tệp hoặc thư mục.
+3. **Bản sao ngoài dự án:** ảnh chụp ổ đĩa, thư mục đồng bộ có lịch sử phiên bản, tệp swap của Vim, bản build hoặc source map có chứa mã gốc.
+4. **Dấu vết đã hiển thị:** cuộn lại cửa sổ dòng lệnh, đoạn mã đã dán vào chat hay công cụ AI.
+
+Với ví dụ, mở Timeline của `orders.js`, chọn bản lưu ngay trước giờ reset, so với bản hiện tại và chép dòng bị thiếu:
+
+```js
+export const first = () => orders[0];
+```
+
+Đặt giới hạn thời gian, chẳng hạn 15 phút cho một tệp nhỏ. Nếu mọi nguồn đều trống, ghi lại bạn còn nhớ gì về thay đổi đó rồi viết lại; viết lần hai thường nhanh hơn dò tiếp trong vô vọng.
+
+<ExpectedOutput>
+
+Bản khôi phục nằm ở `../tim-lai/orders.js` kèm nguồn và giờ lưu, hoặc một dòng nói rõ phần nào không cứu được và đã tìm ở đâu.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [VS Code: Timeline và lịch sử tệp cục bộ](https://code.visualstudio.com/docs/editing/getting-started/userinterface)
+- [IntelliJ IDEA: Local History, kể cả giới hạn thời gian giữ](https://www.jetbrains.com/help/idea/local-history.html)

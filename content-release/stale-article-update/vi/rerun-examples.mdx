@@ -1,0 +1,37 @@
+## Làm theo từng chữ, trong thư mục trống
+
+Đừng sửa trong đầu khi gõ. Máy của bạn có sẵn gói cũ, biến môi trường và thói quen; người đọc thì không. Tạo thư mục mới, ghi `node --version`, rồi dán nguyên văn từng lệnh.
+
+Bài mẫu cần một API để gọi. Dùng máy chủ thử cục bộ này thay cho dịch vụ thật, lưu thành `api.mjs` và chạy `node api.mjs` ở cửa sổ riêng:
+
+```js
+import http from "node:http";
+http.createServer((q, s) => {
+  if (q.url === "/cham") return; // cố tình không trả lời
+  const co = q.url === "/bai/1";
+  s.writeHead(co ? 200 : 404, { "content-type": "application/json" });
+  s.end(JSON.stringify(co ? { ten: "Bài một" } : { loi: "không thấy" }));
+}).listen(3000);
+```
+
+Kết quả thử với Node.js 24.24.0 và `node-fetch` 3.3.2, bản mà `npm install node-fetch` lấy về:
+
+```text
+1 Cài gói      cài được; npm báo gói phụ thuộc node-domexception lỗi thời
+2 Nạp gói      HỎNG: TypeError: fetch is not a function
+3 Gọi API      bỏ dòng require thì chạy: "Bài một"
+4 Xử lý lỗi    SAI ÂM THẦM: gọi /bai/99 (404) in ra "undefined"
+```
+
+Mục 4 đáng sợ hơn mục 2. Lỗi ở mục 2 tự lộ ra; còn ở mục 4, chương trình coi phản hồi 404 như dữ liệu và chạy tiếp, vì `fetch` chỉ từ chối promise khi yêu cầu thất bại, chẳng hạn hỏng mạng. Vì vậy hãy thử cả ca lỗi, không dừng ở ca suôn sẻ.
+
+<ExpectedOutput>
+
+Mỗi mục trong danh sách có một trong ba nhãn: còn đúng, hỏng, sai âm thầm; kèm phiên bản đã dùng và thông báo nguyên văn.
+
+</ExpectedOutput>
+
+## Tham khảo
+
+- [MDN: fetch() không từ chối promise khi gặp mã 404 hay 504](https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch)
+- [Node.js: fetch là đối tượng toàn cục, kèm lịch sử phiên bản](https://nodejs.org/api/globals.html)
