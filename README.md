@@ -66,6 +66,9 @@ Phase 12 prepares the static library for 100–300 workflows without a backend. 
 [scaling and budgets](docs/development/SCALE_READINESS.md) and the
 [Phase 12 report](docs/delivery/reports/PHASE-12.md).
 
+Phase 14 polishes the reader experience: [UX audit](docs/design/UX_AUDIT.md) and
+[Phase 14 report](docs/delivery/reports/PHASE-14.md).
+
 ## Content
 
 See the [content strategy](docs/content/CONTENT_STRATEGY.md), [editorial handbook and authoring

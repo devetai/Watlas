@@ -95,7 +95,7 @@ async function openSearch(page: Page) {
       lab.searchLatency = new Promise(resolve => {
         const observer = new MutationObserver(() => {
           const region = document.querySelector('.global-search-results[aria-busy="false"]');
-          if (!region?.querySelector("output")?.textContent?.includes(`“${query}”`)) return;
+          if (!region?.querySelector(".result-count")?.textContent?.includes(`“${query}”`)) return;
           observer.disconnect();
           requestAnimationFrame(() => resolve(performance.now() - started));
         });
@@ -112,8 +112,12 @@ async function openSearch(page: Page) {
     return page.evaluate(() => (window as unknown as { searchLatency: Promise<number> }).searchLatency);
   };
 }
-const found = (page: Page) => page.getByRole("region", { name: "Kết quả tìm kiếm" }).locator(".document-list a")
-  .evaluateAll(links => links.map(link => link.getAttribute("href")));
+async function found(page: Page) {
+  const region = page.getByRole("region", { name: "Kết quả tìm kiếm" });
+  const all = region.getByRole("button", { name: /^Xem cả/ });
+  if (await all.count()) await all.click();
+  return region.locator(".document-list a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+}
 
 test("global search equals the Phase 11 index and loads only the shards it needs", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
@@ -163,7 +167,7 @@ test("a blocked shard is an error without results, and retry recovers", async ({
   const region = page.getByRole("region", { name: "Kết quả tìm kiếm" });
   await expect(region.getByRole("alert")).toBeVisible();
   await expect(region.locator(".document-list")).toHaveCount(0);
-  await expect(region.locator("output")).toHaveCount(0);
+  await expect(region.locator(".result-count")).toHaveCount(0);
   blocked = false;
   await region.getByRole("button", { name: "Thử lại" }).click();
   await expect(region.locator(".document-list")).toBeVisible();

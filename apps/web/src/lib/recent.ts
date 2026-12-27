@@ -4,13 +4,16 @@
 export const recentKey = "watlas:recent:v1";
 const limit = 100;
 
+export const cleanRecent = (ids: unknown): string[] => Array.isArray(ids)
+  ? [...new Set(ids.filter((id): id is string => typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)))].slice(0, limit)
+  : [];
+
 export function readRecent(store: Pick<Storage, "getItem">): string[] {
   try {
     const raw = store.getItem(recentKey);
     if (!raw || raw.length > 10_000) return [];
     const data = JSON.parse(raw) as { storageVersion?: unknown; workflowIds?: unknown } | null;
-    if (data?.storageVersion !== 1 || !Array.isArray(data.workflowIds)) return [];
-    return [...new Set(data.workflowIds.filter((id): id is string => typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)))].slice(0, limit);
+    return data?.storageVersion === 1 ? cleanRecent(data.workflowIds) : [];
   } catch { return []; }
 }
 

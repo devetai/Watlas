@@ -38,6 +38,7 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
   const flow = useRef<ReactFlowInstance | null>(null);
   const [visible, setVisible] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const fitted = useRef(1);
   const positions = useMemo(() => layout(workflow), [workflow]);
 
   // Center a node that is (partly) outside the canvas; leave the rest alone.
@@ -64,6 +65,8 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
   }
   const start = async () => {
     await flow.current?.fitView(fit);
+    fitted.current = flow.current?.getZoom() ?? 1;
+    setZoomed(false);
     if (!overview && (flow.current?.getZoom() ?? 1) < readableZoom) reveal(view, readableZoom);
   };
   const latest = useRef({ reveal, start });
@@ -122,6 +125,7 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
         panOnDrag={!overview || zoomed} zoomOnScroll={false} preventScrolling={false}
         minZoom={fit.minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false}
         edgesFocusable={false} edgesReconnectable={false} deleteKeyCode={null}
+        onMoveEnd={(_, { zoom }) => setZoomed(zoom > fitted.current * 1.02)}
         onInit={instance => { flow.current = instance; void latest.current.start(); }}
         ariaLabelConfig={{"node.a11yDescription.default": instructions, "node.a11yDescription.keyboardDisabled": instructions}}
         onNodesChange={changes => {
@@ -132,9 +136,9 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
       </ReactFlow>}
     </div>
     <div className="diagram-controls">
-      <button className="button" type="button" aria-label="Phóng to" onClick={() => { setZoomed(true); void flow.current?.zoomIn(); }}>+</button>
+      <button className="button" type="button" aria-label="Phóng to" onClick={() => void flow.current?.zoomIn()}>+</button>
       <button className="button" type="button" aria-label="Thu nhỏ" onClick={() => void flow.current?.zoomOut()}>−</button>
-      <button className="button" type="button" onClick={() => { setZoomed(false); void flow.current?.fitView(fit); }}>Vừa khung</button>
+      <button className="button" type="button" onClick={() => void flow.current?.fitView(fit)}>Vừa khung</button>
     </div>
     <details className="diagram-steps" open>
       <summary>Danh sách bước</summary>

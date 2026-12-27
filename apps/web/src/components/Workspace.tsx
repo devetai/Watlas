@@ -22,7 +22,7 @@ type Props = {
 export default function Workspace({ data, outputs = [], next }: Props) {
   const { workflow, content } = useMemo(() => unpackWorkspace(data), [data]);
   const [view, setView] = useState<string | null>(null);
-  const { session, requiresReset, warning, notice, unsaved, canRetry, save, begin } = useSession(workflow, () => setView(null));
+  const { session, requiresReset, warning, notice, unsaved, diverged, canRetry, save, retry, keepMine, useStored, begin } = useSession(workflow, () => setView(null));
   const [transitionError, setTransitionError] = useState(false);
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [showDiagram, setShowDiagram] = useState(false);
@@ -98,7 +98,9 @@ export default function Workspace({ data, outputs = [], next }: Props) {
     if (!shown) return;
     const link = document.getElementById("workflow-jump");
     const follow = () => enter.current();
-    if (location.hash === "#workflow-workspace") follow();
+    // Reload and Back return the reader to where they were; only a followed link leads to the step.
+    const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (location.hash === "#workflow-workspace" && visit?.type === "navigate") follow();
     link?.addEventListener("click", follow);
     return () => link?.removeEventListener("click", follow);
   }, [shown]);
@@ -106,6 +108,13 @@ export default function Workspace({ data, outputs = [], next }: Props) {
   function inspect(id: string) {
     dialog.current?.close();
     setView(id);
+    focusGuide();
+  }
+
+  /** The buttons that settle unsaved work disappear with the problem. */
+  function settle(action: () => void) {
+    action();
+    setView(null);
     focusGuide();
   }
 
@@ -285,7 +294,15 @@ export default function Workspace({ data, outputs = [], next }: Props) {
           </>}
           {unsaved && session && <div className="workspace-unsaved">
             <output>{warning}</output>
-            {canRetry && <button type="button" className="button" onClick={() => save(session)}>Thử lưu lại</button>}
+            {canRetry && !diverged && <button type="button" className="button" onClick={() => settle(retry)}>Thử lưu lại</button>}
+            {diverged && <div className="completion-links">
+              <button type="button" className="button" onClick={() => {
+                if (window.confirm("Bỏ phần làm ở tab này và mở bản đã lưu?")) settle(useStored);
+              }}>Dùng bản đã lưu</button>
+              <button type="button" className="button" onClick={() => {
+                if (window.confirm("Thay bản đã lưu bằng tiến độ của tab này?")) settle(keepMine);
+              }}>Giữ bản ở tab này</button>
+            </div>}
           </div>}
           {(previousStep || nextStep) && (
             <nav className="step-nav" aria-label="Xem các bước">

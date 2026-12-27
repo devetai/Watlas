@@ -47,13 +47,17 @@ export default function GlobalSearch() {
   const shown = all ? search.results : search.results.slice(0, pageSize);
   const count = `${search.results.length} kết quả cho “${query}”`;
 
+  const applied = useRef("");
   // The address holds the search, so Back, reload and a shared link repeat it.
   useEffect(() => {
     const fromUrl = () => {
       const q = (new URLSearchParams(location.search).get("q") ?? "").trim().slice(0, 200);
+      // Links within the page land here too; they must not touch what is being typed.
+      if (q === applied.current) return;
+      setAll(history.state?.all === true);
+      applied.current = q;
       setDraft(q);
       setQuery(q);
-      setAll(false);
     };
     fromUrl();
     setReady(true);
@@ -79,6 +83,7 @@ export default function GlobalSearch() {
   function show(next: string) {
     const path = next ? `/?${new URLSearchParams({ q: next })}` : "/";
     if (next !== query) history.pushState(null, "", path);
+    applied.current = next;
     setQuery(next);
     setAll(false);
   }
@@ -143,6 +148,7 @@ export default function GlobalSearch() {
               </div>}
               {shown.length < search.results.length && <button type="button" className="button" onClick={() => {
                 setAll(true);
+                history.replaceState({ all: true }, "");
                 heading.current?.focus();
               }}>Xem cả {search.results.length} kết quả</button>}
             </>

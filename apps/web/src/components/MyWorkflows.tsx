@@ -118,6 +118,7 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
   const completedHeading = useRef<HTMLHeadingElement>(null);
   const [removed, setRemoved] = useState<DashboardWorkflow | null>(null);
   const [message, setMessage] = useState("");
+  const [unknownResult, setUnknownResult] = useState("");
   const progressHeading = useRef<HTMLHeadingElement>(null);
   const attentionHeading = useRef<HTMLHeadingElement>(null);
   const attentionShown = useRef(0);
@@ -165,13 +166,20 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
     savedHeading.current?.focus();
   }
 
-  function forgetUnknown(ids: string[]) {
-    if (!window.confirm(`Xóa ${ids.length} tiến độ thuộc workflow không còn trong thư viện? Không thể hoàn tác.`)) return;
+  async function forgetUnknown(ids: string[]) {
+    if (!window.confirm(`Xóa tiến độ của ${ids.length} workflow không còn trong thư viện (${ids.join(", ")})? Không thể hoàn tác.`)) return;
     try {
-      for (const id of ids) removeProgress(id, window.localStorage);
-      setMessage(`Đã xóa ${ids.length} tiến độ không còn dùng được.`);
+      // This page may be older than the library: a workflow published since then is not gone.
+      const gone = await Promise.all(ids.map(id => dataClient.isRemoved(id)));
+      if (gone.includes(false)) {
+        setUnknownResult("Thư viện vừa có thay đổi nên chưa xóa gì. Hãy tải lại trang để xem danh sách mới.");
+      } else {
+        for (const id of ids) removeProgress(id, window.localStorage);
+        setUnknownResult(`Đã xóa ${ids.length} tiến độ không còn dùng được.`);
+        document.getElementById("my-data")?.focus();
+      }
     } catch {
-      setMessage("Không thể xóa tiến độ. Dữ liệu được giữ nguyên.");
+      setUnknownResult("Chưa kiểm tra được thư viện hiện tại nên chưa xóa gì. Hãy thử lại.");
     }
     actions.current.sync();
   }
@@ -281,11 +289,11 @@ export default function MyWorkflows({ workflows }: { workflows: DashboardWorkflo
           ))}</ul>
         ) : <p className="saved-empty">{pending ? "Đang tải tiến độ…" : incomplete ? "Chưa đọc được tiến độ đã hoàn thành." : "Bạn chưa hoàn thành workflow nào."}</p>}
       </section>
-      <BackupPanel workflows={workflows} onImported={() => {
+      <BackupPanel workflows={workflows} unusable={data.needsAttention.length + unknown.length} result={unknownResult} onImported={() => {
         actions.current.sync();
         window.dispatchEvent(new Event(bookmarksChanged));
       }}>
-        {unknown.length > 0 && <p>{unknown.length} tiến độ thuộc workflow không còn trong thư viện. <button type="button" className="button" onClick={() => forgetUnknown(unknown)}>Xóa tiến độ cũ</button></p>}
+        {unknown.length > 0 && <p>{unknown.length} tiến độ thuộc workflow không còn trong thư viện. <button type="button" className="button" onClick={() => { void forgetUnknown(unknown); }}>Xóa tiến độ cũ</button></p>}
       </BackupPanel>
     </div>
   );

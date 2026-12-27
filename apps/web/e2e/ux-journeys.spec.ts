@@ -19,11 +19,12 @@ test("home search lives in the address, focuses from the header and offers a way
   await expect(entries).toHaveCount(10);
   await results.getByRole("button", { name: /^Xem cả \d+ kết quả$/ }).click();
   await expect(results.getByRole("heading", { level: 2 })).toBeFocused();
-  expect(await entries.count()).toBeGreaterThan(10);
+  const total = await entries.count();
+  expect(total).toBeGreaterThan(10);
   await entries.first().getByRole("link").click();
   await page.goBack();
   await expect(search(page)).toHaveValue("kiem thu");
-  await expect(entries).toHaveCount(10);
+  await expect(entries).toHaveCount(total);
   await search(page).fill("xyzxyz");
   await page.keyboard.press("Enter");
   await expect(results.getByRole("link", { name: "Development" })).toHaveAttribute("href", "/vi/explore/development/");
@@ -197,3 +198,84 @@ test("the theme follows a change made in another tab", async ({ context }) => {
   await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(second.getByRole("combobox", { name: "Giao diện" })).toHaveValue("dark");
 });
+
+test("a locked step stays readable under the pointer and a decision is named in the map list", async ({ page }) => {
+  await page.goto("/vi/workflows/technical-blog/");
+  await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
+  const locked = page.getByRole("button", { name: "Hoàn thành bước này", exact: true });
+  await expect(locked).toHaveAttribute("aria-disabled", "true");
+  const look = () => locked.evaluate(e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.borderColor].join(); });
+  const rest = await look();
+  await locked.hover();
+  await page.waitForTimeout(300);
+  expect(await look()).toBe(rest);
+  await page.goto("/vi/workflows/ai-assisted-development/");
+  await expect(page.getByRole("button", { name: /^Độ phức tạp\? · Quyết định/ }).first()).toBeVisible();
+});
+
+test("a map enlarged by double tap on a phone can be moved", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/vi/workflows/ai-assisted-development/");
+  await page.getByRole("button", { name: "Xem sơ đồ" }).click();
+  const canvas = page.locator(".diagram-canvas");
+  await expect(canvas).toHaveClass(/still/);
+  const view = page.locator(".react-flow__viewport");
+  await expect(view).toBeVisible();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("No canvas");
+  await page.waitForTimeout(400);
+  await page.mouse.dblclick(box.x + 12, box.y + 12);
+  await expect(canvas).not.toHaveClass(/still/);
+  await page.waitForTimeout(400);
+  const before = await view.getAttribute("style");
+  await page.mouse.move(box.x + 12, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 80, { steps: 5 });
+  await page.mouse.up();
+  expect(await view.getAttribute("style")).not.toBe(before);
+  await page.getByRole("button", { name: "Vừa khung" }).last().click();
+  await expect(canvas).toHaveClass(/still/);
+});
+
+test("typing in the search field survives links within the page, and reload keeps the reading position", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+  await expect(field).toBeEnabled();
+  await field.fill("viết blog");
+  await page.getByRole("navigation").getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await expect(page).toHaveURL(/#tim-kiem$/);
+  await expect(field).toHaveValue("viết blog");
+
+  await page.goto("/vi/workflows/technical-blog/");
+  await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
+  await page.goto("/vi/workflows/technical-blog/?again#workflow-workspace");
+  await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
+  await page.getByRole("heading", { name: "Workflow liên quan" }).scrollIntoViewIfNeeded();
+  const top = await page.evaluate(() => scrollY);
+  await page.reload();
+  await expect(page.locator(".workspace-guide")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 60);
+});
+
+for (const width of [320, 390]) {
+  test(`text at 200% leaves the step in view at ${width}px`, async ({ page }) => {
+    // The browser's own font setting, which rem media queries follow.
+    const session = await page.context().newCDPSession(page);
+    await session.send("Page.enable");
+    await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/vi/workflows/technical-blog/");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+    await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
+    const box = page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
+    await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
+    await box.focus();
+    expect(await box.evaluate(e => {
+      const r = e.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e;
+    })).toBe(true);
+    const bar = page.locator(".workspace-bar");
+    expect(await bar.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}

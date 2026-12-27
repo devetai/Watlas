@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { applyImport, BackupError, createBackup, planImport } from "./backup";
 import { bookmarksKey } from "./bookmarks";
 import { progressKey } from "./progress";
+import { recentKey } from "./recent";
 
 const w: Workflow = JSON.parse(readFileSync(new URL(
   "../../../../experiments/phase-0/fixtures/technical-blog/workflow.json", import.meta.url), "utf8"));
@@ -76,4 +77,23 @@ it("changes nothing when a graph is missing, another tab wrote, or storage is fu
   const before = new Map(full.data);
   expect(() => applyImport({ ...plan, added: [], conflicts: [{ id, raw: JSON.stringify(ahead), current: JSON.stringify(fresh) }] }, true, full)).toThrow(/giữ nguyên/);
   expect(full.data).toEqual(before);
+});
+
+it("respects a removal made during the review and skips saved workflows it does not know", async () => {
+  const store = memory({ [bookmarksKey]: saved([id]) });
+  const plan = await planImport(file({ sessions: {}, bookmarks: ["other", "zz-1", "zz-2"] }), known, store, graphs);
+  expect(plan).toMatchObject({ bookmarks: ["other"], newBookmarks: 1, unknown: 2 });
+  store.setItem(bookmarksKey, saved([]));
+  applyImport(plan, false, store);
+  expect(store.getItem(bookmarksKey)).toBe(saved(["other"]));
+});
+
+it("carries the order of work, after the order already known here", async () => {
+  const source = memory({ [progressKey(id)]: JSON.stringify(ahead), [recentKey]: saved([id, "other"]) });
+  const { text } = createBackup([...known], source, new Date(0));
+  const target = memory({ [recentKey]: saved(["other"]) });
+  applyImport(await planImport(text, known, target, graphs), false, target);
+  expect(target.getItem(recentKey)).toBe(saved(["other", id]));
+  // Files without the field, or with a damaged one, stay usable.
+  for (const recent of [undefined, "x", [1, "../x"]]) expect((await planImport(file({ recent }), known, memory(), graphs)).recent).toEqual([]);
 });

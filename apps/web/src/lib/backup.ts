@@ -1,6 +1,7 @@
 import { type ExecutionWorkflow, restore } from "@watlas/workflow-core";
 import { bookmarksKey, readBookmarks } from "./bookmarks";
 import { progressKey } from "./progress";
+import { cleanRecent, readRecent, recentKey } from "./recent";
 
 // A file the reader keeps. It has its own version, separate from what the
 // browser stores: a later storage format must still be able to read old files.
@@ -29,7 +30,7 @@ export function createBackup(ids: readonly string[], store: Pick<Store, "getItem
   const bookmarks = readBookmarks(store);
   if (bookmarks.status !== "ready") skipped++;
   return {
-    text: JSON.stringify({ format, version, exportedAt: now.toISOString(), bookmarks: bookmarks.ids, sessions }),
+    text: JSON.stringify({ format, version, exportedAt: now.toISOString(), bookmarks: bookmarks.ids, recent: readRecent(store), sessions }),
     sessions: Object.keys(sessions).length, bookmarks: bookmarks.ids.length, skipped,
   };
 }
@@ -45,7 +46,9 @@ export type ImportPlan = {
   rejected: number;
   /** Not in this library. */
   unknown: number;
+  /** Saved workflows of the file that this library has. */
   bookmarks: string[];
+  recent: string[];
   newBookmarks: number;
 };
 
@@ -61,12 +64,12 @@ export async function planImport(text: string, known: ReadonlySet<string>, store
       !bookmarks.every(id => typeof id === "string" && validId(id))) throw new BackupError("Bản sao lưu bị hỏng.");
   const saved = readBookmarks(store);
   if (saved.status !== "ready") throw new BackupError("Danh sách đã lưu trên trình duyệt đang lỗi. Hãy đặt lại danh sách trước khi nhập.");
-  const plan: ImportPlan = { added: [], conflicts: [], unchanged: 0, rejected: 0, unknown: 0, bookmarks: [], newBookmarks: 0 };
-  plan.bookmarks = [...new Set([...saved.ids, ...bookmarks as string[]])];
-  if (plan.bookmarks.length > maxWorkflows) throw new BackupError("Danh sách đã lưu sẽ vượt giới hạn.");
-  plan.newBookmarks = plan.bookmarks.length - saved.ids.length;
+  const plan: ImportPlan = { added: [], conflicts: [], unchanged: 0, rejected: 0, unknown: 0, bookmarks: [], recent: cleanRecent(data.recent), newBookmarks: 0 };
+  const wantedBookmarks = [...new Set(bookmarks as string[])];
+  plan.bookmarks = wantedBookmarks.filter(id => known.has(id));
+  plan.newBookmarks = plan.bookmarks.filter(id => !saved.ids.includes(id)).length;
   const wanted = Object.entries(sessions).filter(([id]) => known.has(id));
-  plan.unknown = Object.keys(sessions).length - wanted.length;
+  plan.unknown = Object.keys(sessions).length - wanted.length + wantedBookmarks.length - plan.bookmarks.length;
   const loaded = await Promise.all(wanted.map(async ([id, session]) => {
     try { return { id, session, graph: await graphs(id) }; }
     catch { throw new BackupError("Không tải được dữ liệu để kiểm tra bản sao lưu. Chưa có gì thay đổi; hãy kiểm tra kết nối rồi thử lại."); }
@@ -93,12 +96,17 @@ export function applyImport(plan: ImportPlan, replace: boolean, store: Store): v
   const previousBookmarks = store.getItem(bookmarksKey);
   const currentIds = readBookmarks(store);
   if (currentIds.status !== "ready") throw new BackupError("Không đọc được danh sách đã lưu. Chưa có gì được nhập.");
+  // The list is read again here: a workflow removed or saved during the review stays that way.
+  const workflowIds = [...new Set([...currentIds.ids, ...plan.bookmarks])];
+  if (workflowIds.length > maxWorkflows) throw new BackupError("Danh sách đã lưu sẽ vượt giới hạn. Chưa có gì được nhập.");
   const done: [string, string | null][] = [];
   const put = (key: string, value: string, previous: string | null) => { store.setItem(key, value); done.push([key, previous]); };
   try {
     for (const { id, raw, current } of writes) put(progressKey(id), raw, current);
-    const workflowIds = [...new Set([...currentIds.ids, ...plan.bookmarks])];
     if (workflowIds.length > currentIds.ids.length) put(bookmarksKey, JSON.stringify({ storageVersion: 1, workflowIds }), previousBookmarks);
+    // What was worked on here comes first; the file's order follows it.
+    const recent = cleanRecent([...readRecent(store), ...plan.recent]);
+    if (recent.length) put(recentKey, JSON.stringify({ storageVersion: 1, workflowIds: recent }), store.getItem(recentKey));
   } catch {
     for (const [key, previous] of done.reverse()) if (previous === null) store.removeItem(key); else store.setItem(key, previous);
     throw new BackupError("Trình duyệt không còn chỗ để lưu. Dữ liệu trước đó được giữ nguyên.");

@@ -37,6 +37,11 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
 .workspace-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-width: 0; }
 .workspace-status .workspace-hint { font-size: .875rem; }
 @media (max-width: 24rem) { .workspace-status .workspace-hint { display: none; } }
+/* Large text or a zoomed page: a bar that stays would cover the step. */
+@media (max-width: 19rem), (max-height: 22rem) {
+  .workspace-bar { position: static; }
+  .workspace-bar, .workspace-bar .workspace-actions { flex-wrap: wrap; flex-shrink: 1; }
+}
 .workspace-progress { font-weight: 650; }
 .workspace-notice:not(:empty) { display: block; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); color: var(--accent); }
 .workspace-warning {
@@ -100,7 +105,7 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
   padding-block: var(--space-2);
   background: var(--surface);
 }
-.workspace dialog .diagram-canvas { height: clamp(18rem, 46dvh, 40rem); }
+.workspace dialog .diagram-canvas { height: clamp(22rem, 46dvh, 40rem); }
 .step-content:empty { display: none; }
 .step-content :is(h3, h4, pre) { margin: 0; }
 .step-content :is(h3, h4) { font-size: 1rem; }
@@ -122,7 +127,7 @@ html:has(.workspace) { scroll-padding-top: 5rem; }
 @media (min-width: 56.25rem) {
   .workspace-grid { grid-template-columns: minmax(0, 40%) minmax(0, 60%); }
   .workspace-guide { padding: var(--space-6); }
-  .workspace-guide > .button { align-self: start; min-width: 16rem; }
+  .workspace-guide > .button { align-self: start; min-width: min(100%, 16rem); }
   /* The map stays beside a long step; its step list scrolls on its own. */
   .workspace-map .watlas-diagram {
     position: sticky;

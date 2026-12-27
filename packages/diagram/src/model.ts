@@ -60,7 +60,7 @@ export function diagramModel(workflow: Workflow, session: Session | null, view: 
       position,
       label: node.label,
       state,
-      ariaLabel: `${node.label} · ${labels[state]}`,
+      ariaLabel: [node.label, node.type === "decision" && "Quyết định", labels[state]].filter(Boolean).join(" · "),
       decision: node.type === "decision",
       terminal: node.type === "start" || node.type === "end",
       preview: view === node.id && view !== (session?.activeNodeId ?? workflow.entryNode),

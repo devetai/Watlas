@@ -124,6 +124,19 @@ describe("search data", () => {
   });
 });
 
+it("calls a workflow removed only when the site says so now", async () => {
+  const { state, client } = serve(deployment());
+  const name = `execution/${workflow.id}`;
+  await client.execution(workflow.id);
+  expect(await client.isRemoved(workflow.id)).toBe(false);
+  state.files.delete(name);
+  expect(await client.isRemoved(workflow.id)).toBe(true);
+  state.fail.add(name);
+  await expect(client.isRemoved(workflow.id)).rejects.toThrow();
+  const down = createDataClient((async () => new Response("", { status: 503 })) as typeof fetch);
+  await expect(down.isRemoved(workflow.id)).rejects.toThrow();
+});
+
 describe("data revision", () => {
   const revision = (limits?: { inline: number; shard: number }) => buildStaticData(limits).revision;
   it("is stable for one build and changes with the partition, even for the same content", () => {

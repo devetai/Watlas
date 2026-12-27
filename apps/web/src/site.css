@@ -67,8 +67,6 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
   border-radius: var(--radius-md);
 }
 .global-search input::placeholder, .discovery-filters input::placeholder { color: var(--muted); }
-/* Results replace the browsing sections; after a failure those are the way on. */
-main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: none; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .section-heading a { font-size: .9375rem; }
 .domain-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
@@ -190,3 +188,5 @@ main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: 
 .overview-facts h2 { font-size: 1.125rem; margin-bottom: var(--space-2); }
 .overview-facts ul { padding-inline-start: var(--space-5); margin: 0; color: var(--muted); }
 .overview-facts li + li { margin-top: var(--space-1); }
+/* Results replace the browsing sections; after a failure those are the way on. */
+main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: none; }

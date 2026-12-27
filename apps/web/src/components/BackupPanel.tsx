@@ -7,8 +7,12 @@ import { storedProgressIds } from "../lib/progress";
 const failure = (error: unknown) => error instanceof BackupError ? error.message : "Không thể truy cập bộ nhớ trình duyệt. Chưa có gì thay đổi.";
 
 /** Saving to a file and reading it back. Nothing leaves the browser. */
-export default function BackupPanel({ workflows, onImported, children }: {
-  workflows: readonly DashboardWorkflow[]; onImported: () => void; children?: ReactNode;
+export default function BackupPanel({ workflows, unusable, result, onImported, children }: {
+  workflows: readonly DashboardWorkflow[]; /** Stored progress that the current library cannot use. */
+  unusable: number;
+  /** Outcome of an action offered in children. */
+  result?: string;
+  onImported: () => void; children?: ReactNode;
 }) {
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [message, setMessage] = useState("");
@@ -26,7 +30,7 @@ export default function BackupPanel({ workflows, onImported, children }: {
       link.download = `watlas-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-      setMessage(`Đã tạo tệp với ${backup.sessions} tiến độ và ${backup.bookmarks} workflow đã lưu.${backup.skipped ? ` ${backup.skipped} mục bị hỏng không đưa vào được.` : ""}`);
+      setMessage(`Đã tạo tệp với ${backup.sessions} tiến độ và ${backup.bookmarks} workflow đã lưu.${backup.skipped ? ` ${backup.skipped} mục bị hỏng không đưa vào được.` : ""}${unusable ? ` Có ${unusable} tiến độ không khớp với workflow hiện tại; tệp vẫn giữ nhưng có thể không nhập lại được.` : ""}`);
     } catch (error) {
       setMessage(failure(error));
     }
@@ -85,7 +89,7 @@ export default function BackupPanel({ workflows, onImported, children }: {
         <button type="button" className="button" disabled={busy} onClick={() => file.current?.click()}>Nhập từ tệp</button>
         <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Chọn tệp sao lưu" onChange={choose} />
       </div>
-      <output>{message}</output>
+      <output>{message || result}</output>
       {plan && <div className="backup-plan">
         <h3 ref={review} tabIndex={-1}>Kiểm tra trước khi nhập</h3>
         <ul>

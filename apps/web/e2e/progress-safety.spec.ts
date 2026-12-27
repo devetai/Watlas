@@ -96,14 +96,17 @@ test("a page the browser kept for Back shows current progress", async ({ baseURL
   }
 });
 
+/** Lets a test fill up and free the storage of one page. */
+const limitStorage = (page: Page) => page.addInitScript(() => {
+  const set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    if (Reflect.get(window, "__full") && key.startsWith("watlas:session")) throw new DOMException("full", "QuotaExceededError");
+    set.call(this, key, value);
+  };
+});
+
 test("a failed save says so next to the work and can be retried", async ({ page }) => {
-  await page.addInitScript(() => {
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (Reflect.get(window, "__full") && key.startsWith("watlas:session")) throw new DOMException("full", "QuotaExceededError");
-      set.call(this, key, value);
-    };
-  });
+  await limitStorage(page);
   await page.goto(blog);
   await begin(page).click();
   const before = await stored(page);
@@ -116,6 +119,8 @@ test("a failed save says so next to the work and can be retried", async ({ page 
   await page.evaluate(() => Reflect.set(window, "__full", false));
   await retry.click();
   await expect(retry).toHaveCount(0);
+  await expect(page.getByText("Đã lưu tiến độ.")).toBeVisible();
+  await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
   expect(JSON.parse((await stored(page)) ?? "{}").checklist["outline.outline"]).toBe(true);
 });
 
@@ -186,4 +191,58 @@ test("a backup file moves progress to another browser and never replaces work un
   await expect(other.getByRole("heading", { name: "Dữ liệu của bạn" })).toBeFocused();
   expect(await stored(other)).toBe(done);
   await other.context().close();
+});
+
+for (const keep of [true, false]) {
+  test(`unsaved work beside newer progress is settled by the reader (${keep ? "this tab" : "stored copy"})`, async ({ context }) => {
+    const [first, second] = [await context.newPage(), await context.newPage()];
+    await limitStorage(first);
+    await first.goto(blog);
+    await begin(first).click();
+    await first.evaluate(() => Reflect.set(window, "__full", true));
+    await outline(first).check();
+    await second.goto(blog);
+    await finish(second);
+    const theirs = await stored(second);
+    await first.evaluate(() => Reflect.set(window, "__full", false));
+    // Told at once, without pressing a retry that cannot work.
+    await expect(first.getByText(/Hãy chọn bản muốn giữ/)).toBeVisible();
+    await expect(first.getByRole("button", { name: "Thử lưu lại" })).toHaveCount(0);
+    const choose = first.getByRole("button", { name: keep ? "Giữ bản ở tab này" : "Dùng bản đã lưu" });
+    first.once("dialog", dialog => dialog.dismiss());
+    await choose.click();
+    expect(await stored(first)).toBe(theirs);
+    first.once("dialog", dialog => dialog.accept());
+    await choose.click();
+    await expect(choose).toHaveCount(0);
+    await expect(heading(first, keep ? "Lập dàn ý" : "Hoàn thành workflow")).toBeFocused();
+    const now = JSON.parse((await stored(first)) ?? "{}");
+    expect(now.status).toBe(keep ? "in-progress" : "completed");
+    expect(now.checklist["outline.outline"]).toBe(true);
+  });
+}
+
+test("progress is called obsolete only if the current library agrees", async ({ page }) => {
+  await page.goto(my);
+  await page.evaluate(() => {
+    localStorage.setItem("watlas:session:v1:retired-workflow", "{}");
+  });
+  await page.reload();
+  const remove = page.getByRole("button", { name: "Xóa tiến độ cũ" });
+  const old = () => stored(page, "watlas:session:v1:retired-workflow");
+  // The library has it after all: this page is older than the site.
+  await page.route("**/vi/data/execution/retired-workflow.json", route => route.fulfill({ json: {} }));
+  page.on("dialog", dialog => { expect(dialog.message()).toContain("retired-workflow"); void dialog.accept(); });
+  await remove.click();
+  await expect(page.getByText(/chưa xóa gì. Hãy tải lại trang/)).toBeVisible();
+  expect(await old()).toBe("{}");
+  await page.unroute("**/vi/data/execution/retired-workflow.json");
+  await page.route("**/vi/data/execution/retired-workflow.json", route => route.abort());
+  await remove.click();
+  await expect(page.getByText(/Chưa kiểm tra được thư viện/)).toBeVisible();
+  expect(await old()).toBe("{}");
+  await page.unroute("**/vi/data/execution/retired-workflow.json");
+  await remove.click();
+  await expect(page.getByRole("heading", { name: "Dữ liệu của bạn" })).toBeFocused();
+  expect(await old()).toBeNull();
 });

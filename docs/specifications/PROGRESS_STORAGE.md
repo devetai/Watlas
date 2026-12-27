@@ -33,3 +33,28 @@ and graph signature are unchanged. The dashboard fetches the execution graph onl
 workflows with a stored session. A graph that cannot be loaded or fails validation is
 "data unavailable": the stored session is neither written nor offered for reset, and
 progress counts are withheld. Only replay against a valid graph can report corrupt progress.
+
+Phase 14 ([report](../delivery/reports/PHASE-14.md)): keys, format, replay and signature are
+unchanged; two behaviours and one key are new.
+
+**Several tabs.** A page remembers the stored text it last read or wrote. `storage` and `pageshow`
+events load newer progress. Before each write the stored text is compared again: if another tab
+changed it, nothing is written, the newer progress is shown and the reader is told. If this page
+holds work that could not be saved, neither copy is discarded: the reader chooses, with confirmation.
+localStorage has no transactions, so two writes in the same instant remain possible in theory.
+
+**Order.** `watlas:recent:v1` holds `{storageVersion:1, workflowIds}`, newest first, at most 100.
+It only sorts and offers a resume link; damaged or missing data means "no order known".
+
+**Backup file.** `{format:"watlas-backup", version:1, exportedAt, bookmarks, recent, sessions}`; `recent`
+is optional. The file
+version is independent of the storage version. Import reads and checks everything first and writes
+nothing: every session is replayed against its current graph, as on load. Unknown, damaged or
+incompatible entries are counted and skipped. Bookmarks are merged. Progress that differs from the
+browser's is kept unless the reader confirms replacing it. A failed write restores what was there.
+The file stays on the device.
+
+Progress of a workflow this page does not know is deleted only if the site itself answers 404 for that
+workflow at that moment: a page opened before a release does not know newer workflows.
+
+Deleting progress removes one workflow's key after confirmation; bookmarks are not affected.
