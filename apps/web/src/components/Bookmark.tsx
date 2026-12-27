@@ -30,6 +30,8 @@ export default function Bookmark({ workflowId, title, onRemoved }: Props) {
   if (!state) return null;
   const saved = state.status === "ready" && state.ids.includes(workflowId);
 
+  const label = saved ? "Bỏ lưu workflow" : "Lưu workflow";
+
   function toggle() {
     try {
       const result = setBookmark(window.localStorage, workflowId, !saved);
@@ -46,11 +48,11 @@ export default function Bookmark({ workflowId, title, onRemoved }: Props) {
 
   return (
     <div className="bookmark">
-      <button type="button" aria-pressed={saved} aria-label={title ? `Lưu workflow: ${title}` : "Lưu workflow"}
+      <button type="button" className="button" aria-label={title && `${label}: ${title}`}
         disabled={state.status !== "ready"} onClick={toggle}>
-        Lưu workflow
+        {label}
       </button>
-      {saved && <span className="bookmark-status" aria-hidden="true">Đã lưu</span>}
+      <output className="bookmark-status">{saved && "Đã lưu"}</output>
       {(error || state.warning) && <output className="saved-warning">{state.warning ?? error}
         {state.status === "invalid" && <> <a href="/vi/my-workflows/">Quản lý danh sách đã lưu</a></>}
       </output>}

@@ -94,6 +94,7 @@ export type WorkflowProgress<T extends DashboardWorkflow = DashboardWorkflow> = 
   status: "in-progress" | "completed";
   completed: number;
   total: number | null;
+  range: [number, number];
 };
 
 // Pure and read-only: `pending` lists the workflows whose stored session cannot be

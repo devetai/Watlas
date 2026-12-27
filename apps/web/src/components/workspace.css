@@ -1,19 +1,22 @@
 .workspace {
   margin-block: var(--space-6);
-  scroll-margin-block-start: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
+/* Focused controls must not end up under the sticky bar or the unsaved box. */
+html:has(.workspace) { scroll-padding-top: 5rem; }
+html:has(.workspace-unsaved) { scroll-padding-bottom: 16rem; }
+.workspace { scroll-margin-top: -4rem; }
 /* Keep the static step summary below the initial viewport while the
    interactive diagram and persisted progress are restored. */
-.workspace-loading { min-height: 14rem; }
-@media (min-width: 48rem) {
-  .workspace-loading { min-height: 100dvh; }
-}
+.workspace-loading { min-height: calc(100dvh + 6rem); }
 @media (scripting: none) {
   .workspace-loading { display: none; }
 }
+.step-nav small { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-guide small, .workspace-hint { color: var(--muted); }
+.workspace-hint { font-size: .9375rem; }
 .workspace-bar, .workspace-actions {
   display: flex;
   align-items: center;
@@ -22,10 +25,21 @@
   gap: var(--space-2);
 }
 .workspace-bar {
-  padding: var(--space-3) var(--space-4);
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  flex-wrap: nowrap;
+  padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
 }
+.workspace-bar .workspace-actions { flex-shrink: 0; flex-wrap: nowrap; }
+.workspace-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-width: 0; }
+.workspace-status .workspace-hint { font-size: .875rem; }
+@media (max-width: 24rem) { .workspace-status .workspace-hint { display: none; } }
 .workspace-progress { font-weight: 650; }
+.workspace-notice:not(:empty) { display: block; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); color: var(--accent); }
 .workspace-warning {
   display: block;
   color: var(--warning);
@@ -49,28 +63,30 @@
   gap: var(--space-4);
 }
 .workspace-guide > *, .step-content > * { min-width: 0; }
-.workspace-guide > a { align-self: start; padding-block: var(--space-3); }
-.workspace-guide button, .workspace-actions button {
-  padding: var(--space-2) var(--space-3);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-size: .9375rem;
+.workspace-guide .button { padding-inline: var(--space-3); }
+.step-kind { color: var(--muted); font-size: .875rem; font-weight: 600; margin-bottom: calc(-1 * var(--space-3)); }
+.choices { display: grid; gap: var(--space-2); }
+.workspace-guide .choice { flex-direction: column; align-items: start; text-align: start; }
+.workspace-guide .choice small { font-weight: 400; }
+.workspace-guide .choice[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--accent); }
+.workspace-guide .choice[aria-pressed="true"]::before { content: "✓ Đã chọn"; font-size: .875rem; }
+.workspace-unsaved { position: sticky; bottom: var(--space-2); display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-md); background: var(--surface); color: var(--warning); }
+/* Large text or a zoomed page: a bar that stays would cover the step. */
+@media (max-width: 19rem), (max-height: 22rem) {
+  .workspace-bar, .workspace-unsaved { position: static; }
+  html:has(.workspace) { scroll-padding: 0; }
+  .workspace-bar, .workspace-bar .workspace-actions { flex-wrap: wrap; flex-shrink: 1; }
 }
-.workspace-guide button:disabled { cursor: not-allowed; background: var(--paper); color: var(--muted); }
-.workspace-guide .choice { text-align: left; }
-.workspace-guide .choice[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.workspace-guide .choice[aria-pressed="true"]::after { content: " ✓"; }
-.workspace-guide .primary-action:enabled { background: var(--accent); color: var(--surface); }
-.workspace-guide button:hover:enabled, .workspace-actions button:hover { border-color: var(--accent); }
+.step-nav { display: flex; gap: var(--space-3); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.step-nav .button { display: block; flex: 0 1 50%; min-width: 0; text-align: start; }
+.step-nav .step-next { margin-inline-start: auto; text-align: end; }
+.completion-list h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.completion-list ul { margin: 0; padding-inline-start: var(--space-5); }
+.completion-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .workspace-guide fieldset { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-md); }
 .workspace-guide legend { font-weight: 600; }
 .workspace-guide label { display: flex; gap: var(--space-2); align-items: center; min-height: 44px; }
 .workspace-guide input { flex-shrink: 0; width: 1.125rem; height: 1.125rem; accent-color: var(--accent); }
-.workspace-guide small, .workspace-hint { color: var(--muted); }
-.workspace-hint { font-size: .9375rem; }
 .workspace dialog {
   width: 96vw;
   max-width: 96vw;
@@ -83,7 +99,15 @@
   overscroll-behavior: contain;
 }
 .workspace dialog::backdrop { background: color-mix(in srgb, var(--ink), transparent 55%); }
-.workspace dialog > .workspace-actions { margin-bottom: var(--space-3); }
+.workspace dialog > .workspace-actions {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--space-3));
+  margin: calc(-1 * var(--space-3)) 0 var(--space-3);
+  padding-block: var(--space-2);
+  background: var(--surface);
+}
+.workspace dialog .diagram-canvas { height: clamp(22rem, 46dvh, 40rem); }
 .step-content:empty { display: none; }
 .step-content :is(h3, h4, pre) { margin: 0; }
 .step-content :is(h3, h4) { font-size: 1rem; }
@@ -99,7 +123,21 @@
 .step-content pre { font-size: .9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-block { border: 1px solid var(--line); }
 .code-block .workspace-actions { margin-bottom: var(--space-2); }
-@media (min-width: 48rem) {
+@media (max-width: 40rem) {
+  .workspace-bar .button { padding-inline: var(--space-2); font-size: .875rem; }
+}
+@media (min-width: 56.25rem) {
   .workspace-grid { grid-template-columns: minmax(0, 40%) minmax(0, 60%); }
   .workspace-guide { padding: var(--space-6); }
+  .workspace-guide > .button { align-self: start; min-width: min(100%, 16rem); }
+  /* The map stays beside a long step; its step list scrolls on its own. */
+  .workspace-map .watlas-diagram {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100dvh - 6rem);
+    overflow: auto;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+  }
 }
+.skip-map:not(:focus) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }

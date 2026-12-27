@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { start, type Workflow } from "@watlas/workflow-core";
 import { expect, it, vi } from "vitest";
-import { readProgress, saveProgress } from "./progress";
+import { readProgress, saveProgress, storedProgressIds, unfinishedIds } from "./progress";
 
 const w: Workflow = JSON.parse(readFileSync(new URL(
   "../../../../experiments/phase-0/fixtures/technical-blog/workflow.json", import.meta.url), "utf8"));
@@ -26,6 +26,18 @@ it.each(["", "broken", "null", JSON.stringify({ ...s, storageVersion: 2 }), JSON
     expect(store.setItem).not.toHaveBeenCalled();
   },
 );
+it("tells an updated workflow from damaged data, and keeps both", () => {
+  const read = (value: object) => readProgress(w, { getItem: () => JSON.stringify(value) });
+  expect(read({ ...s, graphSignature: "earlier" })).toMatchObject({ requiresReset: true, warning: expect.stringContaining("đã được cập nhật") });
+  expect(read({ ...s, completedNodeIds: ["missing"] })).toMatchObject({ requiresReset: true, warning: expect.stringContaining("bị lỗi") });
+});
+it("finds unfinished and orphaned progress without judging it", () => {
+  const data = new Map([["watlas:theme", "dark"], ["watlas:session:v1:a", '{"status":"in-progress"}'],
+    ["watlas:session:v1:b", '{"status":"completed"}'], ["watlas:session:v1:c", "{bad"]]);
+  const store = { length: data.size, key: (index: number) => [...data.keys()][index] ?? null, getItem: (name: string) => data.get(name) ?? null };
+  expect(storedProgressIds(store)).toEqual(["a", "b", "c"]);
+  expect(unfinishedIds(store)).toEqual(["a"]);
+});
 it("rejects an oversized multibyte payload even if JSON would otherwise restore", () => {
   const raw = JSON.stringify({ ...s, junk: "ả".repeat(700000) });
   expect(readProgress(w, { getItem: () => raw }).requiresReset).toBe(true);

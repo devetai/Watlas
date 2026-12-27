@@ -1,11 +1,11 @@
 ---
-interface Props { domain: string; minutes: number }
-const { domain, minutes } = Astro.props;
-const labels: Record<string, string> = {
-  ai: "AI", development: "Development", "content-creation": "Content Creation"
-};
+import { TAXONOMY } from "@watlas/search";
+interface Props { domain: string; minutes: number; difficulty?: string }
+const { domain, minutes, difficulty } = Astro.props;
+const labelOf = (items: { id: string; label: string }[], id?: string) => items.find(item => item.id === id)?.label ?? id;
 ---
 <p class="metadata">
-  <strong data-domain={domain}>{labels[domain] ?? domain}</strong>
+  <strong data-domain={domain}>{labelOf(TAXONOMY.domains, domain)}</strong>
   <span>{minutes} phút</span>
+  {difficulty && <span>{labelOf(TAXONOMY.difficulties, difficulty)}</span>}
 </p>

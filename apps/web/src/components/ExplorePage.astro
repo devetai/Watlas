@@ -32,11 +32,11 @@ const href = (target: number) => explorePagePath(domain, target);
     <DiscoveryList workflows={entries} />
     {totalPages > 1 && (
       <nav aria-label="Trang kết quả" class="explore-pagination">
-        {page > 2 && <a class="discovery-secondary" href={href(1)}>Trang đầu</a>}
-        {page > 1 && <a class="discovery-secondary" rel="prev" href={href(page - 1)}>Trang trước</a>}
+        {page > 2 && <a class="button" href={href(1)}>Trang đầu</a>}
+        {page > 1 && <a class="button" rel="prev" href={href(page - 1)}>Trang trước</a>}
         <span aria-current="page">Trang {page}/{totalPages}</span>
-        {page < totalPages && <a class="discovery-secondary" rel="next" href={href(page + 1)}>Trang sau</a>}
-        {page < totalPages - 1 && <a class="discovery-secondary" href={href(totalPages)}>Trang cuối</a>}
+        {page < totalPages && <a class="button" rel="next" href={href(page + 1)}>Trang sau</a>}
+        {page < totalPages - 1 && <a class="button" href={href(totalPages)}>Trang cuối</a>}
       </nav>
     )}
   </Explore>

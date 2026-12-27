@@ -21,14 +21,14 @@ for (const mode of [
     await page.getByRole("link", { name: blogTitle }).click();
     const bookmark = page.getByRole("button", { name: `Lưu workflow: ${blogTitle}` });
     await bookmark.click();
-    await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: `Bỏ lưu workflow: ${blogTitle}` })).toBeVisible();
     await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
     const guide = page.locator(".workspace-guide");
     await guide.getByRole("checkbox", { name: /Đã lập dàn ý/ }).check();
     await guide.getByRole("button", { name: "Hoàn thành bước này", exact: true }).click();
     await expect(guide.getByRole("heading", { name: "Viết bản nháp", level: 2, exact: true })).toBeVisible();
     await page.getByRole("navigation").getByRole("link", { name: "Workflow của tôi", exact: true }).click();
-    await expect(page.getByRole("region", { name: /Đã lưu/ }).getByRole("link", { name: blogTitle })).toBeVisible();
+    await expect(page.getByRole("region", { name: /Đã lưu/ }).getByRole("heading", { level: 3 }).getByRole("link", { name: blogTitle })).toBeVisible();
     await page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("link", { name: `Tiếp tục workflow: ${blogTitle}` }).click();
     await expect(page).toHaveURL("/vi/workflows/technical-blog/#workflow-workspace");
     await expect(guide.getByRole("heading", { name: "Viết bản nháp", level: 2, exact: true })).toBeInViewport();

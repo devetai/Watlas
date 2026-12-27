@@ -1,7 +1,7 @@
 ---
 import { readEntries } from "../../../catalog";
-import { readDiscovery } from "../../../catalog-discovery";
-import { relatedWorkflows } from "@watlas/search";
+import { isLearningPath, readDiscovery } from "../../../catalog-discovery";
+import { relatedWorkflows, TAXONOMY } from "@watlas/search";
 import DiscoveryList from "../../../components/DiscoveryList";
 import Bookmark from "../../../components/Bookmark";
 import Workspace from "../../../components/Workspace";
@@ -20,16 +20,33 @@ const discovery = readDiscovery();
 const details = discovery.workflows.find(item => item.id === workflow.id);
 if (!details) throw new Error("Missing workflow discovery metadata");
 const related = relatedWorkflows(discovery.workflows, workflow.id);
+const domain = TAXONOMY.domains.find(item => item.id === workflow.domain);
+const topic = TAXONOMY.topics.find(item => item.id === details.topic);
+const places = discovery.collections.filter(isLearningPath).filter(({ workflowIds }) => workflowIds.includes(workflow.id)).map(path => {
+  const index = path.workflowIds.indexOf(workflow.id);
+  const following = discovery.workflows.find(item => item.id === path.workflowIds[index + 1]);
+  return { path, index, next: following && { href: `/vi/workflows/${following.id}/`, title: following.title } };
+});
+const next = places.find(place => place.next)?.next;
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
 <Shell title={workflow.title} summary={workflow.summary}>
   <article class="workflow-page">
-    <a class="back" href="/">← Thư viện workflow</a>
-    <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} />
+    <nav class="crumbs" aria-label="Vị trí trang">
+      <a href="/">Thư viện workflow</a>
+      <a href={`/vi/explore/${workflow.domain}/`}>{domain?.label}</a>
+      {topic && <a href={`/vi/explore/${topic.domain}/?topic=${topic.id}`}>{topic.label}</a>}
+    </nav>
+    <Metadata domain={workflow.domain} minutes={workflow.estimatedMinutes} difficulty={details.difficulty} />
     <h1>{workflow.title}</h1>
     <p>{workflow.summary}</p>
+    {places.length > 0 && <ul class="path-places">
+      {places.map(({ path, index, next }) => (
+        <li>Bước {index + 1}/{path.workflowIds.length} trong <a href={`/vi/collections/${path.id}/`}>{path.title}</a>{next && <>. Tiếp theo: <a href={next.href}>{next.title}</a></>}</li>
+      ))}
+    </ul>}
     <div class="overview-actions">
-      <a class="discovery-primary" href="#workflow-workspace">Đến hướng dẫn workflow</a>
+      <a class="button primary" id="workflow-jump" href="#workflow-workspace">Đến hướng dẫn workflow</a>
       <Bookmark client:load workflowId={workflow.id} title={workflow.title} />
     </div>
     <div class="overview-facts">
@@ -41,7 +58,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
       </section>
     </div>
     <div id="workflow-workspace" tabindex="-1">
-    <Workspace client:load data={packWorkspace(workflow, content)} />
+    <Workspace client:load data={packWorkspace(workflow, content)} outputs={details.outputs} next={next} />
     <noscript><p>Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.</p></noscript>
     <details open class="static-steps">
     <summary>Các bước trong quy trình</summary>
@@ -80,12 +97,10 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     gap: var(--space-2);
     margin-top: var(--space-4);
   }
-  .overview-actions > a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-  }
+  .path-places { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; margin-block: var(--space-4) var(--space-3); font-size: .9375rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+  .crumbs a:not(:last-child)::after { content: "/"; margin-inline: var(--space-2); color: var(--muted); }
   #workflow-workspace { scroll-margin-block-start: var(--space-4); }
   @media (max-width: 24rem) {
     .overview-actions > a { flex-grow: 1; }

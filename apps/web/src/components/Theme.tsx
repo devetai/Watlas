@@ -7,6 +7,15 @@ export default function Theme() {
   useEffect(() => {
     setValue(document.documentElement.dataset.theme ?? "system");
     setReady(true);
+    // Follow a choice made in another tab.
+    const sync = (event: StorageEvent) => {
+      if (event.key !== "watlas:theme") return;
+      const next = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "system";
+      setValue(next);
+      document.documentElement.dataset.theme = next;
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
   function apply(next: string) {
@@ -19,14 +28,14 @@ export default function Theme() {
     }
   }
 
-  return ready ? (
+  return (
     <label className="theme">
-      Giao diện
-      <select value={value} onChange={event => apply(event.target.value)}>
+      <span className="theme-label">Giao diện</span>
+      <select disabled={!ready} value={value} onChange={event => apply(event.target.value)}>
         <option value="system">Hệ thống</option>
         <option value="light">Sáng</option>
         <option value="dark">Tối</option>
       </select>
     </label>
-  ) : null;
+  );
 }

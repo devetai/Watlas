@@ -14,10 +14,12 @@ const read = (page: Page, key: string) => page.evaluate(k => localStorage.getIte
 
 test("bookmarks, progress and completion remain separate and persist through dashboard navigation", async ({ page }) => {
   await page.goto(ai);
-  const bookmark = page.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ });
-  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+  const bookmark = page.getByRole("button", { name: /^Lưu workflow: .*AI Coding Agent/ });
+  const unsave = page.getByRole("button", { name: /^Bỏ lưu workflow: .*AI Coding Agent/ });
+  await expect(unsave).toHaveCount(0);
   await bookmark.click();
-  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await expect(unsave).toBeVisible();
+  await expect(bookmark).toHaveCount(0);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   const session = await read(page, aiKey);
   expect(session).toBeTruthy();
@@ -32,15 +34,14 @@ test("bookmarks, progress and completion remain separate and persist through das
   const saved = page.getByRole("region", { name: /Đã lưu/ });
   const current = page.getByRole("region", { name: /Đang thực hiện/ });
   const done = page.getByRole("region", { name: /Đã hoàn thành/ });
-  await expect(saved.getByRole("link", { name: /AI Coding Agent/ })).toHaveAttribute("href", ai);
+  await expect(saved.getByRole("heading", { level: 3 }).getByRole("link", { name: /AI Coding Agent/ })).toHaveAttribute("href", ai);
   await expect(current.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", ai);
   await expect(done.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", blog);
   await expect(current.getByRole("link", { name: /Tiếp tục workflow: .*AI Coding Agent/ })).toHaveAttribute("href", ai + workspace);
   await expect(done.getByRole("link", { name: `Xem lại workflow: ${blogTitle}` })).toHaveAttribute("href", blog + workspace);
   await page.reload();
-  await expect(saved.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ })).toHaveAttribute("aria-pressed", "true");
-  await saved.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ }).click();
-  await expect(saved.getByRole("link", { name: /AI Coding Agent/ })).toHaveCount(0);
+  await saved.getByRole("button", { name: /^Bỏ lưu workflow: .*AI Coding Agent/ }).click();
+  await expect(saved.getByRole("heading", { level: 3 }).getByRole("link", { name: /AI Coding Agent/ })).toHaveCount(0);
   await expect(saved.getByRole("heading")).toBeFocused();
   expect(await read(page, aiKey)).toBe(session);
   expect(JSON.parse((await read(page, bookmarkKey)) ?? "").workflowIds).toEqual([]);

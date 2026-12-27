@@ -45,3 +45,5 @@
 - Phase 12 authorized: [scope](phases/phase-12.md), [report](reports/PHASE-12.md).
 - Phase 12 PR #14 merged; main CI, branch cleanup, production and public smoke passed.
 - Phase 13 authorized: [scope](phases/phase-13.md), [report](reports/PHASE-13.md).
+- Phase 13 PR #15 merged at 1b2aeda; main CI, branch cleanup, production and public smoke passed.
+- Phase 14 authorized: [scope](phases/phase-14.md), [report](reports/PHASE-14.md).

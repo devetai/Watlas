@@ -73,6 +73,13 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
       const { parseExecution, unpackExecution } = await import("@watlas/workflow-core");
       return parseExecution(unpackExecution(raw), id);
     }),
+    /** Asks the site itself, past every cache. Throws unless the answer is certain. */
+    async isRemoved(id: string): Promise<boolean> {
+      const response = await fetchImpl(`${base}/execution/${encodeURIComponent(id)}.json`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+      if (response.status === 404) return true;
+      if (!response.ok) throw new Error(`Static data unavailable: ${id}`);
+      return false;
+    },
     async search(query: string): Promise<SearchDocumentResult[]> {
       try {
         return await attempt(query);

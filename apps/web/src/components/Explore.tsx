@@ -33,18 +33,21 @@ const prefetchCatalog = () => { void dataClient.catalog().catch(() => {}); };
 
 const sameFilters = (a: Filters, b: Filters) => serializeFilters(a).toString() === serializeFilters(b).toString();
 
-type Option = { id: string; label: string };
+type Option = { id: string; label: string; domain?: string };
 
 function Facet({ label, name, value, options, onChange, disabled }: {
   label: string; name: string; value: string; options: readonly Option[];
   onChange: (name: string, value: string) => void; disabled: boolean;
 }) {
+  const render = (items: readonly Option[]) => items.map(option => <option key={option.id} value={option.id}>{option.label}</option>);
   return (
     <label className="facet">
       {label}
       <select name={name} value={value} disabled={disabled} onChange={event => onChange(name, event.target.value)}>
         <option value="">Tất cả</option>
-        {options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        {name === "topic" && new Set(options.map(({ domain }) => domain)).size > 1
+          ? TAXONOMY.domains.map(({ id, label }) => <optgroup key={id} label={label}>{render(options.filter(({ domain }) => domain === id))}</optgroup>)
+          : render(options)}
       </select>
     </label>
   );
@@ -99,6 +102,16 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
     };
   }, [initialDomain, routePage, total]);
 
+  // The domain links are static; keep the other filters when one is followed.
+  useEffect(() => {
+    const links = document.querySelectorAll<HTMLAnchorElement>(".domain-links a");
+    links.forEach((link, index) => {
+      const domain = index ? TAXONOMY.domains[index - 1]?.id ?? "" : "";
+      const topic = !domain || TAXONOMY.topics.some(item => item.id === applied.topic && item.domain === domain) ? applied.topic : "";
+      link.href = exploreDestination({ ...applied, domain, topic });
+    });
+  }, [applied]);
+
   function change(name: string, value: string) {
     setDraft(previous => {
       const next = { ...previous, [name]: value };
@@ -130,6 +143,18 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
     apply(draft);
   }
 
+  function clear() {
+    apply(parseFilters(new URLSearchParams()));
+    // The control that was pressed may be gone.
+    resultsHeading.current?.focus();
+  }
+
+  function removeFilter(name: keyof Filters) {
+    // A topic belongs to its domain, so it cannot outlive it.
+    apply({ ...applied, [name]: "", ...(name === "domain" ? { topic: "" } : {}) });
+    resultsHeading.current?.focus();
+  }
+
   function closeAdvanced(form: HTMLFormElement | null) {
     const details = form?.querySelector("details[open]");
     if (!details) return;
@@ -154,8 +179,11 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
   const appliedLabels = advancedFacets.flatMap(facet => {
     const options: readonly Option[] = facet.name === "topic" ? TAXONOMY.topics : facet.options;
     const option = options.find(item => item.id === applied[facet.name]);
-    return option ? [`${facet.label}: ${option.label}`] : [];
+    // The heading and the links above already name the domain of this route.
+    if (facet.name === "domain" && !filtering) return [];
+    return option ? [{ name: facet.name as keyof Filters, text: `${facet.label}: ${option.label}` }] : [];
   });
+  if (applied.q) appliedLabels.unshift({ name: "q", text: `Từ khóa: “${applied.q}”` });
   const failed = filtering && (search.status === "error" || catalogFailed);
   const waiting = filtering && !failed && !catalog;
   const matched = applied.q ? search.results.filter(document => document.kind === "workflow").map(document => document.slug) : undefined;
@@ -192,8 +220,8 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
           </div>
         </details>
         <div className="filter-actions">
-          <button className="discovery-primary" type="submit" disabled={!ready}>Áp dụng bộ lọc</button>
-          <button className="discovery-secondary" type="button" disabled={!ready} onClick={event => {
+          <button className="button primary" type="submit" disabled={!ready}>Áp dụng bộ lọc</button>
+          <button className="button" type="button" disabled={!ready} onClick={event => {
             closeAdvanced(event.currentTarget.form);
             apply(parseFilters(new URLSearchParams()));
           }}>Xóa bộ lọc</button>
@@ -201,14 +229,15 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
       </form>
       <section className="explore-results" aria-labelledby="explore-results-title" aria-busy={waiting}>
         <h2 id="explore-results-title" ref={resultsHeading} tabIndex={-1}>Workflow phù hợp</h2>
-        {(applied.q || appliedLabels.length > 0) && <p className="applied-filters">
-          {applied.q && <>Từ khóa: “{applied.q}”{appliedLabels.length > 0 && " · "}</>}
-          {appliedLabels.join(" · ")}
-        </p>}
+        {appliedLabels.length > 0 && <div className="applied-filters">
+          {appliedLabels.map(({ name, text }) => (
+            <button key={name} type="button" className="button" aria-label={`Bỏ lọc ${text}`} onClick={() => removeFilter(name)}>{text}</button>
+          ))}
+        </div>}
         {failed ? (
           <div>
             <p role="alert">Không tải được dữ liệu để lọc. Hãy thử lại hoặc xóa bộ lọc để tiếp tục duyệt.</p>
-            <button className="discovery-secondary" type="button" onClick={retry}>Thử lại</button>
+            <button className="button" type="button" onClick={retry}>Thử lại</button>
           </div>
         ) : (
           <output className="result-count">{waiting ? "Đang tải kết quả…" : `${filtering ? results.length : total} workflow`}</output>
@@ -216,13 +245,16 @@ export default function Explore({ initialDomain = "", page: routePage, total, ch
         {!filtering && children}
         {catalog && (
           <>
-            <DiscoveryList workflows={pagination.workflows} empty="Không có workflow phù hợp với bộ lọc. Hãy điều chỉnh lựa chọn hoặc xóa bộ lọc."/>
+            <DiscoveryList workflows={pagination.workflows} empty={<>
+              <p>Không có workflow phù hợp với bộ lọc. Hãy bỏ bớt điều kiện ở trên hoặc xem lại toàn bộ thư viện.</p>
+              <button type="button" className="button" onClick={clear}>Xem tất cả workflow</button>
+            </>} />
             {pagination.totalPages > 1 && (
               <nav aria-label="Trang kết quả" className="explore-pagination">
-                <button type="button" className="discovery-secondary" disabled={pagination.page === 1}
+                <button type="button" className="button" disabled={pagination.page === 1}
                   onClick={() => changePage(pagination.page - 1)}>Trang trước</button>
                 <output>Trang {pagination.page}/{pagination.totalPages}</output>
-                <button type="button" className="discovery-secondary" disabled={pagination.page === pagination.totalPages}
+                <button type="button" className="button" disabled={pagination.page === pagination.totalPages}
                   onClick={() => changePage(pagination.page + 1)}>Trang sau</button>
               </nav>
             )}

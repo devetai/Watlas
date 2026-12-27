@@ -2,7 +2,7 @@ import dagre from "@dagrejs/dagre";
 import type { Workflow } from "@watlas/contracts";
 import { nodeOf, outgoing, selectedPath, type Session } from "@watlas/workflow-core";
 
-export const dimensions = { width: 230, height: 64 };
+export const dimensions = { width: 230, height: 84 };
 export const labels = {
   active: "Đang làm",
   completed: "Đã hoàn thành",
@@ -12,7 +12,7 @@ export const labels = {
 
 export function layout(workflow: Workflow) {
   const graph = new dagre.graphlib.Graph();
-  graph.setGraph({ rankdir: "TB", nodesep: 42, ranksep: 42, marginx: 12, marginy: 12 });
+  graph.setGraph({ rankdir: "TB", nodesep: 36, ranksep: 36, marginx: 12, marginy: 12 });
   for (const node of workflow.nodes) graph.setNode(node.id, { ...dimensions });
   for (const edge of workflow.edges) graph.setEdge(edge.source, edge.target, {});
   dagre.layout(graph);
@@ -60,7 +60,8 @@ export function diagramModel(workflow: Workflow, session: Session | null, view: 
       position,
       label: node.label,
       state,
-      ariaLabel: `${node.label} · ${labels[state]}`,
+      ariaLabel: [node.label, node.type === "decision" && "Quyết định", labels[state]].filter(Boolean).join(" · "),
+      decision: node.type === "decision",
       terminal: node.type === "start" || node.type === "end",
       preview: view === node.id && view !== (session?.activeNodeId ?? workflow.entryNode),
     };

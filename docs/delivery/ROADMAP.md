@@ -33,3 +33,7 @@ budgets tested at 30, 100 and 300 workflows. The published corpus stays at 30.
 Phase 13 content expansion and editorial system: 100 reviewed VI workflows, editorial handbook,
 authoring and review tools, 18 collections and four learning paths, compact static data so that
 the library fits the reviewed 100 tier. No companion publication or license change.
+
+Phase 14 UX and product polish: audited reader journeys, protection of progress across tabs, step
+navigation, readable map, completion summary, backup file, one button component, accessibility and
+layout stability from 320 px. No redesign, content change or new dependency.
