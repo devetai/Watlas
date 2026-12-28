@@ -1,0 +1,42 @@
+## Plan the implementation
+
+Identify the modules, dependencies, risks, and test plan. Have the agent explore the repository before it proposes anything. Check each item against the project's documentation, and do not rely on paths or commands the AI made up.
+
+<PromptBlock title="Planning prompt">
+
+```text
+Analyze the request and propose an implementation plan. Do not edit any files yet.
+List the affected files, existing components to reuse, assumptions, risks,
+the smallest change that works, acceptance tests, and how to roll back.
+Separate what you saw in the repository (with paths) from what you propose.
+Ask before expanding the scope.
+```
+
+</PromptBlock>
+
+- Find the component that displays the list, the place that manages its data, and the existing tests.
+- Describe the data flow before and after; keep contracts unchanged where you can.
+- List each change that can be reviewed on its own, along with its tests.
+- Identify what you need to ask the owner, such as how the filter should behave with pagination.
+- Decide how to roll back this task's changes without deleting other edits in progress.
+
+Here is a sample plan for when the filter has to run on the server. The original request does not allow API changes, so the owner must approve the wider scope first:
+
+```text
+Item 1      : list API accepts status=doing|done, omitted means all
+              test: each status; an unknown value returns a 400 error
+Item 2      : filter first, then paginate
+              test: 25 tasks, 12 of them done, page size 10 -> 10, then 2
+Item 3      : UI sends status; changing the filter returns to page 1
+Do not touch: schema, view permissions, sort order
+Need to ask : should the filter persist after a page reload?
+Rollback    : revert commit by commit in the order 3, 2, 1
+```
+
+<Tip>
+A good plan says what must not be changed. If you need a new dependency, a migration, or an API change, get separate approval before you implement it. A plan the agent proposed is not evidence that the owner has accepted it.
+</Tip>
+
+<ExpectedOutput>
+A short plan with the files or modules, implementation steps, risks, test plan, and rollback method. Mark it as confirmed only after someone with approval authority has checked it.
+</ExpectedOutput>

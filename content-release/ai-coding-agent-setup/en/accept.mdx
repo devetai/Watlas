@@ -1,0 +1,16 @@
+## Confirm the setup is usable
+
+Compare the results with the access level you chose. For read-only access, verify that the agent wrote no files and that its observations fit the context. For limited edits, you need a diff that stays in scope, passing test results (or an explanation of why the tests could not run), and proof that actions beyond the agent's permissions were blocked.
+
+Record the verified configuration in your operations docs, using only non-sensitive information:
+
+- The operating system or environment, and the trial repository.
+- The scope for reads, writes, commands, and network access, and the approval policy.
+- The verification commands, their results, when they ran, and any unresolved errors.
+- Who is responsible for granting access, and how to revoke it when it is no longer needed.
+
+If you cannot safely confirm least privilege, leave this step incomplete. Do not move to a real environment just to work around missing permissions in the trial.
+
+<ExpectedOutput>
+A setup you can test again, documentation of the permissions and working rules, the smoke test results, and a decision from someone with the authority to make it. This workflow does not grant permissions or change tool settings by itself.
+</ExpectedOutput>

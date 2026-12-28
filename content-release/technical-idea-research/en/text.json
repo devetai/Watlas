@@ -1,0 +1,51 @@
+{
+  "title": "Research a technical content idea",
+  "summary": "Find a question that is genuinely useful to your readers, check the evidence behind it, and build a content brief you can act on.",
+  "aliases": ["blog topic ideas", "content ideas", "topic research", "find blog post ideas", "content brief", "idea validation", "what to write about"],
+  "prerequisites": [
+    "A specific group of readers and the work situation they are in",
+    "Technical documentation or examples you can check"
+  ],
+  "outputs": [
+    "An evidence log with sources, limitations, and verification status",
+    "A content idea brief with scope, examples, and a next step"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "brief": {
+      "label": "Define the reader and the question",
+      "checklist": { "scope": "The audience, problem, and scope are defined" }
+    },
+    "evidence": {
+      "label": "Gather evidence",
+      "checklist": { "sources": "Sources, the dates they were checked, and their limitations are recorded" }
+    },
+    "evidence-decision": {
+      "label": "Do you have enough evidence?",
+      "options": {
+        "enough": "Enough evidence to propose an idea",
+        "insufficient": "Evidence is still missing"
+      }
+    },
+    "synthesize": {
+      "label": "Rank the ideas",
+      "checklist": { "score": "Every idea is scored against the same criteria" }
+    },
+    "research-plan": {
+      "label": "Narrow the question and plan how to test it",
+      "checklist": { "uncertainty": "The unknowns and how to test them are written down" }
+    },
+    "validate": {
+      "label": "Check feasibility",
+      "checklist": {
+        "claim": "Verified facts are kept separate from hypotheses",
+        "privacy": "Usage rights and private data have been reviewed"
+      }
+    },
+    "handoff": {
+      "label": "Finish the content brief",
+      "checklist": { "deliverable": "The angle, deliverable, and next step are written down" }
+    },
+    "end": { "label": "Done" }
+  }
+}

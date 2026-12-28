@@ -1,0 +1,29 @@
+## Record the starting state
+
+You need a repository you are allowed to access and a trial environment with no real data in it. Pick one small task to test the setup with, such as finding out how to run the tests or adding unit tests for an existing pure function.
+
+Inspect the repository yourself before you hand it to an agent. If the project uses Git, these read-only commands capture its state:
+
+```sh
+git status --short
+git status --short --ignored
+git branch --show-current
+git log -1 --oneline
+git diff --stat
+git diff --cached --stat
+```
+
+The second command also lists files that Git ignores, on lines starting with `!!`. This is often where you find `.env` files, database dumps, or private configuration that must be left out of the copy. If `git branch --show-current` prints nothing, the command has not failed: the repository is in a detached HEAD state. Use the SHA from `git log` as your baseline.
+
+Read the README and the contributing rules or agent instructions. Check the manifest, CI configuration, and docs to confirm the lint, test, and build commands. Do not guess them from the name of the framework.
+
+If the working tree has uncommitted changes, record them and protect the files someone is still editing. Use a separate trial copy if you are not sure how to isolate the work. Do not reset or clean the working tree just to get a clean state.
+
+<ExpectedOutput>
+A record of the branch, base commit, existing changes, and the project's quality gate commands, plus one small trial task with measurable criteria.
+</ExpectedOutput>
+
+## References
+
+- [git status documentation: the --ignored option](https://git-scm.com/docs/git-status)
+- [git branch documentation: --show-current in detached HEAD](https://git-scm.com/docs/git-branch)

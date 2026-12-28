@@ -1,0 +1,33 @@
+## Compare the ideas and pick one
+
+Turn the questions you checked into 2–3 ideas. Score each idea from 0 to 2 on four criteria: reader fit, evidence quality, feasibility, and how concrete the deliverable is. The scores only help you choose; they are not market data.
+
+- 0: does not meet the criterion; 1: partly meets it; 2: clearly meets it.
+- If evidence or feasibility scores 0, don't pick the idea yet, even if its total is high.
+- If ideas tie, prefer the one with the narrower scope that is easier to reproduce.
+
+<PromptBlock title="Compare ideas using the evidence">
+
+```text
+Using these evidence notes, with sensitive information already removed,
+suggest 2–3 angles for developers who are new to unit testing.
+Score each one on 4 criteria: reader fit, evidence, feasibility,
+concrete deliverable (0–2). Back every score with a reason from the notes.
+Flag every assumption and do not add evidence of your own.
+```
+
+</PromptBlock>
+
+Scores for the empty array example, in the order reader fit, evidence, feasibility, deliverable:
+
+```text
+A. Three inputs for testing a sum function: 2 + 2 + 2 + 2 = 8, selected
+B. Why reduce needs an initial value: 1 + 2 + 2 + 1 = 6, saved for later
+C. How common the empty array error is: 2 + 0 + 1 + 2 = 5, rejected
+```
+
+C is rejected because there is no data on how common the error is, not because its total is low. Out of scope for A: arrays that contain non-numeric values, and performance on large arrays.
+
+<ExpectedOutput>
+A score table with reasons and one selected idea, plus two things that are out of scope.
+</ExpectedOutput>

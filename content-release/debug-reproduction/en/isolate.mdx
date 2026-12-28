@@ -1,0 +1,42 @@
+## Narrow down the bug systematically
+
+1. Write a test with the smallest input that still triggers the bug. Keep a control case that doesn't fail.
+2. Remove data, configuration, or integration layers one at a time. For each run, record the hypothesis and the result.
+3. Read the call stack and find where state changes. If you know a good commit and a bad commit, use `git bisect` in a separate Git clone to binary-search for the commit that introduced the bug.
+
+In the cart example, keep the two entries with the same SKU and remove the discount code. Compare the input, the values grouped by SKU, and the output total to determine whether the bug is in the aggregation step.
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { totalQuantity } from "./cart.mjs";
+
+test("two lines with the same SKU", () => {
+  const cart = [{ sku: "A", qty: 1 }, { sku: "A", qty: 1 }];
+  assert.equal(totalQuantity(cart), 2);
+});
+test("control: two different SKUs", () => {
+  const cart = [{ sku: "A", qty: 1 }, { sku: "B", qty: 1 }];
+  assert.equal(totalQuantity(cart), 2);
+});
+```
+
+In the buggy version, the first case is red (it gets 1) and the control case is green. The bug is in the step that groups by SKU, not in the addition.
+
+When the first case is red on the current version and green on an older one, and the control case is green on both, let Git find the commit that introduced the bug. Leave `cart.test.mjs` uncommitted so the file stays in place while Git moves through older commits:
+
+```sh
+git bisect start HEAD GOOD_SHA
+git bisect run node --test cart.test.mjs
+git bisect reset
+```
+
+Replace `GOOD_SHA` with a commit you have confirmed is free of the bug. An exit code of 0 from the script means good, 1 to 127 except 125 means bad, and 125 means skip a commit that can't be tested. Watch out for commits that don't build: the command also returns a nonzero code, so they are wrongly counted as bad. `git bisect reset` returns the clone to the original commit.
+
+<ExpectedOutput>
+The smallest failing case, a control case, and the location to inspect, backed by evidence rather than guesswork.
+</ExpectedOutput>
+
+## References
+
+- [git bisect documentation: automated runs and exit code meanings](https://git-scm.com/docs/git-bisect)

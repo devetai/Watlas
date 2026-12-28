@@ -1,0 +1,40 @@
+## Use tests to clarify the specification
+
+Create cases for success, a missing required field, a wrong type, size limits, an empty page, records with the same creation time, and two accounts, A and B, that both have fake data. A must never receive B's data.
+
+For an API that's in use, run the old response fixtures through the existing client or a mock client. For a new API, check the fixtures with schema validation before you write the handler.
+
+```text
+Case                     Request                     Expected
+first page               GET /v1/notes?limit=2       200, 2 items, has nextCursor
+last page                cursor from previous page   200, nextCursor = null
+account with no notes    GET /v1/notes               200, items = [], not 404
+upper bound              limit=100 / limit=101       200 / 400 INVALID_LIMIT
+wrong type               limit=abc                   400 INVALID_LIMIT
+no token                 GET /v1/notes               401, has WWW-Authenticate
+same creation time       limit=1, walk every page    each id appears exactly once
+A and B both have notes  GET /v1/notes (token A)     200, only A's ids, no note-b01
+```
+
+If your contract also has a detail endpoint, `GET /v1/notes/{id}`, add a case where A reads B's `note-b01`. When the policy is to hide existence, expect a 404 identical to the one for an ID that doesn't exist.
+
+<PromptBlock title="Generate contract test cases">
+
+```text
+From the sanitized API specification, build a table of conditions, fake requests, and expected statuses and schemas.
+Separate authentication, authorization, validation, business errors, retries, and compatibility.
+Do not invent policies that are not defined; mark them as open questions. Do not call real endpoints.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+A case matrix with verifiable inputs and expectations, plus the results of the fixtures and tests you ran, or a test plan marked as not yet run.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Specifying only the success case:** each client guesses the error format, then comes to depend on the wording of the message. Require an example and a matrix case for every error code.
+- **Paginating without a unique order:** two notes with the same creation time cause items to be repeated or lost between pages. Sort by time and then by ID, and add a case with two records that share a creation time.
+- **Testing authorization with only one account:** every case is green even if the server never checks ownership. Always include a second account, B, whose data account A tries to read.
+- **Generating the schema from code and treating it as approved:** the specification copies the implementation's bugs too. Check each field against the requirements before you use the schema as the reference.

@@ -1,0 +1,25 @@
+## Design an experiment for an unstable bug
+
+- Pick one hypothesis: a race condition, a timeout, changing data, or the environment.
+- Attach a correlation ID to each test request. Log state, duration, and event order, and avoid payloads and personal information.
+- Use a fake clock, fixed data, or a wait point in the test to recreate the conditions. Rerun the test a fixed number of times that you set in advance.
+- Turn off the extra logging once you have enough data, and record what is still missing. Don't run load tests or add debug code directly in production without permission.
+
+Example: with the same cart, the total quantity is wrong only when the user clicks Add twice in quick succession, and then in only 4 out of 20 attempts. Hypothesis: two requests both read a quantity of 1, then both write 2. The signal you need is the order of reads and writes for each request:
+
+```text
+req=a read  qty=1
+req=b read  qty=1
+req=a write qty=2
+req=b write qty=2   (expected 3)
+```
+
+This order supports the hypothesis. If another failure shows `b` reading after `a` has finished writing, the hypothesis is ruled out. The next step is to insert a test-only wait point, such as a Promise that both requests must await, so that neither can write until both have read. The bug should then appear on every run.
+
+<Warning>
+Added logging can shift the timing and make the bug disappear. Measure the failure rate again after you add logs. If it drops sharply, write events to an in-memory buffer and output them only when the test ends, instead of writing to disk right at the suspect point.
+</Warning>
+
+<ExpectedOutput>
+A table of hypotheses, expected signals, number of attempts, and results, plus the next data-collection step if the bug is still unidentified.
+</ExpectedOutput>

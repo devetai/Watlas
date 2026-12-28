@@ -1,0 +1,24 @@
+## Test behavior where components connect
+
+Map the components the flow actually passes through: UI, API, service, storage. Choose the smallest test layer that can catch the integration bug, and add one critical end-to-end case if you have an environment for it.
+
+- Use fixtures with test accounts that have different permissions.
+- Check the stored state after success, the state left behind after a failure, repeated actions, and the response.
+- Test timeouts or dependency failures with a stub that has a clear contract. Avoid calling real services from the automated suite.
+
+If the discount code change goes through the API and storage, the matrix at the connection points includes:
+
+```text
+Case                              What to check after the call
+apply a valid code                response is 90; order reads back as 90
+resend the same request           still 90, code usage goes up by only 1
+expired code                      business error; stored total is still 100
+account B edits A's order         rejected; A's order is unchanged
+storage fails midway              no discounted order without a recorded usage
+```
+
+Keep the calculation edge cases (rounding, over-limit, empty cart) in unit tests for the pricing function, even when you take this branch. Repeating them through the API slows the suite down without catching more bugs. Here you need only one case that proves the API really calls that function.
+
+<ExpectedOutput>
+A matrix of boundary cases and one critical flow where appropriate, with repeatable fixtures.
+</ExpectedOutput>

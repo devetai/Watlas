@@ -1,0 +1,9 @@
+## Assess the sources before the model answers
+
+Choose "Enough evidence" when the chunks the user is allowed to retrieve contain a specific answer, come from the right version, and have no unresolved conflicts. For example, a source that states "Internal drafts are kept for 30 days" is enough for a question about internal drafts, but not for questions about every type of record.
+
+Choose "Missing or conflicting" when a chunk only mentions the keywords, there is no answer, the document is no longer in effect, or permissions don't allow access. Choose it, too, when several chunks conflict and you can't tell which source is authoritative.
+
+Do not base this decision on the model's confidence. Apply this rule to the entire evaluation set, not just the example.
+
+This is a decision for each question, not for the whole system. Follow the branch for the question in front of you, but prepare both outputs before you evaluate: an answer prompt with source IDs and a refusal message that doesn't reveal restricted documents. The test set in the evaluation step contains both kinds of questions.

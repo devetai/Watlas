@@ -1,0 +1,65 @@
+{
+  "title": "Improve a prompt with a test set",
+  "summary": "Turn a prompt that gives inconsistent answers into a version with a clear objective, measurable criteria, and test evidence for deciding whether to use it.",
+  "aliases": ["prompt engineering", "prompt optimization", "prompt evaluation", "prompt testing", "few-shot prompting", "write better prompts"],
+  "prerequisites": [
+    "A prompt you already use, or the simplest possible version to compare against",
+    "A language model you are allowed to use and anonymized sample data",
+    "The ability to label examples and check results yourself"
+  ],
+  "outputs": [
+    "A development set and a held-out test set",
+    "The chosen prompt, with its version and limitations recorded",
+    "A case-by-case scorecard, a deployment decision, and a rollback plan"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "define-objective": {
+      "label": "Define the objective and output standard",
+      "checklist": {
+        "objective": "The input, output, and acceptance criteria are defined",
+        "privacy": "The examples contain no private data or secrets"
+      }
+    },
+    "baseline": {
+      "label": "Create test data and record a baseline",
+      "checklist": {
+        "samples": "Typical cases, edge cases, and cases with missing information are ready",
+        "baseline": "The original prompt's results are saved along with the configuration"
+      }
+    },
+    "choose-technique": {
+      "label": "How will you improve the prompt?",
+      "options": {
+        "structure": "Standardize the structure",
+        "examples": "Add examples"
+      }
+    },
+    "structured-prompt": {
+      "label": "Write a structured prompt",
+      "checklist": {
+        "constraints": "The prompt describes the constraints, facts, and output format"
+      }
+    },
+    "example-prompt": {
+      "label": "Add examples to the prompt",
+      "checklist": {
+        "examples": "The examples illustrate the criteria and do not overlap with the held-out test set"
+      }
+    },
+    "evaluate": {
+      "label": "Compare both prompts on the held-out test set",
+      "checklist": {
+        "paired-tests": "Both versions have been run on the same held-out test set",
+        "score": "The scores, critical errors, and decision are recorded"
+      }
+    },
+    "record": {
+      "label": "Record the version and how to use it",
+      "checklist": {
+        "record": "The chosen version, its limitations, and how to return to the original prompt are saved"
+      }
+    },
+    "end": { "label": "Done" }
+  }
+}

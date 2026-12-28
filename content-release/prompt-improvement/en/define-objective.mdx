@@ -1,0 +1,20 @@
+## Describe the task before you change the prompt
+
+You need a language model you are allowed to use, a prompt you already use, and a few representative inputs. If you don't have a prompt yet, write the simplest version you can and use it as your reference point. The running example in this workflow classifies technical support feedback.
+
+- Define the input: one piece of feedback in English with identifying information removed.
+- Define the output: one label from the set `bug`, `feature`, `question`, `uncertain`, and one sentence giving a reason based on the text.
+- Define critical errors, the ones you will not accept: inventing details, revealing secrets, or assigning a definite label without enough evidence.
+- Set the target before you test: at least 8 of 10 held-out test cases get the correct label, with no critical errors.
+
+<Warning>
+
+Do not send API keys, unfiltered production logs, customer data, or internal information to a model that is not approved to process them. Use made-up examples and check your workplace policy.
+
+</Warning>
+
+<ExpectedOutput>
+
+A criteria sheet that lists the task, format, label set, passing threshold, and the errors that must be zero.
+
+</ExpectedOutput>

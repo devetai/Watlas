@@ -1,0 +1,55 @@
+## Break the task into well-defined steps
+
+Draw or write down the steps in order: receive the input, validate the data, filter sensitive fields, group the items, create the draft, check the totals, hand off. Keep the AI step separate from rule-based checks, and don't let the model decide who receives the result or what it can access.
+
+Here is a made-up input contract:
+
+```json
+{
+  "run_id": "week-2026-51",
+  "items": [
+    {"id": "r01", "text": "The Export button doesn't respond",
+     "link": "/feedback/r01"},
+    {"id": "r02", "text": "Please add a date filter",
+     "link": "/feedback/r02"}
+  ]
+}
+```
+
+The `link` field doesn't need to go into the prompt. The model returns only IDs, and your code attaches the links by ID, so there are no made-up URLs.
+
+Build the idempotency key from the source and the summary period. Don't check for the key first and write it afterward: two runs at the same time can both see that the key doesn't exist yet. Claim the key with a single atomic operation before processing, for example with SQLite or PostgreSQL:
+
+```sql
+CREATE TABLE runs (
+  run_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL,
+  started_at TEXT NOT NULL
+);
+
+INSERT INTO runs (run_id, state, started_at)
+VALUES ('week-2026-51', 'processing', CURRENT_TIMESTAMP)
+ON CONFLICT (run_id) DO NOTHING;
+```
+
+The run that inserts 1 row continues; a run that gets 0 rows must stop. Commit right after claiming the key, before you call the AI. When the run finishes, change `state` to `done`; when it runs out of retries, change it to `failed`. Reopening a failed run must also be atomic, and you continue only if the statement updates exactly 1 row:
+
+```sql
+UPDATE runs
+SET state = 'processing', started_at = CURRENT_TIMESTAMP
+WHERE run_id = 'week-2026-51' AND state = 'failed';
+```
+
+The `started_at` column helps you spot rows stuck in `processing`. The owner confirms that the stuck run is no longer executing before changing such a row to `failed`.
+
+Set finite timeouts, and allow at most two retries for transient errors in the read step and the AI step. Set aside data with the wrong type or missing required fields for the owner to handle.
+
+<ExpectedOutput>
+
+A map of the trigger, each step, the data each step outputs, the idempotency key, timeouts, and the error path.
+
+</ExpectedOutput>
+
+## References
+
+- [PostgreSQL: INSERT and the ON CONFLICT clause](https://www.postgresql.org/docs/current/sql-insert.html)

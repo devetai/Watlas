@@ -1,0 +1,21 @@
+## Save the decision and the rollback plan
+
+Save the chosen prompt together with the made-up data, version ID, evaluation date, criteria, test configuration, and summary results. For example:
+
+```text
+prompt-v2
+- Task: classify support feedback.
+- Results on made-up data: 9/10 correct, 0 critical errors.
+- Limitations: only 10 held-out cases; not tested in
+  multiple languages.
+- Decision: trial only, with anonymized data.
+- Rollback: restore prompt-v1 if quality drops.
+```
+
+If the prompt falls short, record that it was not deployed and why. If it passes, roll it out on a small scale with appropriate permissions, monitor the cases it gets wrong, and test again before every change to the prompt or model.
+
+<ExpectedOutput>
+
+A chosen prompt with a version, test evidence, and rollback instructions; or a record of the decision not to deploy, with the next improvement to make.
+
+</ExpectedOutput>

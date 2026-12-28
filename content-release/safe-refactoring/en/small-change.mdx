@@ -1,0 +1,41 @@
+## Change one testable point at a time
+
+For duplicated logic, extract a shared function with clear inputs and outputs. For a function with too many responsibilities, separate the computation from the reads and writes instead of replacing the whole architecture.
+
+Before the change:
+
+```js
+export function listLabel(order) {
+  if (!order.status) return "Unknown";
+  if (order.status === "paid") return "Paid";
+  return order.status;
+}
+export function exportLabel(order) {
+  if (!order.status) return "";
+  if (order.status === "paid") return "Paid";
+  return order.status;
+}
+```
+
+After you extract the shared part, the difference between the two becomes a parameter:
+
+```js
+function statusLabel(status, emptyLabel) {
+  if (!status) return emptyLabel;
+  return status === "paid" ? "Paid" : status;
+}
+export function listLabel(order) {
+  return statusLabel(order.status, "Unknown");
+}
+export function exportLabel(order) {
+  return statusLabel(order.status, "");
+}
+```
+
+Work in three steps, running the tests and then committing on the test branch each time: add `statusLabel`, switch `listLabel`, switch `exportLabel`. If a test goes red at step three, you only need to review a diff of a few lines, and the first two steps are still safe.
+
+Preserve signatures, error types, null conditions, and side-effect order as the contract requires. Don't change libraries, fix business logic bugs, or reformat in bulk at the same time.
+
+<ExpectedOutput>
+A diff limited to the goal, a list of the callers you changed, and test results for each step.
+</ExpectedOutput>

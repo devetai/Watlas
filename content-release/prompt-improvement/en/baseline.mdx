@@ -1,0 +1,23 @@
+## Create development and test data
+
+Write 20 made-up pieces of feedback with labels you have checked yourself: 10 cases for tuning the prompt and 10 held-out cases that you open only for the evaluation. Each set needs typical cases, messages that make several points, messages with missing facts, and messages that deliberately ask the model to ignore its instructions. For example:
+
+- "The app closes when I click Export" — bug.
+- "I'd love a date filter" — feature.
+- "Where do I export my data?" — question.
+- "That thing doesn't work" — uncertain.
+
+Write down the labels before you run the model. Set a rule for feedback that makes several points: if it describes a specific bug, label it `bug` even if it also includes a suggestion; if it isn't clear what the problem is, choose `uncertain`.
+
+Run the current prompt on the development set. Keep the model configuration, the number of runs, and the way you extract the output consistent. Save each row in the following structure, without recording sensitive data:
+
+```text
+case_id | expected | observed | evidence_ok | critical_error | note
+dev-01  | bug      | question | no          | no             | misread a bug description
+```
+
+<ExpectedOutput>
+
+Two separate sample sets and a table of baseline results on the development set. The held-out set has not been used to tune the prompt.
+
+</ExpectedOutput>

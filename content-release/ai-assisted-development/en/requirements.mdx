@@ -1,0 +1,32 @@
+## Clarify the requirements
+
+Describe the problem, the scope of the change, and the outcome you want. Do not ask the agent to write code while the requirements are still unclear.
+
+Have these ready: a repository you are allowed to change, a working test environment, a separate branch, and the project's conventions. Use sample data in place of customer information or tokens. Look up the repository's official commands for lint, type checking, tests, and build.
+
+Here is an example: add a status filter to a task list. The request does not include changing the API, migrating data, or replacing the whole interface.
+
+- Input: a list of tasks, each either in progress or done.
+- Behavior: choosing a status shows the matching tasks; choosing "all" brings back the original list.
+- Edge cases: an empty list still shows a message; the original data is never modified.
+- Acceptance: tests for both statuses, "all", and an empty array; a keyboard check if the UI gets a new control.
+
+<PromptBlock title="Clarify the scope">
+
+```text
+Read the request and the project's conventions. Summarize the problem,
+the current behavior, the desired behavior, what may be changed, the
+edge cases, and measurable acceptance criteria. Ask only for missing
+information you need. Do not edit files, install dependencies, or run
+anything that has side effects yet.
+```
+
+</PromptBlock>
+
+<Warning>
+Do not put API keys, credentials, secret configuration files, or personal data in a prompt. If the task involves authorization, real data, or actions that are hard to reverse, take it through a separate approval process.
+</Warning>
+
+<ExpectedOutput>
+A request with a goal and measurable acceptance criteria. Write down what may be changed, what is out of scope, and the questions that have been resolved.
+</ExpectedOutput>

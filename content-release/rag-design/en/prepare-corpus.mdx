@@ -1,0 +1,32 @@
+## Turn sources into traceable chunks
+
+Use only made-up or approved documents. Remove duplicates, identify the version currently in effect, and split by heading or paragraph so you don't cut off important conditions.
+
+Here is a sample chunk record:
+
+```json
+{
+  "chunk_id": "policy-draft-01",
+  "source_id": "draft-policy",
+  "revision": "2026-12",
+  "section": "Draft retention period",
+  "access_group": "team",
+  "text": "Internal drafts are kept for 30 days."
+}
+```
+
+Create one more made-up document that is restricted, and **still index it** under a different access group, such as `"access_group": "managers"`. The permission filter must run at query time. If you leave this document out of the index, the permission test always passes, even when the filter is broken.
+
+Keep real documents that aren't approved for use out of the index. Use stable source IDs so you can map each answer back to the correct version.
+
+<Tip>
+
+The right chunk length depends on the type of document. Start with chunks that follow the table of contents, and record your experiments with size and overlap instead of applying one fixed token count to every kind of data.
+
+</Tip>
+
+<ExpectedOutput>
+
+A corpus of records labeled with source_id, chunk_id, version, and permissions, plus a list of excluded documents and the reasons.
+
+</ExpectedOutput>

@@ -1,0 +1,55 @@
+{
+  "title": "Review code with AI",
+  "summary": "Use AI to help narrow the review scope, find bugs backed by evidence, and test for regressions, then have a human decide whether to merge.",
+  "aliases": ["ai code review", "pull request review", "review a diff", "pr review", "code audit", "AI code reviewer"],
+  "prerequisites": [
+    "A PR or patch with a clear base and head, and permission to read the source code",
+    "The requirements, acceptance criteria, and project conventions",
+    "An isolated test environment with no secrets or real data"
+  ],
+  "outputs": [
+    "An impact and risk matrix with evidence-backed comments",
+    "Quality gate results, along with what was not tested",
+    "A review verdict tied to a commit, with the next action"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "context": {
+      "label": "Define the scope",
+      "checklist": {
+        "base": "The base, head, and acceptance criteria are recorded",
+        "safe": "Sensitive information is filtered out of the context sent to the AI"
+      }
+    },
+    "triage": {
+      "label": "Read the diff and identify risks",
+      "checklist": { "impact": "The affected behavior is identified" }
+    },
+    "risk": {
+      "label": "What is the risk level?",
+      "options": { "normal": "Normal", "sensitive": "Sensitive" }
+    },
+    "targeted": {
+      "label": "Do a focused review",
+      "checklist": {
+        "findings": "Each comment is matched to a line of code and a scenario that reproduces the issue"
+      }
+    },
+    "deep": {
+      "label": "Do an extended review",
+      "checklist": {
+        "expert": "A specialist reviewer is requested where needed",
+        "boundaries": "Data and permission boundaries are checked"
+      }
+    },
+    "verify": {
+      "label": "Test with evidence",
+      "checklist": { "tested": "Actual test results and anything not run are recorded" }
+    },
+    "verdict": {
+      "label": "Conclude the review",
+      "checklist": { "decision": "The verdict and the person responsible for approval are recorded" }
+    },
+    "end": { "label": "Done" }
+  }
+}

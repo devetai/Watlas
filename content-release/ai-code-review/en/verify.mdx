@@ -1,0 +1,31 @@
+## Verify with tests
+
+Run the quality gates from the project's documentation in an isolated environment. Do not give code from an untrusted PR real tokens, deployment rights, or write access to production.
+
+- Prioritize tests that can reproduce the review comments and edge cases with real impact.
+- Run lint, type checking, unit and integration tests, the build, or E2E tests as the scope requires.
+- Record the exact commands, the commit tested, the results, and any scenarios you did not run. If a dependency or permission is missing, give the reason.
+- If the author changes the code, verify the new diff, rerun the relevant tests, and close a finding only when you have evidence that it is resolved.
+
+Here is a sample record for the two example PRs (the SHAs and results are illustrative; enter PASS or FAIL only after you have run the test):
+
+```text
+Count label PR, head 1a2b3c4
+  labelCount(0) returns "0"         npm test    FAIL
+Invoice access PR, head 5d6e7f8
+  B opens invoice 101, is denied    npm test    PASS
+  B exports invoice 101 as PDF      not run     no PDF generation service
+```
+
+The first PR needs changes. The second does not have enough evidence for approval because the PDF export path has not been checked. Do not remove an assertion to make a test pass.
+
+<ExpectedOutput>
+A table of criteria and evidence, actual test results, what remains unverified, links from comments to the tests that reproduce them, and the findings still open.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Pasting AI comments straight into the PR:** the author asks about one, and nobody can name the input that causes the bug. Reproduce it or trace it through the code yourself before posting; if you cannot yet, label it a hypothesis.
+- **Looking only at the lines in the diff:** you miss callers that still depend on the old behavior. Find every call site of a function whose behavior changed, including background jobs and scripts.
+- **Using test results from an old commit:** CI is green, but the author has just pushed another commit. Compare the SHA in the test report with the current head before you conclude.
+- **Reading "the AI found no bugs" as a pass:** the verdict has no evidence of its own. Each acceptance criterion needs a test or a piece of code that a human reader has confirmed.

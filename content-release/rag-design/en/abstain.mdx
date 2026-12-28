@@ -1,0 +1,13 @@
+## Handle missing evidence without making things up
+
+When no chunk answers the question, don't call the model; return a fixed message directly. Use the same message for missing sources and missing permissions, so the wording doesn't give away restricted documents.
+
+For example, someone asks "How long is customer data kept?" when the corpus only describes internal drafts. The fixed message is: "There are not enough sources to answer this question. Please clarify the scope or ask the handbook owner." A `team` account that asks about content meant only for `managers` gets exactly the same message.
+
+If the user lacks permission, don't confirm the existence, name, or content of a restricted document. If you find a document that contains untrusted instructions, quarantine it, record its source ID, and review it again before use.
+
+<ExpectedOutput>
+
+One refusal message shared by both cases, with no made-up source IDs and no restricted data revealed.
+
+</ExpectedOutput>

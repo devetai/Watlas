@@ -1,0 +1,41 @@
+{
+  "title": "Build a risk-based regression test suite",
+  "summary": "Choose test cases based on what behavior changed, cover the boundaries that matter, and record clear pass/fail evidence before handoff.",
+  "aliases": ["regression testing", "test plan", "test cases", "unit testing", "integration testing", "risk-based testing", "what to test before a release"],
+  "prerequisites": [
+    "The requirements, the diff, and the behavior you need to protect",
+    "An isolated test environment with fake data and fixtures"
+  ],
+  "outputs": [
+    "A risk matrix with local or cross-boundary test cases",
+    "Test results tied to a commit, known gaps, and a review decision"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "impact": {
+      "label": "Map the impact",
+      "checklist": { "behaviors": "Requirements, related behavior, and acceptance criteria are recorded" }
+    },
+    "boundary": {
+      "label": "Does the change cross a boundary?",
+      "options": { "pure": "Local logic", "integrated": "Flow across multiple components" }
+    },
+    "unit-cases": {
+      "label": "Write unit tests and edge cases",
+      "checklist": { "unit": "Normal, edge, and error cases are written with clear expectations" }
+    },
+    "integrated-cases": {
+      "label": "Design cross-boundary cases",
+      "checklist": { "integration": "Isolated fixtures and tests exist at the changed boundary" }
+    },
+    "run": {
+      "label": "Run the tests and check the requirements",
+      "checklist": { "evidence": "The version, the result of each case, and anything not run are recorded" }
+    },
+    "verdict": {
+      "label": "Confirm the coverage",
+      "checklist": { "status": "The verdict and remaining risks are recorded" }
+    },
+    "end": { "label": "Done" }
+  }
+}

@@ -1,0 +1,25 @@
+## Close the safety gap
+
+Write characterization tests against the old code first. Use fixed fixtures and observe the return values, errors, and relevant side effects. Separate results that come from requirements from behavior you have only observed.
+
+Example: a function that builds an order label receives an empty status. Record the current value and ask the owner if you can't tell whether it's intentional. Don't change the behavior in the same refactor. For the two functions `listLabel` and `exportLabel`, the characterization cases are:
+
+```text
+status       listLabel        exportLabel
+"paid"       Paid             Paid
+"shipped"    shipped          shipped        (raw value, no label yet: ask the owner)
+""           Unknown          (empty string)
+undefined    Unknown          (empty string)
+```
+
+Commit these tests separately while the old code is unchanged. Only then refactor, within the same limits as the branch that already has enough tests:
+
+- Use one technique per step. For example, extract a `statusLabel(status, emptyLabel)` function, then switch each caller over to it.
+- Rerun exactly the same tests and commit after each step. Don't edit expected values in these commits.
+- Don't bundle in a library change, bulk reformatting, or a proper label for “shipped”. A new label is a behavior change and needs its own request.
+
+If the contract is unclear or the baseline isn't stable, stop making changes and record the blocker.
+
+<ExpectedOutput>
+Tests run before and after the change, or a plan to add tests if you lack permission or data. Unclear behavior is kept out of the refactor.
+</ExpectedOutput>

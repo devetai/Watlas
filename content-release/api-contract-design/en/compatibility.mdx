@@ -1,0 +1,6 @@
+## Determine your compatibility obligations
+
+- **New API:** no external contract exists and no client depends on it. Confirm this with the owner and the integration docs.
+- **Already in use:** the endpoint, event, or data format already has callers, or you haven't inventoried them well enough to know.
+
+Don't assume a change is safe just because field names stay the same. Types, nullability, ordering, pagination, and error codes can also affect callers.

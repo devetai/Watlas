@@ -1,0 +1,26 @@
+## Narrow the problem when evidence is missing
+
+Turn the big question into a small hypothesis you can test with a local example or a conversation held with consent. For example, instead of claiming "most developers forget the empty array", write "when testing a sum function, some beginners may forget the empty array; this needs a trial to find out".
+
+- Write down what you don't know and what would change your conclusion.
+- Design a small experiment with an input, an expected result, a measurement, and limits.
+- If you need to talk to other people, ask permission before you record or use their feedback.
+- Set a stopping point. If you can't test the hypothesis in the time you planned, publish an exploratory piece that states the hypothesis openly, or postpone publication.
+
+Here is a single-session plan for the question "Do beginners often forget the empty array when they write tests?", which is only a guess so far:
+
+```text
+Hypothesis: beginners testing a sum function may forget the empty array
+Method: ask 3 people new to unit testing who agree to take part;
+  each writes tests for 10 minutes
+Note: don't mention the empty array while they are writing; once they hand in
+  their tests, explain the purpose and ask again whether you may use the results
+Record: how many people included an empty array case, no names
+Stop when: you have 3 sets of tests or 60 minutes are up
+Change course if: all 3 sets include an empty array case; drop this hypothesis
+What you may conclude: describe these 3 sets only; don't infer a general rate
+```
+
+<ExpectedOutput>
+An exploratory brief that states the problem, the hypothesis, how to test it, and when to stop, without presenting unknowns as facts.
+</ExpectedOutput>

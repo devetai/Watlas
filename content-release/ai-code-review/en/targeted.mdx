@@ -1,0 +1,29 @@
+## Do a focused review
+
+Look closely at the code that changes behavior and at the related tests. Check empty input, unexpected values, data immutability, and asynchronous error handling where they apply.
+
+Here is code that needs another look because it treats zero as missing:
+
+```js
+function labelCount(count) {
+  return count ? String(count) : "No data yet";
+}
+```
+
+If the requirements allow zero, the correct result for a count of zero is the string 0, not the missing-data state. Suggest tests for 0, a positive value, and a missing value. Call this a bug only after you confirm the input contract; the example is not a general-purpose patch.
+
+Here is a complete comment for this bug (the file name and line number are illustrative):
+
+```text
+[Blocks merge] src/label.js:2
+Condition: labelCount(0)
+Actual: "No data yet". Expected: "0" (acceptance criterion 2).
+Cause: 0 is falsy, so it falls into the missing-data branch.
+Suggestion: check count == null instead; add tests for 0, 7, null, and undefined.
+```
+
+Structure each comment the same way: severity, file and line, how to reproduce it, the incorrect behavior, and a suggested test. Keep behavior bugs separate from naming or formatting suggestions that do not block the merge.
+
+<ExpectedOutput>
+Comments backed by evidence, or a clear statement that you found no issues within the reviewed scope. Mark unverified comments as hypotheses; do not present them as confirmed bugs.
+</ExpectedOutput>

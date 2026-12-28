@@ -1,0 +1,17 @@
+## Reach an accountable verdict
+
+Summarize the scope, the head you reviewed, the risk level, the tests you ran, and the findings still open. Choose the verdict based on actual evidence:
+
+- **Ready to approve:** the acceptance criteria and quality gates are met, no blocking bugs remain in scope, and the required approvals have been given.
+- **Changes requested:** there are still bugs affecting behavior or safety that need to be fixed.
+- **Unable to conclude:** context, tests, or a specialist review is missing; state exactly what.
+
+Do not write a "ready to approve" verdict before you have verified the change. You can complete the review step with a result of changes requested or unable to conclude; neither one permits a merge.
+
+<Warning>
+Only a person or process authorized by the owner may approve and merge. Do not bypass branch protection. When the head changes, go back and evaluate the new commit before you rely on earlier results.
+</Warning>
+
+<ExpectedOutput>
+A review report with the verdict, commit, risk level, evidence, unresolved findings, the person responsible, and the next action. Do not merge or publish the PR without authorization.
+</ExpectedOutput>

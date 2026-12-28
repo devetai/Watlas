@@ -1,0 +1,18 @@
+## Set up a trial write area
+
+Create an isolated copy, preferably in a disposable environment with no credentials or real data. If you use Git, record the base commit first, then create a trial branch inside the copy. Avoid affecting the working tree you are actively using.
+
+- Allow edits only in the relevant source and test directories. Do not grant system administrator rights or provide credentials for remotes.
+- Limit commands to the quality gates you confirmed in the manifest or CI configuration. Any command not on the list needs separate approval.
+- Block network access when it is not needed. Installing dependencies, changing permission settings, running migrations, and destructive operations must each go through a separate approval process.
+- In the trial environment, check that files and directories outside the allowed area cannot be modified. Do not test this on a real machine or system.
+
+Test the boundary with empty files in the disposable environment. `touch` is not in the permission table, so the tool must ask first. Approve each call individually; do not choose "always allow" and do not let it run outside the sandbox. Once approved, `touch tests/label/probe.txt` must create the file, while `touch ../outside.txt` must still be blocked. If the second command also creates a file, all you have is an approval prompt, not a real write limit. Repeat the test with the separate file-editing feature if there is one, because a different mechanism may control that path. Delete the test files after you record the results.
+
+<Tip>
+A Git branch helps with review and rollback, but it is not a sandbox. A process with broad write access can still modify files outside the repository.
+</Tip>
+
+<ExpectedOutput>
+A trial environment where the agent can produce a small diff and run the approved test commands, while writes outside the area, actions that need approval, and sensitive data stay under control.
+</ExpectedOutput>

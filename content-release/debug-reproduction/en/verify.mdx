@@ -1,0 +1,31 @@
+## Judge the change against the failing case
+
+If you know the cause and have permission to fix it, create a small patch on a test branch. Run the reproduction before and after the patch under the same conditions. Also run the control case and related tests to look for regressions. If you haven't reproduced the bug, don't add a patch just because the timing lines up.
+
+For an intermittent bug, a single passing run tells you nothing. If the failure rate before the fix is p and the runs are independent, the probability that all n runs pass even though the bug is still there is `(1 - p)^n`. To get that probability below 5%, you need about `3 / p` runs:
+
+- p = 20% (4 out of 20): 14 runs bring it down to 4.4%. Round up and run 15.
+- p = 10%: 29 runs bring it down to 4.7%. Round up and run 30.
+
+A value of p measured from only a few attempts has a large margin of error, so add extra runs. Stronger evidence is a test that forces the exact order that triggers the bug: always red before the patch, always green after it.
+
+<PromptBlock title="Evaluate bug hypotheses">
+
+```text
+Using the sanitized bug record, code snippet, and test results, separate symptoms from hypotheses.
+For each high-priority hypothesis, propose one experiment that changes exactly one variable and could disprove it.
+State which results would show that the fix does not work. Do not assert a cause without evidence.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+A before/after table, regression tests, the hypotheses supported or ruled out, and what is still unknown.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Fixing first and writing the test later:** the test is green, but nobody knows whether it can catch the bug. Temporarily remove the patch in a copy and confirm that the test goes red with the right error message.
+- **Changing several things in one attempt:** the bug is gone, but it's unclear whether the library upgrade, the configuration change, or the code fix did it. Revert the changes one at a time to find the one that matters.
+- **Adding a delay to make the bug go away:** the failure rate drops on your machine, then climbs again when the system is under heavy load. Wait for a specific condition or eliminate the race instead of waiting a fixed number of milliseconds.
+- **Patching the symptom where it's displayed:** the number on screen is right, but the stored data is still wrong. Check the value at the first point where it goes wrong, not just in the final output.

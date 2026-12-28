@@ -1,0 +1,44 @@
+{
+  "title": "Refactor code without changing its behavior",
+  "summary": "Reduce the complexity of a module with a tested baseline, tightly scoped changes, and a before-and-after comparison of its contract.",
+  "aliases": ["refactoring", "code cleanup", "technical debt", "characterization test", "refactor legacy code", "remove duplicate code", "clean up code"],
+  "prerequisites": [
+    "A module and a small, clearly scoped refactoring goal",
+    "A separate test branch and a behavior contract, with existing tests or a plan to add them"
+  ],
+  "outputs": [
+    "A baseline, tests that protect the contract, and a refactoring diff if the evidence supports it",
+    "A before-and-after comparison of invariants and the review status"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "scope": {
+      "label": "Define the goal and invariants",
+      "checklist": {
+        "scope": "The module, pain point, and behavior to preserve are defined",
+        "baseline": "The baseline tests or gaps are recorded"
+      }
+    },
+    "coverage": {
+      "label": "Do you have enough test coverage?",
+      "options": { "covered": "Behavior is protected by tests", "missing": "Behavior is not tested yet" }
+    },
+    "small-change": {
+      "label": "Make one small refactoring change",
+      "checklist": { "patch": "One technique is chosen and the diff is limited" }
+    },
+    "characterize": {
+      "label": "Write characterization tests",
+      "checklist": { "characterization": "Observed behavior and protective tests are recorded before any changes" }
+    },
+    "compare": {
+      "label": "Compare the contract before and after",
+      "checklist": { "comparison": "The diff, baseline, and results after the change are compared" }
+    },
+    "review": {
+      "label": "Decide whether the refactor is ready",
+      "checklist": { "verdict": "The decision to keep the patch or gather more evidence is recorded" }
+    },
+    "end": { "label": "Done" }
+  }
+}

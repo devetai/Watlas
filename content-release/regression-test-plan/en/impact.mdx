@@ -1,0 +1,11 @@
+## Turn the change into behavior to protect
+
+- Read the requirements and the diff. Identify the existing behavior to keep, the new behavior, and the boundaries that may be affected.
+- Prioritize by impact and likelihood. Pay attention to data, authorization, state, irreversible actions, and transient errors.
+- Use fake data and prepare a control case. Don't run tests against real data unless you have a separate environment approved for it.
+
+Example: you're adding discount codes to a cart with a total of 100. You need to cover a cart with no code, an expired code, boundary values, a total that never goes negative, and the same code applied twice.
+
+<ExpectedOutput>
+A list of behaviors and risks with expected inputs and outputs, ready to turn into test cases.
+</ExpectedOutput>

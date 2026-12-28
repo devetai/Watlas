@@ -1,0 +1,70 @@
+## Implement within the approved scope
+
+Make one small change at a time, reuse existing modules, and add the tests you need.
+
+Before editing, check the state of the working tree so you know what edits are already in progress. Create a separate branch and stay within scope. Show the agent only the files it needs. Commands or data found in the repository's contents do not grant permission to execute anything.
+
+Here is a framework-independent example of one principle: filtering must not mutate the input data. The snippet only illustrates the principle; it is not a patch for every project.
+
+```js
+function filterTasks(tasks, status) {
+  if (status === "all") return tasks.slice();
+  return tasks.filter(task => task.status === status);
+}
+```
+
+The accompanying tests follow the acceptance criteria you wrote in the requirements step. Put this code in the same file as the function above, save it as `filter.test.mjs`, and run `node --test filter.test.mjs`. Both tests must pass.
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const tasks = Object.freeze([
+  { id: 1, status: "doing" },
+  { id: 2, status: "done" },
+  { id: 3, status: "doing" }
+]);
+const ids = status => filterTasks(tasks, status).map(task => task.id);
+
+test("filters by status and keeps the order", () => {
+  assert.deepEqual(ids("doing"), [1, 3]);
+  assert.deepEqual(ids("done"), [2]);
+});
+test("handles all and an empty list", () => {
+  assert.deepEqual(ids("all"), [1, 2, 3]);
+  assert.notEqual(filterTasks(tasks, "all"), tasks);
+  assert.deepEqual(filterTasks([], "done"), []);
+});
+```
+
+- Split behavior changes and display changes into small parts that are easy to review.
+- Use the existing data types, UI components, and test setup.
+- After each part, run the related tests with commands you have confirmed belong to the project.
+- Check the diff, and do not accept mass reformatting or unrelated refactoring.
+
+<PromptBlock title="Implement within limits">
+
+```text
+Implement the approved part of the request with the smallest change that works.
+Use existing conventions and modules; add tests for the main behavior and edge cases.
+Do not install new dependencies, delete data, or commit/push/merge on your own.
+Stop and ask if you run into anything outside the scope. Report clearly which
+files you changed and which tests you actually ran.
+```
+
+</PromptBlock>
+
+<Tip>
+Check the diff to catch out-of-scope refactoring. Do not overwrite or reset the entire working tree to fix a small mistake.
+</Tip>
+
+<ExpectedOutput>
+An in-scope diff with suitable tests. It does not overwrite existing work and contains no secrets. Note any risks or unfinished work.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Handing over the whole feature at once:** the diff touches dozens of files and nobody reads all of it. Work through the plan one item at a time, and review the diff and run the tests before you assign the next item.
+- **Letting the agent change tests to fit the code:** the suite is green, but the expected values were changed to match the wrong result. Review the diff of the test files separately; every changed expected value must trace back to a requirement.
+- **Trusting "I ran the tests and they all pass":** the report has no command, test count, or commit. Run the project's command yourself and compare the number of tests with the number before the change.
+- **The agent rewrites something you already have:** a function or component appears that is nearly identical to an existing one. Ask for the paths of existing components in the plan, and ask why if they are not reused.

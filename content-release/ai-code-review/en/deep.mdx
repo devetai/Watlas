@@ -1,0 +1,30 @@
+## Do an extended review
+
+Analyze trust boundaries, access rights, sensitive data, and the potential for regressions. For a change to a permission check, identify the subject, the resource, the allowed action, and where the check is enforced. Hiding a button in the UI does not replace a permission check at an authoritative boundary.
+
+- Build a test matrix with fake data: an authorized user, an unauthorized user, a resource that does not exist, and an unauthenticated user.
+- Check the related entry points, error handling, logging, and behavior when data is missing. Do not use real accounts or user information.
+- For a schema change or migration, verify that the transition plan, compatibility, and recovery method have been tested on a copy.
+- For dependency or CI changes, look at the source, the job's permissions, the lockfile changes, and the reviews required. Do not run untrusted scripts with access to secrets.
+
+Here is an example for a PR that changes who can view invoices (fake data): A owns invoice 101, and B is a different user.
+
+```text
+Caller           Invoice   Expected                 What to look for in the code
+A                101       returns the invoice      query filters by owner
+B                101       denied (*)               check on the server, not in the UI
+not signed in    101       requires sign-in         blocked before any data is read
+A                999       not found                returns an error, not data
+```
+
+(*) If the policy is to hide whether an invoice exists, the response to B for invoice 101 must be identical to the response for invoice 999, in both status code and body. Two different responses let a caller work out which IDs are real.
+
+Repeat the matrix for every path to the same data: the detail page, PDF export, and the list API. A PR that fixes the detail page but forgets PDF export still has a blocking bug.
+
+<Tip>
+AI can help you come up with questions and spot missing tests, but it does not replace a specialist reviewer or risk approval. Say clearly which parts you lack the access or knowledge to verify.
+</Tip>
+
+<ExpectedOutput>
+A matrix of permission and data scenarios, a list of findings with evidence, a request for a specialist reviewer where needed, and the conditions that must be resolved before merging.
+</ExpectedOutput>

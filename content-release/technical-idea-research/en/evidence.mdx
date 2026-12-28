@@ -1,0 +1,34 @@
+## Gather evidence
+
+Look for signals in technical documentation, community questions you are allowed to read, your own experience, or feedback shared with consent. Each source shows only part of the picture, so don't use a single interaction to draw conclusions about what the whole market needs.
+
+- For technical documentation, record the source name, the version if there is one, the date you viewed it, and the relevant passage.
+- For questions or feedback, summarize them into themes. Don't copy identifying information.
+- For your own experience, record the environment and what you actually tried, and separate inference from observation.
+- Look for sources that disagree, or for edge cases.
+
+A simple evidence log is enough:
+
+```text
+Question: testing empty array input
+Source: local experiment I wrote myself
+Observation: reduce with an initial value of 0 returns 0 for an empty array
+Limits: covers arrays of numbers only; does not extend to other data
+Checked on: March 12 (sample date)
+
+Source: MDN page on Array.prototype.reduce, viewed the same day
+Observation: an empty array with no initial value throws a TypeError
+Limits: does not say how common this error is
+```
+
+<Warning>
+Don't put customer data, contract text, private conversations, or personal information into your research notes or an AI tool without permission. Never invent sources.
+</Warning>
+
+<ExpectedOutput>
+A list of evidence that states where each item came from, when you checked it, what you observed, and what is still unknown, checked from at least two angles where possible.
+</ExpectedOutput>
+
+## References
+
+- [MDN: reduce() with empty arrays and initial values](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)

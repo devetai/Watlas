@@ -1,0 +1,66 @@
+{
+  "title": "Design safe automation for an AI task",
+  "summary": "Map a repetitive process, decide how much of it to automate, and run a controlled test on made-up data before you put it into operation.",
+  "aliases": ["AI automation", "workflow automation", "automate repetitive tasks", "human in the loop", "dry run", "automate a task"],
+  "prerequisites": [
+    "A description of a repetitive task with a clear input and output",
+    "Made-up data and an isolated test environment",
+    "A named process owner and clearly defined access permissions"
+  ],
+  "outputs": [
+    "A task flow diagram and a data contract",
+    "A design for preventing duplicates, handling errors, and getting approval where needed",
+    "A table of dry-run evidence and a decision on whether to start limited operation"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "scope": {
+      "label": "Choose a task and measure the current process",
+      "checklist": {
+        "scope": "One repetitive task with a clear input and output is chosen",
+        "permission": "Access permissions and permitted data are identified"
+      }
+    },
+    "map-flow": {
+      "label": "Map the data flow and error paths",
+      "checklist": {
+        "flow": "The trigger, input, each step, and the error-handling path are written down",
+        "idempotency": "An idempotency key and timeouts are defined"
+      }
+    },
+    "choose-access": {
+      "label": "Does the task change an external system?",
+      "options": {
+        "read-only": "It only reads or drafts",
+        "external-write": "It sends or writes data"
+      }
+    },
+    "read-only-plan": {
+      "label": "Design the read-only mode",
+      "checklist": {
+        "read-only": "The output is only a draft and has validation rules"
+      }
+    },
+    "approval-plan": {
+      "label": "Design the approval step",
+      "checklist": {
+        "approval": "The design requires approval from an authorized person",
+        "rollback": "The design includes a way to roll back or stop"
+      }
+    },
+    "dry-run": {
+      "label": "Do a dry run and check for failures",
+      "checklist": {
+        "tests": "Success, missing data, duplicates, timeouts, and bad model output have been tested",
+        "unsafe": "Nothing outside the test scope has been affected"
+      }
+    },
+    "handoff": {
+      "label": "Prepare for limited operation",
+      "checklist": {
+        "handoff": "The stop conditions, owner, and procedure for returning to manual work are written down"
+      }
+    },
+    "end": { "label": "Done" }
+  }
+}

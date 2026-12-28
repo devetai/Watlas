@@ -1,0 +1,17 @@
+## Test and review
+
+Run the relevant checks, go through the acceptance criteria one by one, and reread the diff. Confirm only what you have real evidence for.
+
+- Match each criterion to a specific test or manual check. For the status filter example, check the empty list, the "all" option, and each status, and confirm that the original data does not change.
+- Run lint, type checking, unit tests, and the build if the project has those scripts. Run E2E tests for important UI behavior. Use the exact commands the project defines.
+- Reread the whole diff. Pay particular attention to data flow, permission checks, asynchronous errors, dependencies, and invalid input handling.
+- If you have an independent reviewer agent, give it the criteria and the diff as data; the person with approval authority still makes the decision.
+- If a test fails, fix the cause and run it again. Mark tests that have not run as not run; never report a false pass.
+
+<Warning>
+Do not skip tests or weaken the acceptance criteria to get through a quality gate. Do not mark this checkpoint complete without verification results, and do not merge while a blocker is open or without authorization.
+</Warning>
+
+<ExpectedOutput>
+A report with the diff or changed files, a matrix of criteria and evidence, the commands run and their results, what was not checked, remaining risks, and handoff readiness. Committing or merging is a separate action, taken once it has been approved.
+</ExpectedOutput>

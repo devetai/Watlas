@@ -1,0 +1,23 @@
+## Define the review scope
+
+Have these ready: a known base and head, the change request, the acceptance criteria, the project's conventions, and read access to the repository. Review only the diff of the PR or patch you were asked to look at, not every file that happens to be modified.
+
+With Git, use a base commit and a head commit that you have checked. For example, to read the diff between two commits:
+
+```sh
+git diff --stat BASE_SHA...HEAD_SHA
+git diff --name-status BASE_SHA...HEAD_SHA
+git diff BASE_SHA...HEAD_SHA
+```
+
+Replace `BASE_SHA` and `HEAD_SHA` with real SHAs. Three dots compare the head with the point where the branch diverged (the merge base), so you see only the branch's changes and not newer commits on the base. An equivalent form is `git diff $(git merge-base BASE_SHA HEAD_SHA) HEAD_SHA`. Confirm how the project chooses its base before you interpret the results.
+
+Send only code you are allowed to share. Do not send tokens, real configuration, customer data, or logs that contain personal information. Do not fetch untrusted branches or run untrusted scripts without approval.
+
+<ExpectedOutput>
+A scope record with the base and head, the goal of the change, the paths under review, and the acceptance criteria. If the head changes, review the difference before you reach a conclusion.
+</ExpectedOutput>
+
+## References
+
+- [git diff documentation: ways to compare two commits, and the merge base](https://git-scm.com/docs/git-diff)

@@ -1,0 +1,62 @@
+{
+  "title": "Set up an AI coding agent",
+  "summary": "Prepare a trial environment, working rules, and least-privilege access so AI can help you code without making unapproved changes to your project.",
+  "aliases": ["ai coding agent setup", "configure coding agent", "agent permissions", "least privilege", "agent sandbox", "configure an AI coding assistant", "coding agent rules"],
+  "prerequisites": [
+    "A repository you are allowed to use, and a trial copy with no secrets in it",
+    "Git, and the project's documentation for its test commands",
+    "An agent environment that supports least privilege, or external controls that can isolate the agent"
+  ],
+  "outputs": [
+    "Working rules and a verified list of permissions",
+    "A record of the base commit, the starting state, and the trial task",
+    "A smoke test report with known limitations and how to revoke access"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "inventory": {
+      "label": "Survey the project",
+      "checklist": {
+        "clean": "The branch and working tree state are recorded",
+        "checks": "The project's official test commands are identified"
+      }
+    },
+    "policy": {
+      "label": "Set the rules",
+      "checklist": {
+        "scope": "The files the agent may read and edit are limited",
+        "secrets": "Sensitive data is kept out of the context"
+      }
+    },
+    "access": {
+      "label": "Which access level does the agent need?",
+      "options": { "readonly": "Read-only", "bounded": "Limited edits" }
+    },
+    "readonly": {
+      "label": "Set up read-only access",
+      "checklist": {
+        "no-write": "The agent is confirmed to be unable to write files or run out-of-scope commands"
+      }
+    },
+    "bounded": {
+      "label": "Limit write access",
+      "checklist": {
+        "isolation": "An isolated trial environment is in place",
+        "approval": "Approval is required for actions that have side effects"
+      }
+    },
+    "smoke": {
+      "label": "Try a small task",
+      "checklist": {
+        "evidence": "The result is compared with the criteria and the starting state"
+      }
+    },
+    "accept": {
+      "label": "Confirm the setup",
+      "checklist": {
+        "record": "The actual permissions and unresolved limitations are written down"
+      }
+    },
+    "end": { "label": "Done" }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Design a testable API contract",
+  "summary": "Turn integration requirements into a contract with examples, authorization rules, and a compatibility strategy before you implement it.",
+  "aliases": ["api design", "api contract", "openapi", "endpoint design", "contract testing", "breaking api changes", "REST API", "API specification"],
+  "prerequisites": [
+    "Business requirements, access rules, and a list of the API's clients",
+    "The current specification, if there is one, and an environment for checking fixtures"
+  ],
+  "outputs": [
+    "A versioned API contract with schemas, errors, and access rules",
+    "A contract test matrix, a compatibility plan if needed, and a review decision"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "requirements": {
+      "label": "Define the contract",
+      "checklist": {
+        "scope": "Callers, resources, and permissions are identified",
+        "cases": "Example requests and responses are written down"
+      }
+    },
+    "compatibility": {
+      "label": "Does the API already have clients?",
+      "options": { "new": "New API", "existing": "Already in use" }
+    },
+    "new-contract": {
+      "label": "Specify the new API",
+      "checklist": { "schema": "Schemas and examples are written for success and error cases" }
+    },
+    "compatible-change": {
+      "label": "Plan for compatibility",
+      "checklist": { "plan": "The client impact and migration plan are recorded" }
+    },
+    "contract-tests": {
+      "label": "Prepare test cases",
+      "checklist": { "matrix": "The matrix of contract tests and access rules is ready" }
+    },
+    "approval": {
+      "label": "Confirm the contract scope",
+      "checklist": { "decision": "The specification is accepted, or the questions to resolve are recorded" }
+    },
+    "end": { "label": "Done" }
+  }
+}

@@ -1,0 +1,38 @@
+## Test in an isolated environment
+
+Turn off every write connection, or use a test destination that holds no real data. Run made-up data through the logic one step at a time, and record the time, output, and state.
+
+- Success: two valid pieces of feedback, both IDs present.
+- Missing data: remove the text field; the run must stop or quarantine the record.
+- Duplicate: submit the same run_id again; it must not be processed a second time if the previous run succeeded.
+- Concurrent: start two runs with the same run_id at nearly the same time; exactly one claims the key and there is only one draft. Repeat when `state` is `failed`: again, only one run can reopen it.
+- Timeout: simulate an AI step that doesn't respond; limit the retries, then escalate to the owner.
+- Timeout while writing (write branch): the test destination receives the request but doesn't respond; after handling, the destination still has only one record.
+- Bad AI output: an ID is missing, or the content asks for information to be disclosed; validation rejects it.
+- If there is an approval step, test four cases. When the correct draft is approved, the test destination receives exactly one action with exactly the approved content. When it is rejected, when the content or destination is edited after approval, and when the approval has expired, the destination receives 0 actions.
+
+Compare the results with manual processing on the made-up data set. Check the record count with an independent rule and log each error; don't rely on what the AI says about its own work.
+
+<ExpectedOutput>
+
+A table of test cases and measurements compared with the manual baseline. An excerpt of sample data from the read-only branch:
+
+```csv
+case,expected,actual,verdict
+success,both r01 and r02,both r01 and r02,pass
+missing text,record quarantined,record quarantined,pass
+concurrent,1 draft,2 drafts,fail
+AI timeout,stops after 2 retries,stops after 2 retries,pass
+missing ID,rejected,rejected,pass
+```
+
+Time for 20 made-up records: 35 minutes by hand, 12 minutes for the dry run and checking. The checkpoint passes when every case matches the expected result and no action reaches a real destination. The table above does not pass yet, because the concurrent case created two drafts.
+
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Testing duplicates only in sequence:** rerunning after the first run finishes works fine, but a scheduled run and a manual click at the same moment still create two drafts. Always include a concurrent case.
+- **Retrying every kind of error:** data with a missing field is resubmitted three times, which costs money and changes nothing. Automatically retry only transient errors in the read step or the AI step; send data errors straight to the owner.
+- **Resending right away when a write times out:** the destination gets two identical emails or issues, because a timeout means you don't know yet whether the write happened. Send an idempotency key if the target system supports one, or look up the state at the destination before you retry. If you can't look it up, stop and escalate to the owner.
+- **Using credentials with real write access in a dry run:** a branch that forgets the test flag can write to the outside world. Use an account that can't write to the real destination instead of relying only on a configuration variable.

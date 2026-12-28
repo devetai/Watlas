@@ -1,0 +1,19 @@
+## Decide which questions RAG must answer
+
+RAG combines document retrieval with a language model to produce answers based on sources. Start with 5–10 short documents you are allowed to use, a keyword or vector search tool, and an approved language model if you want to generate answers. You can test the logic with a manual evaluation first.
+
+Sample questions for a made-up team handbook: "Who approves time-off requests?" and "How long are drafts kept?" Answer only from policies included in the corpus (the set of documents the system can search), and don't guess from common practice.
+
+Set the criteria before you build: for at least 8 of 10 answerable questions, a correct source chunk appears in the top 3 results; 5 of 5 questions without a source are correctly refused; every claim in the answered questions is supported by the cited chunk (0 wrong citations); and no document is revealed to someone without permission. Write 25 questions: 10 development questions for tuning (q01–q10) and 15 held-out questions, made up of 10 answerable (q11–q20) and 5 unanswerable (q21–q25).
+
+<Warning>
+
+Do not load confidential documents into an external service without permission. The fact that the system can read a document does not mean the person asking may read it. Define permissions for each user and each source.
+
+</Warning>
+
+<ExpectedOutput>
+
+A list of questions, the corpus scope, access permissions, a set of criteria, and an independent held-out question set.
+
+</ExpectedOutput>

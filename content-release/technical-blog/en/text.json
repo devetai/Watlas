@@ -1,0 +1,22 @@
+{
+  "title": "Write a technical blog post with a runnable example",
+  "summary": "Start from a small example you already have, outline one technical question, write the first draft of a short post, and review it to decide whether to publish or hold it.",
+  "aliases": ["technical blog", "technical writing", "write a blog post", "programming blog", "developer blog post", "write an article", "technical article", "write a tech post"],
+  "prerequisites": [
+    "A narrowly scoped technical question",
+    "An environment where you can reproduce and check the example"
+  ],
+  "outputs": [
+    "An outline with an audience, a question, and verification criteria",
+    "A technical draft with an example, test results, and limitations"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "outline": {
+      "label": "Create an outline",
+      "checklist": { "outline": "The outline is done" }
+    },
+    "draft": { "label": "Write the draft" },
+    "end": { "label": "Done" }
+  }
+}
