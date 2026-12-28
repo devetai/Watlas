@@ -290,6 +290,14 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "discovery.json": {
+    "batch": "pillar-pages",
+    "digest": "263716066a9e9b21d4bbe2f10d64596a2937cbe499d7301b0b3ab40a04d9a00d",
+    "technicalReview": "2026-12-27",
+    "editorialReview": "2026-12-27",
+    "reviewBy": "2027-06-27",
+    "freshnessRisk": "medium"
+  },
   "document-version-compare": {
     "batch": "ai-4",
     "digest": "1308b7b9c5e1ed9087ae00d0968a0d1d3cce35715cfa3a05edaeb573397ea182",

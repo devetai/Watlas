@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hướng dẫn đóng góp
+    url: https://github.com/devetai/watlas/blob/main/CONTRIBUTING.md
+    about: Hiện nhận gì, chưa nhận gì, và vì sao.

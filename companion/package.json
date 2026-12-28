@@ -1,0 +1,22 @@
+{
+  "name": "watlas-workflows",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": "24.x", "pnpm": "11.25.0" },
+  "scripts": {
+    "content:new": "node validator/cli.ts new",
+    "content:lint": "node validator/cli.ts lint",
+    "content:outline": "node validator/cli.ts outline",
+    "content:links": "node validator/cli.ts links",
+    "content:compare": "node validator/cli.ts compare",
+    "security:audit": "pnpm audit --audit-level low && pnpm audit signatures"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
+  }
+}

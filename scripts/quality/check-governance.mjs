@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mirrors, toPeer } from '../content/mirrors.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const required = [
   'AGENTS.md','README.md','docs/product/PRD.md','docs/product/MVP_SCOPE.md',
@@ -23,6 +24,8 @@ const required = [
   'docs/delivery/phases/phase-06.md','docs/delivery/tasks/WTL-P06-001.md','docs/delivery/tasks/WTL-P06-002.md','docs/delivery/tasks/WTL-P06-003.md','docs/delivery/reports/PHASE-06.md',
   'docs/delivery/phases/phase-07.md','docs/delivery/tasks/WTL-P07-001.md','docs/delivery/tasks/WTL-P07-002.md','docs/delivery/tasks/WTL-P07-003.md','docs/delivery/tasks/WTL-P07-004.md','docs/delivery/reports/PHASE-07.md',
   'docs/development/VERCEL_STAGING.md','docs/development/INCIDENT_RUNBOOK.md','docs/development/OPERATIONS.md','docs/decisions/ADR-018-known-good-releases.md','docs/delivery/phases/phase-08.md','docs/delivery/tasks/WTL-P08-001.md','docs/delivery/tasks/WTL-P08-002.md','docs/delivery/tasks/WTL-P08-003.md','docs/delivery/tasks/WTL-P08-004.md','docs/delivery/reports/PHASE-08.md',
+  'CONTRIBUTING.md','CODE_OF_CONDUCT.md','docs/community/WORKFLOW_AUTHORING.md','docs/community/CONTRIBUTION_PIPELINE.md','docs/community/REVIEW_CHECKLIST.md','docs/community/GOVERNANCE.md',
+  'docs/community/LICENSING_PROPOSAL.md','docs/community/IP_AUDIT.md','docs/community/COMPANION_PUBLICATION.md','docs/decisions/ADR-020-contribution-gates.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'
 ];
 const errors = [];
@@ -30,6 +33,7 @@ for (const x of required) if (!existsSync(resolve(root,x))) errors.push('missing
 function checkLinks(path) {
   if (!existsSync(path)) return;
   for (const match of readFileSync(path,'utf8').matchAll(/\]\(([^)]+\.md)\)/g)) {
+    if (/^https?:/.test(match[1])) continue;
     if (!existsSync(resolve(dirname(path),match[1]))) errors.push('broken link: '+path+' -> '+match[1]);
   }
 }
@@ -41,31 +45,23 @@ function walk(dir) {
   }
 }
 walk(resolve(root,'docs'));
-for (const x of ['AGENTS.md','README.md']) checkLinks(resolve(root,x));
+for (const x of ['AGENTS.md','README.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md']) checkLinks(resolve(root,x));
 const sibling = resolve(root,'../watlas-workflows');
 if (existsSync(sibling) || process.argv.includes('--require-peer')) {
   for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','schemas/workflow.v1.schema.json','.git']) {
     if (!existsSync(resolve(sibling,x))) errors.push('missing companion '+x);
   }
-  const mirrors = [
-    ['schemas/taxonomy.vi.json','packages/search/src/taxonomy.json',[]],
-    ['validator/workflow.ts','packages/contracts/src/index.ts',[['"../schemas/workflow.v1.schema.json"','"./workflow.v1.schema.json"']]],
-    ['validator/restricted.ts','packages/content-pipeline/src/restricted.ts',[]],
-    ['validator/limits.ts','packages/content-pipeline/src/limits.ts',[]],
-    ['validator/discovery.ts','packages/search/src/metadata.ts',[['"./workflow.ts"','"@watlas/contracts"'],['"../schemas/taxonomy.vi.json"','"./taxonomy.json"']]]
-  ];
-  for (const [peer, local, substitutions] of mirrors) {
+  for (const { peer, local, substitutions, later } of mirrors) {
     const a = resolve(sibling,peer), b = resolve(root,local);
+    if (later && !existsSync(a)) continue; // the companion may not have taken the newer files yet
     if (!existsSync(a) || !existsSync(b)) { errors.push(`missing validator mirror ${peer}`); continue; }
-    let source = readFileSync(a,'utf8');
-    for (const [from,to] of substitutions) source = source.replace(from,to);
-    if (source !== readFileSync(b,'utf8')) errors.push(`companion validator differs: ${peer}`);
+    if (readFileSync(a,'utf8') !== toPeer(readFileSync(b,'utf8'), substitutions)) errors.push(`companion validator differs: ${peer}`);
   }
   const peerSchema = resolve(sibling,'schemas/workflow.v1.schema.json');
   const localSchema = resolve(root,'packages/contracts/src/workflow.v1.schema.json');
   if (existsSync(peerSchema) && existsSync(localSchema) && !readFileSync(peerSchema).equals(readFileSync(localSchema))) {
     errors.push('companion schema differs from platform snapshot');
   }
-} else console.log('Peer repository not checked (standalone private checkout).');
+} else console.log('Peer repository not checked (standalone checkout).');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode=1; }
 else console.log('Governance check passed: required docs, Markdown links and peer repository separation where applicable.');

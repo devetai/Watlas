@@ -1,0 +1,222 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { compareContent } from "../src/compare";
+import { EXEMPTABLE, loadDraft, readFiles } from "../src/editorial";
+import { checkChange } from "../src/gate";
+import { describeIssues, HINTS } from "../src/hints";
+import { assertAccepted, importReviewedContent } from "../src/import-reviewed";
+import { releaseRoot } from "../src/index";
+import { contentDigest, type Reviews } from "../src/reviews";
+
+vi.setConfig({ testTimeout: 60_000 });
+const root = join(releaseRoot, "..");
+const sample = "safe-refactoring";
+const step = `${sample}/vi/scope.mdx`;
+const temporary: string[] = [];
+afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+function scratch() {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "watlas-contribution-"));
+  temporary.push(dir);
+  return dir;
+}
+const git = (dir: string, ...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args], { encoding: "utf8" }).trim();
+const published = readFiles(releaseRoot);
+const edited = (file: string, change: (source: string) => string) => new Map(published).set(file, change(published.get(file) ?? ""));
+const bump = (source: string) => source.replace(/"version": "(\d+)\.(\d+)\.\d+"/, '"version": "$1.$2.99"');
+
+describe("comparison with the published version", () => {
+  const rules = (files: Map<string, string>) => compareContent(published, files).issues.map(issue => issue.rule);
+  const graph = `${sample}/workflow.json`;
+  it("accepts new text with a newer version, and nothing else silently", () => {
+    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], pagesChanged: false, issues: [] });
+    const text = edited(step, source => `${source}\nThêm một câu.\n`);
+    expect(rules(text)).toEqual(["version"]);
+    expect(compareContent(published, text.set(graph, bump(published.get(graph) ?? "")))).toMatchObject({ changed: [sample], issues: [] });
+  });
+  it("protects saved progress", () => {
+    const required = (source: string) => bump(source).replace('"required": true', '"required": false');
+    expect(rules(edited(graph, required))).toEqual(["graph-change"]);
+    expect(rules(edited(graph, source => required(source).replace(/"progressVersion": (\d+)/, (_, n) => `"progressVersion": ${Number(n) + 1}`)))).toEqual([]);
+    expect(rules(edited(graph, source => bump(source).replace(/"progressVersion": \d+/, '"progressVersion": 0')))).toEqual(["graph-change"]);
+  });
+  it("protects addresses of workflows, collections and guides", () => {
+    const without = new Map([...published].filter(([file]) => !file.startsWith(`${sample}/`)));
+    expect(rules(without)).toEqual(["removed"]);
+    expect(rules(edited("discovery.json", source => { const data = JSON.parse(source); data.collections.pop(); data.guides[0].id = "moi"; return JSON.stringify(data); }))).toEqual(["removed", "removed"]);
+  });
+});
+
+describe("content gate", () => {
+  const pinPath = "packages/content-pipeline/release.json";
+  const reviewsPath = "packages/content-pipeline/reviews.json";
+  let template = "";
+  beforeAll(() => {
+    template = mkdtempSync(join(realpathSync(tmpdir()), "watlas-gate-"));
+    git(template, "init", "-q", "-b", "main");
+    cpSync(releaseRoot, join(template, "content-release"), { recursive: true });
+    for (const path of [pinPath, reviewsPath]) { mkdirSync(dirname(join(template, path)), { recursive: true }); cpSync(join(root, path), join(template, path)); }
+    git(template, "add", "-A"); git(template, "commit", "-qm", "published");
+  });
+  afterAll(() => rmSync(template, { recursive: true, force: true }));
+  function repository() {
+    const dir = join(scratch(), "repository");
+    git(template, "clone", "-q", "--shared", template, dir);
+    const write = (path: string, data: string) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), data); };
+    const commit = () => { git(dir, "add", "-A"); git(dir, "commit", "-qm", "x"); };
+    git(dir, "checkout", "-qb", "change");
+    /** What an honest maintainer does: new text, new pin and a complete review. */
+    const publish = (files: Map<string, string>, people?: object, repin = true) => {
+      const pin = JSON.parse(readFileSync(join(dir, pinPath), "utf8"));
+      const reviews = JSON.parse(readFileSync(join(dir, reviewsPath), "utf8")) as Reviews;
+      for (const [file, data] of files) if (published.get(file) !== data) {
+        write(`content-release/${file}`, data);
+        pin.files[file] = createHash("sha256").update(data).digest("hex");
+      }
+      if (repin) pin.sourceRevision = "a".repeat(40);
+      write(pinPath, JSON.stringify(pin));
+      const review = reviews[sample];
+      if (review && people) reviews[sample] = { ...review, digest: contentDigest(files, sample), people } as Reviews[string];
+      write(reviewsPath, JSON.stringify(reviews));
+    };
+    const verdict = () => { commit(); return checkChange(dir, "main", "change"); };
+    return { dir, write, publish, verdict };
+  }
+  const people = { author: "writer", technical: "checker", editorial: "ai:editor", accepted: "devet-git", proposal: "#3" };
+  const newText = () => edited(step, source => `${source}\nThêm một câu.\n`).set(`${sample}/workflow.json`, bump(published.get(`${sample}/workflow.json`) ?? ""));
+
+  it("lets reviewed and accepted text through, and changes without content", () => {
+    const { dir, write, publish, verdict } = repository();
+    write("scripts/tool.mjs", "x");
+    expect(verdict()).toEqual({ published: false, issues: [] });
+    git(dir, "checkout", "-q", "-B", "change", "main");
+    publish(newText(), people);
+    expect(verdict()).toMatchObject({ published: true, issues: [], comparison: { changed: [sample] } });
+  });
+  it.each<[string, RegExp, (repo: ReturnType<typeof repository>) => void]>([
+    ["text without a review", /changed after its recorded review/, repo => repo.publish(newText())],
+    ["a review by the author", /three different/, repo => repo.publish(newText(), { ...people, technical: "writer" })],
+    ["acceptance by someone else", /listed maintainer/, repo => repo.publish(newText(), { ...people, accepted: "writer" })],
+    ["an edit that skipped the import", /only changed by content:import/, repo => repo.write(`content-release/${step}`, "Khác")],
+    ["an old source revision", /source revision did not/, repo => repo.publish(newText(), people, false)],
+    ["new rules in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/src/editorial.ts", "export {}"); }],
+    ["a new maintainer in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/maintainers.json", '["writer"]'); }],
+    ["a new exception", /New exception/, repo => {
+      const reviews = JSON.parse(readFileSync(join(repo.dir, reviewsPath), "utf8"));
+      reviews[sample].exceptions = [EXEMPTABLE[0]];
+      repo.write(reviewsPath, JSON.stringify(reviews));
+    }],
+  ])("stops %s", (_, message, change) => {
+    const repo = repository();
+    change(repo);
+    expect(describeIssues(repo.verdict().issues)).toMatch(message);
+  });
+  it("refuses a link in place of a file, and never runs what it reads", () => {
+    const repo = repository();
+    rmSync(join(repo.dir, "content-release", step));
+    symlinkSync("/etc/hostname", join(repo.dir, "content-release", step));
+    expect(() => repo.verdict()).toThrow(/Not a regular file/);
+  });
+});
+
+describe("import", () => {
+  it("takes only commits of the main branch and lets an inspection refuse them", () => {
+    const source = scratch();
+    git(source, "init", "-q", "-b", "main");
+    writeFileSync(join(source, "a"), "1");
+    git(source, "add", "."); git(source, "commit", "-qm", "accepted");
+    const accepted = git(source, "rev-parse", "HEAD");
+    git(source, "checkout", "-qb", "proposal");
+    git(source, "commit", "-q", "--allow-empty", "-m", "not reviewed");
+    expect(() => assertAccepted(source, accepted)).not.toThrow();
+    expect(() => assertAccepted(source, git(source, "rev-parse", "HEAD"))).toThrow(/not accepted/);
+    expect(() => assertAccepted(source, "main")).toThrow(/exact reviewed commit/);
+    git(source, "branch", "-D", "main");
+    expect(() => assertAccepted(source, accepted)).toThrow(/no main branch/);
+  });
+});
+
+describe("author workspace", () => {
+  it("gives an author everything needed, and its result can be imported", () => {
+    const workspace = join(scratch(), "workspace");
+    const create = () => spawnSync(process.execPath, [join(root, "scripts/content/workspace.mjs"), workspace], { encoding: "utf8" });
+    expect(create().status).toBe(0);
+    expect(create().stderr).toMatch(/not empty/);
+    // Only the four packages it declares, as a real install would give.
+    const { dependencies } = JSON.parse(readFileSync(join(workspace, "package.json"), "utf8"));
+    for (const name of Object.keys(dependencies)) {
+      const from = name === "ajv" ? "packages/contracts/package.json" : "packages/content-pipeline/package.json";
+      let directory = dirname(createRequire(join(root, from)).resolve(name));
+      while (!existsSync(join(directory, "package.json")) || JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).name !== name) directory = dirname(directory);
+      expect(JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).version).toBe(dependencies[name]);
+      mkdirSync(join(workspace, "node_modules"), { recursive: true });
+      symlinkSync(directory, join(workspace, "node_modules", name), "junction");
+    }
+    const run = (...args: string[]) => {
+      const result = spawnSync(process.execPath, ["validator/cli.ts", ...args], { cwd: workspace, encoding: "utf8" });
+      return { status: result.status, text: result.stdout + result.stderr };
+    };
+    expect(run("lint")).toMatchObject({ status: 0 });
+    expect(run("new", "new-draft", "development", "Bản nháp mới").text).toMatch(/Choose a topic of development.*debugging/);
+    expect(run("new", "new-draft", "development", "Bản nháp mới", "--topic=debugging").status).toBe(0);
+    const problems = run("lint");
+    expect(problems.status).toBe(1);
+    expect(problems.text).toMatch(/new-draft: \[placeholder\][\s\S]*Cách sửa:/);
+    expect(problems.text).not.toMatch(/\[(?:graph|mdx|taxonomy)\]/);
+    expect(run("outline", "new-draft").text).toMatch(/nếu TODO: trường hợp A, tới/);
+    expect(run("compare", `--base=${releaseRoot}`)).toMatchObject({ status: 0, text: expect.stringMatching(/Added: new-draft/) });
+
+    git(workspace, "init", "-q", "-b", "main");
+    writeFileSync(join(workspace, ".git/info/exclude"), "node_modules\n");
+    // Documents that link to each other must do so in the new place too.
+    for (const path of git(workspace, "ls-files", "--others", "*.md").split("\n").filter(path => !path.startsWith("node_modules"))) {
+      for (const [, link = ""] of readFileSync(join(workspace, path), "utf8").matchAll(/\]\(((?!https?:|\.\.\/blob)[^)#]+)[^)]*\)/g)) {
+        if (!link.startsWith("/")) expect(existsSync(join(workspace, dirname(path), link)), `${path}: ${link}`).toBe(true);
+      }
+    }
+
+    // Same text, same verdict on the site's side; the unfinished draft is refused there.
+    git(workspace, "add", "."); git(workspace, "commit", "-qm", "draft");
+    const platform = scratch();
+    for (const path of ["packages/contracts/src/workflow.v1.schema.json", "packages/search/src/taxonomy.json", "packages/content-pipeline/release.json"]) {
+      mkdirSync(dirname(join(platform, path)), { recursive: true });
+      cpSync(join(root, path), join(platform, path));
+    }
+    // Nothing may be published while decisions of the owner are open.
+    const readiness = spawnSync(process.execPath, [join(root, "scripts/content/readiness.mjs"), workspace], { encoding: "utf8" });
+    expect(readiness.status).toBe(1);
+    expect(readiness.stdout).toMatch(/NOT READY[\s\S]*approval to make the repository public[\s\S]*No LICENSE file[\s\S]*personal email/);
+    const revision = git(workspace, "rev-parse", "HEAD");
+    const refuse = (candidate: string) => { throw new Error(`refused ${loadDraft(candidate).workflows.length}`); };
+    expect(() => importReviewedContent(platform, workspace, revision, refuse)).toThrow(/^refused \d+$/);
+    expect(existsSync(join(platform, "content-release"))).toBe(false);
+  });
+});
+
+// ADR-020: a change here needs the owner, and then this test changes with it.
+it("records no license, publication or contribution terms before the owner decides", () => {
+  const decisions = JSON.parse(readFileSync(join(root, "packages/content-pipeline/publication.json"), "utf8"));
+  expect(Object.values(decisions)).toEqual([null, null, null, null, null, null]);
+  for (const path of ["LICENSE", "LICENSE.md", "companion/LICENSE", "companion/LICENSE.md"]) expect(existsSync(join(root, path)), path).toBe(false);
+  for (const path of ["package.json", "companion/package.json"]) expect(JSON.parse(readFileSync(join(root, path), "utf8"))).toMatchObject({ private: true });
+});
+
+describe("help for authors", () => {
+  const sources = ["editorial", "compare", "reviews", "gate", "authoring"].map(name => readFileSync(join(root, `packages/content-pipeline/src/${name}.ts`), "utf8")).join("\n");
+  const rules = new Set([...sources.matchAll(/(?:rule: |at\(|report\((?:\w+, )?|check\(.*?, |push\(\[)"([a-z]+(?:-[a-z]+)*)"/g)].map(match => match[1] ?? ""));
+  it("explains every rule in the messages and in the guide", () => {
+    expect(rules.size).toBeGreaterThan(25);
+    const guide = readFileSync(join(root, "docs/community/WORKFLOW_AUTHORING.md"), "utf8");
+    for (const rule of rules) {
+      expect(HINTS, rule).toHaveProperty(rule);
+      if (rule !== "review" && rule !== "gate") expect(guide, rule).toContain(`\`${rule}\``);
+    }
+  });
+  it("lists the allowed codes when one is unknown", () => {
+    expect(describeIssues([{ workflow: "discovery.json", rule: "taxonomy", message: "Discovery metadata: unknown registry reference a difficulty" }])).toMatch(/Allowed: beginner, intermediate, advanced/);
+  });
+});

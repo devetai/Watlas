@@ -1,0 +1,3 @@
+# Who answers for each part. GitHub asks them for a review on every pull request; it can
+# only be required once `main` is protected.
+* @devet-git

@@ -23,7 +23,17 @@ function readGit(source: string, args: string[]): Buffer {
   });
 }
 
-export function importReviewedContent(root: string, source: string, revision: string): number {
+/** Only what the source accepted may be imported: the commit must be part of its main branch. */
+export function assertAccepted(source: string, revision: string): void {
+  if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Specify an exact reviewed commit SHA");
+  const succeeds = (args: string[]) => { try { readGit(source, args); return true; } catch { return false; } };
+  const branch = ["refs/remotes/origin/main", "refs/heads/main"].find(ref => succeeds(["rev-parse", "--verify", "--quiet", ref]));
+  if (!branch) throw new Error("The source repository has no main branch to confirm the commit with");
+  if (!succeeds(["merge-base", "--is-ancestor", revision, branch])) throw new Error(`Commit ${revision} is not part of ${branch}: it was not accepted there`);
+}
+
+/** `inspect` sees the validated candidate before anything is replaced, and refuses it by throwing. */
+export function importReviewedContent(root: string, source: string, revision: string, inspect?: (candidate: string) => void): number {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Specify an exact reviewed commit SHA");
   const git = (args: string[]) => readGit(source, args);
   // Serialize all snapshot+manifest mutations. A stale lock after a terminated
@@ -75,6 +85,7 @@ export function importReviewedContent(root: string, source: string, revision: st
       }
       const pin = { sourceRevision: revision, files };
       const checked = loadRelease(temp, pin);
+      inspect?.(temp);
       const manifest = join(root, "packages/content-pipeline/release.json");
       writeFileSync(pinTemp, `${JSON.stringify(pin, null, 2)}\n`, { flag: "wx" });
       if (existsSync(target)) renameSync(target, previous);

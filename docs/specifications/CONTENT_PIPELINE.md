@@ -49,4 +49,11 @@ bidirectional, zero-width, tag and private-use characters) in every MDX file, `w
 in `discovery.json`, before and after entities are decoded, because readers copy prompts and commands.
 It also refuses extreme nesting before parsing: one legal-size file could keep the parser busy for
 minutes. The guard is separate from `restricted.ts`, which stays identical to the companion's validator;
-the companion does not have it yet.
+the companion workspace has it since Phase 17.
+
+Phase 17 (ADR-020): `content:import` also requires the commit to be part of the companion's `main`, applies the
+editorial standard and the rules for published addresses and saved progress before it replaces anything, and lists
+the texts that need a review record. Records name people. Collections and guides share the record `discovery.json`.
+`content:gate` checks a whole change between two revisions, and the host build refuses text without a record.
+`content:workspace` writes the companion from `companion/`, the published content and the mirrored validator.
+Full process: [contribution pipeline](../community/CONTRIBUTION_PIPELINE.md).

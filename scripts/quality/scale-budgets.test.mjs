@@ -139,7 +139,7 @@ test("page contract rejects missing Explore pages, orphans and repeated titles",
   const taxonomy = { domains: [{ id: "ai" }, { id: "development" }] };
   const paths = ["/", "/404/", "/vi/my-workflows/", "/vi/collections/", "/vi/guides/", "/vi/about/",
     ...explorePaths(workflows, taxonomy.domains), ...catalog.discovery.documents.map(document => document.href)];
-  const all = paths.map(path => `<a href="${path}">x</a>`).join("");
+  const all = paths.map(path => `<a href="${path}">x</a>`).join("") + '<a href="/third-party-notices.txt">x</a>';
   const page = (path, title = `Trang ${path}`, change = html => html) => file(path === "/404/" ? "404.html" : `${path.slice(1)}index.html`, change(`<html lang="vi"><head><title>${title}</title>
     <meta name="description" content="${title}"><meta name="robots" content="noindex,nofollow">
     <meta property="og:title" content="${title}"><meta property="og:description" content="${title}">
@@ -149,10 +149,12 @@ test("page contract rejects missing Explore pages, orphans and repeated titles",
   png.write("PNG", 1, "latin1");
   png.writeUInt32BE(1200, 16);
   png.writeUInt32BE(630, 20);
-  const rest = [{ path: "social/ai.png", content: png, raw: 24, gzip: 24 }, file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, []))];
+  const notices = file("third-party-notices.txt", "Third-party software\n\nreact 19.0.0 (MIT)\n");
+  const rest = [notices, { path: "social/ai.png", content: png, raw: 24, gzip: 24 }, file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, []))];
   const verify = pages => verifyPages([...pages, ...rest], catalog, taxonomy, settings);
   const pages = paths.map(path => page(path));
   assert.equal(verify(pages), paths.length);
+  assert.throws(() => verifyPages([...pages, ...rest.filter(item => item !== notices)], catalog, taxonomy, settings), /third-party notices/);
   const second = "vi/explore/page/2/index.html";
   const unlinked = pages.map(item => page(item.path === "404.html" ? "/404/" : `/${item.path.replace(/index\.html$/, "")}`, undefined, html => html.replaceAll('<a href="/vi/explore/page/2/">x</a>', "")));
   assert.throws(() => verify(unlinked), /No page links to \/vi\/explore\/page\/2\//);

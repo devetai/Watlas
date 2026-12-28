@@ -1,4 +1,5 @@
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
+import { TAXONOMY } from "@watlas/search";
 import { MISTAKES_HEADING, REFERENCES_HEADING } from "./editorial";
 
 /** Files of a new draft: a valid graph in the house structure. The step text is
@@ -35,4 +36,21 @@ export function scaffoldWorkflow(id: string, domain: string, title: string): Map
     files.set(`vi/${node.contentFile}`, `${parts.join("\n\n")}\n`);
   }
   return files;
+}
+
+export type DraftOptions = { id: string; domain: string; title: string; topic: string };
+
+/** discovery.json with an entry for the draft. Its codes are valid from the start, so that
+ * the checks report what is still to be written instead of stopping at the first problem. */
+export function addDraftMetadata(source: string, { id, domain, topic }: DraftOptions): string {
+  const topics = TAXONOMY.topics.filter(item => item.domain === domain).map(item => item.id);
+  if (!topics.includes(topic)) throw new Error(`Choose a topic of ${domain} with --topic=: ${topics.join(", ")}`);
+  const metadata = JSON.parse(source) as { workflows: Record<string, unknown> };
+  if (Object.hasOwn(metadata.workflows, id)) throw new Error(`${id} already has metadata in discovery.json`);
+  metadata.workflows[id] = {
+    topic, secondaryTopics: [], difficulty: "intermediate", intents: [TAXONOMY.intents[0]?.id],
+    audiences: [domain === "content-creation" ? "tech-creator" : "developer"], tags: [], tools: [], relatedIds: [],
+    prerequisites: ["TODO: thứ người đọc cần có trước khi bắt đầu"], outputs: ["TODO: kết quả người đọc mang về"],
+  };
+  return `${JSON.stringify(metadata, null, 2)}\n`;
 }

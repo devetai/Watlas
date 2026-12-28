@@ -1,0 +1,53 @@
+# Licensing proposal
+
+Status: **proposal, waiting for the owner.** No license is granted today, and this document grants none.
+It is a recommendation by the implementing team, not legal advice. Facts behind it: [IP audit](IP_AUDIT.md).
+
+## Boundary
+
+| Asset | Where | Who should be able to reuse it |
+| --- | --- | --- |
+| Platform code | This repository, except the rows below | Owner's choice; not needed for contributions |
+| Workflow texts, collections, guides | `content-release/` here, `content/` in the companion | Readers and contributors |
+| Code samples and prompts inside the texts | Fenced code and `PromptBlock` | Readers, at work, without paperwork |
+| Schema, taxonomy, validator, templates | `companion/` and the mirrored files | Contributors, to run and improve |
+| Name, logo, domain, preview images | `apps/web`, `design-system` | Nobody without permission |
+| Work of others | Dependencies | Under their own licenses |
+
+## Recommendation
+
+| Asset | Recommended | Why | Main alternative |
+| --- | --- | --- | --- |
+| Texts | **CC BY-SA 4.0** | Free use with credit; changed copies stay open, so a copied library cannot be closed | CC BY 4.0: wider reuse, but also closed copies. An NC license blocks use at work and is unclear |
+| Samples and prompts | **MIT-0** | A reader copies a command into company code; share-alike or credit there would make the site unusable | MIT, with a notice to keep |
+| Schema, validator, templates | **MIT** | Small tools, matches the dependencies | Apache-2.0: adds a patent grant |
+| Platform code | **Keep all rights reserved for now** | Contributions of content do not need it, and opening cannot be undone | Apache-2.0 if the owner opens it: patent grant, explicit trademark limit |
+| Name and logo | **Reserved** | Every license above leaves trademarks out; say so in the README | — |
+
+Consequences the owner should know:
+
+- A published license cannot be taken back for the copies already given out.
+- CC BY-SA text and MIT-0 samples in one file need one clear sentence in `LICENSE`, `README` and the site.
+- Without a contributor license agreement, a later change of license needs every author's consent.
+
+## Terms for contributors
+
+Recommended: contributions come in under the license of the repository, and each commit carries a
+[Developer Certificate of Origin](https://developercertificate.org/) sign-off. This is light and common. A contributor
+agreement would allow a later change of license, at the price of paperwork that keeps people away.
+
+A sign-off publishes a name and an email address in the history. The guide must tell authors that they may use the
+no-reply address of GitHub.
+
+## Decisions needed
+
+1. Licenses for texts, samples and tools: accept the table or change it.
+2. Platform code: stay reserved, or open it.
+3. Terms for contributors: sign-off, agreement or neither.
+4. Authorship: confirm who wrote the 100 workflows, how AI was used, and that they may be licensed. The repository has
+   no such record, and rights in text that a machine wrote can be limited.
+5. A contact for the code of conduct.
+6. Whether and when the companion repository becomes public.
+
+Record each answer in [OPEN_DECISIONS](../development/OPEN_DECISIONS.md) and in
+`packages/content-pipeline/publication.json`; then follow [COMPANION_PUBLICATION](COMPANION_PUBLICATION.md).

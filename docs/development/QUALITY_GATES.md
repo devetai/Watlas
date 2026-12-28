@@ -56,3 +56,8 @@ New gates: `pnpm security:secrets` (every file version in the history), registry
 inline scripts and no style attributes in `pnpm release:budget`, and the workflow rules in
 `scripts/quality/workflow-policy.test.mjs`. After a merge, `Production` compares the public site with the
 revision. See [RELEASE_RUNBOOK](RELEASE_RUNBOOK.md) and [OPERATIONS](OPERATIONS.md).
+
+Phase 17: `pnpm content:gate --base=<revision>` runs first in CI and judges every change of published text as data.
+`build:vercel` starts with `content:lint`, so the host refuses text without a valid review record. `pnpm security:licenses`
+refuses a dependency with a license nobody decided on. The build writes the notices of bundled software and fails when
+one is missing. `pnpm security:audit` covers the lockfile of the content workspace too.

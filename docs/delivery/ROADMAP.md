@@ -46,3 +46,6 @@ Phase 16 SEO and growth: one tested switch between noindex and index, page contr
 links and structured data, eight pillar pages, copy link and preview images, launch checklist.
 Indexing opened by the owner on 28 December 2026 (v1.0.0). Search Console, feedback and measurement wait
 for the owner.
+
+Phase 17 open source and community: contribution guides and templates, author workspace, content gate with named
+reviews, IP audit, third-party notices, licensing proposal and publication runbook. No license granted, nothing published.

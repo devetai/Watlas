@@ -70,7 +70,7 @@ describe("release SEO policy", () => {
     for (const file of [undefined, "index.html", "404.html", "robots.txt", "vi/data/catalog.json", "social/ai.png"]) {
       expect(robotsHeader(closed, file)).toBe("noindex, nofollow");
     }
-    for (const file of [undefined, "404.html", "vi/my-workflows/index.html", "vi/data/catalog.json"]) expect(robotsHeader(open, file)).toBe("noindex");
+    for (const file of [undefined, "404.html", "vi/my-workflows/index.html", "vi/data/catalog.json", "third-party-notices.txt"]) expect(robotsHeader(open, file)).toBe("noindex");
     for (const file of ["index.html", "vi/workflows/rag-design/index.html", "robots.txt", "sitemap.xml", "social/ai.png"]) expect(robotsHeader(open, file)).toBeNull();
   });
 

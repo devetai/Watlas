@@ -51,7 +51,7 @@ export function pageMetadata(settings: Settings, pathname: string) {
  * keeps data files, which are not pages, out of an indexed site. */
 export function robotsHeader(settings: Settings, file: string | undefined): string | null {
   if (!settings.publicIndexing) return "noindex, nofollow";
-  if (!file || file === "404.html" || file.endsWith(".json")) return "noindex";
+  if (!file || file === "404.html" || file === "third-party-notices.txt" || file.endsWith(".json")) return "noindex";
   if (!file.endsWith(".html")) return null;
   return pageMetadata(settings, `/${file.replace(/index\.html$/, "")}`).canonical ? null : "noindex";
 }

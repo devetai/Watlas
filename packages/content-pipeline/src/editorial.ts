@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
@@ -14,16 +13,8 @@ import { parseStep, rejectHiddenText } from "./text-safety";
 export type Issue = { workflow: string; rule: string; message: string };
 type Entry = { definition: Workflow; content: Record<string, Block[]> };
 export type Draft = { files: Map<string, string>; workflows: Entry[]; discovery?: DiscoveryData; issues: Issue[] };
-export type Review = {
-  batch: string;
-  digest: string;
-  technicalReview: string;
-  editorialReview: string;
-  reviewBy: string;
-  freshnessRisk: "low" | "medium" | "high";
-  exceptions?: string[];
-};
-export type Reviews = Record<string, Review>;
+/** Rules that a workflow is exempt from, by workflow ID. */
+export type Exceptions = Readonly<Record<string, { exceptions?: string[] } | undefined>>;
 
 export const MISTAKES_HEADING = "Lỗi thường gặp";
 export const REFERENCES_HEADING = "Tham khảo";
@@ -33,8 +24,10 @@ const SHINGLE = 6;
 const MAX_SHARED = 0.15;
 const PLACEHOLDER = /\b(?:TODO|TBD|FIXME|lorem ipsum|coming soon)\b|sẽ bổ sung sau|nội dung đang cập nhật/i;
 const path = /^(?:discovery\.json|[a-z][a-z0-9-]{0,63}\/(?:workflow\.json|vi\/[a-z][a-z0-9-]{0,63}\.mdx))$/;
+// Domains that can never belong to a person or a company (RFC 2606 and 6761).
+const address = /[\w.%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi;
+const reserved = /@(?:.*\.)?(?:example\.(?:com|net|org)|example|invalid|test|localhost)$/i;
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
-const sha256 = (data: string) => createHash("sha256").update(data).digest("hex");
 
 /** JSON.parse silently keeps the last of two equal keys, which would hide a
  * duplicated workflow ID in discovery.json. */
@@ -59,7 +52,8 @@ export function duplicateKeys(source: string): string[] {
   return duplicates;
 }
 
-function readFiles(root: string): Map<string, string> {
+/** Every content file of a directory. Links, other names and oversized files are refused. */
+export function readFiles(root: string): Map<string, string> {
   const files = new Map<string, string>();
   let bytes = 0;
   const walk = (relative: string) => {
@@ -78,8 +72,11 @@ function readFiles(root: string): Map<string, string> {
 }
 
 /** Read an unpinned working directory and report every problem, not only the first. */
-export function loadDraft(root: string): Draft {
-  const files = readFiles(root);
+export const loadDraft = (root: string): Draft => parseDraft(readFiles(root));
+
+/** The same for files that were read some other way, such as from a Git revision. */
+export function parseDraft(files: Map<string, string>): Draft {
+  for (const file of files.keys()) if (!path.test(file)) throw new Error(`Unexpected content file ${file}`);
   const issues: Issue[] = [];
   const workflows: Entry[] = [];
   const directories = [...new Set([...files.keys()].filter(file => file.includes("/")).map(file => file.slice(0, file.indexOf("/"))))];
@@ -118,6 +115,11 @@ export function loadDraft(root: string): Draft {
     if (repeated.length) throw new Error(`Duplicate JSON keys: ${repeated.join(", ")}`);
     const metadata = JSON.parse(source);
     rejectHiddenText(metadata);
+    const known = Object.keys((metadata as { workflows?: object } | null)?.workflows ?? {});
+    const missing = workflows.map(entry => entry.definition.id).filter(id => !known.includes(id));
+    const unknown = known.filter(id => !directories.includes(id));
+    if (missing.length) throw new Error(`No entry in "workflows" for ${missing.join(", ")}`);
+    if (unknown.length) throw new Error(`Entry in "workflows" without a directory: ${unknown.join(", ")}`);
     discovery = buildDiscovery(workflows.map(entry => entry.definition), metadata);
   } catch (error) { issues.push({ workflow: "discovery.json", rule: "taxonomy", message: message(error) }); }
   return { files, workflows, discovery, issues };
@@ -178,6 +180,10 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
     [node.label, ...(node.options ?? []).map(option => option.label), ...(node.checklist ?? []).map(item => item.label)])]) {
     if (PLACEHOLDER.test(label)) found.push(["placeholder", `Placeholder label "${label}"`]);
   }
+  const inventedOnly = (text: string, where: string) => {
+    for (const [found] of text.matchAll(address)) if (!found.startsWith("git@") && !reserved.test(found)) check(false, "sample-data", `${where}: address outside the example domains`);
+  };
+  inventedOnly(JSON.stringify(workflow), "workflow.json");
   let mistakes = 0;
   for (const node of workflow.nodes) {
     const blocks = content[node.id];
@@ -199,6 +205,7 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
       else if (url.startsWith("#")) at("link", `Step content has no anchors: ${url}`);
       else if (url.startsWith("/") && !routes.has(url)) at("link", `Unknown internal page ${url}`);
     }
+    inventedOnly(all.map(block => `${block.value ?? ""} ${block.url ?? ""} ${block.title ?? ""}`).join("\n"), node.contentFile ?? node.id);
     const listed = section(blocks, MISTAKES_HEADING);
     if (listed) mistakes += flatten(listed).filter(block => block.type === "listItem").length;
     const references = section(blocks, REFERENCES_HEADING);
@@ -208,9 +215,9 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
   return found;
 }
 
-/** All problems of a corpus. Exceptions come from the review record, so that a
+/** All problems of a corpus. Exceptions are recorded outside the content, so that a
  * new workflow cannot exempt itself in its own files. */
-export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
+export function lintContent(draft: Draft, allowed: Exceptions = {}): Issue[] {
   const issues = [...draft.issues];
   const { discovery, workflows } = draft;
   const routes = new Set(["/", "/vi/explore/", "/vi/collections/", "/vi/guides/", "/vi/my-workflows/", "/vi/about/",
@@ -218,7 +225,7 @@ export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
     ...workflows.map(entry => `/vi/workflows/${entry.definition.id}/`), ...(discovery?.documents ?? []).map(document => document.href)]);
   for (const entry of workflows) {
     const { id } = entry.definition;
-    const exempt = (reviews[id]?.exceptions ?? []).filter(rule => EXEMPTABLE.includes(rule));
+    const exempt = (allowed[id]?.exceptions ?? []).filter(rule => EXEMPTABLE.includes(rule));
     for (const [rule, text] of lintWorkflow(entry, routes)) if (!exempt.includes(rule)) issues.push({ workflow: id, rule, message: text });
   }
   const titles = new Map<string, string>();
@@ -258,39 +265,4 @@ export function lintContent(draft: Draft, reviews: Reviews = {}): Issue[] {
     }
   }
   return issues;
-}
-
-/** Identifies exactly what was reviewed: graph, step text and discovery metadata. */
-export function contentDigest(files: ReadonlyMap<string, string>, id: string): string {
-  const own = [...files].filter(([file]) => file.startsWith(`${id}/`)).sort(([a], [b]) => a < b ? -1 : 1);
-  if (!own.length) throw new Error(`Unknown workflow ${id}`);
-  const metadata = (JSON.parse(files.get("discovery.json") ?? "{}") as { workflows?: Record<string, unknown> }).workflows?.[id];
-  return sha256(JSON.stringify([own.map(([file, data]) => [file, sha256(data)]), metadata ?? null]));
-}
-
-const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
-
-/** Every published workflow needs a review of exactly its current content. */
-export function checkReviews(files: ReadonlyMap<string, string>, ids: readonly string[], reviews: Reviews): Issue[] {
-  const issues: Issue[] = [];
-  const report = (workflow: string, text: string) => issues.push({ workflow, rule: "review", message: text });
-  for (const id of Object.keys(reviews)) if (!ids.includes(id)) report(id, "Review of an unknown workflow");
-  for (const id of ids) {
-    const review = Object.hasOwn(reviews, id) ? reviews[id] : undefined;
-    if (!review) { report(id, "No recorded review"); continue; }
-    if (review.digest !== contentDigest(files, id)) report(id, "Content changed after its recorded review");
-    if (!isDate(review.technicalReview) || !isDate(review.editorialReview) || !isDate(review.reviewBy)) report(id, "Invalid review date");
-    else if (review.reviewBy <= review.technicalReview || review.reviewBy <= review.editorialReview) report(id, "The next review must be after the last one");
-    if (!review.batch || !["low", "medium", "high"].includes(review.freshnessRisk)) report(id, "Invalid batch or freshness risk");
-    if (review.exceptions?.some(rule => !EXEMPTABLE.includes(rule))) report(id, "Exception for a rule that has none");
-  }
-  return issues;
-}
-
-/** Workflows whose next review date has come. Reported, never a build failure:
- * the same commit must build the same way on every day. */
-export function dueReviews(reviews: Reviews, today: string): string[] {
-  return Object.entries(reviews).filter(([, review]) => review.reviewBy <= today)
-    .sort(([, a], [, b]) => a.reviewBy < b.reviewBy ? -1 : 1).map(([id, review]) => `${id} (${review.reviewBy})`);
 }

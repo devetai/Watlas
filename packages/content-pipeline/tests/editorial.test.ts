@@ -3,8 +3,9 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { checkReviews, contentDigest, dueReviews, duplicateKeys, lintContent, loadDraft, type Reviews } from "../src/editorial";
+import { duplicateKeys, lintContent, loadDraft } from "../src/editorial";
 import { releaseRoot } from "../src/index";
+import { checkReviews, contentDigest, dueReviews, PAGES, type Reviews } from "../src/reviews";
 import { scaffoldWorkflow } from "../src/scaffold";
 import reviews from "../reviews.json" with { type: "json" };
 
@@ -40,6 +41,8 @@ describe("editorial checks", () => {
     ["placeholder", step, source => `${source}\n- Commit\n- TODO viết tiếp\n`],
     ["placeholder", step, source => `${source}\n<Tip>\n\nMục tiêu\n\nTODO viết tiếp\n\n</Tip>\n`],
     ["placeholder", step, source => `${source}\n<Tip title="TODO">\n\nMục tiêu\n\n</Tip>\n`],
+    ["sample-data", step, source => `${source}\n\`\`\`text\nGửi tới an.nguyen@congty.vn\n\`\`\`\n`],
+    ["sample-data", step, source => `${source}\n[thư](https://example.com/?to=an@example.com.vn)\n`],
     ["link", step, source => `${source}\n[xem](/vi/workflows/missing/)\n`],
     ["link", step, source => `${source}\n[xem](http://example.org/)\n`],
     ["mdx", step, source => `${source}\n<script>alert(1)</script>\n`],
@@ -62,6 +65,18 @@ describe("editorial checks", () => {
     const { edit, lint } = copy();
     edit("discovery.json", source => source.replace(new RegExp(`("${field}": \\[\\s*)"`), '$1"TODO: viết sau '));
     expect(lint().map(issue => issue.rule)).toEqual(["placeholder"]);
+  });
+
+  it("accepts invented addresses, package versions and Git remotes", () => {
+    const { edit, lint } = copy();
+    edit(step, source => `${source}\n\`\`\`text\nan@example.com an@mail.example csv-parse@4.16.3 git@github.com:example/app.git\n\`\`\`\n`);
+    expect(lint()).toEqual([]);
+  });
+
+  it("names the workflow whose metadata is missing or left over", () => {
+    const { dir, lint } = copy();
+    rmSync(join(dir, sample), { recursive: true });
+    expect(lint().map(issue => issue.message)).toEqual([`Entry in "workflows" without a directory: ${sample}`]);
   });
 
   it("does not treat code as placeholder text", () => {
@@ -135,6 +150,24 @@ describe("review records", () => {
       expect(checkReviews(files, ids, { ...recorded, [sample]: { ...review, ...change } }), JSON.stringify(change)).toHaveLength(1);
     }
   });
+  it("covers collections and guides, which no workflow review does", () => {
+    const data = JSON.parse(files.get(PAGES) ?? "");
+    data.collections[0].summary += " Thêm một câu.";
+    expect(checkReviews(new Map(files).set(PAGES, JSON.stringify(data)), ids, recorded).map(issue => issue.workflow)).toEqual([PAGES]);
+  });
+  it("wants three different people and a maintainer for every new review", () => {
+    const changed = new Map(files).set(step, "khác");
+    const review = { ...recorded[sample], digest: contentDigest(changed, sample) } as Reviews[string];
+    const people = { author: "writer", technical: "ai:reviewer", editorial: "editor", accepted: "devet-git", proposal: "#12" };
+    const check = (change: object | undefined) => checkReviews(changed, ids, { ...recorded, [sample]: { ...review, ...(change && { people: { ...people, ...change } }) } }).map(issue => issue.message);
+    expect(check({})).toEqual([]);
+    expect(check({ proposal: "devetai/watlas-workflows#7", accepted: "Devet-Git" })).toEqual([]);
+    expect(check(undefined)).toEqual([expect.stringMatching(/Record who wrote/)]);
+    for (const [change, error] of [[{ technical: "Writer" }, /three different/], [{ editorial: "ai:reviewer" }, /three different/], [{ author: "ai:reviewer2" }, /author must be/],
+      [{ accepted: "writer" }, /listed maintainer/], [{ accepted: "ai:x" }, /listed maintainer/], [{ proposal: "miệng" }, /proposal/], [{ technical: "a@b.vn" }, /GitHub account/]] as const) {
+      expect(check(change), JSON.stringify(change)).toEqual([expect.stringMatching(error)]);
+    }
+  });
   it("lists due reviews, oldest first", () => {
     const review = { batch: "b", digest: "", technicalReview: "2026-01-01", editorialReview: "2026-01-01", freshnessRisk: "low" as const };
     const due = { a: { ...review, reviewBy: "2026-06-02" }, b: { ...review, reviewBy: "2026-06-01" }, c: { ...review, reviewBy: "2026-06-03" } };
@@ -162,5 +195,5 @@ it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint"
     const result = spawnSync(process.execPath, ["--import", "tsx", script, ...args], { encoding: "utf8", cwd: join(releaseRoot, "..") });
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toMatch(/Unknown or empty option|Unexpected argument|must be YYYY-MM-DD/);
+    expect(result.stderr).toMatch(/^(?:Unknown or empty option|Unexpected argument|--date must be YYYY-MM-DD).*\n$/);
   });
