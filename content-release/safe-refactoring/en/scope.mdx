@@ -1,0 +1,11 @@
+## Set a specific goal
+
+Pick one pain point: logic duplicated in two places, a function with too many responsibilities, or a dependency that's hard to replace in tests. Write a measurable goal, such as reducing the number of duplicated branches without changing the results. “Cleaner code” alone isn't a goal.
+
+List the contract: parameters, return types, errors, side-effect order, performance to preserve, and the public API. Run the existing tests on a test branch before you change anything. Record the commit and any tests that already fail.
+
+Example: `listLabel` (list screen) and `exportLabel` (export file) contain the same order status branches. Goal: the rule that converts a status lives in only one place. Invariant: an empty status produces “Unknown” in the list but an empty string in the export file. This difference is the easiest one to “clean up” by accident, so write it down before you start.
+
+<ExpectedOutput>
+A small scope, a measurable goal, a list of invariants, and a test baseline.
+</ExpectedOutput>

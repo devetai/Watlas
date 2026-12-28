@@ -1,0 +1,87 @@
+{
+  "collections": {
+    "ai-powered-developer": {
+      "title": "Develop software with an AI coding agent",
+      "summary": "Set up a safe environment for your coding agent, build features with verification at each step, and review the code before you hand it off.",
+      "aliases": [
+        "AI-powered developer",
+        "AI developer",
+        "coding with AI",
+        "coding agent"
+      ]
+    },
+    "ai-builder-essentials": {
+      "title": "Build AI apps with prompts, automation, and RAG",
+      "summary": "Improve prompts, design controlled automation, and use test data to evaluate a RAG system.",
+      "aliases": [
+        "AI builder",
+        "building AI apps",
+        "prompt engineering",
+        "AI automation",
+        "RAG"
+      ]
+    },
+    "tech-creator-toolkit": {
+      "title": "Create technical content from an idea",
+      "summary": "Research technical ideas, write posts backed by evidence, and turn your build progress into videos that are worth watching.",
+      "aliases": [
+        "Tech Creator Toolkit",
+        "technical writing",
+        "content creation",
+        "technical blog",
+        "build in public"
+      ]
+    },
+    "developer-quality-toolkit": {
+      "title": "Debug, design APIs, and refactor code",
+      "summary": "Reproduce bugs, design API contracts, plan your testing, and refactor with checks that verify the result.",
+      "aliases": [
+        "developer quality toolkit",
+        "debugging",
+        "api testing",
+        "refactoring",
+        "code quality"
+      ]
+    }
+  },
+  "guides": {
+    "using-watlas": {
+      "title": "How to use Watlas",
+      "summary": "Find the right workflow, work through it step by step, and pick up where you left off.",
+      "aliases": [
+        "getting started",
+        "how to use Watlas",
+        "workflow guide",
+        "help"
+      ],
+      "sections": [
+        {
+          "title": "Choose a workflow",
+          "paragraphs": [
+            "Search by keyword, or filter by area, topic, difficulty, goal, duration, and tool. Read the description to decide whether the workflow fits what you want to do."
+          ]
+        },
+        {
+          "title": "Do the work and check it",
+          "paragraphs": [
+            "Select \"Start workflow\", read the instructions for the current step, and do the work yourself in your own environment. Check off the required checklist items, and confirm each checkpoint after you have verified the result.",
+            "You can preview steps on the map without changing your progress. If you change your choice at a branch you have already passed, you will be asked to confirm that you want to discard your progress after that point."
+          ]
+        },
+        {
+          "title": "Save your progress",
+          "paragraphs": [
+            "Watlas saves your progress in this browser's storage. There are no accounts and no syncing between devices. Clearing site data or using private browsing can erase your progress."
+          ]
+        },
+        {
+          "title": "Browse collections and use your results",
+          "paragraphs": [
+            "Each collection groups workflows that share a goal, and you don't need to follow them in order. If a collection's title starts with \"Learning path\", follow its workflows in the recommended order, because later workflows use the results or skills from earlier ones.",
+            "Before you use a prompt or an example, replace the sample data with information you are allowed to use, and verify the result yourself. Watlas does not send your data or run tasks for you."
+          ]
+        }
+      ]
+    }
+  }
+}

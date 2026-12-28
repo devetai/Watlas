@@ -1,0 +1,36 @@
+## Review independently against the invariants
+
+Compare the two versions using the same fixtures, runtime, and test command. Within your scope, check existing callers, error handling, stored data, and side effects. If the goal involves performance, also measure the metric you defined under the same conditions. One faster run isn't enough to draw a conclusion.
+
+For the order label example, the comparison table includes:
+
+```text
+Invariant                       Before     After      Conclusion
+listLabel, empty status         Unknown    Unknown    unchanged
+exportLabel, empty status       (empty)    (empty)    unchanged
+"shipped" in both functions     shipped    shipped    unchanged
+places with the "paid" rule     2          1          goal met
+```
+
+If the second row becomes “Unknown”, the patch has changed the behavior of the export file and doesn't pass.
+
+<PromptBlock title="Review a refactor">
+
+```text
+Using the old contract, the diff, and the test report, list behavior that may have changed unintentionally.
+Separate structural changes from business logic changes. State what additional evidence is needed.
+Do not suggest widening the diff or editing tests to ignore differences.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+A list of invariants with comparison results, plus any out-of-scope changes you found.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Merging two “almost identical” pieces of code:** an intentional difference disappears. For example, the export file suddenly contains “Unknown”. Compare each branch before you merge, and turn the differences into named parameters.
+- **Fixing a bug while you're in there:** a test goes red and you can't tell whether it's a regression or the fix. Write the bug down, finish the refactor, then fix it in a separate commit.
+- **Editing expected values to get to green:** the test file diff shows changed assertions. In a refactor, assertions must stay the same. Accept only changes to import paths or data setup.
+- **Tests tied tightly to internal structure:** extracting one private function breaks a whole batch of tests. Test through public functions so the tests work for both versions.

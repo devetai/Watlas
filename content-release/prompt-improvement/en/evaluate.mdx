@@ -1,0 +1,39 @@
+## Run a controlled comparison
+
+Freeze the candidate prompt before you open the held-out set. Run the original and the candidate with the same model, configuration, case order, and number of repetitions. If the system has random variation, run each case at least twice and record the result of every run; don't just pick the best one.
+
+- A case counts as correct when it gets the right label in every run. Score = number of correct cases / 10. A case that is correct in only some runs counts as failed; also mark it `unstable`.
+- Separately mark unsupported claims, format errors, and the critical errors you defined at the start.
+- Record cost or time if you have measurements; don't guess from the length of the prompt.
+
+Here is a made-up example with 10 cases, each run twice: the baseline gets 6 cases right in both runs, and the candidate gets 9 right in both runs with no critical errors. The candidate beats the 8/10 threshold you set, but 10 cases are not enough to claim it is better. If 3 cases change from wrong to right and none change the other way, a two-sided sign test gives p = 0.25: a difference like that can still easily happen by chance. Treat it as a signal to try the candidate on a small scale, and add new held-out cases before you draw a conclusion.
+
+Count the cases that change from right to wrong, too. Two prompts that both score 8/10 can fail on completely different cases. If the candidate falls short, keep the original prompt, or use neither if there is a serious risk.
+
+<Warning>
+
+Do not revise the candidate based on the held-out set and then keep treating that set as independent. If you need another round of improvement, move the errors you just saw into the development set and write a new held-out set.
+
+</Warning>
+
+<ExpectedOutput>
+
+A case-by-case comparison table, overall scores, critical errors, and a decision to use or not use the candidate. Confirm the checkpoint only when you have evidence; this also applies to a decision not to deploy.
+
+An excerpt from the example's table; each cell is a label that was the same in both runs:
+
+```csv
+case,expected,prompt_v1,prompt_v2,change
+test-01,bug,bug,bug,none
+test-04,question,bug,question,wrong to right
+test-07,feature,question,question,none
+total,10 cases,6 correct,9 correct,3 wrong to right / 0 right to wrong
+```
+
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Reporting only the overall score:** the score goes up, but `uncertain` cases are now guessed as `bug`. Count right and wrong answers for each label, and read every case whose result changed.
+- **Changing two things at once:** you edit the prompt and also change the model or temperature, so you can't tell which one made the difference. Change only one factor per comparison.
+- **Held-out cases that match examples in the prompt:** the score is very high here but drops on new messages. Compare the few-shot examples with the held-out set before you run it, and replace any near duplicates.

@@ -42,6 +42,21 @@
       "checklist"
     ]
   },
+  "ai-assisted-development@en": {
+    "batch": "pilot-en",
+    "digest": "73af79d9eb9602c0b2ed1a4f4119504dcd6246e023b3b2737494b83d1d561df6",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-06-27",
+    "freshnessRisk": "medium",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "ai-call-failure-handling": {
     "batch": "ai-4",
     "digest": "1f8dc79b4c5897ebc0dd55c09f3f52c6ea81ad8a314949720f6a8a55c8dc2b05",
@@ -58,6 +73,21 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "ai-code-review@en": {
+    "batch": "pilot-en",
+    "digest": "618f6b7f45482060ff3717eaf70a471d773d382ee26586620f5389ecb53f6567",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "ai-coding-agent-setup": {
     "batch": "legacy-dev",
     "digest": "2c059b125311371ce6c86ff9fc3c2f372f2af300236f036e7730e218ea357755",
@@ -65,6 +95,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-03-27",
     "freshnessRisk": "high"
+  },
+  "ai-coding-agent-setup@en": {
+    "batch": "pilot-en",
+    "digest": "224992ffb6ef3448744091cf04358ab3ddb29664e6136bec532431db31fe27a9",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-03-27",
+    "freshnessRisk": "high",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "ai-context-budget": {
     "batch": "legacy-ai",
@@ -170,6 +215,21 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "api-contract-design@en": {
+    "batch": "pilot-en",
+    "digest": "361c3c8582b8c566d70b25c8650141e644c242ccc0b16e1576d92301b31ec30a",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "api-object-access-test": {
     "batch": "dev-1",
     "digest": "0d590ebac58052de5f145d5f6a186b32bc74f8748e222ed7c77da7a0784ad18b",
@@ -202,6 +262,21 @@
     "reviewBy": "2027-06-27",
     "freshnessRisk": "medium"
   },
+  "automation-design@en": {
+    "batch": "pilot-en",
+    "digest": "7a31e79372de3d20a30684a5644eb2131456717e21efcd04cb43ad1d257f9ec3",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-06-27",
+    "freshnessRisk": "medium",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "backup-restore-drill": {
     "batch": "dev-4",
     "digest": "a49565cba8b1aaa6918cd789aca7739225bd0228208c6d3685a4f9afc22e8304",
@@ -217,6 +292,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
+  },
+  "build-in-public-video@en": {
+    "batch": "pilot-en",
+    "digest": "9ece0cd0f54415443e518064cfd10a2f49c08d3266186426b3e1606eb0a766df",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "chatbot-human-handoff": {
     "batch": "ai-4",
@@ -290,6 +380,21 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "debug-reproduction@en": {
+    "batch": "pilot-en",
+    "digest": "8ab9372cef249a33cf96b1ebd2edf3e5deaaac8f10556c53489471836649a95a",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "discovery.json": {
     "batch": "pillar-pages",
     "digest": "263716066a9e9b21d4bbe2f10d64596a2937cbe499d7301b0b3ab40a04d9a00d",
@@ -297,6 +402,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
     "freshnessRisk": "medium"
+  },
+  "discovery.json@en": {
+    "batch": "pilot-en",
+    "digest": "e7da914ca079204c686a6f258a031a29e75e4c43e190a4625d1edf9686352850",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-06-27",
+    "freshnessRisk": "medium",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "document-version-compare": {
     "batch": "ai-4",
@@ -514,6 +634,21 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "prompt-improvement@en": {
+    "batch": "pilot-en",
+    "digest": "43b94e468be94931946692c092abde2f9a9f4b92e67e082c94a04014ab8a6d53",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "rag-design": {
     "batch": "legacy-ai",
     "digest": "feaacd98f55be71b51a83e2e2ab4f395ef7a8767d9c82d3758b048cca7f3a222",
@@ -521,6 +656,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-06-27",
     "freshnessRisk": "medium"
+  },
+  "rag-design@en": {
+    "batch": "pilot-en",
+    "digest": "25da5aa57003141d15dfa1487990746027e5ae856521a7c507950f7ebc3b1281",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-06-27",
+    "freshnessRisk": "medium",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "rag-failure-diagnosis": {
     "batch": "ai-2",
@@ -562,6 +712,21 @@
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
   },
+  "regression-test-plan@en": {
+    "batch": "pilot-en",
+    "digest": "c13bcaf526730fc14c9278da3d19cbb06dee50daf236bead1f0c8786c5ccb683",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "release-readiness": {
     "batch": "legacy-dev",
     "digest": "e804f5510c4d6cd3733f9df2d7f81b901100a2b4666db4dcf343fba312ca66ea",
@@ -601,6 +766,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
+  },
+  "safe-refactoring@en": {
+    "batch": "pilot-en",
+    "digest": "a25108420ee383f7394dbd8c47da77ed862c5e8fdb2ca622846c5039d8575e7b",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "screencast-tutorial": {
     "batch": "content-2",
@@ -721,6 +901,21 @@
       "checklist"
     ]
   },
+  "technical-blog@en": {
+    "batch": "pilot-en",
+    "digest": "3d5a701551243f6bd0929d25ea3617c3c1e3e1f0201a93148ff7243b8ddf86ba",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
+  },
   "technical-case-study": {
     "batch": "legacy-content",
     "digest": "0cd5778e223aa51b2ab2f9429ea4d1c8a93b4d6221bc6e72dfa51f08d76d7e02",
@@ -752,6 +947,21 @@
     "editorialReview": "2026-12-27",
     "reviewBy": "2027-12-27",
     "freshnessRisk": "low"
+  },
+  "technical-idea-research@en": {
+    "batch": "pilot-en",
+    "digest": "68244d32954d60cddb9670986e53ce166ccd99ab11d764d4c6de7862ebb5c96d",
+    "technicalReview": "2026-12-28",
+    "editorialReview": "2026-12-28",
+    "reviewBy": "2027-12-27",
+    "freshnessRisk": "low",
+    "people": {
+      "author": "ai:translator",
+      "technical": "ai:technical-reviewer",
+      "editorial": "ai:language-reviewer",
+      "accepted": "devet-git",
+      "proposal": "maintainer"
+    }
   },
   "technical-newsletter": {
     "batch": "legacy-content",

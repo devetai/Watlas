@@ -1,0 +1,12 @@
+## Choose an approach
+
+Base the choice on the actual impact, not on how many lines of code the agent predicts.
+
+- **Simple:** the change is small, fits within an existing flow, has clear inputs and outputs, and does not touch the schema, authorization, or an API contract. Example: an in-memory filter for an existing list.
+- **Complex:** the change affects several modules; it alters an API contract, the database, or authorization; or the cause of the problem and the regression risk are still unknown. Example: a filter that requires changes to the query and pagination on the server.
+
+Even a simple change needs acceptance criteria, tests, and a diff review. If you do not know how far a change reaches, choose complex so you investigate first. Changes to real data, security, or access rights need additional approval from the people responsible for those areas; this workflow does not replace your organization's process.
+
+<ExpectedOutput>
+A choice with specific reasons based on scope, dependencies, and risk. The complex branch goes through plan confirmation; the simple branch still has to be tested.
+</ExpectedOutput>

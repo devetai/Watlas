@@ -1,0 +1,17 @@
+## Let the errors you observe pick the technique
+
+Look for the main cause in the baseline table instead of adding every technique at once.
+
+- **Standardize the structure:** start here when the model gives long answers, breaks the format, ignores the label set, or doesn't know how to handle missing facts.
+- **Add examples:** start here when the format is already fine but the model often confuses neighboring labels, such as bugs and questions.
+
+Count the errors by type, then pick the largest group. Here are two made-up results on 10 development cases:
+
+```text
+Table 1: 6 failed cases = 4 broke the two-line format, 2 wrong labels
+         -> Standardize the structure
+Table 2: 4 failed cases = 0 format errors, 3 confused bug/question,
+         1 confused feature/question -> Add examples
+```
+
+If the two groups are tied, start with structure, because format errors make the labels hard to score. Measure the result before you try the second technique. Do not use the held-out set to decide which path to take.

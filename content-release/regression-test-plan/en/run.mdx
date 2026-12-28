@@ -1,0 +1,35 @@
+## Look at the evidence, not just the number of tests
+
+Run the target tests and the related group in an environment whose version you have recorded. Mark each case as `pass`, `fail`, `blocked`, or `not run`. For a failure, save the minimum error message and the conditions to reproduce it. Don't change an expected value just to match the current result.
+
+Sample record for the discount code example (illustrative results):
+
+```text
+Criterion             Case                   Result
+round half up         total 95, rate 10%     fail: got 86, expected 85
+total never negative  total 100, rate 150%   pass
+code is single-use    resend the request     not run: no test storage yet
+```
+
+The first row is a blocking failure. The last row is a gap that needs an owner, so the verdict at this point is not ready. Use `blocked` when a case has started but the environment won't let it continue, and `not run` when it hasn't started.
+
+<PromptBlock title="Check for regression gaps">
+
+```text
+Using the sanitized requirements, impact list, and test table, map each acceptance criterion to a test case.
+List risks with no test case, missing boundary conditions, and any reasons a conclusion cannot be reached.
+Do not record a pass for a test that has not run, and do not suggest weakening assertions.
+```
+
+</PromptBlock>
+
+<ExpectedOutput>
+A matrix from requirements to test cases with actual evidence, and an owner for every important gap.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Copying the current result as the expected value:** the test is green the first time, even when the function calculates incorrectly. Work out the expected value from the business rule before you run the function.
+- **A test that can't go red:** an `await` is missing, or the assertion sits in a branch that never runs. Temporarily break something in the code, such as removing the rounding step, and see whether the right case fails.
+- **Making the coverage percentage the goal:** lines of code are executed, but their results are never checked. Map each acceptance criterion to a specific assertion.
+- **Sharing data between cases:** they pass alone and fail when the full suite runs. Have each case create its own data, and try changing the order or running a single case by itself.

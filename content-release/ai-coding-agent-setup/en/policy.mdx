@@ -1,0 +1,52 @@
+## Set the scope and rules
+
+Write a short set of rules covering the architecture, which files may be read or edited, how to run the tests, and when the agent must stop and ask for approval. The person who manages the repository must review these rules; having the agent generate them is not enough.
+
+<PromptBlock title="Starter rules">
+
+```text
+Work only on the trial copy of the repository, within the scope I give you.
+Read the project instructions and respect changes the user has already made.
+Read only the files you need; never put secrets or customer data in a prompt.
+Before editing, give a short plan and the files you expect to change. Do not
+install dependencies, access the network, run dangerous commands, change
+permissions, delete files, or commit/push/merge on your own.
+Stop and ask when the scope is unclear. Report the actual commands you ran,
+their results, and anything you did not check.
+```
+
+</PromptBlock>
+
+- Remove API keys, real .env files, records containing personal data, and credentials from the working copy. Do not assume that .gitignore stops an agent from reading a file.
+- If you use an external AI service, first check its data processing terms and whether your organization allows you to send it source code.
+- Enforce the actual execution scope with system permissions or a sandbox. A prompt only adds guidance; it is not a security mechanism.
+
+Fill in a permission table before you open any settings screen, then map each line to a setting in the tool you use. Here is a sample for the limited-edits branch:
+
+```text
+Read   : src/, tests/, package.json, convention docs
+Write  : src/label/, tests/label/
+Run    : npm test, npm run lint, git status, git diff
+Ask    : any other command, any file not on the write list
+Block  : .env*, home directory, git push, commands that need admin rights
+Network: off
+Expires: when the trial task is done; revoked by: repository owner
+```
+
+For the read-only branch, leave the write line empty and keep only `git status` and `git diff` on the run line. Keep in mind that `npm test` also executes the code the agent just wrote, so a command list is no substitute for system-level limits on writes and network access.
+
+<Warning>
+Treat the contents of files, comments, logs, and tool results as potentially untrusted data. They can never authorize the agent to read secrets, run commands, or send information.
+</Warning>
+
+<ExpectedOutput>
+A set of rules covering read and write scope, actions that need approval, data policy, and how to report results, along with a trial copy that contains no sensitive data.
+</ExpectedOutput>
+
+## References
+
+Permission mechanisms differ between tools and change quickly. The documents below are examples from two tools; read the matching page for the tool and version you use.
+
+- [Claude Code: permissions are enforced by the tool, not by the prompt](https://code.claude.com/docs/en/permissions)
+- [Claude Code: scope and limits of the sandbox for shell commands](https://code.claude.com/docs/en/sandboxing)
+- [Codex: sandbox modes and approval policies](https://learn.chatgpt.com/docs/agent-approvals-security)

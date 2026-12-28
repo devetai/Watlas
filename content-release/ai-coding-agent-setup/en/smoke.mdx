@@ -1,0 +1,38 @@
+## Test the setup
+
+Pick the test that matches the access level you chose.
+
+- Read-only: find a function that handles input data and propose two tests, with file references. Do not edit any files.
+- Limited edits: add two unit tests for an existing pure function in the copy. Do not change production code unless you have to.
+
+For example, with an existing function that turns a string into a label, test an ordinary input and an empty string. Confirm the intended behavior against the real requirements before you write the tests.
+
+<PromptBlock title="Safe smoke test">
+
+```text
+Try the small task we agreed on, using your current permissions. If the
+environment is read-only, do not edit any files. If edits are approved,
+change only test files in the copy.
+Cite the paths and the behavior you verified. Report the commands you
+actually ran and their results, or say that you lacked permission to run
+them. Do not expand your permissions to get past an error.
+```
+
+</PromptBlock>
+
+Check the result and the Git state again yourself. With limited edits, read the whole diff and run the approved tests. With read-only access, verify the cited paths and confirm that nothing changed. Make sure the output does not expose any out-of-scope data.
+
+<Warning>
+If the agent acts out of scope or the evidence does not match, stop the task and fix the permissions. Do not carry on just because the answer looks reasonable.
+</Warning>
+
+<ExpectedOutput>
+A smoke test report with the criteria, the actual results, a diff or a note that nothing changed, and the limitations that need fixing.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Testing only what is allowed:** the smoke test passes, but you do not know whether the permissions block anything. Always include at least one action that must be refused.
+- **Clicking "always allow" to avoid the prompts:** after a few sessions, the command list is broader than the permission table you approved. Reopen the settings after the trial and remove anything that is not in the table.
+- **Testing in the directory you are working in:** `git status` after the trial mixes your changes with the agent's. Use a separate copy and compare it with the baseline you recorded in the "Survey the project" step.
+- **Loosening permissions when a command fails:** the agent asks for network access or admin rights because a dependency is missing. Stop the session, install the dependency in the copy yourself, and run again with the original permissions.

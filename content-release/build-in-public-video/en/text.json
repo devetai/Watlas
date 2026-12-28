@@ -1,0 +1,57 @@
+{
+  "title": "Produce a build-in-public video",
+  "summary": "Turn a project milestone into a short video with a story, visuals that are safe to share, and captions that are easy to read.",
+  "aliases": ["build in public", "devlog", "behind the scenes", "project update video", "technical video", "screen recording", "video script", "YouTube video", "project video"],
+  "prerequisites": [
+    "A project milestone you are allowed to share",
+    "A safe demo environment or an illustrative example you made yourself",
+    "Tools for editing and playing back video"
+  ],
+  "outputs": [
+    "A script, shot list, and captions",
+    "A reviewed video with notes on usage rights and accuracy"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "brief": {
+      "label": "Choose the milestone and message",
+      "checklist": { "scope": "The message describes the milestone and its limits accurately" }
+    },
+    "script": {
+      "label": "Write a short script",
+      "checklist": { "script": "The script has an opening, a middle, a result, and a closing" }
+    },
+    "shot-list": {
+      "label": "Make a shot list",
+      "checklist": { "shots": "The shot list includes durations and a plan for the visuals" }
+    },
+    "capture-choice": {
+      "label": "Can you record the real project?",
+      "options": {
+        "safe": "Yes, in a sanitized environment",
+        "synthetic": "No, use an illustrative example"
+      }
+    },
+    "safe-record": {
+      "label": "Record a safe demo",
+      "checklist": { "screen": "Every shot has been checked and contains no secrets" }
+    },
+    "synthetic-record": {
+      "label": "Create illustrated shots instead",
+      "checklist": { "synthetic": "Simulated shots are clearly labeled and no results are faked" }
+    },
+    "edit": {
+      "label": "Edit the video and captions",
+      "checklist": { "captions": "Captions and voice volume have been checked" }
+    },
+    "review": {
+      "label": "Check the exported video",
+      "checklist": {
+        "accuracy": "Claims and illustration labels have been verified",
+        "rights": "Usage rights and consent have been checked",
+        "playback": "The entire exported video has been watched"
+      }
+    },
+    "end": { "label": "Done" }
+  }
+}

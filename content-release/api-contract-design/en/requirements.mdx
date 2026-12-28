@@ -1,0 +1,21 @@
+## Describe the boundaries before choosing endpoints
+
+- Identify the caller, the business task, and the minimum data it is allowed to read or modify.
+- Describe required and optional fields, data types, size limits, and what it means when a field is missing or empty.
+- List the responses for success, invalid input, a resource that doesn't exist, missing permission, and transient errors.
+
+Example: a test notes list API has an ID and a title, and returns only notes that belong to the authenticated account. The title is a non-empty string, and callers don't assign the ID. For writes, define what happens when the same request is sent again.
+
+```text
+Task     : view a list of your own notes
+Caller   : mobile app, signed in
+Request  : GET /v1/notes?limit=20&cursor=...
+Limits   : limit from 1 to 100, default 20
+Success  : list of id, title; nextCursor is null on the last page
+Errors   : invalid limit, not signed in, temporary overload
+Question : do soft-deleted notes appear? (ask the owner)
+```
+
+<ExpectedOutput>
+A table of tasks, permissions, inputs and outputs, and expected errors, with examples that use fake data.
+</ExpectedOutput>

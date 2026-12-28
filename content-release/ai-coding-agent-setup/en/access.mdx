@@ -1,0 +1,11 @@
+## Grant access to match the goal
+
+**Read-only** suits getting to know a repository, finding files, analyzing bugs, and proposing a plan. Make it your default when you do not need a patch or have not yet verified that isolation works.
+
+**Limited edits** suits a small patch on a copy that contains no secrets. Use it only when the environment can restrict which paths the agent can touch and what it can do, let you inspect the diff, and require approval before any action that has side effects.
+
+If your tool does not offer permissions that fit your needs, choose read-only and enforce it with a filtered copy and external controls. If you still cannot control the permissions or what data gets sent out, stop the setup.
+
+<ExpectedOutput>
+A clear decision with its reasons, a list of the permissions required, and a list of the permissions withheld. Do not grant permissions just to try actions that are not part of the trial task.
+</ExpectedOutput>

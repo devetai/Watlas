@@ -1,0 +1,39 @@
+{
+  "title": "Build a feature with an AI coding agent",
+  "summary": "Clarify the requirements, choose an implementation approach that fits, and test the feature before you hand it off.",
+  "aliases": ["ai coding", "ai-assisted development", "build a feature with ai", "coding agent workflow", "AI pair programming", "vibe coding", "coding assistant"],
+  "prerequisites": [
+    "A repository you are allowed to change, with a separate branch for the work",
+    "The feature request, a test environment, and the project's conventions",
+    "An AI coding agent with suitable permissions and no sensitive data in its environment"
+  ],
+  "outputs": [
+    "Requirements and measurable acceptance criteria",
+    "An in-scope code diff with the related tests",
+    "A test report that states whether the feature is ready to hand off"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "requirements": {
+      "label": "Define the requirements",
+      "checklist": {
+        "goal": "The goal is defined",
+        "criteria": "The acceptance criteria are agreed on"
+      }
+    },
+    "complexity": {
+      "label": "How complex is it?",
+      "options": { "simple": "Simple", "complex": "Complex" }
+    },
+    "planning": {
+      "label": "Make a plan",
+      "checklist": { "plan": "The plan is confirmed" }
+    },
+    "implementation": {
+      "label": "Implement the feature",
+      "checklist": { "scope": "The code stays in scope" }
+    },
+    "review": { "label": "Test and review" },
+    "end": { "label": "Done" }
+  }
+}

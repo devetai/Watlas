@@ -1,0 +1,11 @@
+## Choose the review level
+
+**Normal:** the change has a clear scope and does not touch permissions, secrets, persistent data, or a public contract, and tests can easily reproduce its behavior. Example: fixing a list filter function on the client.
+
+**Sensitive:** the change involves authentication or authorization, user data handling, migrations, transactions, the build or deployment system, or a public API, or it spans several modules and its impact is unclear. Example: changing the rule that checks who owns a resource.
+
+If you do not know how large the impact is, choose the sensitive branch for a closer look. On either branch, do not let the AI approve the change or execute untrusted code on its own.
+
+<ExpectedOutput>
+A risk level and the reasons for it, with evidence from the diff. Choose the extended review if someone responsible for security, data, or operations needs to check the change.
+</ExpectedOutput>

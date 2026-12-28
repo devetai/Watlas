@@ -1,0 +1,25 @@
+## Hand off with stop conditions
+
+Write an operations sheet with the process version, owner, data sources, permissions, frequency, and checklist. Stop conditions can include a count mismatch, a privacy error, a duplicated task, lost permissions, or failed test results. When you stop, go back to manual processing and keep the minimum logs needed to investigate.
+
+Do not connect real systems unless the owner has approved it and every test criterion passes. If the tests fail, mark the design as awaiting fixes and don't schedule it to run.
+
+Here is the sheet for the example, after a dry run with one case still failing:
+
+```text
+Process: feedback-summary v1
+Owner: Alex (made-up name); backup: Blake
+Planned schedule: Mondays at 09:00, starting in week 2026-52
+Scope: drafts only for the first 4 weeks
+Stop when: input and output ID counts differ; one period has
+           2 drafts; a prohibited field appears in the logs
+How to stop: turn off the schedule, revoke the run account's token
+Manual fallback: use the old summary template, due Monday 12:00
+Decision: not scheduled yet; the concurrent case must be fixed
+```
+
+<ExpectedOutput>
+
+An automation design ready for review, dry-run evidence, a decision on whether to start limited operation, and a plan for returning to manual work.
+
+</ExpectedOutput>

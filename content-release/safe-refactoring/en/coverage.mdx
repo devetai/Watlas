@@ -1,0 +1,6 @@
+## Assess whether you would catch unintended changes
+
+- **Behavior is protected by tests:** existing tests check the inputs and outputs, errors, and important side effects of the module in scope. The baseline passes.
+- **Behavior is not tested yet:** edge cases are missing, dependencies are hard to mock, the contract is unconfirmed, or the baseline has failures that make regressions impossible to distinguish.
+
+If you don't know the business rule, don't treat behavior you suspect is wrong as correct. Record the question for the owner to confirm before you lock the behavior into a test.

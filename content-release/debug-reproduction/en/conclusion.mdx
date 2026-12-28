@@ -1,0 +1,9 @@
+## Decide the outcome of the investigation
+
+- **Supported by evidence:** the failing case failed before the patch and passes after it, and related tests found no regressions within the scope you ran.
+- **Not enough evidence:** the bug doesn't reproduce consistently yet, there is no suitable test, or competing hypotheses remain. Record who will collect more data and which signals are needed.
+- **The fix doesn't work:** keep the test branch for review and don't release the fix.
+
+<ExpectedOutput>
+A bug report tied to a version, with the patch if there is one, actual test results, and a status of either ready for review or unresolved.
+</ExpectedOutput>

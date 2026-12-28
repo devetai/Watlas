@@ -1,0 +1,49 @@
+## Write the draft
+
+Explain the main idea, add a reproducible example, and state the limits.
+
+1. Open with a specific situation and explain why the problem matters. A sample opening: "An empty cart makes the checkout page throw a TypeError. The culprit is a reduce call with no initial value."
+2. Describe the approach by following your outline. Use short code snippets and explain the mechanism instead of just listing commands.
+3. Run the example again in your local environment. Record the actual results; if you haven't run it, say clearly that the results are expected ones.
+4. State where the approach doesn't apply, what you assume, and how the reader can extend the example.
+
+Here is a self-contained JavaScript example. It covers arrays of finite numbers only and needs no external libraries. Save it as `sum.mjs` and run `node sum.mjs`, or paste it into your browser console.
+
+```javascript
+const sum = values => values.reduce((total, value) => total + value, 0);
+console.log(sum([]));       // expected: 0
+console.log(sum([2, 3]));   // expected: 5
+console.log(sum([-2, 2]));  // expected: 0
+```
+
+Explain what the `0` at the end does: it is the initial value for `reduce`, not the first element of the array. Because of it, an empty array gives 0; without it, `[].reduce((a, b) => a + b)` throws a `TypeError`. Say why the example is limited to arrays of numbers. Don't draw conclusions about performance, or about how data outside that scope behaves, without measurements.
+
+## Review the draft
+
+- Read the title and the conclusion. Do they answer the question?
+- Check any figures, quotes, and links. For information that changes often, record the conditions and the date you checked it. Remove sources you can't verify.
+- Read every example carefully and check its results. Use data you made up, and remove access keys, identifying information, and internal paths from screenshots and logs.
+- Check that you have the right to use the code, images, and quotes. Don't publish if the rights are unclear.
+- Edit the structure, wording, and image captions so that readers can follow along. Ask someone to do a test read if you can.
+
+### Publish or hold
+
+Paste the code from the post into an empty file, run it, and compare each line of output with the post.
+
+- **Publish** when the results match, the conclusion answers the question in the title, and you have the right to use all the material. For this example, the output must be 0, 5, 0.
+- **Narrow it** when the example is correct but the post claims more than the example shows, such as "reduce is safe with any data". Change that to "with arrays of finite numbers".
+- **Hold** when the results differ from the post and you can't explain why yet. Note the difference at the top of the draft so you deal with it first next time.
+
+<ExpectedOutput>
+A clearly structured post with a working example, test results, assumptions, and limits, ready for you to decide whether to publish once you have reviewed the usage rights.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Pasting results from memory.** Readers run the code, get a different number, and stop trusting the whole post. Copy the results from your last run, after you have finished editing the code in the post.
+- **Leaving declarations out of the snippet.** It runs inside your project but fails with an undefined variable error on its own. Paste the exact snippet from the post into an empty file and run it.
+- **Ending with an answer to a different question.** The title asks about empty arrays, but the conclusion advises writing more tests. Put the two sentences side by side; if they don't match, fix the title or cut the part that wanders off topic.
+
+## References
+
+- [MDN: Array.prototype.reduce(), on initial values and empty arrays](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)

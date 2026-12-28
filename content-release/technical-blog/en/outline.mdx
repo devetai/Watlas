@@ -1,0 +1,38 @@
+## Define the topic
+
+Choose an audience and one technical question to answer. Before you write, you need a problem you have run into or can test, a safe environment to experiment in, and time to reproduce the example. You don't need a finished post yet.
+
+- Write one sentence about the reader: what they know, what is blocking them, and what they will be able to do after reading.
+- Narrow the topic to a single question. For example, instead of "Software testing", choose "How do you test a sum function when the input is empty?"
+- Record the environment and input data you used. Pick a small example that can be rerun and doesn't depend on an internal project.
+- Outline the problem, the approach, the example, the observed results, and the limits. Mark which parts are personal experience and which can be verified.
+
+An outline for the empty array example:
+
+```text
+Reader: knows basic JavaScript, unsure how reduce handles an empty array
+1. Problem: the sum function throws an error when the cart is empty
+2. Approach: pass an initial value of 0
+3. Example: three inputs [], [2, 3], [-2, 2]
+4. Results: 0, 5, 0; without the 0, [] throws a TypeError
+5. Limits: covers arrays of finite numbers only
+```
+
+<PromptBlock title="Challenge the outline">
+
+```text
+You are a technical editor. The audience is developers who know basic JavaScript.
+Topic: testing a sum function when the input is an empty array.
+Suggest a short outline in this order: problem, example, expected results, how to check them, and cases that are out of scope.
+Point out claims that need to be verified; do not invent figures or sources.
+```
+
+</PromptBlock>
+
+<Tip>
+Use AI to ask questions and challenge your thinking. You are still responsible for checking the facts, the examples, and the wording. Don't put company code, access keys, or customer data in the prompt.
+</Tip>
+
+<ExpectedOutput>
+An outline with one question, an audience, 4–6 content sections, a planned example, and verification criteria, clear enough that you know what to check yourself before you write.
+</ExpectedOutput>

@@ -1,0 +1,38 @@
+## Retrieve only within the permitted scope
+
+Build a keyword index as your baseline. If you need to match by meaning because many questions are worded differently from the keywords, try vector search on the same corpus without changing the question set. Retrieve only from access groups the user belongs to; don't fetch unauthorized documents and then rely on the model to hide them.
+
+For the question "How many days are drafts kept?", record the test result in this form:
+
+```text
+query_id: q01
+access_group: team
+top_k: 3
+retrieved_chunks: policy-draft-01, team-review-01, draft-archive-01
+expected_chunk: policy-draft-01
+relevant_in_top_k: yes
+```
+
+For text with accented letters, normalize Unicode to the same form in both documents and queries; "résumé" in precomposed form and in decomposed form are two different strings. If your users often type without accents, index an additional field with the accents removed:
+
+```python
+import unicodedata
+
+def fold(text):
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return text.replace("ø", "o")
+
+print(fold("Résumé retention at the Tromsø café"))
+# resume retention at the tromso cafe
+```
+
+The line that replaces "ø" is necessary because that letter doesn't decompose into "o" plus a mark. Keep the accented field too and prefer matches there, because "résumé", "resumé", and "resume" all become "resume".
+
+Check each chunk that is actually returned and keep only the relevant ones. If sources conflict, prefer the document confirmed to be in effect; mark the evidence as insufficient if it isn't clear which version is correct. A high similarity score doesn't guarantee a correct match.
+
+<ExpectedOutput>
+
+A table of development queries, top-k, chunks labeled as relevant, excluded documents, and the retrieval configuration.
+
+</ExpectedOutput>

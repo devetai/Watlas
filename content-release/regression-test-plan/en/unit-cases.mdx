@@ -1,0 +1,25 @@
+## Write tests that focus on the function's contract
+
+Use a table of inputs and outputs. For a sample discount calculation, create cases for a normal discount, a zero discount, a discount larger than the total, and invalid input, plus three cases just below, exactly at, and just above the rounding point in the business rule. Where no rule exists, note how the case will be handled instead of making up a result.
+
+Sample matrix, assuming the business rule is a percentage discount, rounded half up to the nearest whole unit, that can't exceed the total:
+
+```text
+Case                   Total Rate Discount Remaining What it protects
+no code                100   0%   0        100       existing behavior
+normal discount        100   10%  10       90        new requirement
+full discount          100   100% 100      0         upper bound
+over the limit         100   150% 100      0         total never negative
+just below rounding    94    10%  9        85        9.4 rounds down
+exactly at rounding    95    10%  10       85        9.5 rounds up
+just above rounding    96    10%  10       86        9.6 rounds up
+empty cart             0     10%  0        0         lower bound
+```
+
+A negative or non-numeric rate needs a business decision: which error should reject it? The cases for applying a code twice and for an expired code depend on stored state or time, so pass those values into the function instead of reading the real clock.
+
+Where appropriate, run the original failing case on the version before the fix and confirm that the test fails for the right reason. Keep tests independent, and avoid relying on real time or execution order.
+
+<ExpectedOutput>
+A small test suite with expected values taken from business rules, fixed fixtures, and a control case.
+</ExpectedOutput>

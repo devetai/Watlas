@@ -1,0 +1,11 @@
+## Freeze the context of the bug
+
+- Record the commit or version, the relevant configuration, the conditions leading up to the bug, and the actual behavior versus the intended behavior.
+- Build a minimal set of fake data. Mask tokens, customer information, and sensitive request content. Keep logs narrowly scoped, and don't dump the entire environment.
+- Repeat the same sequence of actions in an isolated environment and record how many attempts failed out of the total.
+
+Example: a test cart holds 2 items with the same SKU, but the total quantity shows 1 instead of 2. Record the result of every attempt, not just a final screenshot.
+
+<ExpectedOutput>
+A bug record with reproduction steps, expected and actual behavior, version, frequency, and sanitized test data.
+</ExpectedOutput>

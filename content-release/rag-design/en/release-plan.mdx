@@ -1,0 +1,25 @@
+## Turn the results into a version you can control
+
+Record the corpus version, when the documents were updated, the chunking method, the retrieval configuration, the prompt, permissions, and the evaluation report. Define a process for removing documents that are no longer in effect and refreshing the index. After every corpus or model change, rerun the important test cases.
+
+Run a limited trial only when every safety criterion passes and the data owner has given permission. If the criteria aren't met yet, mark the design as not deployed. When a document has changed but the index hasn't been updated, exclude that document's chunks from retrieval and return the fixed refusal message until you reindex it.
+
+Here is the version sheet for the example:
+
+```text
+Version: rag-handbook-v1
+Corpus: 8 documents, 41 chunks, frozen on 2026-12-14
+Retrieval: keyword, top 3, access_group filter in the query
+Prompt: answer-v2
+Results: hits 8/10, refusals 4/5, permissions pass
+Status: not deployed; fix the q23 error, then
+        evaluate again on a new held-out set
+Index updates: within 1 day of a document version change
+Shutdown: return a link to the original handbook
+```
+
+<ExpectedOutput>
+
+A RAG design ready for review, a version-controlled corpus, evaluation cases, and conditions for stopping or for a limited rollout.
+
+</ExpectedOutput>

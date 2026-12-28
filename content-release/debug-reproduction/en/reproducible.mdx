@@ -1,0 +1,6 @@
+## Choose an isolation technique
+
+- **Consistent bug:** the same version, input, and actions produce the same incorrect behavior every time in the test environment.
+- **Intermittent bug:** the bug happens only some of the time, depends on timing, task order, or a different configuration, or hasn't been seen again.
+
+Don't change several variables at once. If you can't reproduce the bug, choose the intermittent branch and record which conditions are missing instead of claiming it's fixed.

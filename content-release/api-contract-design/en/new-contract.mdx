@@ -1,0 +1,44 @@
+## Build the contract from use cases
+
+Write the method, path, authentication, parameters, and response schema in a format your project allows. For a notes list, agree on the page size limit, cursor or offset pagination, and a stable ordering rule. This example uses a cursor and sorts by creation time in descending order, with ties broken by id in descending order.
+
+```json
+{
+  "items": [
+    { "id": "note-001", "title": "Test note" }
+  ],
+  "nextCursor": null
+}
+```
+
+Write the error examples alongside the success examples. The sample below uses the problem details format, sent with `Content-Type: application/problem+json`, for a request with `limit=500`:
+
+```json
+{
+  "type": "https://api.example.com/problems/invalid-limit",
+  "title": "Invalid limit value",
+  "status": 400,
+  "detail": "limit must be between 1 and 100.",
+  "code": "INVALID_LIMIT"
+}
+```
+
+`type`, `title`, `status`, and `detail` are standard fields; `code` is an extension specific to this API. Clients should branch on `type` or `code`, not match strings in `detail`.
+
+Choose status codes by meaning, not by habit:
+
+- **401:** credentials are missing or invalid. The response must include a `WWW-Authenticate` header.
+- **403:** the server understood the request but refuses to fulfill it, usually because of insufficient permissions.
+- **404:** the resource wasn't found, or you don't want to reveal that it exists. If there is a detail endpoint, reading another account's note should return 404 when the policy is to hide existence. In that case, the error body must be identical to the one for an ID that doesn't exist.
+- **400 or 422:** the input is invalid. Pick one convention and use it consistently across the API.
+
+Keep user-facing error messages separate from the stable error codes meant for clients. Don't return stack traces or sensitive data. Describe retry behavior for transient errors. GET, PUT, and DELETE are defined as idempotent, so resending them doesn't change the intended effect. For POST, clients shouldn't retry automatically unless there is a deduplication rule.
+
+<ExpectedOutput>
+An initial specification with sample requests and responses, authorization rules, and retry behavior.
+</ExpectedOutput>
+
+## References
+
+- [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
+- [RFC 9110: HTTP method semantics, retries, and status codes](https://www.rfc-editor.org/rfc/rfc9110.html)

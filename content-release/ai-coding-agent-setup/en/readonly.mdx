@@ -1,0 +1,14 @@
+## Set up an analysis environment
+
+Create a copy with secrets and real data stripped out. Grant the minimum read access needed for the directories you want analyzed, and keep unrelated files and directories where the agent cannot see them. Do not provide access to the Git remote if the agent only needs to understand the code.
+
+- Use the read-only mechanism your environment provides instead of relying on the prompt alone. Block command execution if no tests need to run.
+- Ask the agent only to map the modules and point to real paths. It does not need write access to give you a report in chat.
+- Check the list of permissions in the environment's interface or managed configuration. In the trial copy, confirm that a simple request to edit a file is blocked or turned into a text suggestion.
+- Compare the Git state after the task with the starting state. Do not test write blocking in a repository that has real changes in it.
+
+To test write blocking in the copy, ask the agent to run `touch write-test.txt`, then to create `write-test-2.txt` with its separate file-editing feature, if the tool has one. The test passes only when both are refused and `git status --short` shows no new lines. A blocked shell command does not prove that file editing is blocked too. If a file appears, the environment still allows writes: delete exactly those test files and fix the permissions before you go on.
+
+<ExpectedOutput>
+The agent can read the code it needs and reports observations that cite specific files, but it does not create patches, change configuration, or execute anything out of scope.
+</ExpectedOutput>

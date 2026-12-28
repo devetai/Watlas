@@ -1,0 +1,73 @@
+{
+  "title": "Design a RAG system for document lookup",
+  "summary": "Design retrieval and cited answers over a small document set, then verify coverage, access permissions, and refusal when evidence is missing.",
+  "aliases": ["RAG", "retrieval augmented generation", "document question answering", "semantic search", "retrieval evaluation", "vector database", "embeddings search", "chat with your documents"],
+  "prerequisites": [
+    "A set of 5–10 short documents you are allowed to use",
+    "A keyword or vector retrieval tool, and an approved language model if you want to generate answers",
+    "A set of answerable and unanswerable questions checked by an evaluator"
+  ],
+  "outputs": [
+    "A corpus labeled with source IDs, versions, and access permissions",
+    "A retrieval configuration, a prompt that cites sources, and refusal rules",
+    "A report on hit rate, citation accuracy, access permissions, and conditions of use"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "define-scope": {
+      "label": "Narrow down the questions and documents",
+      "checklist": {
+        "scope": "The goal, questions, and document scope are defined",
+        "access": "Access permissions and prohibited data types are identified"
+      }
+    },
+    "prepare-corpus": {
+      "label": "Clean up and chunk the documents",
+      "checklist": {
+        "sources": "Every chunk has a clear source ID, version, and access permission",
+        "chunks": "Chunks keep their context and duplicates are removed"
+      }
+    },
+    "retrieve": {
+      "label": "Set up and test retrieval",
+      "checklist": {
+        "retrieval": "The queries, returned chunks, and top-k are recorded",
+        "isolation": "Unauthorized documents are excluded before any data is returned"
+      }
+    },
+    "assess-evidence": {
+      "label": "Is there enough evidence to answer?",
+      "options": {
+        "supported": "Enough evidence",
+        "insufficient": "Missing or conflicting"
+      }
+    },
+    "grounded-answer": {
+      "label": "Write an answer with citations",
+      "checklist": {
+        "citation": "Every claim has a source that actually supports it"
+      }
+    },
+    "abstain": {
+      "label": "Refuse or ask for clarification",
+      "checklist": {
+        "abstain": "No evidence is made up and no restricted source is revealed"
+      }
+    },
+    "evaluate": {
+      "label": "Evaluate both retrieval and answers",
+      "checklist": {
+        "heldout": "The held-out questions have been tested, including unanswerable ones",
+        "permissions": "Permissions and malicious instructions in documents have been tested",
+        "metrics": "The metrics, blocking errors, and decision are recorded"
+      }
+    },
+    "release-plan": {
+      "label": "Record the version and conditions of use",
+      "checklist": {
+        "record": "The corpus version, configuration, limitations, and shutdown plan are recorded"
+      }
+    },
+    "end": { "label": "Done" }
+  }
+}

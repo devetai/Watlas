@@ -1,0 +1,47 @@
+{
+  "title": "Reproduce and isolate a software bug",
+  "summary": "Turn a bug report into a minimal reproduction, narrow down hypotheses with evidence, and check for regressions before you reach a conclusion.",
+  "aliases": ["debugging", "bug reproduction", "root cause analysis", "minimal reproducible example", "intermittent bug", "git bisect", "fix a bug", "reproduce an error", "troubleshooting"],
+  "prerequisites": [
+    "A bug report that states the expected behavior and the affected version",
+    "A test environment you are allowed to use, with fake data and sanitized logs"
+  ],
+  "outputs": [
+    "A bug record with a minimal reproduction, or a hypothesis table for an intermittent bug",
+    "Before/after evidence, a control case, and the current status of the bug"
+  ],
+  "nodes": {
+    "start": { "label": "Start" },
+    "capture": {
+      "label": "Record the symptoms",
+      "checklist": {
+        "facts": "The environment, test data, and incorrect behavior are recorded",
+        "baseline": "The intended behavior is confirmed"
+      }
+    },
+    "reproducible": {
+      "label": "Does the bug reproduce consistently?",
+      "options": { "stable": "Consistent bug", "intermittent": "Intermittent bug" }
+    },
+    "isolate": {
+      "label": "Minimize the reproduction",
+      "checklist": { "minimal": "The minimal failing case is saved and hypotheses are checked against it" }
+    },
+    "instrument": {
+      "label": "Collect signals for an intermittent bug",
+      "checklist": { "signals": "The hypothesis, minimum signals, and results of repeated runs are recorded" }
+    },
+    "verify": {
+      "label": "Test the hypothesis and the fix",
+      "checklist": {
+        "comparison": "Before and after are compared, or the lack of evidence is stated",
+        "regression": "The control case is checked, or anything not run is recorded"
+      }
+    },
+    "conclusion": {
+      "label": "Confirm the conclusion",
+      "checklist": { "verdict": "The bug status and next action are recorded" }
+    },
+    "end": { "label": "Done" }
+  }
+}

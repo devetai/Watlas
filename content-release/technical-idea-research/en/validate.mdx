@@ -1,0 +1,31 @@
+## Check feasibility and usage rights
+
+Reread every claim in the brief and label it as verified, a hypothesis, or not enough information. If you need a piece of information but can't verify it, take it out of scope or limit yourself to a research plan.
+
+- Reproduce the small example yourself, or name exactly which documentation needs to be checked.
+- Check the time and tools required, what the reader needs to know, and the size of the example.
+- Check that you have the right to use any data, quotes, images, or code. Prefer examples you created yourself.
+- Remove any material you don't have permission to use.
+
+Labels for the empty array example:
+
+```text
+reduce with an initial value of 0 returns 0 for an empty array
+  | verified: just ran it again, recorded in the log
+Beginners may forget the empty array
+  | hypothesis: waiting for the trial with 3 people
+This error causes many incidents
+  | not enough information: removed from the brief
+```
+
+The brief passes when every claim has a label, every "verified" label points to a line in the log, and no hypothesis is written as fact. It fails if the title is "Everyone makes the empty array mistake". On the branch with missing evidence, keep the title as a question.
+
+<ExpectedOutput>
+A brief with a list of claims and their verification status, a feasible scope, and only information you are allowed to use.
+</ExpectedOutput>
+
+## Common mistakes
+
+- **Choosing the topic first and looking for evidence later.** The log ends up holding only what supports the original idea. Make yourself record at least one counterexample or edge case.
+- **Treating one comment with a lot of likes as demand.** The brief opens with "everyone runs into this" and has no numbers behind it. Write exactly what you saw: one question, where, and on what date.
+- **Letting the scope grow while you write the brief.** A sum function turns into everything about testing arrays. If you can't get the example working in the time you set, cut inputs instead of adding sections.

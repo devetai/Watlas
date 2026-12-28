@@ -1,0 +1,6 @@
+## Choose the test scope based on the actual change
+
+- **Local logic:** the change affects one function or module with clear inputs and outputs, and doesn't alter communication, storage, permissions, or async coordination.
+- **Flow across multiple components:** the change affects an API, data, UI state, access control, a queue, or how modules interact. If the impact is unclear, choose this branch.
+
+Don't decide by the number of changed lines alone. A one-line change to a permission check may need an integration test.

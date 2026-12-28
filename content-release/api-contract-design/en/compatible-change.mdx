@@ -1,0 +1,23 @@
+## Compare the old and new contracts
+
+1. Compare the old and new schemas, error codes, default values, and behavior. List the clients you have confirmed and those you're unsure about.
+2. Prefer adding optional fields if clients accept new ones, and don't change the meaning of an existing field. Test strict parsers; don't assume every client ignores new fields.
+3. If the contract has to change, propose a new version or a transition layer, a support window, and notice to client owners before you remove the old one.
+4. Record how you will track migration progress and under what conditions you will pause the plan, such as finding an incompatible client.
+
+Example for a notes list API that already has two clients:
+
+```text
+Change                         Assessment   Reason / approach
+add "archived": boolean        conditional  run the new fixture through each
+                                            client's parser before release
+"title" can be null            breaking     old client calls string methods on null
+max limit cut from 100 to 50   breaking     old limit=100 requests now fail
+change the default order       breaking     same types, different behavior
+```
+
+For `title`, keep the old field as a string at all times and add a new field that expresses the missing-title state. Remove the old approach only when calls from old clients have dropped to 0 for the agreed period.
+
+<ExpectedOutput>
+A table of contract changes and affected clients, plus a migration plan with deadlines and an approver. Do not remove the old API on your own.
+</ExpectedOutput>
