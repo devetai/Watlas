@@ -169,8 +169,8 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
   .main-nav { gap: 0 var(--space-4); }
   .main-nav a { font-size: .875rem; }
   .bar { padding-block: var(--space-2); gap: 0 var(--space-2); }
-  .header-tools { gap: 0; }
-  .header-tools a { padding-inline: var(--space-2); }
+  .header-tools { gap: var(--space-2); }
+  .header-tools a { padding-inline: var(--space-1); }
   .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .domain-links a { padding-inline: var(--space-2); }
   .explore-intro p { font-size: 1rem; margin-top: var(--space-3); }

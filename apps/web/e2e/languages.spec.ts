@@ -83,9 +83,10 @@ if (!english) {
     }
   });
 
-  test("the switch costs a phone no line: it stands beside the name of the site", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const path of ["/vi/explore/", "/en/explore/"]) {
+  test("the switch stands beside the name of the site on common phones", async ({ page }) => {
+    // "Tiếng Việt" needs more room than "English".
+    for (const [path, width] of [["/vi/explore/", 360], ["/en/explore/", 390]] as const) {
+      await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
       const [brand, link] = [await page.locator(".brand").boundingBox(), await page.locator("header a[hreflang]").boundingBox()];
       expect(link?.y, path).toBe(brand?.y);
