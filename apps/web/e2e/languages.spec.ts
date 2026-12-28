@@ -83,6 +83,17 @@ if (!english) {
     }
   });
 
+  test("the switch stands beside the name of the site on common phones", async ({ page }) => {
+    // "Tiếng Việt" needs more room than "English".
+    for (const [path, width] of [["/vi/explore/", 360], ["/en/explore/", 390]] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+      const [brand, link] = [await page.locator(".brand").boundingBox(), await page.locator("header a[hreflang]").boundingBox()];
+      expect(link?.y, path).toBe(brand?.y);
+      expect(link?.width, path).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("the switch keeps filters and the place in the workspace", async ({ page }) => {
     await page.goto("/vi/explore/development/?difficulty=intermediate&q=api");
     await expect(page.locator("#explore-query")).toBeEnabled();
