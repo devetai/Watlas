@@ -110,10 +110,12 @@ export function checkChange(repository: string, base: string, head: string, sour
   // The author of a commit chooses its date, so it counts only when it is not later than now.
   const committed = Date.parse(git(repository, ["show", "-s", "--format=%cI", to]).toString().trim());
   const latest = new Date(Math.min(committed, Date.now()) + 86_400_000).toISOString().slice(0, 10);
+  // The base may be newer than the common ancestor and already hold the record.
+  const current = JSON.parse(git(repository, ["show", `${commit(base)}:${REVIEWS}`]).toString("utf8")) as Reviews;
   if (!restored) for (const id of records) {
     const { people, digest, technicalReview, editorialReview } = after.reviews[id] as Review;
     // A first record for text that is already published and did not change. checkReviews still wants it in the closed founding list.
-    const first = !before.reviews[id] && [...before.files.keys()].some(file => file === id || file.startsWith(`${id}/`)) && digest === contentDigest(before.files, id);
+    const first = !before.reviews[id] && !current[id] && [...before.files.keys()].some(file => file === id || file.startsWith(`${id}/`)) && digest === contentDigest(before.files, id);
     if (!people && !first) report(id, "A new or edited review record must name its people");
     if (technicalReview > latest || editorialReview > latest) report(id, "The review date is after the commit");
   }

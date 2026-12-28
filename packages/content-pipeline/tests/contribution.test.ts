@@ -165,20 +165,25 @@ describe("content gate", () => {
     execFileSync("git", ["-C", dir, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"], { env: { ...process.env, GIT_COMMITTER_DATE: "2098-02-01T00:00:00Z" } });
     expect(checkChange(dir, "main", "change").issues.map(issue => issue.message)).toEqual(["The review date is after the commit"]);
   });
-  it("accepts a first record only for published text from the closed founding list", () => {
+  it("accepts a first record only for published text from the closed founding list, and only once", () => {
     const { dir, write, verdict } = repository();
+    const founding = JSON.parse(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"), "utf8")) as Record<string, string>;
     const reviews = JSON.parse(readFileSync(join(root, reviewsPath), "utf8")) as Reviews;
-    const record = JSON.parse(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"), "utf8"))[sample];
-    const old = { batch: "b", digest: record, technicalReview: "2026-12-01", editorialReview: "2026-12-01", reviewBy: "2027-01-01", freshnessRisk: "low" as const };
-    const { [sample]: _, ...without } = reviews;
+    // Any text that was not republished since: the test must also hold after content releases.
+    const id = Object.keys(founding).find(name => name !== "discovery.json" && !reviews[name]?.exceptions && contentDigest(published, name) === founding[name]) ?? "";
+    expect(id).not.toBe("");
+    const { [id]: _, ...without } = reviews;
+    const add = (change: object) => {
+      write(reviewsPath, JSON.stringify({ ...without, [id]: { batch: "b", digest: founding[id], technicalReview: "2026-12-01", editorialReview: "2026-12-01", reviewBy: "2027-01-01", freshnessRisk: "low", ...change } }));
+      return verdict().issues.map(issue => issue.message);
+    };
     write(reviewsPath, JSON.stringify(without)); verdict();
     git(dir, "checkout", "-q", "main"); git(dir, "merge", "-q", "--ff-only", "change"); git(dir, "checkout", "-q", "change");
-    // The live text may have been republished since; then the founding digest does not fit and is refused.
-    const founding = contentDigest(published, sample) === record;
-    write(reviewsPath, JSON.stringify({ ...reviews, [sample]: old }));
-    expect(verdict().issues.length === 0).toBe(founding);
-    write(reviewsPath, JSON.stringify({ ...reviews, [sample]: { ...old, digest: "0".repeat(64) } }));
-    expect(verdict().issues.length).toBeGreaterThan(0);
+    expect(add({})).toEqual([]);
+    expect(add({ digest: "0".repeat(64) })).toContain("A new or edited review record must name its people");
+    // Main has the record by now, and this branch is older: other dates would replace the real ones.
+    git(dir, "checkout", "-q", "main"); write(reviewsPath, JSON.stringify(reviews)); git(dir, "commit", "-qam", "record"); git(dir, "checkout", "-q", "change");
+    expect(add({ technicalReview: "2020-01-01", editorialReview: "2020-01-01", reviewBy: "2020-06-01" })).toEqual(["A new or edited review record must name its people"]);
   });
   it("points at changes of who may accept", () => {
     const { write, verdict } = repository();

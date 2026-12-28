@@ -36,14 +36,14 @@ Documents: [contributing](../../../CONTRIBUTING.md), [authoring](../../community
 
 | Check | Result |
 | --- | --- |
-| Unit tests; browser tests | 681 passed; 123 passed |
+| Unit tests; browser tests (one waited too little on a slow machine; corrected) | 681 passed; 123 passed |
 | Lint, types, license policy (361 packages), secret scan of the whole history, audit and signatures of three lockfiles | Pass |
 | Budgets, unchanged limits | Files 276 of 290, the rest as in Phase 16 |
 | Scale rehearsal at 100 and 300 workflows, with browser | Pass |
 | Rollback rehearsal from and to v1.0.0; reproducible build | Pass, saved progress kept |
 | Release candidate, staging and public smoke tests | Pass |
 | Complete content release in a copy: edit, import, stamp, gate with and without the source, lint, unit tests, revert | Pass |
-| Review | Four independent reviewers, then three on the corrections, then one on the last change. All findings were fixed, except rare forms of `~~` in and around code spans, which the check may judge wrongly |
+| Review | Four independent reviewers, then three on the corrections, then one on the last change. All findings were fixed, except rare forms of `~~` in and around code spans and of code blocks left open inside a list, which the check may judge wrongly |
 
 ## Limits
 
