@@ -32,7 +32,7 @@ How it works: [search and sharing architecture](../architecture/SEO.md).
 ## The switch
 
 1. On a branch: set `publicIndexing` to `true` in `apps/web/src/release-policy.json`, and change the pinned
-   value in the test "is committed as noindex" of `apps/web/src/lib/release-site.test.ts` in the same
+   value in the test that pins the policy of `apps/web/src/lib/release-site.test.ts` in the same
    commit. Set `version` in the root `package.json` to `1.0.0`, which is reserved for this step. Nothing else
    changes: the other checks follow the policy, and the private parts keep testing a closed build.
 2. Normal pull request, review, CI and merge.
