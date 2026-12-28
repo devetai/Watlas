@@ -67,6 +67,7 @@ Chạy trong kho nền tảng, trên một nhánh mới từ `main`, với bản
 - không ai thêm ngoại lệ cho mình.
 
 Quay lại đúng một bản đã phát hành trước đó bằng `git revert` được phép: chữ và review của bản đó đã có sẵn.
+Khi đó cổng ghi rõ là bản khôi phục và không so lại với kho nội dung.
 
 CI chạy cổng trên mọi pull request và trên `main`, nhưng không thấy kho nội dung, và một pull request có thể sửa cả CI.
 Vì vậy **trước khi gộp một pull request nội dung, maintainer bắt buộc chạy** lệnh sau bằng công cụ của `main`. Lệnh đọc

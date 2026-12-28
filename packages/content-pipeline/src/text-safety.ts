@@ -31,8 +31,9 @@ const unread: [RegExp, string][] = [
 function rejectUnreadSyntax(source: string): void {
   let fence = "";
   for (const [index, line] of source.split("\n").entries()) {
-    const mark = /^[\s>]*(`{3,}|~{3,})/.exec(line)?.[1] ?? "";
-    if (fence) { if (mark.startsWith(fence)) fence = ""; continue; }
+    if (fence) { if (/^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]?.startsWith(fence)) fence = ""; continue; }
+    // A block may open right after a list marker, and a code span is no block.
+    const mark = /^\s*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1] ?? "";
     if (mark) { fence = mark; continue; }
     // Code spans and escaped characters mean themselves.
     const text = line.replace(/\\./g, "x").replace(/`+[^`]*`+/g, "x").trim();

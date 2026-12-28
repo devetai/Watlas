@@ -142,7 +142,7 @@ của trình soạn thảo: xóa nó, hoặc kiểm tra lại `--content=`.
 | Quy tắc | Nghĩa là | Cách sửa |
 | --- | --- | --- |
 | `graph` | `workflow.json` sai cấu trúc hoặc sai đường đi | Phần sau `Look at` nêu đúng bước cần sửa. Đường dẫn như `/nodes/3` là phần tử thứ tư. Lỗi dấu phẩy có ghi số dòng. Mỗi bước có một đường ra, mỗi lựa chọn có một đường ra, không vòng lặp, không bước bị bỏ rơi |
-| `mdx` | Tệp bước dùng cú pháp không được phép, thiếu hoặc thừa | `Unsupported syntax table`: đổi bảng thành danh sách; chữ gạch ngang và ô đánh dấu `[ ]` cũng không dùng được. `Unknown component`: chỉ dùng bốn khối cho phép. Lỗi có `<` hoặc `{`: đặt chúng trong dấu `` ` ``. `Hidden character`: có ký tự vô hình; xóa rồi gõ lại đoạn đó, bỏ emoji nếu có |
+| `mdx` | Tệp bước dùng cú pháp không được phép, thiếu hoặc thừa | `Unsupported syntax table`: đổi bảng thành danh sách; chữ gạch ngang và ô đánh dấu `[ ]` cũng không dùng được. Cần hiện đúng các ký tự đó thì đặt trong khối mã. `Unknown component`: chỉ dùng bốn khối cho phép. Lỗi có `<` hoặc `{`: đặt chúng trong dấu `` ` ``. `Hidden character`: có ký tự vô hình; xóa rồi gõ lại đoạn đó, bỏ emoji nếu có |
 | `taxonomy` | `discovery.json` thiếu mục hoặc dùng mã lạ | Với mã lạ, dòng lỗi liệt kê các mã hợp lệ; chủ đề phải thuộc đúng lĩnh vực của workflow |
 | `placeholder` | Còn chữ TODO, TBD, “sẽ bổ sung sau” | Viết nội dung thật |
 | `decision` | Không có bước quyết định | Thêm một lựa chọn thật sự làm đổi việc cần làm |

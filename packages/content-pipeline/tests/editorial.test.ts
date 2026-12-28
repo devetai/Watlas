@@ -213,6 +213,12 @@ describe("what a beginner gets wrong", () => {
   it("leaves the same characters alone in code", () => {
     expect(text(step, old => `${old}\n\n\`~~a~~ | b\` và \\~\\~x\\~\\~\n\n- \\[ ] việc\n\n\\| --- \\| --- \\|\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).toEqual([]);
   });
+  it("knows where a code block in a list starts and ends", () => {
+    const block = "- ```text\n  | a | b |\n  | --- | --- |\n  ```json\n  ```\n";
+    expect(() => parseStep(block)).not.toThrow();
+    expect(() => parseStep(`${block}\n| a | b |\n| --- | --- |\n`)).toThrow(/table \(line 8\)/);
+    expect(() => parseStep("```a``` x\n\n| a |\n| --- |\n")).toThrow(/table/);
+  });
   it("refuses invisible and blank characters that can carry text", () => {
     for (const hidden of ["\u{E0101}", "\uFE0F", "\u3164", "\u115F", "\u2800", "\u200B"]) {
       expect(() => parseStep(`Chữ${hidden}\n`), JSON.stringify(hidden)).toThrow(/Hidden character/);

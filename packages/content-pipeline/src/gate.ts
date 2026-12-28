@@ -104,7 +104,7 @@ export function checkChange(repository: string, base: string, head: string, sour
     if (paths.includes(path) && !entry.startsWith("100644 ")) report(path, "Not a regular file");
   }
   const restored = restoredFrom(repository, commit(base), to);
-  if (restored) notices.push(`Content and reviews are exactly those of ${restored.slice(0, 12)}: an earlier release is restored`);
+  if (restored) notices.push(`Content and reviews are exactly those of ${restored.slice(0, 12)}: an earlier release is restored. It is not compared with the content repository again`);
   const records = Object.keys(after.reviews).filter(id => JSON.stringify(after.reviews[id]) !== JSON.stringify(before.reviews[id]));
   // The day after the commit, because dates are written in the local time of the reviewer.
   // The author of a commit chooses its date, so it counts only when it is not later than now.
