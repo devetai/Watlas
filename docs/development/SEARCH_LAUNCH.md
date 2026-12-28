@@ -1,6 +1,7 @@
 # Search launch: gate, checklist and monitoring
 
-**Gate: closed.** Indexing, Search Console and any measurement wait for the owner's written yes.
+**Gate for indexing: opened by the owner on 28 December 2026**, together with decision 2. Search Console, a
+feedback channel and any measurement still wait for the owner.
 How it works: [search and sharing architecture](../architecture/SEO.md).
 
 ## Decisions for the owner
@@ -19,18 +20,19 @@ How it works: [search and sharing architecture](../architecture/SEO.md).
       (`pnpm release:rehearse-public`, in every CI run).
 - [x] Titles, descriptions, canonicals, sitemap, structured data, links and preview images are checked.
 - [x] Previews and pull requests stay closed whatever the switch says.
-- [ ] Owner approves decisions 1 and 2; record both in [OPEN_DECISIONS](OPEN_DECISIONS.md).
-- [ ] Read the home page, the eight pillar pages and ten workflows once more as a reader.
-- [ ] `pnpm content:due` lists nothing overdue, and `pnpm content:links` finds no broken source.
-- [ ] In Vercel, system environment variables are exposed to builds. Without `VERCEL_ENV` an indexed build
+- [x] Owner approves decisions 1 and 2; both recorded in [OPEN_DECISIONS](OPEN_DECISIONS.md).
+- [x] The home page, guides, eight pillar pages and ten workflows read once more: nothing that must stay out
+      of search. For later: the detailed text of a step is drawn by script, one step at a time, so search
+      engines may index less than a workflow holds; `local-model-trial` could ask for more spare memory.
+- [x] `pnpm content:due` lists nothing overdue, and `pnpm content:links` finds no broken source (189 links).
+- [ ] Shown by the first indexed deployment: in Vercel, system environment variables are exposed to builds. Without `VERCEL_ENV` an indexed build
       stops. The project sets neither `WATLAS_PUBLIC_INDEXING` nor `WATLAS_SITE_URL`.
-- [ ] Look at the production `vercel.app` address: it should answer `X-Robots-Tag: noindex` or redirect to
-      the public origin. Otherwise add the redirect in Vercel (owner setting).
+- [x] The `vercel.app` addresses of the project ask for a login and answer `X-Robots-Tag: noindex`.
 
 ## The switch
 
 1. On a branch: set `publicIndexing` to `true` in `apps/web/src/release-policy.json`, and change the pinned
-   value in the test "is committed as noindex" of `apps/web/src/lib/release-site.test.ts` in the same
+   value in the test that pins the policy of `apps/web/src/lib/release-site.test.ts` in the same
    commit. Set `version` in the root `package.json` to `1.0.0`, which is reserved for this step. Nothing else
    changes: the other checks follow the policy, and the private parts keep testing a closed build.
 2. Normal pull request, review, CI and merge.

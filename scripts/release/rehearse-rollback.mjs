@@ -9,12 +9,13 @@ import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
+import policy from "../../apps/web/src/release-policy.json" with { type: "json" };
 import { buildRelease, exportSources, manifestDifferences, resolveRevision } from "./isolated-build.mjs";
 import { startEmulator } from "./vercel-emulator.mjs";
 
 if (process.argv.length !== 3) throw new Error("Usage: node scripts/release/rehearse-rollback.mjs <known-good revision, such as a release tag>");
 const revision = resolveRevision(process.argv[2]);
-const publicOrigin = "https://rehearsal.example.com";
+const publicOrigin = policy.origin;
 const scratch = await mkdtemp(join(tmpdir(), "watlas-rollback-"));
 const outputOf = root => join(root, "apps/web/.vercel/output");
 const [previous, next, broken] = ["previous", "next", "broken"].map(name => join(scratch, name));

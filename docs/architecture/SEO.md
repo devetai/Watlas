@@ -1,14 +1,14 @@
 # Search and sharing architecture
 
-State: the site is public and **noindex**. Everything below is built and tested, and stays closed until
-the owner approves indexing: [launch gate and checklist](../development/SEARCH_LAUNCH.md).
+State: the site is public and **indexed** since v1.0.0, approved by the owner on 28 December 2026. The way
+it was opened, and the way back: [launch and monitoring](../development/SEARCH_LAUNCH.md).
 
 ## One switch
 
 `apps/web/src/release-policy.json` holds `publicIndexing` and the public origin. The build, the host
 output, CI, the production check and a later rebuild of the same commit all read it.
 
-| Part | `false` (now) | `true` (after approval) |
+| Part | `false` | `true` (now) |
 | --- | --- | --- |
 | Robots meta | `noindex,nofollow` everywhere | `index,follow`; `noindex,follow` for My Workflows and 404 |
 | `X-Robots-Tag` | `noindex, nofollow` everywhere | None on pages and assets; `noindex` on My Workflows, 404, redirects and JSON data |
@@ -54,7 +54,8 @@ data, so it needs no script permission in the content security policy.
 `scripts/content/social-images.mjs`. An image per workflow would need 100 more files; the reviewed limit
 leaves 15. The title and description next to the image name the workflow.
 
-While `robots.txt` says `Disallow: /`, a network that obeys it for link previews shows no image.
+While `robots.txt` says `Disallow: /`, a network that obeys it for link previews shows no image. An open
+site does not have this limit.
 
 ## Topic clusters
 

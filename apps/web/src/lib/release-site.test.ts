@@ -39,11 +39,11 @@ describe("release SEO policy", () => {
     expect(createRobots(settings)).toEqual("User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n");
   });
 
-  // Turning this on is the owner's decision. Change this test only together with the
-  // approval in docs/development/OPEN_DECISIONS.md and the steps in SEARCH_LAUNCH.md.
-  it("is committed as noindex", () => {
-    expect(policy).toEqual({ publicIndexing: false, origin: "https://watlas.devet.dev" });
-    expect(readReleaseSettings({})).toEqual({ publicIndexing: false, origin: null });
+  // Approved by the owner on 28 December 2026. Changing this again is the owner's decision too:
+  // docs/development/OPEN_DECISIONS.md, and the way back in SEARCH_LAUNCH.md.
+  it("is committed as indexed", () => {
+    expect(policy).toEqual({ publicIndexing: true, origin: "https://watlas.devet.dev" });
+    expect(readReleaseSettings({})).toEqual({ publicIndexing: true, origin: "https://watlas.devet.dev" });
   });
 
   it("turns on by the committed policy alone, and never for a preview deployment", () => {
