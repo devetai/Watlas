@@ -25,6 +25,7 @@ async function fixture() {
     await put("vi/data/catalog.json", '{"workflows":{"id":["demo"]}}');
     await put("vi/data/search/core.json", '{"documentCount":1}');
     await put("vi/data/execution/demo.json", '{"id":"demo"}');
+    await put("third-party-notices.txt", "Third-party software");
     await put("robots.txt", "User-agent: *\nDisallow: /\n");
     await put("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n');
     await put("_astro/demo.abc123xy.js", "export const demo = true;");
@@ -40,7 +41,7 @@ test("private staging probes actual TLS, auth, headers and exact artifact bytes"
   const { root, manifest } = await fixture();
   try {
     manifest();
-    assert.deepEqual(await runStagingSmoke(root), { files: 11, pages: 4 });
+    assert.deepEqual(await runStagingSmoke(root), { files: 12, pages: 4 });
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

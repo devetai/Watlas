@@ -78,6 +78,9 @@ git switch -c fix/revert-broken-release origin/main
 git revert --no-edit <broken squash commit>
 ```
 
+For a content release this restores text and reviews together; the content gate recognises an exact earlier state and
+says so. If it refuses, something else changed in the same files since then: import a corrected version instead.
+
 Open a pull request, wait for `verify`, merge. This takes about ten minutes. The revert also restores the old `version` in `package.json`; that is fine,
 the next release still gets the next free number.
 

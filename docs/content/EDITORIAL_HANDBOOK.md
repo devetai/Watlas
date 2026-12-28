@@ -65,7 +65,7 @@ workflows. Plain text, no summary repeated, no sentence that would fit another c
 
 ## Lifecycle
 
-1. **Propose** an item in the backlog: trigger, artifact, decision, example, closest neighbour.
+1. **Propose** the workflow with the issue form (maintainers may use the backlog): trigger, artifact, decision, example, closest neighbour.
 2. **Draft** in a workspace from `content:workspace` with `content:new`.
 3. **Self-check** with `content:lint` and `content:preview`.
 4. **Technical review** by someone other than the author: follow every branch, run the code and
@@ -82,7 +82,7 @@ Batches stay small enough to review completely: normally five workflows, at most
 ## Commands
 
 Drafts live outside the published snapshot. In the platform repository pass the content directory. A workspace has
-`new`, `lint`, `outline`, `links` and `compare` without it:
+`new`, `lint`, `outline` and `links` without it, and `compare --base=../watlas/content-release`:
 
 | Command | Purpose |
 | --- | --- |
@@ -95,7 +95,7 @@ Drafts live outside the published snapshot. In the platform repository pass the 
 | `pnpm content:links [--content=<dir>]` | Request every external link. Needs the network, so it is not in CI |
 | `pnpm content:import <repository> <commit>` | Import one accepted commit of `main` |
 | `pnpm content:stamp <id...> --batch= --risk= --technical= --editorial= --review-by= --author= --technical-by= --editorial-by= --accepted-by= --proposal=` | Record a finished review |
-| `pnpm content:gate --base=<revision> [--head=<revision>]` | Judge a change that publishes content. CI runs it |
+| `pnpm content:gate --base=<revision> [--head=<revision>] [--source=<content repository>]` | Judge a change that publishes content. CI runs it |
 | `pnpm content:readiness <repository>` | What is still open before the content repository may be published |
 | `pnpm content:due [--date=YYYY-MM-DD]` | List workflows whose review date has come |
 
@@ -115,6 +115,8 @@ are not part of the site, but this repository is public: never write a real name
 | low | Judgement and method, long-lived standards | 12 months |
 | medium | Stable tools and official documentation | 6 months |
 | high | Fast-changing AI products, platform rules | 3 months |
+
+The checks refuse a later date, and a review dated after its commit.
 
 Only `content:due` looks at the calendar. An overdue date never breaks a build, because one
 commit must build the same way every day.

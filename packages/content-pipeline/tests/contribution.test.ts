@@ -33,7 +33,7 @@ describe("comparison with the published version", () => {
   const rules = (files: Map<string, string>) => compareContent(published, files).issues.map(issue => issue.rule);
   const graph = `${sample}/workflow.json`;
   it("accepts new text with a newer version, and nothing else silently", () => {
-    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], pagesChanged: false, issues: [] });
+    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], pagesChanged: false, resets: [], issues: [] });
     const text = edited(step, source => `${source}\nThêm một câu.\n`);
     expect(rules(text)).toEqual(["version"]);
     expect(compareContent(published, text.set(graph, bump(published.get(graph) ?? "")))).toMatchObject({ changed: [sample], issues: [] });
@@ -41,7 +41,9 @@ describe("comparison with the published version", () => {
   it("protects saved progress", () => {
     const required = (source: string) => bump(source).replace('"required": true', '"required": false');
     expect(rules(edited(graph, required))).toEqual(["graph-change"]);
-    expect(rules(edited(graph, source => required(source).replace(/"progressVersion": (\d+)/, (_, n) => `"progressVersion": ${Number(n) + 1}`)))).toEqual([]);
+    const restarted = (source: string) => required(source).replace(/"progressVersion": (\d+)/, (_, n) => `"progressVersion": ${Number(n) + 1}`);
+    expect(rules(edited(graph, restarted))).toEqual(["version"]);
+    expect(compareContent(published, edited(graph, source => restarted(source).replace(/"version": "[\d.]+"/, '"version": "9.0.0"')))).toMatchObject({ resets: [sample], issues: [] });
     expect(rules(edited(graph, source => bump(source).replace(/"progressVersion": \d+/, '"progressVersion": 0')))).toEqual(["graph-change"]);
   });
   it("protects addresses of workflows, collections and guides", () => {
@@ -92,10 +94,10 @@ describe("content gate", () => {
   it("lets reviewed and accepted text through, and changes without content", () => {
     const { dir, write, publish, verdict } = repository();
     write("scripts/tool.mjs", "x");
-    expect(verdict()).toEqual({ published: false, issues: [] });
+    expect(verdict()).toEqual({ published: false, records: [], notices: [], issues: [] });
     git(dir, "checkout", "-q", "-B", "change", "main");
     publish(newText(), people);
-    expect(verdict()).toMatchObject({ published: true, issues: [], comparison: { changed: [sample] } });
+    expect(verdict()).toMatchObject({ published: true, records: [sample], notices: [], issues: [], comparison: { changed: [sample] } });
   });
   it.each<[string, RegExp, (repo: ReturnType<typeof repository>) => void]>([
     ["text without a review", /changed after its recorded review/, repo => repo.publish(newText())],
@@ -105,6 +107,19 @@ describe("content gate", () => {
     ["an old source revision", /source revision did not/, repo => repo.publish(newText(), people, false)],
     ["new rules in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/src/editorial.ts", "export {}"); }],
     ["a new maintainer in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/maintainers.json", '["writer"]'); }],
+    ["instructions for agents beside the text", /Changed together/, repo => { repo.publish(newText(), people); repo.write("docs/delivery/AGENTS.md", "x"); }],
+    ["a link among the reports", /Not a regular file/, repo => { repo.publish(newText(), people); repo.write("docs/delivery/a.txt", ""); rmSync(join(repo.dir, "docs/delivery/a.txt")); symlinkSync("/etc/hostname", join(repo.dir, "docs/delivery/x.md")); }],
+    ["a review from the future", /after the commit/, repo => {
+      repo.publish(newText(), people);
+      const reviews = JSON.parse(readFileSync(join(repo.dir, reviewsPath), "utf8"));
+      Object.assign(reviews[sample], { technicalReview: "2998-01-01", editorialReview: "2998-01-01", reviewBy: "2998-02-01" });
+      repo.write(reviewsPath, JSON.stringify(reviews));
+    }],
+    ["new dates without people", /must name its people/, repo => {
+      const reviews = JSON.parse(readFileSync(join(repo.dir, reviewsPath), "utf8"));
+      reviews[sample].technicalReview = "2026-12-01";
+      repo.write(reviewsPath, JSON.stringify(reviews));
+    }],
     ["a new exception", /New exception/, repo => {
       const reviews = JSON.parse(readFileSync(join(repo.dir, reviewsPath), "utf8"));
       reviews[sample].exceptions = [EXEMPTABLE[0]];
@@ -114,6 +129,44 @@ describe("content gate", () => {
     const repo = repository();
     change(repo);
     expect(describeIssues(repo.verdict().issues)).toMatch(message);
+  });
+  it("lets a revert restore an earlier release, and says so", () => {
+    const { dir, publish, verdict } = repository();
+    publish(newText(), people);
+    expect(verdict().issues).toEqual([]);
+    git(dir, "checkout", "-q", "main"); git(dir, "merge", "-q", "--ff-only", "change"); git(dir, "checkout", "-q", "change");
+    git(dir, "revert", "--no-edit", "HEAD");
+    expect(checkChange(dir, "main", "change")).toMatchObject({ issues: [], notices: [expect.stringMatching(/earlier release is restored/)] });
+    // Old text under a new story is not a revert.
+    git(dir, "reset", "-q", "--hard", "main");
+    publish(new Map([[step, `${published.get(step)}\nKhác.\n`]]), people);
+    expect(verdict().issues.length).toBeGreaterThan(0);
+  });
+  it("points at changes of who may accept", () => {
+    const { write, verdict } = repository();
+    write("packages/content-pipeline/maintainers.json", "[]");
+    expect(verdict()).toMatchObject({ issues: [], notices: [expect.stringMatching(/Only the owner/)] });
+  });
+  it("compares with the content repository when it is given", () => {
+    const source = scratch();
+    git(source, "init", "-q", "-b", "main");
+    const files = newText();
+    for (const [file, data] of files) { mkdirSync(dirname(join(source, "content", file)), { recursive: true }); writeFileSync(join(source, "content", file), data); }
+    git(source, "add", "-A"); git(source, "commit", "-qm", "accepted");
+    const { dir, write, publish, verdict } = repository();
+    publish(files, people);
+    expect(verdict().issues).toEqual([]);
+    expect(() => checkChange(dir, "main", "change", source)).toThrow(); // an invented revision
+    const pin = JSON.parse(readFileSync(join(dir, pinPath), "utf8"));
+    pin.sourceRevision = git(source, "rev-parse", "HEAD");
+    write(pinPath, JSON.stringify(pin));
+    verdict();
+    expect(checkChange(dir, "main", "change", source).issues).toEqual([]);
+    writeFileSync(join(source, "content", step), "Khác"); git(source, "commit", "-qam", "later");
+    pin.sourceRevision = git(source, "rev-parse", "HEAD");
+    write(pinPath, JSON.stringify(pin));
+    verdict();
+    expect(checkChange(dir, "main", "change", source).issues.map(issue => issue.message)).toEqual([expect.stringMatching(/differs from the source revision/)]);
   });
   it("refuses a link in place of a file, and never runs what it reads", () => {
     const repo = repository();
@@ -135,6 +188,12 @@ describe("import", () => {
     expect(() => assertAccepted(source, accepted)).not.toThrow();
     expect(() => assertAccepted(source, git(source, "rev-parse", "HEAD"))).toThrow(/not accepted/);
     expect(() => assertAccepted(source, "main")).toThrow(/exact reviewed commit/);
+    // A step inside a merged proposal was never the state of main.
+    git(source, "commit", "-q", "--allow-empty", "-m", "fixed");
+    git(source, "checkout", "-q", "main"); git(source, "merge", "-q", "--no-ff", "--no-edit", "proposal");
+    expect(() => assertAccepted(source, git(source, "rev-parse", "HEAD"))).not.toThrow();
+    expect(() => assertAccepted(source, git(source, "rev-parse", "proposal~1"))).toThrow(/not accepted/);
+    git(source, "checkout", "-q", "proposal");
     git(source, "branch", "-D", "main");
     expect(() => assertAccepted(source, accepted)).toThrow(/no main branch/);
   });
@@ -146,6 +205,7 @@ describe("author workspace", () => {
     const create = () => spawnSync(process.execPath, [join(root, "scripts/content/workspace.mjs"), workspace], { encoding: "utf8" });
     expect(create().status).toBe(0);
     expect(create().stderr).toMatch(/not empty/);
+    for (const path of ["README.md", "AGENTS.md", "CONTRIBUTING.md"]) expect(existsSync(join(workspace, path)), path).toBe(true);
     // Only the four packages it declares, as a real install would give.
     const { dependencies } = JSON.parse(readFileSync(join(workspace, "package.json"), "utf8"));
     for (const name of Object.keys(dependencies)) {
@@ -200,7 +260,9 @@ describe("author workspace", () => {
 // ADR-020: a change here needs the owner, and then this test changes with it.
 it("records no license, publication or contribution terms before the owner decides", () => {
   const decisions = JSON.parse(readFileSync(join(root, "packages/content-pipeline/publication.json"), "utf8"));
-  expect(Object.values(decisions)).toEqual([null, null, null, null, null, null]);
+  expect(Object.values(decisions)).toEqual(Array(7).fill(null));
+  // The records that need no names are closed: they are exactly those from before Phase 17.
+  expect(createHash("sha256").update(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"))).digest("hex")).toBe("21c3472caadf9bb28f24fb42f85aafaa98f8f19aa1e7818e01d54825e290741b");
   for (const path of ["LICENSE", "LICENSE.md", "companion/LICENSE", "companion/LICENSE.md"]) expect(existsSync(join(root, path)), path).toBe(false);
   for (const path of ["package.json", "companion/package.json"]) expect(JSON.parse(readFileSync(join(root, path), "utf8"))).toMatchObject({ private: true });
 });
@@ -218,5 +280,6 @@ describe("help for authors", () => {
   });
   it("lists the allowed codes when one is unknown", () => {
     expect(describeIssues([{ workflow: "discovery.json", rule: "taxonomy", message: "Discovery metadata: unknown registry reference a difficulty" }])).toMatch(/Allowed: beginner, intermediate, advanced/);
+    expect(describeIssues([{ workflow: "discovery.json", rule: "taxonomy", message: "Discovery metadata: unknown registry reference a topic" }])).toMatch(/Allowed: ai: .*; development: .*debugging/);
   });
 });

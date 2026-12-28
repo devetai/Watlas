@@ -7,6 +7,7 @@ import { duplicateKeys, lintContent, loadDraft } from "../src/editorial";
 import { releaseRoot } from "../src/index";
 import { checkReviews, contentDigest, dueReviews, PAGES, type Reviews } from "../src/reviews";
 import { scaffoldWorkflow } from "../src/scaffold";
+import { parseStep } from "../src/text-safety";
 import reviews from "../reviews.json" with { type: "json" };
 
 const recorded = reviews as Reviews;
@@ -146,7 +147,7 @@ describe("review records", () => {
     if (!review) throw new Error("Missing review");
     expect(checkReviews(files, ids, others)).toHaveLength(1);
     expect(checkReviews(files, ids, { ...recorded, unknown: review })).toHaveLength(1);
-    for (const change of [{ technicalReview: "2026-02-31" }, { reviewBy: review.technicalReview }, { editorialReview: review.reviewBy }, { batch: "" }, { exceptions: ["link"] }]) {
+    for (const change of [{ reviewBy: "2999-12-31" }, { technicalReview: "2026-02-31" }, { reviewBy: review.technicalReview }, { editorialReview: review.reviewBy }, { batch: "" }, { exceptions: ["link"] }]) {
       expect(checkReviews(files, ids, { ...recorded, [sample]: { ...review, ...change } }), JSON.stringify(change)).toHaveLength(1);
     }
   });
@@ -157,7 +158,7 @@ describe("review records", () => {
   });
   it("wants three different people and a maintainer for every new review", () => {
     const changed = new Map(files).set(step, "khác");
-    const review = { ...recorded[sample], digest: contentDigest(changed, sample) } as Reviews[string];
+    const review = { ...recorded[sample], digest: contentDigest(changed, sample), people: undefined } as Reviews[string];
     const people = { author: "writer", technical: "ai:reviewer", editorial: "editor", accepted: "devet-git", proposal: "#12" };
     const check = (change: object | undefined) => checkReviews(changed, ids, { ...recorded, [sample]: { ...review, ...(change && { people: { ...people, ...change } }) } }).map(issue => issue.message);
     expect(check({})).toEqual([]);
@@ -197,3 +198,38 @@ it.each([["lint", "--content", "drafts"], ["lint", "--contents=drafts"], ["lint"
     expect(result.stdout).toBe("");
     expect(result.stderr).toMatch(/^(?:Unknown or empty option|Unexpected argument|--date must be YYYY-MM-DD).*\n$/);
   });
+
+describe("what a beginner gets wrong", () => {
+  const graph = `${sample}/workflow.json`;
+  const text = (file: string, change: (source: string) => string) => {
+    const { edit, lint } = copy();
+    edit(file, change);
+    return lint();
+  };
+  it.each([["| Tệp | Nhãn |\n| --- | --- |\n| `a` | giữ |", "table"], ["Tệp | Nhãn\n--- | ---\na | b", "table"], ["Bỏ ~~cũ~~ mới", "strikethrough"], ["- [ ] việc", "task list"]])(
+    "names syntax that would reach the reader as raw characters: %s", (source, name) => {
+      expect(text(step, old => `${old}\n\n${source}\n`).map(issue => issue.message)).toEqual([expect.stringContaining(`Unsupported syntax ${name}`)]);
+    });
+  it("leaves the same characters alone in code", () => {
+    expect(text(step, old => `${old}\n\n\`~~a~~ | b\`\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).toEqual([]);
+  });
+  it("refuses invisible and blank characters that can carry text", () => {
+    for (const hidden of ["\u{E0101}", "\uFE0F", "\u3164", "\u115F", "\u2800", "\u200B"]) {
+      expect(() => parseStep(`Chữ${hidden}\n`), JSON.stringify(hidden)).toThrow(/Hidden character/);
+    }
+  });
+  it("names the node of a broken path, and does not blame discovery.json", () => {
+    const change = (edit: (workflow: { edges: { source: string; target: string }[]; nodes: { id: string }[] }) => void) => text(graph, source => { const data = JSON.parse(source); edit(data); return JSON.stringify(data); });
+    const missing = change(workflow => { workflow.edges.splice(1, 1); });
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.message).toMatch(/Look at [a-z-]+: (?:has 0 outgoing edges|option "[a-z-]+" has 0 edges)/);
+    expect(change(workflow => { const [first] = workflow.nodes; if (first) workflow.nodes.push(first); })[0]?.message).toMatch(/is used twice/);
+    expect(text(graph, source => source.replace(",", ""))).toHaveLength(1);
+  });
+  it("gives the line of an MDX error", () => {
+    expect(text(step, old => `${old}\n\nCần <10 GB\n`)[0]?.message).toMatch(/line \d+, column \d+/);
+  });
+  it("checks the metadata for real addresses too", () => {
+    expect(text("discovery.json", source => { const data = JSON.parse(source); data.workflows[sample].outputs[0] = "Gửi cho a.b@congty.vn"; data.guides[0].summary += " a@gmail.com"; return JSON.stringify(data); }).map(issue => issue.rule)).toEqual(["sample-data", "sample-data"]);
+  });
+});

@@ -167,7 +167,7 @@ export function verifyPages(files, catalog, taxonomy, settings) {
   }
   if (expected.size) throw new Error(`Missing routes: ${[...expected].join(", ")}`);
   verifyLinks(documents);
-  if (!/^Third-party software[\s\S]*\nreact \d/.test(text(NOTICES) ?? "") || !documents.get("/vi/about/")?.includes(`href="/${NOTICES}"`)) throw new Error("Missing third-party notices, or no link to them");
+  if (!/^Third-party software[\s\S]*\nreact \d/.test(files.find(file => file.path === NOTICES)?.content.toString("utf8") ?? "") || !documents.get("/vi/about/")?.includes(`href="/${NOTICES}"`)) throw new Error("Missing third-party notices, or no link to them");
   if (text("robots.txt") !== createRobots(settings)) throw new Error("Incorrect robots.txt for build policy");
   if (text("sitemap.xml") !== createSitemap(settings, paths)) throw new Error("Sitemap is missing, contains unexpected URLs, or includes a noindex page");
   return paths.length;

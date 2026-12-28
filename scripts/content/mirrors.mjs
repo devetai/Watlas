@@ -17,5 +17,8 @@ export const mirrors = [
   ...["authoring", "compare", "editorial", "hints", "scaffold", "text-safety"].map(later)
 ];
 
+/** What a content repository must have besides the mirrored files. */
+export const peerFiles = ["README.md", "AGENTS.md", "CONTRIBUTING.md"];
+
 /** The text of a platform file as the content repository holds it. */
 export const toPeer = (source, substitutions) => substitutions.reduce((text, [from, to]) => text.replaceAll(from, to), source);

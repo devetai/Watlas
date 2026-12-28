@@ -4,7 +4,7 @@ import type { Issue } from "./editorial";
 // What a new version of the content does to addresses and to progress that readers
 // saved in their browser. Rules: "Stable IDs" in docs/content/EDITORIAL_HANDBOOK.md.
 
-export type Comparison = { added: string[]; changed: string[]; removed: string[]; pagesChanged: boolean; issues: Issue[] };
+export type Comparison = { added: string[]; changed: string[]; removed: string[]; pagesChanged: boolean; /** Readers of these must start again. Only the owner may decide that. */ resets: string[]; issues: Issue[] };
 type Files = ReadonlyMap<string, string>;
 type Pages = { workflows?: Record<string, unknown>; collections?: { id: string }[]; guides?: { id: string }[] };
 
@@ -26,6 +26,8 @@ function isNewer(next: string, previous: string): boolean {
   return false;
 }
 
+export const resetNotice = (resets: readonly string[]) => resets.length ? `Readers lose saved progress and start again: ${resets.join(", ")}. This needs the agreement of the owner.` : "";
+
 /** Compare two sets of files that both passed parseDraft. */
 export function compareContent(before: Files, after: Files): Comparison {
   const issues: Issue[] = [];
@@ -34,6 +36,7 @@ export function compareContent(before: Files, after: Files): Comparison {
   const [oldIds, ids] = [idsOf(before), idsOf(after)];
   const removed = oldIds.filter(id => !ids.includes(id));
   const changed: string[] = [];
+  const resets: string[] = [];
   for (const id of removed) report(id, "removed", "A published workflow was removed or renamed");
   for (const id of ids.filter(id => oldIds.includes(id))) {
     const text = own(before, id) !== own(after, id);
@@ -42,6 +45,10 @@ export function compareContent(before: Files, after: Files): Comparison {
     if (!text) continue;
     const [was, now] = [before, after].map(files => JSON.parse(files.get(`${id}/workflow.json`) ?? "") as Workflow) as [Workflow, Workflow];
     if (!isNewer(now.version, was.version)) report(id, "version", `Version ${now.version} is not newer than the published ${was.version}`);
+    if (now.progressVersion > was.progressVersion) {
+      resets.push(id);
+      if (Number(now.version.split(".")[0]) <= Number(was.version.split(".")[0])) report(id, "version", "progressVersion went up, so the first number of version must too");
+    }
     if (now.progressVersion < was.progressVersion) report(id, "graph-change", "progressVersion went back");
     else if (graph(was) !== graph(now) && now.progressVersion === was.progressVersion) {
       report(id, "graph-change", "Nodes, options, checklist items or connections changed, but progressVersion did not");
@@ -51,5 +58,5 @@ export function compareContent(before: Files, after: Files): Comparison {
     if (!current[kind]?.some(entry => entry.id === id)) report(id, "removed", `A published page was removed or renamed (${kind})`);
   }
   const pages = ({ collections, guides }: Pages) => JSON.stringify([collections, guides]);
-  return { added: ids.filter(id => !oldIds.includes(id)), changed, removed, pagesChanged: pages(old) !== pages(current), issues };
+  return { added: ids.filter(id => !oldIds.includes(id)), changed, removed, pagesChanged: pages(old) !== pages(current), resets, issues };
 }

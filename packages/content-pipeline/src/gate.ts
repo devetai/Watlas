@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { compareContent, type Comparison } from "./compare";
+import { compareContent, resetNotice, type Comparison } from "./compare";
 import { lintContent, parseDraft, type Issue } from "./editorial";
+import { assertAccepted, contentObjects } from "./import-reviewed";
 import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, contentFileLimit } from "./limits";
-import { checkReviews, type Reviews } from "./reviews";
+import { checkReviews, type Review, type Reviews } from "./reviews";
 
 // Decides whether a change of this repository may publish content. It reads both
 // revisions as Git objects and never runs, imports or checks out what is reviewed,
@@ -12,8 +13,10 @@ import { checkReviews, type Reviews } from "./reviews";
 const CONTENT = "content-release/";
 const PIN = "packages/content-pipeline/release.json";
 const REVIEWS = "packages/content-pipeline/reviews.json";
-/** All that may travel with a content change. Everything else could change the rules. */
-const companions = (path: string) => path.startsWith(CONTENT) || path === PIN || path === REVIEWS || /^docs\/.+\.md$/.test(path);
+const RULES = ["packages/content-pipeline/maintainers.json", "packages/content-pipeline/founding-reviews.json"];
+/** All that may travel with a content change. Everything else could change the rules, for people or for agents. */
+const companions = (path: string) => path.startsWith(CONTENT) || path === PIN || path === REVIEWS ||
+  /^docs\/delivery\/[\w./-]+\.md$/.test(path) && !/(?:^|\/)(?:agents|claude)\.md$/i.test(path);
 
 function git(repository: string, args: string[], input?: string): Buffer {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith("GIT_")));
@@ -61,32 +64,71 @@ function readSnapshot(repository: string, revision: string): Snapshot {
   return { files, pin, reviews, issues };
 }
 
-export type Verdict = { published: boolean; comparison?: Comparison; issues: Issue[] };
+export type Verdict = {
+  published: boolean;
+  comparison?: Comparison;
+  /** Review records that this change adds or edits. */
+  records: string[];
+  /** What a person must look at although nothing is wrong. */
+  notices: string[];
+  issues: Issue[];
+};
 
-/** Everything between the common ancestor of two revisions and the second one. */
-export function checkChange(repository: string, base: string, head: string): Verdict {
+const states = [`${CONTENT.slice(0, -1)}`, PIN, REVIEWS];
+/** The earlier main revision with exactly this content, pin and reviews: a revert publishes nothing new. */
+function restoredFrom(repository: string, base: string, head: string): string | undefined {
+  const state = (revision: string) => {
+    try { return git(repository, ["rev-parse", ...states.map(path => `${revision}:${path}`)]).toString(); } catch { return undefined; }
+  };
+  const wanted = state(head);
+  return git(repository, ["rev-list", "--first-parent", base, "--", ...states]).toString().split("\n").filter(Boolean).find(revision => state(revision) === wanted);
+}
+
+/** Everything between the common ancestor of two revisions and the second one. With `source`,
+ * the content is also compared with the commit of the content repository that it names. */
+export function checkChange(repository: string, base: string, head: string, source?: string): Verdict {
   const commit = (revision: string) => git(repository, ["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`]).toString().trim();
   const to = commit(head);
   const from = git(repository, ["merge-base", commit(base), to]).toString().trim();
   const paths = git(repository, ["diff", "--name-only", "-z", "--no-renames", from, to]).toString("utf8").split("\0").filter(Boolean);
+  const notices = RULES.filter(path => paths.includes(path)).map(path => `${path} changed: it decides whose reviews count. Only the owner may approve this.`);
   const content = paths.some(path => path.startsWith(CONTENT) || path === PIN);
-  if (!content && !paths.includes(REVIEWS)) return { published: false, issues: [] };
+  if (!content && !paths.includes(REVIEWS)) return { published: false, records: [], notices, issues: [] };
 
   const [before, after] = [readSnapshot(repository, from), readSnapshot(repository, to)];
   const issues = [...after.issues];
   const report = (workflow: string, message: string) => issues.push({ workflow, rule: "gate", message });
   if (content) for (const path of paths.filter(path => !companions(path))) report(path, "Changed together with published content");
+  for (const entry of content ? git(repository, ["ls-tree", "-r", "-z", to, "--", "docs/delivery/"]).toString("utf8").split("\0") : []) {
+    const path = entry.slice(entry.indexOf("\t") + 1);
+    if (paths.includes(path) && !entry.startsWith("100644 ")) report(path, "Not a regular file");
+  }
+  const restored = restoredFrom(repository, from, to);
+  if (restored) notices.push(`Content and reviews are exactly those of ${restored.slice(0, 12)}: an earlier release is restored`);
+  const records = Object.keys(after.reviews).filter(id => JSON.stringify(after.reviews[id]) !== JSON.stringify(before.reviews[id]));
+  // The day after the commit, because dates are written in the local time of the reviewer.
+  const latest = new Date(Date.parse(git(repository, ["show", "-s", "--format=%cI", to]).toString().trim()) + 86_400_000).toISOString().slice(0, 10);
+  if (!restored) for (const id of records) {
+    const { people, technicalReview, editorialReview } = after.reviews[id] as Review;
+    if (!people) report(id, "A new or edited review record must name its people");
+    if (technicalReview > latest || editorialReview > latest) report(id, "The review date is after the commit");
+  }
   for (const [id, { exceptions = [] }] of Object.entries(after.reviews)) {
     const added = exceptions.filter(rule => !before.reviews[id]?.exceptions?.includes(rule));
     if (added.length) report(id, `New exception from ${added.join(", ")}: exceptions exist only for workflows older than the standard`);
   }
   const draft = parseDraft(after.files);
   issues.push(...lintContent(draft, after.reviews), ...checkReviews(after.files, draft.workflows.map(entry => entry.definition.id), after.reviews));
-  if (draft.issues.length) return { published: content, issues };
+  if (draft.issues.length) return { published: content, records, notices, issues };
   const comparison = compareContent(before.files, after.files);
-  issues.push(...comparison.issues);
+  if (!restored) issues.push(...comparison.issues);
+  if (comparison.resets.length) notices.push(resetNotice(comparison.resets));
   const text = comparison.added.length + comparison.changed.length + comparison.removed.length > 0 || comparison.pagesChanged;
   if (text && before.pin.sourceRevision === after.pin.sourceRevision) report("release.json", "The text changed but the source revision did not");
   if (!/^[a-f0-9]{40}$/.test(after.pin.sourceRevision)) report("release.json", "Invalid source revision");
-  return { published: content, comparison, issues };
+  else if (source) {
+    assertAccepted(source, after.pin.sourceRevision);
+    if (contentObjects(source, after.pin.sourceRevision, "content") !== contentObjects(repository, to, CONTENT.slice(0, -1))) report("release.json", "The content differs from the source revision it names");
+  }
+  return { published: content, comparison, records, notices, issues };
 }

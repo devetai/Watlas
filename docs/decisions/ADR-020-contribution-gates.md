@@ -18,8 +18,10 @@ no license exists.
 3. **The host checks reviews itself.** `build:vercel` runs `content:lint` first, so the previous version stays online when
    a text has no valid record, even if CI has not finished.
 4. **`content:gate` judges a change between two Git revisions as data.** Content cannot travel with changes to rules, CI
-   or maintainers; addresses and saved progress are protected. A maintainer runs it from `main` on a fetched pull request.
-5. **Import takes only commits of the companion's `main`** and refuses content below the standard before changing a file.
+   or maintainers; addresses and saved progress are protected. Before merging, a maintainer runs it from `main` on the
+   fetched pull request with `--source=`, which compares the text with the commit it names. CI cannot do that, because
+   the content repository is not public. An exact return to an earlier release needs no new review.
+5. **Import takes only states of the companion's `main`**, not steps inside a merged proposal, and refuses content below the standard before changing a file.
 6. **No contribution is merged before the owner chooses a license and terms.** `publication.json` records the decisions,
    and a test keeps it empty until then.
 

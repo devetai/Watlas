@@ -1,7 +1,9 @@
 name: Validate content
-# The content of a pull request is data. It is judged by the validator of the base
-# branch, so a pull request cannot change the rules that judge it. No secret, no write
-# permission, and no code of the pull request runs in the content job.
+# The content of a pull request is data. It is judged by the validator of the base branch.
+# No secret, no write permission, and no code of the pull request runs in the content job.
+# Limit: GitHub takes this file from the pull request, so one that edits it can turn green.
+# Such a pull request never contains content; a maintainer reads it as code. For content,
+# a maintainer repeats the checks from main: docs/community/CONTRIBUTION_PIPELINE.md.
 on:
   pull_request:
   push:
@@ -21,13 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
           path: candidate
+          fetch-depth: 2
           persist-credentials: false
+      # A pull request is a merge commit here. Its first parent is the base it was merged with.
+      - name: Check out the base branch
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
+        run: git -C candidate worktree add --detach ../trusted "$BASE"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: trusted/.node-version
@@ -36,6 +39,13 @@ jobs:
         with:
           package_json_file: trusted/package.json
       - run: pnpm --dir trusted install --frozen-lockfile --ignore-scripts
+      - name: Refuse links, programs and nested repositories
+        run: |
+          set -euo pipefail
+          if git -C candidate ls-tree -r HEAD -- content | grep -v '^100644 blob '; then
+            echo "::error::Content must be plain files."
+            exit 1
+          fi
       - name: Check the content with the rules of the base branch
         run: pnpm --dir trusted content:lint "--content=$GITHUB_WORKSPACE/candidate/content"
       - name: Protect published addresses and saved progress

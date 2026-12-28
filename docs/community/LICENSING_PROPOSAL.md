@@ -22,7 +22,7 @@ It is a recommendation by the implementing team, not legal advice. Facts behind 
 | Samples and prompts | **MIT-0** | A reader copies a command into company code; share-alike or credit there would make the site unusable | MIT, with a notice to keep |
 | Schema, validator, templates | **MIT** | Small tools, matches the dependencies | Apache-2.0: adds a patent grant |
 | Platform code | **Keep all rights reserved for now** | Contributions of content do not need it, and opening cannot be undone | Apache-2.0 if the owner opens it: patent grant, explicit trademark limit |
-| Name and logo | **Reserved** | Every license above leaves trademarks out; say so in the README | — |
+| Name and logo | **Reserved** | CC BY-SA and Apache-2.0 exclude trademarks; MIT and MIT-0 are silent, so `LICENSE` and `README` must say it | — |
 
 Consequences the owner should know:
 
@@ -41,13 +41,15 @@ no-reply address of GitHub.
 
 ## Decisions needed
 
-1. Licenses for texts, samples and tools: accept the table or change it.
-2. Platform code: stay reserved, or open it.
-3. Terms for contributors: sign-off, agreement or neither.
-4. Authorship: confirm who wrote the 100 workflows, how AI was used, and that they may be licensed. The repository has
+The names in brackets are the keys in `publication.json`.
+
+1. Licenses for texts (`contentLicense`), samples and tools (`codeLicense`): accept the table or change it.
+2. Platform code (`platformLicense`): stay reserved, or open it.
+3. Terms for contributors (`contributionTerms`): sign-off, agreement or neither.
+4. Authorship (`authorshipConfirmed`): confirm who wrote the 100 workflows, how AI was used, and that they may be licensed. The repository has
    no such record, and rights in text that a machine wrote can be limited.
-5. A contact for the code of conduct.
-6. Whether and when the companion repository becomes public.
+5. A contact for the code of conduct (`conductContact`).
+6. Whether and when the companion repository becomes public (`visibilityApproved`).
 
 Record each answer in [OPEN_DECISIONS](../development/OPEN_DECISIONS.md) and in
 `packages/content-pipeline/publication.json`; then follow [COMPANION_PUBLICATION](COMPANION_PUBLICATION.md).

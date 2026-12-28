@@ -50,6 +50,8 @@ Nên có:
 - [ ] Pull request chỉ đổi nội dung
 - [ ] Mức rủi ro và ngày xem lại phù hợp với chủ đề
 - [ ] Với workflow đã xuất bản: mã không đổi, `version` tăng
+- [ ] Nếu `progressVersion` tăng: chủ dự án đã đồng ý bằng văn bản trong issue
+- [ ] Đã chạy cổng nội dung từ `main` với `--source=` và đọc mọi `NOTICE`
 
 ## Cách nhận xét
 

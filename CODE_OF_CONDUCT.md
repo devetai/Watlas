@@ -19,7 +19,8 @@
 ## Khi có vi phạm
 
 Maintainer có thể sửa hoặc ẩn nội dung, từ chối đóng góp, tạm dừng hoặc chặn một tài khoản. Mức xử lý tùy vào mức
-độ và việc có lặp lại hay không. Người có liên quan tới sự việc không tham gia quyết định.
+độ và việc có lặp lại hay không. Người có liên quan tới sự việc không tham gia quyết định. Hiện
+dự án chỉ có một maintainer: nếu sự việc liên quan tới chính người đó, hãy báo cho GitHub.
 
-Để báo vi phạm, dùng chức năng “Report content” của GitHub ngay tại bình luận đó. Dự án **chưa có** địa chỉ liên hệ
-riêng; chủ dự án sẽ công bố trước khi mở nhận bài viết.
+Để báo vi phạm, dùng chức năng “Report content” của GitHub ngay tại bình luận đó. Báo cáo có thể chỉ tới GitHub, không
+tới dự án. Dự án **chưa có** địa chỉ liên hệ riêng; chủ dự án sẽ công bố trước khi mở nhận bài viết.

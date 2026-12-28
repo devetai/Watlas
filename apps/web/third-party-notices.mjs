@@ -24,6 +24,9 @@ const withoutFile = { "react-compiler-runtime": MIT("Meta Platforms, Inc. and af
 /** Added to the output by the bundler from its own copy, so no package directory names it. */
 const embedded = [{ name: "@babel/helpers", version: "(helpers inserted by the bundler)", license: "MIT", text: MIT("2014-present Sebastian McKenzie and other contributors") }];
 
+/** Packages that arrive inside the published file of another one. Check on every upgrade: the module list cannot see them. */
+const inside = { "@dagrejs/dagre": ["@dagrejs/graphlib"] };
+
 /** The package that a bundled module belongs to, or undefined for our own code. */
 export function packageDirectory(module) {
   const path = module.replace(/^\0/, "").replace(/\?.*$/, "").replaceAll("\\", "/");
@@ -50,12 +53,14 @@ This file covers only that software. It grants no license for Watlas or its cont
 ${byName.map(({ name, version, license, text }) => `${"=".repeat(80)}\n${name} ${version} (${license})\n${"=".repeat(80)}\n\n${text}\n`).join("\n")}`;
 }
 
+/** The installed directory of a package, as the package in `from` sees it. */
+function find(name, from) {
+  for (const base of createRequire(join(from, "package.json")).resolve.paths(name) ?? []) if (existsSync(join(base, name, "package.json"))) return join(base, name);
+  throw new Error(`Cannot find ${name}`);
+}
+
 /** Tools that add small parts of themselves to the output, found from the package that uses them. */
 function toolDirectories(root) {
-  const find = (name, from) => {
-    for (const base of createRequire(join(from, "package.json")).resolve.paths(name) ?? []) if (existsSync(join(base, name, "package.json"))) return join(base, name);
-    throw new Error(`Cannot find ${name}`);
-  };
   const astro = find("astro", root);
   const vite = find("vite", dirname(readRealPackage(astro)));
   return [astro, vite, find("rolldown", dirname(readRealPackage(vite)))];
@@ -67,11 +72,18 @@ export default function thirdPartyNotices() {
   return {
     name: "watlas-third-party-notices",
     configResolved(config) { root = config.root; },
+    // The file exists after a build only. Say so instead of a broken link in the preview.
+    configureServer(server) {
+      server.middlewares.use(`/${NOTICES}`, (_, response) => response.setHeader("content-type", "text/plain; charset=utf-8").end("Written by the production build: pnpm build\n"));
+    },
     generateBundle(_, bundle) {
       if (this.environment?.name !== "client") return;
       const modules = Object.values(bundle).flatMap(chunk => chunk.type === "chunk" ? Object.keys(chunk.modules) : []);
       const directories = new Set(modules.map(packageDirectory).filter(Boolean));
       if (!directories.size) throw new Error("No third-party module found: the notices would be empty");
+      for (const directory of [...directories]) for (const [outer, names] of Object.entries(inside)) {
+        if (directory.endsWith(`/node_modules/${outer}`)) for (const name of names) directories.add(find(name, directory));
+      }
       this.emitFile({ type: "asset", fileName: NOTICES, source: writeNotices([...[...directories, ...toolDirectories(root)].map(readNotice), ...embedded]) });
     }
   };

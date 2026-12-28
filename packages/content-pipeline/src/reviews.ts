@@ -51,6 +51,14 @@ function peopleProblem(people: People): string {
   return "";
 }
 
+/** The longest time until the next look, in months. */
+const interval = { low: 12, medium: 6, high: 3 };
+function latestReview(review: Review): string {
+  const date = new Date(review.technicalReview > review.editorialReview ? review.technicalReview : review.editorialReview);
+  date.setUTCMonth(date.getUTCMonth() + (interval[review.freshnessRisk] ?? 0));
+  return date.toISOString().slice(0, 10);
+}
+
 /** Everything published needs a review of exactly its current content. */
 export function checkReviews(files: ReadonlyMap<string, string>, workflowIds: readonly string[], reviews: Reviews): Issue[] {
   const issues: Issue[] = [];
@@ -63,6 +71,7 @@ export function checkReviews(files: ReadonlyMap<string, string>, workflowIds: re
     if (review.digest !== contentDigest(files, id)) report(id, "Content changed after its recorded review");
     if (!isDate(review.technicalReview) || !isDate(review.editorialReview) || !isDate(review.reviewBy)) report(id, "Invalid review date");
     else if (review.reviewBy <= review.technicalReview || review.reviewBy <= review.editorialReview) report(id, "The next review must be after the last one");
+    else if (Object.hasOwn(interval, review.freshnessRisk) && review.reviewBy > latestReview(review)) report(id, `The next review is too late for risk ${review.freshnessRisk}: at most ${interval[review.freshnessRisk]} months`);
     if (!review.batch || !["low", "medium", "high"].includes(review.freshnessRisk)) report(id, "Invalid batch or freshness risk");
     if (review.exceptions?.some(rule => !EXEMPTABLE.includes(rule))) report(id, "Exception for a rule that has none");
     // Reviews from before people were recorded stay valid for exactly that text.

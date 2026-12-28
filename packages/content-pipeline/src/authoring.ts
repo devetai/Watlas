@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { lintContent, linksOf, loadDraft, type Exceptions, type Issue } from "./editorial";
-import { compareContent } from "./compare";
+import { compareContent, resetNotice } from "./compare";
 import { describeIssues } from "./hints";
 import { addDraftMetadata, scaffoldWorkflow, type DraftOptions } from "./scaffold";
 
@@ -54,10 +54,11 @@ export function lintDirectory(content: string, exceptions: Exceptions): void {
 export function compareDirectories(base: string, content: string): void {
   const [before, after] = [loadDraft(base), loadDraft(content)];
   if (before.issues.length || after.issues.length) { finish([...before.issues, ...after.issues], ""); return; }
-  const { added, changed, removed, pagesChanged, issues } = compareContent(before.files, after.files);
+  const { added, changed, removed, pagesChanged, resets, issues } = compareContent(before.files, after.files);
   for (const [label, ids] of [["Added", added], ["Changed", changed], ["Removed", removed]] as const) console.log(`${label}: ${ids.join(", ") || "none"}`);
   console.log(`Collections and guides: ${pagesChanged ? "changed" : "unchanged"}`);
-  finish(issues, "Addresses and saved progress stay valid");
+  if (resets.length) console.log(resetNotice(resets));
+  finish(issues, resets.length ? "Addresses stay valid" : "Addresses and saved progress stay valid");
 }
 
 /** The path a reader follows, as text: for a proposal, a first look and a review. */

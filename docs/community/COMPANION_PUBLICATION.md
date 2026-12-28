@@ -9,7 +9,8 @@ license. Publishing cannot be undone: assume that everything in it, history incl
 
 1. Answer the six questions of the [licensing proposal](LICENSING_PROPOSAL.md).
 2. Record them in [OPEN_DECISIONS](../development/OPEN_DECISIONS.md) and `packages/content-pipeline/publication.json`,
-   in a pull request that the owner approves. A test compares the file with “nothing decided”, so it changes too.
+   in a pull request that the owner approves. The two approvals are written as `approved <date>`. A test compares the
+   file with “nothing decided”, so it changes too.
 
 Stop here until all six are answered.
 
@@ -22,13 +23,22 @@ Stop here until all six are answered.
 
 1. Write the current kit into a new directory: `pnpm content:workspace ../watlas-kit`.
 2. Choose the history:
-   - **Fresh start (recommended).** Use the kit as the first commit. Nothing old can leak. The site must import again
-     from the new commit, because its pinned revision is not in the new history.
+   - **Fresh start (recommended).** Use the kit as the first commit. Nothing old can leak. The site imports
+     again in Gate E, because its pinned revision is not in the new history.
    - **Keep the history.** Copy the kit over the existing repository and commit. Only if the scan of the whole history
      is clean and every author agrees that their address becomes public.
+
+   For a fresh start, commit with the no-reply address that GitHub shows under Settings → Emails:
+
+   ```sh
+   git init -b main
+   git config user.email <id>+<account>@users.noreply.github.com
+   git add -A && git commit -m "Watlas workflows"
+   ```
 3. Add the approved `LICENSE` file or files, exactly as published by their authors. State the license per kind of asset
    in `README.md`, and replace every sentence that says a decision is pending: `README`, `CONTRIBUTING`,
-   `CODE_OF_CONDUCT`, `docs/community/GOVERNANCE.md`, `docs/community/WORKFLOW_AUTHORING.md`. Change the shared documents
+   `CODE_OF_CONDUCT`, `docs/community/GOVERNANCE.md`, `docs/community/WORKFLOW_AUTHORING.md` and the issue
+   form `content-proposal.yml`. Commit again. Change the shared documents
    in the platform repository first, so that both stay the same.
 4. Make `WORKFLOW_AUTHORING` start with cloning the new repository. Only the preview still needs the platform.
 5. In the new directory: `pnpm install --frozen-lockfile`, `pnpm content:lint`, `pnpm security:audit`,
@@ -38,16 +48,21 @@ Stop here until all six are answered.
 
 ## Gate D: create it private, then open it
 
-The owner does these steps, or approves each one.
+The owner does these steps, or approves each one. On the free plan GitHub offers branch protection, secret scanning and
+private vulnerability reporting **for public repositories only**, so these settings follow directly after opening. With a
+paid plan, do step 4 before step 3.
 
-1. Create the repository **private** and push `main`.
-2. Protect `main`: pull request required, `verify` required, review of code owners required, no force push, no deletion.
-3. Actions: read-only default token, approval for every outside contributor, only the pinned actions.
-4. Turn on secret scanning, push protection, Dependabot alerts and private vulnerability reporting. Name the reporting
-   channel in a `SECURITY.md`.
-5. Open a test pull request from a fork account while the repository is still private to the team, or right after
-   opening: one with a broken step, one that changes content and validator together. Both must be red.
-6. Make it public.
+1. Create the repository **private** and push `main`. Check on GitHub that only the expected files are there.
+2. Actions: read-only default token, approval for every outside contributor. No secret, no deploy key, no other access.
+3. Make it public. Do not announce it.
+4. In the same sitting:
+   - protect `main`: pull request required with **0** approvals, `verify` required, no force push, no deletion. With one
+     maintainer, required approval or code-owner review would block every merge, because nobody approves their own
+     request. Turn them on with the second maintainer;
+   - turn on secret scanning, push protection, Dependabot alerts, private vulnerability reporting and reported content.
+     Name the reporting channel in a `SECURITY.md`.
+5. Open test pull requests from another account: one with a broken step, one that changes content and validator together.
+   Both must be red. If one is green, make the repository private and find out why.
 
 ## Gate E: connect the site
 
@@ -60,6 +75,6 @@ The owner does these steps, or approves each one.
 
 - **A secret was published:** revoke it first, then follow the
   [incident runbook](../development/INCIDENT_RUNBOOK.md). Making the repository private again does not undo it.
-- **Text without permission:** remove it from the current version and the site at once, tell the owner, then decide about
-  the history.
+- **Text without permission:** replace it at once as described in [governance](GOVERNANCE.md), tell the owner, then decide
+  about the history.
 - **Too many or hostile contributions:** GitHub can limit interactions to earlier contributors for a time.

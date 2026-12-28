@@ -58,7 +58,7 @@ test("one required check covers every quality job", async () => {
   const needed = /needs: \[([^\]]+)\]/.exec(quality)?.[1].split(", ");
   assert.deepEqual(jobs.filter(job => job !== "verify"), needed);
   assert.ok(quality.includes(`"${needed.map(() => "success").join(" ")}"`));
-  assert.match(quality, /run: pnpm content:gate "--base=\$BASE"/);
+  assert.match(quality, /BASE: \$\{\{ github\.event_name == 'pull_request' && 'HEAD\^1' \|\| github\.event\.before \}\}\n {8}run: pnpm content:gate "--base=\$BASE"/);
 });
 
 test("Node.js and pnpm are pinned once and the same everywhere", async () => {
@@ -81,6 +81,6 @@ test("the host refuses text without a review, whatever the state of CI", async (
 
 test("a pull request to the content repository is judged by the validator of the base branch", async () => {
   const job = (await read("companion/.github/workflows/validate.yml")).split(/^ {2}(?=[a-z-]+:\n)/m).find(part => part.startsWith("content:"));
-  assert.match(job, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.sha \}\}\n {10}path: trusted/);
+  assert.match(job, /BASE: \$\{\{ github\.event_name == 'pull_request' && 'HEAD\^1' \|\| 'HEAD' \}\}\n {8}run: git -C candidate worktree add --detach \.\.\/trusted "\$BASE"/);
   for (const [, command] of job.matchAll(/run: (pnpm .*)/g)) assert.match(command, /^pnpm --dir trusted /);
 });

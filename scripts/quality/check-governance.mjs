@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mirrors, toPeer } from '../content/mirrors.mjs';
+import { mirrors, toPeer, peerFiles } from '../content/mirrors.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const required = [
   'AGENTS.md','README.md','docs/product/PRD.md','docs/product/MVP_SCOPE.md',
@@ -48,7 +48,7 @@ walk(resolve(root,'docs'));
 for (const x of ['AGENTS.md','README.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md']) checkLinks(resolve(root,x));
 const sibling = resolve(root,'../watlas-workflows');
 if (existsSync(sibling) || process.argv.includes('--require-peer')) {
-  for (const x of ['README.md','AGENTS.md','CONTRIBUTING.md','schemas/workflow.v1.schema.json','.git']) {
+  for (const x of [...peerFiles,'schemas/workflow.v1.schema.json','.git']) {
     if (!existsSync(resolve(sibling,x))) errors.push('missing companion '+x);
   }
   for (const { peer, local, substitutions, later } of mirrors) {

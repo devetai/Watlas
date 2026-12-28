@@ -17,7 +17,7 @@ test("exact artifact manifest rejects changes, extra files, and symlinks", async
     await writeFile(path, bytes);
   };
   try {
-    for (const name of ["index.html", "vi/data/catalog.json", "vi/data/search/core.json", "vi/explore/index.html", "vi/my-workflows/index.html"]) await put(name, "fixture");
+    for (const name of ["index.html", "vi/data/catalog.json", "vi/data/search/core.json", "vi/explore/index.html", "vi/my-workflows/index.html", "third-party-notices.txt"]) await put(name, "fixture");
     assert.equal(run("write").status, 0);
     assert.equal(run("verify").status, 0);
     await put("index.html", "tampered");

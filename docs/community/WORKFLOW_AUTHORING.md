@@ -21,7 +21,8 @@ pnpm content:lint
 ```
 
 Dòng cuối phải báo `Editorial checks passed`. Thư mục `watlas-draft` là bản làm việc của bạn: toàn bộ nội dung đang
-có, công cụ kiểm tra và tài liệu. Các lệnh từ bước 3 chạy trong thư mục này, trừ lệnh xem trước.
+có, công cụ kiểm tra và tài liệu. Nên lưu lại bằng Git ngay: `git init -b main`, `git add .`, `git commit -m "Bản gốc"`.
+Các lệnh từ bước 3 chạy trong thư mục này, trừ lệnh xem trước.
 
 Nếu cài đặt dừng với `Unsupported engine`, bạn đang dùng sai phiên bản. Kiểm tra bằng `node --version` và
 `pnpm --version`.
@@ -50,7 +51,7 @@ pnpm content:new doc-log-loi development "Đọc log để tìm nguyên nhân" -
 | --- | --- |
 | `doc-log-loi` | Mã: chữ thường không dấu, số, dấu gạch ngang. Thành địa chỉ trang và không đổi được sau khi xuất bản |
 | `development` | Lĩnh vực: `ai`, `development` hoặc `content-creation` |
-| `--topic=` | Chủ đề trong lĩnh vực đó. Bỏ trống để xem danh sách |
+| `--topic=` | Chủ đề trong lĩnh vực đó. Bỏ hẳn tùy chọn này khỏi lệnh để xem danh sách |
 
 Lệnh tạo `content/doc-log-loi/` và một mục trong `content/discovery.json`:
 
@@ -135,13 +136,14 @@ Ctrl+C. Sau khi sửa nội dung, chạy lại lệnh.
 
 ## Sửa lỗi kiểm tra
 
-Mỗi dòng lỗi có dạng `mã-workflow: [quy tắc] chi tiết`.
+Mỗi dòng lỗi có dạng `mã-workflow: [quy tắc] chi tiết`. `Unexpected content file` nghĩa là có tệp lạ, ví dụ bản sao lưu
+của trình soạn thảo: xóa nó, hoặc kiểm tra lại `--content=`.
 
 | Quy tắc | Nghĩa là | Cách sửa |
 | --- | --- | --- |
-| `graph` | `workflow.json` sai cấu trúc hoặc sai đường đi | Đọc phần sau dấu hai chấm: đường dẫn như `/nodes/3` là phần tử thứ tư. Mỗi bước có một đường ra, mỗi lựa chọn có một đường ra, không vòng lặp, không bước bị bỏ rơi |
-| `mdx` | Tệp bước dùng cú pháp không được phép, thiếu hoặc thừa | `Unsupported syntax table`: đổi bảng thành danh sách. `Unknown component`: chỉ dùng bốn khối cho phép. Lỗi có `<` hoặc `{`: đặt chúng trong dấu `` ` ``. `Hidden character`: xóa rồi gõ lại đoạn đó |
-| `taxonomy` | `discovery.json` thiếu mục hoặc dùng mã lạ | Dòng lỗi liệt kê các mã hợp lệ |
+| `graph` | `workflow.json` sai cấu trúc hoặc sai đường đi | Phần sau `Look at` nêu đúng bước cần sửa. Đường dẫn như `/nodes/3` là phần tử thứ tư. Lỗi dấu phẩy có ghi số dòng. Mỗi bước có một đường ra, mỗi lựa chọn có một đường ra, không vòng lặp, không bước bị bỏ rơi |
+| `mdx` | Tệp bước dùng cú pháp không được phép, thiếu hoặc thừa | `Unsupported syntax table`: đổi bảng thành danh sách; chữ gạch ngang và ô đánh dấu `[ ]` cũng không dùng được. `Unknown component`: chỉ dùng bốn khối cho phép. Lỗi có `<` hoặc `{`: đặt chúng trong dấu `` ` ``. `Hidden character`: có ký tự vô hình; xóa rồi gõ lại đoạn đó, bỏ emoji nếu có |
+| `taxonomy` | `discovery.json` thiếu mục hoặc dùng mã lạ | Với mã lạ, dòng lỗi liệt kê các mã hợp lệ; chủ đề phải thuộc đúng lĩnh vực của workflow |
 | `placeholder` | Còn chữ TODO, TBD, “sẽ bổ sung sau” | Viết nội dung thật |
 | `decision` | Không có bước quyết định | Thêm một lựa chọn thật sự làm đổi việc cần làm |
 | `checkpoint` | Không có checkpoint | Thêm bước kiểm tra kết quả |
@@ -166,7 +168,7 @@ Mỗi dòng lỗi có dạng `mã-workflow: [quy tắc] chi tiết`.
 | `duplicate-text` | Nhiều cụm từ giống workflow khác | Viết lại; dẫn liên kết thay vì lặp |
 | `duplicate-id` | Mã đã thuộc về trang khác | Chọn mã khác |
 | `broken-link` | Liên kết ngoài không mở được | Tìm địa chỉ mới. Vài trang chặn công cụ tự động: mở bằng trình duyệt rồi báo reviewer |
-| `version` | Sửa workflow đã xuất bản mà chưa tăng phiên bản | Tăng số cuối của `version` |
+| `version` | Sửa workflow đã xuất bản mà chưa tăng phiên bản | Tăng số cuối của `version`; tăng số đầu nếu `progressVersion` tăng |
 | `graph-change` | Đổi bước, lựa chọn hoặc checklist đã xuất bản | Trả lại mã cũ. Nếu bắt buộc phải đổi, trao đổi trước: người đọc sẽ mất tiến độ đã lưu |
 | `removed` | Mất một trang đã xuất bản | Khôi phục. Xem “Ngừng sử dụng” trong [quản trị nội dung](GOVERNANCE.md) |
 

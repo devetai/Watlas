@@ -70,5 +70,10 @@ Trang đã xuất bản không bị xóa: người đọc có liên kết và ti
 3. Bỏ khỏi các danh sách giới thiệu; giữ trong một bộ sưu tập để trang vẫn tới được.
 4. Bài này đi qua đủ quy trình như mọi thay đổi khác.
 
-Gỡ hẳn chỉ dành cho lý do pháp lý hoặc an toàn. Việc đó cần chủ dự án duyệt và một thay đổi nền tảng riêng để giữ địa
-chỉ cũ hoạt động; cổng nội dung cố ý không cho làm bằng một lần nhập thường.
+**Có yêu cầu pháp lý, hoặc nội dung gây hại:** hành động trong ngày, tìm hiểu sau.
+
+1. Thay phần bị khiếu nại bằng một khối `Warning` ngắn, giữ nguyên các bước, rồi nhập như thường. Việc này không vướng
+   cổng nội dung và trang vẫn mở được.
+2. Báo chủ dự án. Trả lời người yêu cầu: đã làm gì, khi nào quyết định xong.
+3. Chỉ khi phải gỡ cả trang: chủ dự án duyệt, một pull request riêng đổi quy tắc và chuyển hướng địa chỉ cũ, sau đó mới
+   nhập nội dung. Cổng cố ý không cho gỡ trang bằng một lần nhập thường.
