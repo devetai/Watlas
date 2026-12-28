@@ -1,7 +1,7 @@
 // Authoring commands for reviewed Vietnamese content. The content directory is
 // data: nothing in it is executed. See docs/content/EDITORIAL_HANDBOOK.md.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
