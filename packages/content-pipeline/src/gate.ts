@@ -4,7 +4,7 @@ import { compareContent, resetNotice, type Comparison } from "./compare";
 import { lintContent, parseDraft, type Issue } from "./editorial";
 import { assertAccepted, contentObjects } from "./import-reviewed";
 import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, contentFileLimit } from "./limits";
-import { checkReviews, type Review, type Reviews } from "./reviews";
+import { checkReviews, contentDigest, type Review, type Reviews } from "./reviews";
 
 // Decides whether a change of this repository may publish content. It reads both
 // revisions as Git objects and never runs, imports or checks out what is reviewed,
@@ -111,8 +111,10 @@ export function checkChange(repository: string, base: string, head: string, sour
   const committed = Date.parse(git(repository, ["show", "-s", "--format=%cI", to]).toString().trim());
   const latest = new Date(Math.min(committed, Date.now()) + 86_400_000).toISOString().slice(0, 10);
   if (!restored) for (const id of records) {
-    const { people, technicalReview, editorialReview } = after.reviews[id] as Review;
-    if (!people) report(id, "A new or edited review record must name its people");
+    const { people, digest, technicalReview, editorialReview } = after.reviews[id] as Review;
+    // A first record for text that is already published and did not change. checkReviews still wants it in the closed founding list.
+    const first = !before.reviews[id] && [...before.files.keys()].some(file => file === id || file.startsWith(`${id}/`)) && digest === contentDigest(before.files, id);
+    if (!people && !first) report(id, "A new or edited review record must name its people");
     if (technicalReview > latest || editorialReview > latest) report(id, "The review date is after the commit");
   }
   for (const [id, { exceptions = [] }] of Object.entries(after.reviews)) {

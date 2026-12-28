@@ -165,6 +165,21 @@ describe("content gate", () => {
     execFileSync("git", ["-C", dir, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"], { env: { ...process.env, GIT_COMMITTER_DATE: "2098-02-01T00:00:00Z" } });
     expect(checkChange(dir, "main", "change").issues.map(issue => issue.message)).toEqual(["The review date is after the commit"]);
   });
+  it("accepts a first record only for published text from the closed founding list", () => {
+    const { dir, write, verdict } = repository();
+    const reviews = JSON.parse(readFileSync(join(root, reviewsPath), "utf8")) as Reviews;
+    const record = JSON.parse(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"), "utf8"))[sample];
+    const old = { batch: "b", digest: record, technicalReview: "2026-12-01", editorialReview: "2026-12-01", reviewBy: "2027-01-01", freshnessRisk: "low" as const };
+    const { [sample]: _, ...without } = reviews;
+    write(reviewsPath, JSON.stringify(without)); verdict();
+    git(dir, "checkout", "-q", "main"); git(dir, "merge", "-q", "--ff-only", "change"); git(dir, "checkout", "-q", "change");
+    // The live text may have been republished since; then the founding digest does not fit and is refused.
+    const founding = contentDigest(published, sample) === record;
+    write(reviewsPath, JSON.stringify({ ...reviews, [sample]: old }));
+    expect(verdict().issues.length === 0).toBe(founding);
+    write(reviewsPath, JSON.stringify({ ...reviews, [sample]: { ...old, digest: "0".repeat(64) } }));
+    expect(verdict().issues.length).toBeGreaterThan(0);
+  });
   it("points at changes of who may accept", () => {
     const { write, verdict } = repository();
     write("packages/content-pipeline/maintainers.json", "[]");

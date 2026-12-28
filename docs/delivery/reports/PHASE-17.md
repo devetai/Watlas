@@ -36,7 +36,7 @@ Documents: [contributing](../../../CONTRIBUTING.md), [authoring](../../community
 
 | Check | Result |
 | --- | --- |
-| Unit tests; browser tests | 680 passed; 123 passed |
+| Unit tests; browser tests | 681 passed; 123 passed |
 | Lint, types, license policy (361 packages), secret scan of the whole history, audit and signatures of three lockfiles | Pass |
 | Budgets, unchanged limits | Files 276 of 290, the rest as in Phase 16 |
 | Scale rehearsal at 100 and 300 workflows, with browser | Pass |
