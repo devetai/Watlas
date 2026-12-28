@@ -44,4 +44,5 @@ policy, tested failure states, runbooks. No change to hosting, privacy or reposi
 
 Phase 16 SEO and growth: one tested switch between noindex and index, page contract for metadata,
 links and structured data, eight pillar pages, copy link and preview images, launch checklist.
-Indexing, Search Console, feedback and measurement wait for the owner.
+Indexing opened by the owner on 28 December 2026 (v1.0.0). Search Console, feedback and measurement wait
+for the owner.

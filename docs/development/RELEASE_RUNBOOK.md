@@ -83,11 +83,11 @@ The production commands only read: GET, HEAD and TLS handshakes, about 560 reque
 
 Vercel's project root is `apps/web`. `apps/web/vercel.json` calls the build from the repository root.
 The build checks metadata and budgets, writes the manifest and creates Build Output API v3 files with
-exact routes, security headers and `noindex`. The configured fallback directory deliberately does not
+exact routes, security headers and the committed indexing policy. The configured fallback directory deliberately does not
 exist, so a provider that ignores that output fails instead of publishing raw files.
 
-Search engines stay excluded until the owner decides otherwise. `pnpm release:rehearse-public` tests
-the indexable variant with a synthetic address; it is not an approval.
+The site is open to search engines since v1.0.0 ([policy](../decisions/ADR-019-committed-indexing-policy.md)).
+A rollback to an earlier release closes it again: `Disallow` and `noindex` for as long as it is live.
 
 `Private release candidate` and [VERCEL_STAGING](VERCEL_STAGING.md) date from the time the repository
 was private. That workflow refuses to run in a public repository, which is intended.

@@ -13,8 +13,7 @@ Phase 10 focuses on content quality and findability, not data collection.
   a documented consent and retention decision. Do not collect queries, workflow
   progress, user identifiers or arbitrary input by default. Do not add scripts,
   cookies, trackers or loosen CSP without approval and tests.
-- Search indexing: the public site intentionally remains noindex/nofollow with
-  an empty sitemap. Confirm rights/provenance, public origin, canonical URLs,
+- Search indexing: opened by the owner on 28 December 2026. The rule of Phase 10 was: confirm rights/provenance, public origin, canonical URLs,
   metadata and actual release policy before owner-approved indexing rollout.
   Use the existing synthetic rehearsal, then repeat exact production smoke for
   the approved policy. Do not simply remove all security headers.
