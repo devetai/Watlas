@@ -83,6 +83,16 @@ if (!english) {
     }
   });
 
+  test("the switch costs a phone no line: it stands beside the name of the site", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ["/vi/explore/", "/en/explore/"]) {
+      await page.goto(path);
+      const [brand, link] = [await page.locator(".brand").boundingBox(), await page.locator("header a[hreflang]").boundingBox()];
+      expect(link?.y, path).toBe(brand?.y);
+      expect(link?.width, path).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("the switch keeps filters and the place in the workspace", async ({ page }) => {
     await page.goto("/vi/explore/development/?difficulty=intermediate&q=api");
     await expect(page.locator("#explore-query")).toBeEnabled();
