@@ -24,7 +24,7 @@ const required = [
   'docs/delivery/phases/phase-06.md','docs/delivery/tasks/WTL-P06-001.md','docs/delivery/tasks/WTL-P06-002.md','docs/delivery/tasks/WTL-P06-003.md','docs/delivery/reports/PHASE-06.md',
   'docs/delivery/phases/phase-07.md','docs/delivery/tasks/WTL-P07-001.md','docs/delivery/tasks/WTL-P07-002.md','docs/delivery/tasks/WTL-P07-003.md','docs/delivery/tasks/WTL-P07-004.md','docs/delivery/reports/PHASE-07.md',
   'docs/development/VERCEL_STAGING.md','docs/development/INCIDENT_RUNBOOK.md','docs/development/OPERATIONS.md','docs/decisions/ADR-018-known-good-releases.md','docs/delivery/phases/phase-08.md','docs/delivery/tasks/WTL-P08-001.md','docs/delivery/tasks/WTL-P08-002.md','docs/delivery/tasks/WTL-P08-003.md','docs/delivery/tasks/WTL-P08-004.md','docs/delivery/reports/PHASE-08.md',
-  'CONTRIBUTING.md','CODE_OF_CONDUCT.md','docs/community/WORKFLOW_AUTHORING.md','docs/community/CONTRIBUTION_PIPELINE.md','docs/community/REVIEW_CHECKLIST.md','docs/community/GOVERNANCE.md',
+  'CONTRIBUTING.md','CODE_OF_CONDUCT.md','docs/content/ADDING_WORKFLOWS.md','docs/community/WORKFLOW_AUTHORING.md','docs/community/CONTRIBUTION_PIPELINE.md','docs/community/REVIEW_CHECKLIST.md','docs/community/GOVERNANCE.md',
   'docs/community/LICENSING_PROPOSAL.md','docs/community/IP_AUDIT.md','docs/community/COMPANION_PUBLICATION.md','docs/decisions/ADR-020-contribution-gates.md',
   'docs/decisions/ADR-021-languages.md','docs/content/TRANSLATION_GUIDE.md','docs/delivery/phases/phase-18.md',
   'docs/delivery/templates/TASK.md','docs/delivery/templates/ADR.md','docs/delivery/templates/REPORT.md'

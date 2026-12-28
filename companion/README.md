@@ -1,12 +1,12 @@
 # Watlas workflows
 
-Nội dung tiếng Việt của [Watlas](https://watlas.devet.dev): workflow tương tác cho developer và tech creator.
+Nội dung tiếng Việt và tiếng Anh của [Watlas](https://watlas.devet.dev): workflow tương tác cho developer và tech creator.
 
-> **Kho này chưa công khai.** Bản bạn đang có được tạo từ kho nền tảng để soạn và kiểm tra trên máy.
+> **Kho này chưa công khai.** Bản bạn đang có là kho gốc, hoặc được tạo từ kho nền tảng để soạn và kiểm tra trên máy.
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `content/<mã>/` | Một workflow: `workflow.json` (các bước) và `vi/*.mdx` (hướng dẫn) |
+| `content/<mã>/` | Một workflow: `workflow.json` (các bước) và `vi/*.mdx` (hướng dẫn); `en/` là bản dịch, nếu có |
 | `content/discovery.json` | Phân loại, liên kết giữa các workflow, bộ sưu tập, hướng dẫn |
 | `schemas/` | Cấu trúc `workflow.json` và các mã phân loại hợp lệ |
 | `validator/` | Bộ kiểm tra, giống hệt bản của trang web |
