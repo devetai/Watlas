@@ -24,7 +24,7 @@ Không ghi khóa, thông tin cá nhân hay dữ liệu nội bộ.
 - Commit của kho nội dung, thuộc `main`:
 - Đề xuất:
 - Tác giả / review kỹ thuật / review biên tập / người chấp nhận:
-- [ ] Đã đọc toàn bộ `git diff content-release`
+- [ ] Đã đọc toàn bộ thay đổi trong `content-release/`, kể cả tệp mới
 - [ ] Bản ghi review nêu đúng những gì đã diễn ra
 
 ## Bản quyền
