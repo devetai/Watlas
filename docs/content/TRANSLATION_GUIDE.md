@@ -85,7 +85,7 @@ never shown. English opens with at least one workflow in every domain, one colle
 
 Correcting only a translation needs no new workflow `version`. Removing a published translation takes away
 an address people may have linked to: the comparison
-names every page that goes, and a maintainer decides. Below the minimum above, that is all of English. Afterwards
+names every workflow, collection and guide that goes, and a maintainer decides. Below the minimum above, that is all of English. Afterwards
 `pnpm content:unstamp` removes the records that fit nothing.
 
 ## Another language

@@ -21,7 +21,7 @@ const [command, ...rest] = process.argv.slice(2);
 // Options and the number of plain arguments of each command.
 const known: Record<string, [string[], number]> = {
   new: [["content", "topic"], 3], lint: [["content"], 0], links: [["content"], 1], outline: [["content"], 1], compare: [["content"], 0],
-  unstamp: [["content"], 0], preview: [["content", "port"], 0], due: [["date"], 0],
+  unstamp: [[], 0], preview: [["content", "port"], 0], due: [["date"], 0],
   stamp: [["content", "batch", "risk", "technical", "editorial", "review-by", "author", "technical-by", "editorial-by", "accepted-by", "proposal"], Number.POSITIVE_INFINITY],
 };
 const { options, values: args } = parseArguments(rest, ...(known[command ?? ""] ?? [[], 0]));
@@ -84,7 +84,7 @@ switch (command) {
   }
   // A withdrawn translation leaves a record that fits nothing. Records of workflows stay: those cannot be withdrawn.
   case "unstamp": {
-    const existing = translationKeys(loadDraft(content).files);
+    const existing = translationKeys(loadDraft(published).files);
     const all = Object.entries(reviews());
     const orphans = all.map(([id]) => id).filter(id => id.includes("@") && !existing.includes(id));
     if (orphans.length) writeFileSync(reviewsPath, `${JSON.stringify(Object.fromEntries(all.filter(([id]) => !orphans.includes(id))), null, 2)}\n`);
