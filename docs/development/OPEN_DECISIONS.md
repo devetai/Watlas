@@ -2,8 +2,8 @@
 
 - Node 24.x and pnpm 11.25.0 pinned for Phase 1; compatibility evidence in Phase 1 report.
 - Workflow v1 contract, versioned session and canonical replay restore implemented in Phase 1/2; public upstream sync and cross-tab concurrency remain pending.
-- Public content repository remote and publication: owner approval before public release. No remote has been
-  created. Proposal, audit and runbook are ready since Phase 17, see the last entry.
+- Publication of the content repository: owner approval. The owner chose a private repository on GitHub,
+  devetai/watlas-workflows, on 28 December 2026. Proposal, audit and runbook are ready since Phase 17, see the last entry.
 - Hosting/CDN: Vercel selected by owner in Phase 8, live on watlas.devet.dev since Phase 9. Repository protection is pending.
 - Git remote connection: direct HTTPS TLS certificate error in this environment; do not disable
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.

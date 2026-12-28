@@ -1,7 +1,7 @@
 # Publishing the content repository
 
-For the owner and maintainers. **Nothing here has been done.** The content repository is local, has no
-remote. Its licenses are chosen and come with the kit. Publishing cannot be undone: assume that everything in it, history included, stays public.
+For the owner and maintainers. **The content repository is private.** The owner approved that on 28 December 2026; nothing is
+public, and gates A to E are open. It keeps its history. Its licenses are chosen and come with the kit. Publishing cannot be undone: assume that everything in it, history included, stays public.
 
 `pnpm content:readiness <repository>` lists what is still open. It reads only. It cannot give an approval.
 
