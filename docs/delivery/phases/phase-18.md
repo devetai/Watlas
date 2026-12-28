@@ -10,7 +10,7 @@ Goal: the same workflows in Vietnamese and English, without a change to the cont
 - [x] WTL-P18-004 Progress: one session and one saved list for all languages, existing data untouched.
 - [x] WTL-P18-005 English pilot: 13 workflows, 4 collections and the guide, translated and reviewed by separate reviewers.
 - [x] WTL-P18-006 SEO and performance: `hreflang`, canonical, sitemap, budgets and scale rehearsal per language.
-- [ ] Two pull requests (platform, then content), main CI, Vercel, production check, release, branch deletion.
+- [ ] Platform and content pull requests, main CI, Vercel, production check, release, branch deletion.
 
 Two pull requests, because content may not travel with changes to rules (ADR-020). The first one publishes no English page.
 Decision: [ADR-021](../../decisions/ADR-021-languages.md). Guide: [translation guide](../../content/TRANSLATION_GUIDE.md).

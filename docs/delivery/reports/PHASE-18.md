@@ -36,10 +36,10 @@ The pilot: `ai-coding-agent-setup`, `ai-assisted-development`, `ai-code-review`,
 
 | Check | Result |
 | --- | --- |
-| Unit tests; browser tests with and without English content | 765 passed; 140 and 134 passed |
+| Unit tests; browser tests with and without English content | 765 passed; 141 and 134 passed |
 | Types, lint, licenses, secret scan, audit, artifact, release rehearsals | Pass |
 | Scale rehearsal: 100, 300 with browser, 100 in two languages | Pass |
-| Platform pull request #23, all CI jobs and the preview | Pass |
+| Platform pull requests #23 and #25, all CI jobs and the preview | Pass |
 | Content gate with the content repository as source | Pass, 14 review records |
 
 | Site after the platform change | Vietnamese only | With the pilot |
@@ -59,6 +59,8 @@ Translation, technical review and language review were separate assistants, name
 person who speaks English natively has read the pilot.** Two rounds on the texts (108 findings, all applied) and a last read.
 Four review runs on the code found two blocking errors before the merge: tests that a published translation would have
 broken, and an Explore page over its limit at 300 workflows. Both are fixed.
+CI then found a third one with the English pages: on phones the language switch took a header line of its own and pushed the
+first result of Explore off the screen. #25 corrected it.
 
 ## Limits
 
