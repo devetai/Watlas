@@ -1,0 +1,65 @@
+name: Đề xuất workflow
+description: Một ý tưởng workflow mới. Chỉ cần ý tưởng, chưa cần bản nháp.
+title: "[Đề xuất] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue này công khai. Đừng ghi thông tin cá nhân, dữ liệu công ty hay khóa truy cập.
+        Dự án chưa có giấy phép nên chưa nhận bài viết; đề xuất vẫn được xem và trả lời.
+  - type: textarea
+    id: task
+    attributes:
+      label: Người đọc cần làm việc gì, khi nào?
+      description: Một tình huống cụ thể trong công việc.
+      placeholder: Khi trang trả lỗi 500 ngay sau khi phát hành và cần quyết định có quay lại bản cũ không…
+    validations: { required: true }
+  - type: input
+    id: result
+    attributes:
+      label: Cuối workflow họ có gì trong tay?
+      placeholder: Một biên bản quyết định và lệnh quay lại đã kiểm tra
+    validations: { required: true }
+  - type: textarea
+    id: decision
+    attributes:
+      label: Quyết định nào làm thay đổi việc cần làm tiếp?
+      description: Nêu các lựa chọn và dấu hiệu quan sát được để chọn.
+    validations: { required: true }
+  - type: input
+    id: neighbour
+    attributes:
+      label: Workflow gần giống nhất trên Watlas là gì, và khác ở đâu?
+      description: Tìm tại https://watlas.devet.dev/vi/explore/
+    validations: { required: true }
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Lĩnh vực
+      options: [AI, Development, Content Creation]
+    validations: { required: true }
+  - type: input
+    id: minutes
+    attributes:
+      label: Mất khoảng bao nhiêu phút? (15–120)
+    validations: { required: true }
+  - type: textarea
+    id: sources
+    attributes:
+      label: Dựa vào nguồn nào?
+      description: Liên kết chính thức, hoặc kinh nghiệm trực tiếp của bạn.
+  - type: dropdown
+    id: author
+    attributes:
+      label: Bạn có muốn tự viết không?
+      options: ["Có, khi dự án nhận bài", "Không, chỉ đề xuất ý tưởng"]
+    validations: { required: true }
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Xác nhận
+      options:
+        - label: Đây là ý tưởng của tôi, hoặc tôi đã ghi nguồn; không chép từ bài của người khác.
+          required: true
+        - label: Tôi đã đọc quy tắc ứng xử.
+          required: true

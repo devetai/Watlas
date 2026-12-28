@@ -15,3 +15,7 @@ re-evaluate with evidence through a new ADR, not silent replacement.
 ## Consequences
 Respect the module boundaries and validation tests. The decision is not a claim that dependencies
 have already been tested or production deployed.
+
+## Note, 28 December 2026
+The platform repository has been public since 26 December 2026 by decision of the owner, without a license. The
+separation stays: content and platform are peer repositories with different owners, rules and licenses. See ADR-020.

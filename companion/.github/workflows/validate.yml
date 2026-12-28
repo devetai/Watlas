@@ -1,0 +1,97 @@
+name: Validate content
+# The content of a pull request is data. It is judged by the validator of the base branch.
+# No secret, no write permission, and no code of the pull request runs in the content job.
+# Limit: GitHub takes this file from the pull request, so one that edits it can turn green.
+# Such a pull request never contains content; a maintainer reads it as code. For content,
+# a maintainer repeats the checks from main: docs/community/CONTRIBUTION_PIPELINE.md.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  content:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      # A pull request is a merge commit here. Its first parent is the base it was merged with.
+      - name: Check out the base branch
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
+        run: git -C candidate worktree add --detach ../trusted "$BASE"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: trusted/.node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: trusted/package.json
+      - run: pnpm --dir trusted install --frozen-lockfile --ignore-scripts
+      - name: Refuse links, programs and nested repositories
+        run: |
+          set -euo pipefail
+          if git -C candidate ls-tree -r HEAD -- content | grep -v '^100644 blob '; then
+            echo "::error::Content must be plain files."
+            exit 1
+          fi
+      - name: Check the content with the rules of the base branch
+        run: pnpm --dir trusted content:lint "--content=$GITHUB_WORKSPACE/candidate/content"
+      - name: Protect published addresses and saved progress
+        if: github.event_name == 'pull_request'
+        run: pnpm --dir trusted content:compare "--base=$GITHUB_WORKSPACE/trusted/content" "--content=$GITHUB_WORKSPACE/candidate/content"
+      - name: Keep content and rules in separate pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          list() { git -C "$1" ls-tree -r HEAD | { grep "$2" $'\tcontent/' || true; }; }
+          [[ -n "$(list trusted -F)" && -n "$(list candidate -F)" ]] || { echo "::error::No content to compare."; exit 1; }
+          content=0; rules=0
+          diff <(list trusted -F) <(list candidate -F) > /dev/null || content=1
+          diff <(list trusted -vF) <(list candidate -vF) > /dev/null || rules=1
+          if (( content == 1 && rules == 1 )); then
+            echo "::error::This pull request changes both content and other files. Split it in two."
+            exit 1
+          fi
+
+  tools:
+    # Runs the code of the pull request, like any project test: read-only and with no secret.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm security:audit
+      - run: pnpm content:lint
+
+  # The one check to require in branch protection.
+  verify:
+    if: always()
+    needs: [content, tools]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          [[ "$RESULTS" == "success success" ]]

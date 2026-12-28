@@ -10,13 +10,13 @@ Pure TypeScript Workflow Core; React Flow (@xyflow/react) read-only rendering, D
 JSON Schema + Ajv, Unified/Remark Restricted MDX AST → allowlisted serializable blocks,
 no dynamic code evaluation. MiniSearch keyword index generated at build, loaded on demand.
 React reducer/context; storage adapter over LocalStorage. Vitest + Playwright. GitHub Actions.
-Static hosting/CDN provider pending.
+Static hosting on Vercel, https://watlas.devet.dev.
 
 Public content repo supplies approved pinned commit/release: JSON/MDX/taxonomy/assets.
-Private pipeline validates input independently using trusted tooling, compiles catalog,
+The platform pipeline validates input independently using trusted tooling, compiles catalog,
 workflow payloads, search index, previews. Generated files are not hand-edited.
-Never run untrusted contributor scripts or expose private platform in public CI.
+Never run untrusted contributor scripts with write access, secrets or in a deployment job.
 
 MVP has no backend, database, authentication, external workflow execution or AI service.
-Private repository: devetai/Watlas; local checkout name watlas-platform.
-Planned content repository: watlas-workflows (remote/visibility still to be established).
+Platform repository: devetai/Watlas, public and without a license (all rights reserved).
+Planned content repository: watlas-workflows. Local only; publication and license wait for the owner (ADR-020).

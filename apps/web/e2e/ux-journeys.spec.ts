@@ -286,6 +286,8 @@ for (const width of [320, 390]) {
     await page.goto("/vi/workflows/technical-blog/");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
     await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
+    // Starting moves focus to the step in the next frame. Acting before that is faster than any reader.
+    await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
     const box = page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
     await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
     const uncovered = () => box.evaluate(e => {

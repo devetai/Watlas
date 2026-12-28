@@ -26,6 +26,11 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm security:secrets
+      - name: Check every published text against its review
+        env:
+          # A pull request is tested as a merge commit: its first parent is main as it was then.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: pnpm content:gate "--base=$BASE"
       - run: pnpm security:audit
       - run: pnpm check:source
 

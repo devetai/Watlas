@@ -23,7 +23,21 @@ function readGit(source: string, args: string[]): Buffer {
   });
 }
 
-export function importReviewedContent(root: string, source: string, revision: string): number {
+/** Only what the source accepted may be imported: a state of its main branch, not a step inside a merged proposal. */
+export function assertAccepted(source: string, revision: string): void {
+  if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Specify an exact reviewed commit SHA");
+  const succeeds = (args: string[]) => { try { readGit(source, args); return true; } catch { return false; } };
+  const branch = ["refs/remotes/origin/main", "refs/heads/main"].find(ref => succeeds(["rev-parse", "--verify", "--quiet", ref]));
+  if (!branch) throw new Error("The source repository has no main branch to confirm the commit with");
+  if (!readGit(source, ["rev-list", "--first-parent", branch]).toString().split("\n").includes(revision)) throw new Error(`Commit ${revision} is not part of ${branch}: it was not accepted there`);
+}
+
+/** Content files of a revision, with the hash that Git gives their bytes. */
+export const contentObjects = (repository: string, revision: string, directory: string): string =>
+  readGit(repository, ["ls-tree", "-r", "-z", `${revision}:${directory}`]).toString("utf8");
+
+/** `inspect` sees the validated candidate before anything is replaced, and refuses it by throwing. */
+export function importReviewedContent(root: string, source: string, revision: string, inspect?: (candidate: string) => void): number {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Specify an exact reviewed commit SHA");
   const git = (args: string[]) => readGit(source, args);
   // Serialize all snapshot+manifest mutations. A stale lock after a terminated
@@ -62,7 +76,7 @@ export function importReviewedContent(root: string, source: string, revision: st
     try {
       for (const line of lines) {
         const match = /^100644 blob ([a-f0-9]{40})\tcontent\/(discovery\.json|[a-z][a-z0-9-]{0,63}\/(?:workflow\.json|vi\/[a-z][a-z0-9-]{0,63}\.mdx))$/.exec(line);
-        if (!match) throw new Error("Unexpected source path or mode");
+        if (!match) throw new Error(`Unexpected source path or mode: ${line.replace("\t", " ")}`);
         const [, object, path] = match;
         if (!object || !path || Object.hasOwn(files, path)) throw new Error("Invalid duplicate path");
         const data = git(["cat-file", "blob", object]);
@@ -75,6 +89,7 @@ export function importReviewedContent(root: string, source: string, revision: st
       }
       const pin = { sourceRevision: revision, files };
       const checked = loadRelease(temp, pin);
+      inspect?.(temp);
       const manifest = join(root, "packages/content-pipeline/release.json");
       writeFileSync(pinTemp, `${JSON.stringify(pin, null, 2)}\n`, { flag: "wx" });
       if (existsSync(target)) renameSync(target, previous);

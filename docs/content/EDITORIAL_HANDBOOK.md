@@ -45,9 +45,11 @@ regular practice of the role; **advanced** needs judgement about risk or several
 - Never claim a result that was not measured. Thresholds in examples are labelled as examples.
 - Natural Vietnamese. Keep English terms that practitioners use (commit, prompt, deploy);
   explain a rarer one at first use. Address the reader as “bạn”. No hype.
-- No real personal data, credentials, internal names or customer data, also not in samples.
+- No real personal data, credentials, internal names or customer data, also not in samples. Sample email
+  addresses use `example.com` or `.example`; sample phone numbers use long runs of zeros.
 - No legal, medical or financial advice. Tell the reader whom to ask.
-- Quote nothing at length. Write original text and link to the source.
+- Quote nothing at length. Write original text and link to the source. Borrowed code, rules or numbers name their
+  source where they are used, and only if its license allows it.
 
 Restricted MDX allows `##` and lower headings, paragraphs, lists, bold, emphasis, inline code,
 fenced code with a language, links, and `Tip`, `Warning`, `ExpectedOutput`, `PromptBlock`
@@ -63,30 +65,38 @@ workflows. Plain text, no summary repeated, no sentence that would fit another c
 
 ## Lifecycle
 
-1. **Propose** an item in the backlog: trigger, artifact, decision, example, closest neighbour.
-2. **Draft** in the companion repository with `content:new`.
+1. **Propose** the workflow with the issue form (maintainers may use the backlog): trigger, artifact, decision, example, closest neighbour.
+2. **Draft** in a workspace from `content:workspace` with `content:new`.
 3. **Self-check** with `content:lint` and `content:preview`.
 4. **Technical review** by someone other than the author: follow every branch, run the code and
    commands that can be run, open the references, look for unsafe advice.
-5. **Editorial review** by a different person: usefulness, language, standard, duplication.
+5. **Editorial review** by a third person: usefulness, language, standard, duplication.
 6. **Fix and re-review.** A blocking finding keeps the workflow out of the batch.
 7. **Commit** the batch in the companion repository, then `content:import` that exact commit.
 8. **Record** the review with `content:stamp`, and pass the release gates.
+
+Who does what, and what each step refuses: `docs/community/CONTRIBUTION_PIPELINE.md`.
 
 Batches stay small enough to review completely: normally five workflows, at most ten.
 
 ## Commands
 
-Drafts live outside the published snapshot. Pass the companion content directory:
+Drafts live outside the published snapshot. In the platform repository pass the content directory. A workspace has
+`new`, `lint`, `outline` and `links` without it, and `compare --base=../watlas/content-release`:
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm content:new <id> <domain> "<title>" --content=<dir>` | Create a valid draft graph with steps marked TODO |
+| `pnpm content:workspace <new dir>` | Write a complete content repository to work in |
+| `pnpm content:new <id> <domain> "<title>" --topic=<topic> --content=<dir>` | Create a valid draft and its metadata, with everything to write marked TODO |
+| `pnpm content:outline <id> [--content=<dir>]` | Print the path of a workflow as text |
+| `pnpm content:compare --content=<dir>` | Compare with the published version: addresses, saved progress, versions |
 | `pnpm content:lint --content=<dir>` | Schema, graph, MDX, taxonomy, links, IDs, duplication and this standard; lists every problem |
 | `pnpm content:preview --content=<dir> [--port=4321]` | Run the site locally with the drafts |
 | `pnpm content:links [--content=<dir>]` | Request every external link. Needs the network, so it is not in CI |
-| `pnpm content:import <repository> <commit>` | Import one reviewed commit |
-| `pnpm content:stamp <id...> --batch= --risk= --technical= --editorial= --review-by=` | Record a finished review |
+| `pnpm content:import <repository> <commit>` | Import one accepted commit of `main` |
+| `pnpm content:stamp <id...> --batch= --risk= --technical= --editorial= --review-by= --author= --technical-by= --editorial-by= --accepted-by= --proposal=` | Record a finished review |
+| `pnpm content:gate --base=<revision> [--head=<revision>] [--source=<content repository>]` | Judge a change that publishes content. CI runs it |
+| `pnpm content:readiness <repository>` | What is still open before the content repository may be published |
 | `pnpm content:due [--date=YYYY-MM-DD]` | List workflows whose review date has come |
 
 Without `--content`, `content:lint` checks the published snapshot and its review records. It is
@@ -96,13 +106,17 @@ part of `pnpm check`, so a published change without a new review fails CI.
 
 `packages/content-pipeline/reviews.json` holds, per workflow: batch, dates of the technical and
 editorial review, next review date, freshness risk and a digest of the graph, steps and metadata
-that were reviewed. Any later change invalidates the digest. The records are not published.
+that were reviewed, and the accounts of author, both reviewers and the accepting maintainer. The record
+`discovery.json` covers the text of all collections and guides. Any later change invalidates the digest. The records
+are not part of the site, but this repository is public: never write a real name or an email address.
 
 | Risk | Typical content | Next review |
 | --- | --- | --- |
 | low | Judgement and method, long-lived standards | 12 months |
 | medium | Stable tools and official documentation | 6 months |
 | high | Fast-changing AI products, platform rules | 3 months |
+
+The checks refuse a later date, and a review dated after its commit.
 
 Only `content:due` looks at the calendar. An overdue date never breaks a build, because one
 commit must build the same way every day.

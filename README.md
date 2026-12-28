@@ -1,8 +1,12 @@
 # Watlas Platform
 
 Vietnamese-first interactive workflow atlas for developers and tech creators.
-Private platform repository; planned companion public content repository is
-`../watlas-workflows`.
+https://watlas.devet.dev
+
+**License: none.** The source is visible, and all rights are reserved. The content will live in a
+separate repository, `watlas-workflows`, which is not public yet.
+
+**Muốn đóng góp?** Đọc [CONTRIBUTING](CONTRIBUTING.md) và [hướng dẫn soạn workflow](docs/community/WORKFLOW_AUTHORING.md).
 
 Start with [AGENTS.md](AGENTS.md), [current delivery state](docs/delivery/CURRENT.md),
 and the [product requirements](docs/product/PRD.md).
@@ -23,18 +27,13 @@ pnpm dev
 
 The root dev/build/typecheck commands independently validate the reviewed content snapshot
 before invoking Astro. The Vietnamese library includes 100 workflows, 18 curated
-collections, four learning paths, guided workspace, search, Explore, guides and local My Workflows. Indexing
-remains disabled until production release. The Phase 0 experiment remains isolated.
+collections, four learning paths, guided workspace, search, Explore, guides and local My Workflows. The Phase 0 experiment remains isolated.
 
-The companion local repository owns content, taxonomy and authoring validation. After
-independent review, import its exact commit with
-
-```sh
-pnpm content:import ../watlas-workflows <reviewed-commit-sha>
-```
-
-Only allowlisted data bytes are copied; the trusted platform validates them and stores
-per-file hashes in the release manifest for standalone builds. No contributor code is run.
+The companion repository owns content, taxonomy and authoring validation. Maintainers import a
+reviewed commit as described in the [contribution pipeline](docs/community/CONTRIBUTION_PIPELINE.md).
+Only allowlisted data bytes are copied; the platform validates them and stores per-file hashes for
+standalone builds. No contributor code is run. Writing content needs only Node.js and pnpm, not the
+browser, OpenSSL or the full check above.
 
 Quality checks run from the root. To use an existing local Chromium, set
 PLAYWRIGHT_CHROMIUM_EXECUTABLE to its executable. Only in a constrained, isolated local test
@@ -78,3 +77,9 @@ Phase 14 polishes the reader experience: [UX audit](docs/design/UX_AUDIT.md) and
 See the [content strategy](docs/content/CONTENT_STRATEGY.md), [editorial handbook and authoring
 commands](docs/content/EDITORIAL_HANDBOOK.md), [inventory](docs/content/CONTENT_INVENTORY.md) and
 [Phase 13 report](docs/delivery/reports/PHASE-13.md).
+
+## Community
+
+[Governance](docs/community/GOVERNANCE.md), [review checklist](docs/community/REVIEW_CHECKLIST.md),
+[licensing proposal](docs/community/LICENSING_PROPOSAL.md), [IP audit](docs/community/IP_AUDIT.md),
+[publication runbook](docs/community/COMPANION_PUBLICATION.md) and [Phase 17 report](docs/delivery/reports/PHASE-17.md).

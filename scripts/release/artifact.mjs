@@ -5,7 +5,7 @@ import { join, relative, resolve, sep } from "node:path";
 
 const dist = resolve("apps/web/dist");
 const manifestPath = resolve("release-output/manifest.json");
-const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "vi/data/catalog.json", "vi/data/search/core.json",
+const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "third-party-notices.txt", "vi/data/catalog.json", "vi/data/search/core.json",
   "vi/about/index.html", "vi/explore/index.html", "vi/collections/index.html",
   "vi/guides/index.html", "vi/my-workflows/index.html"]);
 // Synthetic scale-lab workflows never enter a manifest. Which data files must
@@ -34,7 +34,7 @@ async function walk(dir) {
 if (!(await lstat(dist)).isDirectory()) throw new Error("Artifact root must be a real directory");
 await walk(dist);
 files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-for (const required of ["index.html", "vi/data/catalog.json", "vi/data/search/core.json", "vi/explore/index.html", "vi/my-workflows/index.html"]) {
+for (const required of ["index.html", "third-party-notices.txt", "vi/data/catalog.json", "vi/data/search/core.json", "vi/explore/index.html", "vi/my-workflows/index.html"]) {
   if (!files.some((file) => file.path === required)) throw new Error(`Missing release artifact: ${required}`);
 }
 const inventory = `${JSON.stringify({ format: 1, files }, null, 2)}\n`;

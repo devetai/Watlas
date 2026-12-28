@@ -2,9 +2,9 @@
 
 - Node 24.x and pnpm 11.25.0 pinned for Phase 1; compatibility evidence in Phase 1 report.
 - Workflow v1 contract, versioned session and canonical replay restore implemented in Phase 1/2; public upstream sync and cross-tab concurrency remain pending.
-- Public content repository remote and license: owner approval before public release. Phase 4
-  local companion revision and private vetted snapshot exist; no remote has been created.
-- Hosting/CDN: Vercel selected by owner in Phase 8. Project/account, All Deployments authentication, live TLS/headers, repository protection and origin/domain remain pending before deployment/production.
+- Public content repository remote and license: owner approval before public release. No remote has been
+  created. Proposal, audit and runbook are ready since Phase 17, see the last entry.
+- Hosting/CDN: Vercel selected by owner in Phase 8, live on watlas.devet.dev since Phase 9. Repository protection is pending.
 - Git remote connection: direct HTTPS TLS certificate error in this environment; do not disable
   verification. Private GitHub sync through connector is authorized; public content publication remains unapproved.
 - Production logo/font verification and performance budgets: prototype/release review.
@@ -40,3 +40,15 @@
 - 28 December 2026: owner approved indexing of the public site by search engines, asked together with
   consent to publish the texts without a public license. This grants readers no license and does not
   cover the companion repository, visitor measurement or data collection.
+
+- Phase 17, waiting for the owner; options and recommendation in [LICENSING_PROPOSAL](../community/LICENSING_PROPOSAL.md):
+  1. License of the texts, of samples and tools, and whether the platform code stays reserved.
+  2. Terms for contributors.
+  3. Who wrote the 100 workflows, how AI was used, and that they may be licensed.
+  4. Contact for the code of conduct.
+  5. Publication of the companion repository ([runbook](../community/COMPANION_PUBLICATION.md)).
+  6. Three corrections of published text that the [IP audit](../community/IP_AUDIT.md) asks for.
+  7. The website field of the GitHub repository points to an old `vercel.app` address. It works and names the right
+     canonical address; `https://watlas.devet.dev` is better.
+  Until then no outside text or code is merged. The Phase 15 item “protect `main`” now also decides whether the content
+  gate can be bypassed by someone with write access.

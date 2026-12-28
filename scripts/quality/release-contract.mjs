@@ -81,6 +81,9 @@ export function verifyStructuredData(html, path, canonical, indexable) {
   if (!own && /^\/(?:$|vi\/(?:workflows|collections|guides)\/[^/]+\/$)/.test(path)) throw new Error(`Missing structured data in ${path}`);
 }
 
+/** Text about the software of others inside the browser scripts. Their licenses require it. */
+const NOTICES = "third-party-notices.txt";
+
 /** Every link leads straight to a page, and every page can be reached by one. */
 export function verifyLinks(pages) {
   for (const [from, to] of Object.entries(REDIRECTS)) {
@@ -92,6 +95,7 @@ export function verifyLinks(pages) {
       const href = unescapeHtml(raw);
       if (!href || href.startsWith("#") || /^https:\/\//.test(href)) continue;
       const target = href.replace(/[?#].*$/, "");
+      if (target === `/${NOTICES}`) continue; // verifyPages requires the file
       if (!pages.has(target)) throw new Error(`Broken internal link ${href} in ${path}`);
       if (target !== path) reached.add(target);
     }
@@ -163,6 +167,7 @@ export function verifyPages(files, catalog, taxonomy, settings) {
   }
   if (expected.size) throw new Error(`Missing routes: ${[...expected].join(", ")}`);
   verifyLinks(documents);
+  if (!/^Third-party software[\s\S]*\nreact \d/.test(files.find(file => file.path === NOTICES)?.content.toString("utf8") ?? "") || !documents.get("/vi/about/")?.includes(`href="/${NOTICES}"`)) throw new Error("Missing third-party notices, or no link to them");
   if (text("robots.txt") !== createRobots(settings)) throw new Error("Incorrect robots.txt for build policy");
   if (text("sitemap.xml") !== createSitemap(settings, paths)) throw new Error("Sitemap is missing, contains unexpected URLs, or includes a noindex page");
   return paths.length;

@@ -2,12 +2,15 @@ import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { fixtureRoot, loadCatalog, loadSnapshot, serializeCatalog, loadRelease, releaseRoot } from "../src/index";
 import { parseRestricted } from "../src/restricted";
 import { parseStep, rejectHiddenText } from "../src/text-safety";
 import release from "../release.json" with { type: "json" };
 import snapshot from "../snapshot.json" with { type: "json" };
+
+// Some cases parse the whole corpus several times while other suites run.
+vi.setConfig({ testTimeout: 30_000 });
 
 const published = Object.keys(release.files).filter(file => file.endsWith("/workflow.json")).length;
 const temporary: string[] = [];

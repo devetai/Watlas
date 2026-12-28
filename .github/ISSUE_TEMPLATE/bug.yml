@@ -1,0 +1,33 @@
+name: Lỗi trang web
+description: Trang hiển thị sai, không bấm được, mất tiến độ, tìm kiếm lỗi.
+title: "[Lỗi] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue này công khai. Đừng dán thông tin cá nhân hay tệp sao lưu tiến độ của bạn.
+        Nếu nghi là lỗ hổng bảo mật, đừng mô tả ở đây: chỉ ghi rằng bạn cần một kênh riêng.
+  - type: input
+    id: page
+    attributes:
+      label: Địa chỉ trang
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Làm thế nào để gặp lỗi?
+      placeholder: |
+        1. Mở…
+        2. Bấm…
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Bạn mong đợi gì, và thấy gì?
+    validations: { required: true }
+  - type: input
+    id: environment
+    attributes:
+      label: Trình duyệt, thiết bị, công nghệ hỗ trợ (nếu dùng)
+      placeholder: Firefox trên Android, TalkBack
+    validations: { required: true }

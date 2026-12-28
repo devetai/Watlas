@@ -20,6 +20,7 @@ const mime = {
   "vi/data/search/core.json": "application/json",
   "vi/data/execution/demo.json": "application/json; charset=utf-8",
   "robots.txt": "text/plain",
+  "third-party-notices.txt": "text/plain",
   "sitemap.xml": "application/xml",
   "_astro/demo.abc123xy.js": "application/javascript; charset=utf-8",
   "_astro/demo.abc123xy.css": "text/css"
@@ -34,6 +35,7 @@ async function fixture() {
     ["vi/data/catalog.json", '{"workflows":{"id":["demo"]}}'],
     ["vi/data/search/core.json", '{"documentCount":1}'],
     ["vi/data/execution/demo.json", '{"id":"demo"}'],
+    ["third-party-notices.txt", "Third-party software"],
     ["robots.txt", "User-agent: *\nDisallow: /\n"],
     ["sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'],
     ["_astro/demo.abc123xy.js", "export const demo = true;"],
@@ -94,7 +96,7 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 11, pages: 4, requests: 32, indexing: false });
+    assert.deepEqual(result, { files: 12, pages: 4, requests: 33, indexing: false });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
@@ -165,7 +167,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 11, pages: 4, requests: 32, indexing: false });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 33, indexing: false });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }

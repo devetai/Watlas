@@ -1,9 +1,29 @@
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { importReviewedContent } from "../../packages/content-pipeline/src/import-reviewed.ts";
+import { compareContent, resetNotice } from "../../packages/content-pipeline/src/compare.ts";
+import { lintContent, loadDraft } from "../../packages/content-pipeline/src/editorial.ts";
+import { describeIssues } from "../../packages/content-pipeline/src/hints.ts";
+import { assertAccepted, importReviewedContent } from "../../packages/content-pipeline/src/import-reviewed.ts";
+import type { Reviews } from "../../packages/content-pipeline/src/reviews.ts";
 
+process.on("uncaughtException", error => { console.error(error.message); process.exit(1); });
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = resolve(process.argv[2] ?? "../watlas-workflows");
 const revision = process.argv[3] ?? "";
-const count = importReviewedContent(root, source, revision);
+const published = loadDraft(join(root, "content-release"));
+const reviews = JSON.parse(readFileSync(join(root, "packages/content-pipeline/reviews.json"), "utf8")) as Reviews;
+let toStamp: string[] = [];
+let resets: string[] = [];
+assertAccepted(source, revision);
+const count = importReviewedContent(root, source, revision, candidate => {
+  const draft = loadDraft(candidate);
+  const { added, changed, pagesChanged, issues, ...rest } = compareContent(published.files, draft.files);
+  const problems = [...lintContent(draft, reviews), ...issues];
+  if (problems.length) throw new Error(`Nothing was imported.\n${describeIssues(problems)}`);
+  resets = rest.resets;
+  toStamp = [...added, ...changed, ...(pagesChanged ? ["discovery.json"] : [])];
+});
 console.log(`Imported ${count} workflows from ${revision}`);
+if (resets.length) console.log(`NOTICE: ${resetNotice(resets)}`);
+console.log(toStamp.length ? `Record their review with content:stamp: ${toStamp.join(" ")}` : "No text changed");

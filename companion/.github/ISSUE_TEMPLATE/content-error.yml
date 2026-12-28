@@ -1,0 +1,35 @@
+name: Nội dung sai hoặc lỗi thời
+description: Một bước sai, lệnh không chạy, liên kết hỏng, hoặc nghi vấn bản quyền.
+title: "[Nội dung] "
+body:
+  - type: markdown
+    attributes:
+      value: Issue này công khai. Đừng dán khóa, dữ liệu khách hàng hay thông tin cá nhân, kể cả trong log.
+  - type: input
+    id: page
+    attributes:
+      label: Địa chỉ trang
+      placeholder: https://watlas.devet.dev/vi/workflows/…
+    validations: { required: true }
+  - type: input
+    id: step
+    attributes:
+      label: Bước nào?
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Loại vấn đề
+      options:
+        - Có thể gây hại (mất dữ liệu, lộ bí mật, tốn tiền)
+        - Sai hoặc không chạy được
+        - Đã lỗi thời
+        - Liên kết hỏng
+        - Khó hiểu, lỗi chữ
+        - Bản quyền hoặc ghi nguồn
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: Bài viết nói gì, và thực tế thế nào?
+      description: Kèm phiên bản công cụ và nguồn chính thức, nếu có.
+    validations: { required: true }
