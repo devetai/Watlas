@@ -31,7 +31,7 @@ describe("words of an English query", () => {
     ["designing", "design"], ["reviewer", "review"], ["planning", "plan"], ["processing", "process"], ["adding", "add"], ["string", "string"], ["server", "server"], ["thing", "thing"]])(
     "reads %s as %s", (word, term) => { expect(normalizeEnglish(word)).toBe(term); });
   it("leaves out words that name no task, and only those", () => {
-    for (const word of ["how", "to", "The", "my", "s", "t", "about", "better"]) expect(normalizeEnglish(word), word).toBe(false);
+    for (const word of ["how", "to", "The", "my", "s", "t", "about", "better", "making", "makes", "needs", "getting"]) expect(normalizeEnglish(word), word).toBe(false);
     for (const word of ["test", "not", "go", "c", "r", "no"]) expect(normalizeEnglish(word), word).not.toBe(false);
   });
   it("changes nothing in Vietnamese", () => {

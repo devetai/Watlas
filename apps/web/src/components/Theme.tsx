@@ -33,8 +33,10 @@ export default function Theme({ locale }: { locale: Locale }) {
       link.search = filters.toString();
       link.hash = location.hash === "#workflow-workspace" && !link.ariaLabel ? location.hash : "";
     };
-    document.addEventListener("click", follow, true);
-    return () => document.removeEventListener("click", follow, true);
+    // A press covers every mouse button, a click the keyboard.
+    const events = ["pointerdown", "click"];
+    for (const name of events) document.addEventListener(name, follow, true);
+    return () => { for (const name of events) document.removeEventListener(name, follow, true); };
   }, []);
 
   function apply(next: string) {

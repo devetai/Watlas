@@ -113,7 +113,7 @@ export function verifyLinks(pages) {
 }
 
 /** Letters that only Vietnamese uses. */
-const VIETNAMESE = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]|(?<!\p{L})(?=\p{L}*[àáâãèéêìíòóôõùúý])(?:ngh?|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdghklmnpqrstvx])?[aeiouyàáâãèéêìíòóôõùúý]{1,3}(?:ch|ng|nh|[cmnpt])?(?!\p{L})/iu;
+const VIETNAMESE = /[\u0103\u0111\u0129\u0169\u01A1\u01B0\u1EA0-\u1EF9]|(?<!\p{L})(?!née(?!\p{L})|à(?:-| la ))(?=\p{L}*[àáâãèéêìíòóôõùúý])(?:ngh?|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdghklmnpqrstvx])?[aeiouyàáâãèéêìíòóôõùúý]{1,3}(?:ch|ng|nh|[cmnpt])?(?!\p{L})/iu;
 /** A page in another language shows no Vietnamese, except where it says so with `lang="vi"`. */
 export function verifyLanguage(html, path, dashboard = false) {
   const marked = html.normalize("NFC").replace(/<(a|p|span)\b[^>]*\slang="vi"[^>]*>[\s\S]*?<\/\1>/g, "");

@@ -36,7 +36,7 @@ export const HINTS: Readonly<Record<string, string>> = {
   version: "Tăng version trong workflow.json, ví dụ 1.0.0 thành 1.0.1. Nếu tăng progressVersion thì tăng số đầu, ví dụ 2.0.0.",
   "graph-change": "Thay đổi này làm mất tiến độ mà người đọc đã lưu. Trả lại các mã cũ; nếu thật sự cần đổi, trao đổi với maintainer rồi mới tăng progressVersion.",
   removed: "Trang đã xuất bản không được xóa hoặc đổi mã. Xem phần ngừng sử dụng trong docs/community/GOVERNANCE.md.",
-  review: "Việc của maintainer: ghi lại lần review bằng pnpm content:stamp sau khi nội dung được chấp nhận.",
+  review: "Việc của maintainer: ghi lại lần review bằng pnpm content:stamp sau khi nội dung được chấp nhận, hoặc gỡ record của bản dịch đã rút bằng pnpm content:unstamp.",
   gate: "Nội dung chỉ đổi bằng pnpm content:import. Tách pull request: nội dung một bên, công cụ và quy tắc kiểm tra một bên.",
 };
 

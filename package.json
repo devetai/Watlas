@@ -32,6 +32,7 @@
     "content:links": "node --import tsx scripts/content/author.ts links",
     "content:due": "node --import tsx scripts/content/author.ts due",
     "content:stamp": "node --import tsx scripts/content/author.ts stamp",
+    "content:unstamp": "node --import tsx scripts/content/author.ts unstamp",
     "content:preview": "node --import tsx scripts/content/author.ts preview",
     "release:manifest": "node scripts/release/artifact.mjs write",
     "release:verify": "node scripts/release/artifact.mjs verify",

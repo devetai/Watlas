@@ -36,7 +36,7 @@ A step keeps the headings (number and level), code blocks and their languages, `
 translation, name the topic without a link.
 
 A collection is translated only when all its workflows are. Nothing is filled with Vietnamese: a page without a
-complete, reviewed translation does not exist in English, and the language switch leads to the nearest list instead.
+complete, reviewed translation does not exist in English, and the language switch leads to the English library instead.
 
 ## Writing natural English
 
@@ -51,7 +51,8 @@ complete, reviewed translation does not exist in English, and the language switc
   shows the same point. Sample people, companies and data stay invented; addresses use `example.com` or `.example`.
 - `.` is the decimal separator and `,` groups thousands. Dates are written out or as `YYYY-MM-DD`.
 - No Vietnamese remains anywhere: the check `untranslated` refuses letters that only Vietnamese uses and accented words
-  built like a Vietnamese syllable (“không”, “là”). It also refuses a rare foreign name such as “São”; choose another.
+  built like a Vietnamese syllable (“không”, “là”). It also refuses a few foreign
+  words, such as “São” or a lone “é” in code; choose another example.
 
 | Vietnamese | English |
 | --- | --- |
@@ -83,7 +84,9 @@ longer fits and the checks fail until the translation is updated, or withdrawn, 
 never shown. English opens with at least one workflow in every domain, one collection and one guide, all reviewed.
 
 Correcting only a translation needs no new workflow `version`. Removing a published translation takes away
-an address people may have linked to: the comparison reports it, and a maintainer decides.
+an address people may have linked to: the comparison
+names every page that goes, and a maintainer decides. Below the minimum above, that is all of English. Afterwards
+`pnpm content:unstamp` removes the records that fit nothing.
 
 ## Another language
 

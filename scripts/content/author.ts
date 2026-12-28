@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checkLinks, compareDirectories, createDraft, finish, lintDirectory, outline, parseArguments } from "../../packages/content-pipeline/src/authoring.ts";
 import { lintContent, loadDraft } from "../../packages/content-pipeline/src/editorial.ts";
 import { localizeTranslations, openTranslations, serializeCatalog } from "../../packages/content-pipeline/src/index.ts";
-import { checkReviews, contentDigest, dueReviews, type Review, type Reviews } from "../../packages/content-pipeline/src/reviews.ts";
+import { checkReviews, contentDigest, dueReviews, translationKeys, type Review, type Reviews } from "../../packages/content-pipeline/src/reviews.ts";
 
 // A mistake of the author is not a crash: show the message without the stack.
 process.on("uncaughtException", error => { console.error(error.message); process.exit(1); });
@@ -21,7 +21,7 @@ const [command, ...rest] = process.argv.slice(2);
 // Options and the number of plain arguments of each command.
 const known: Record<string, [string[], number]> = {
   new: [["content", "topic"], 3], lint: [["content"], 0], links: [["content"], 1], outline: [["content"], 1], compare: [["content"], 0],
-  preview: [["content", "port"], 0], due: [["date"], 0],
+  unstamp: [["content"], 0], preview: [["content", "port"], 0], due: [["date"], 0],
   stamp: [["content", "batch", "risk", "technical", "editorial", "review-by", "author", "technical-by", "editorial-by", "accepted-by", "proposal"], Number.POSITIVE_INFINITY],
 };
 const { options, values: args } = parseArguments(rest, ...(known[command ?? ""] ?? [[], 0]));
@@ -82,6 +82,15 @@ switch (command) {
     finish(issues, `Recorded ${args.length} review(s)`);
     break;
   }
+  // A withdrawn translation leaves a record that fits nothing. Records of workflows stay: those cannot be withdrawn.
+  case "unstamp": {
+    const existing = translationKeys(loadDraft(content).files);
+    const all = Object.entries(reviews());
+    const orphans = all.map(([id]) => id).filter(id => id.includes("@") && !existing.includes(id));
+    if (orphans.length) writeFileSync(reviewsPath, `${JSON.stringify(Object.fromEntries(all.filter(([id]) => !orphans.includes(id))), null, 2)}\n`);
+    console.log(orphans.length ? `Removed the records of withdrawn translations: ${orphans.join(", ")}` : "Every record belongs to a translation");
+    break;
+  }
   case "preview": {
     const draft = loadDraft(content);
     if (draft.issues.length || !draft.discovery) { finish(draft.issues, ""); break; }
@@ -103,5 +112,5 @@ switch (command) {
     });
     break;
   }
-  default: throw new Error("Expected new, lint, outline, links, compare, preview, due or stamp");
+  default: throw new Error("Expected new, lint, outline, links, compare, preview, due, stamp or unstamp");
 }

@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
-import { buildDiscovery, type Collection, type DiscoveryData, type DiscoveryWorkflow, type EditorialSection, type Guide } from "@watlas/search";
+import { buildDiscovery, TAXONOMY, type Collection, type DiscoveryData, type DiscoveryWorkflow, type EditorialSection, type Guide } from "@watlas/search";
 import { CONTENT_PATH, MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, TRANSLATION_LOCALES, type TranslationLocale, contentFileLimit } from "./limits";
 import type { Block } from "./restricted";
 import { parseStep, rejectHiddenText } from "./text-safety";
@@ -458,9 +458,31 @@ export function lintContent(draft: Draft, allowed: Exceptions = {}): Issue[] {
   return [...issues, ...lintTranslations(draft, allowed)];
 }
 
+/** The languages that can open with the workflows, collections and guides that `accept` lets through. */
+export function openTranslations(translations: Translations, accept: (key: string) => boolean): Translations {
+  const result: Translations = {};
+  for (const locale of TRANSLATION_LOCALES) {
+    const all = translations[locale];
+    if (!all) continue;
+    const reviewed = (id: string) => accept(`${id}@${locale}`);
+    const workflows = all.workflows.filter(entry => reviewed(entry.definition.id));
+    const known = new Set(workflows.map(entry => entry.definition.id));
+    let collections = reviewed("discovery.json") ? all.collections.filter(entry => entry.workflowIds.every(id => known.has(id))) : [];
+    const leads = ({ sections = [] }: { sections?: EditorialSection[] }) => sections.every(section =>
+      (section.workflowIds ?? []).every(id => known.has(id)) && (section.collectionIds ?? []).every(id => collections.some(entry => entry.id === id)));
+    // One that waits can make another wait that leads to it.
+    while (!collections.every(leads)) collections = collections.filter(leads);
+    const guides = reviewed("discovery.json") ? all.guides.filter(leads) : [];
+    // A language opens as a whole: with less than this its menus would lead to empty pages.
+    if (!collections.length || !guides.length || TAXONOMY.domains.some(({ id }) => !workflows.some(entry => entry.definition.domain === id))) continue;
+    result[locale] = { workflows, details: all.details.filter(entry => known.has(entry.id)), collections, guides };
+  }
+  return result;
+}
+
 /** Letters that only Vietnamese uses, or a whole word built like a Vietnamese syllable with an accent that other
  * languages use too (“không”, “là”, not “café”): text that nobody translated. */
-const VIETNAMESE = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]|(?<!\p{L})(?=\p{L}*[àáâãèéêìíòóôõùúý])(?:ngh?|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdghklmnpqrstvx])?[aeiouyàáâãèéêìíòóôõùúý]{1,3}(?:ch|ng|nh|[cmnpt])?(?!\p{L})/iu;
+const VIETNAMESE = /[\u0103\u0111\u0129\u0169\u01A1\u01B0\u1EA0-\u1EF9]|(?<!\p{L})(?!née(?!\p{L})|à(?:-| la ))(?=\p{L}*[àáâãèéêìíòóôõùúý])(?:ngh?|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdghklmnpqrstvx])?[aeiouyàáâãèéêìíòóôõùúý]{1,3}(?:ch|ng|nh|[cmnpt])?(?!\p{L})/iu;
 
 /** A translation follows the same standard as the source, in its own language. */
 function lintTranslations({ translations }: Draft, allowed: Exceptions): Issue[] {
@@ -472,7 +494,7 @@ function lintTranslations({ translations }: Draft, allowed: Exceptions): Issue[]
       ...all.workflows.map(entry => `/${locale}/workflows/${entry.definition.id}/`), ...all.collections.map(({ id }) => `/${locale}/collections/${id}/`), ...all.guides.map(({ id }) => `/${locale}/guides/${id}/`)]);
     const report = (workflow: string, rule: string, text: string) => issues.push({ workflow, rule, message: `${locale}: ${text}` });
     const untranslated = (id: string, value: unknown) => {
-      const text = JSON.stringify(value).replaceAll("\\n", " ").normalize("NFC");
+      const text = JSON.stringify(value).replace(/\\[nrt]/g, " ").normalize("NFC");
       const found = VIETNAMESE.exec(text);
       if (found) report(id, "untranslated", `Vietnamese text near "${text.slice(Math.max(0, found.index - 20), found.index + 20)}"`);
     };

@@ -97,6 +97,7 @@ Drafts live outside the published snapshot. In the platform repository pass the 
 | `pnpm content:stamp <id...> --batch= --risk= --technical= --editorial= --review-by= --author= --technical-by= --editorial-by= --accepted-by= --proposal=` | Record a finished review |
 | `pnpm content:gate --base=<revision> [--head=<revision>] [--source=<content repository>]` | Judge a change that publishes content. CI runs it |
 | `pnpm content:readiness <repository>` | What is still open before the content repository may be published |
+| `pnpm content:unstamp` | Remove the records of withdrawn translations |
 | `pnpm content:due [--date=YYYY-MM-DD]` | List workflows whose review date has come |
 
 Without `--content`, `content:lint` checks the published snapshot and its review records. It is

@@ -105,7 +105,7 @@ export function checkReviews(files: ReadonlyMap<string, string>, workflowIds: re
   const issues: Issue[] = [];
   const ids = [...workflowIds, PAGES, ...translationKeys(files)];
   const report = (workflow: string, text: string) => issues.push({ workflow, rule: "review", message: text });
-  for (const id of Object.keys(reviews)) if (!ids.includes(id)) report(id, "Review of an unknown workflow");
+  for (const id of Object.keys(reviews)) if (!ids.includes(id)) report(id, id.includes("@") ? "Review of a translation that does not exist. Remove the record with content:unstamp" : "Review of an unknown workflow");
   for (const id of ids) for (const problem of recordProblems(files, id, reviews)) report(id, problem);
   return issues;
 }

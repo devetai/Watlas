@@ -36,7 +36,9 @@ export function normalizeEnglish(term: string): string | false {
   const word = normalize(term);
   // The tokenizer splits at an apostrophe: "team's" and "don't" leave one letter behind.
   if (word === "s" || word === "t" || stopWords.has(word)) return false;
-  return base(singular(word));
+  // "making a video" asks for the same as "make a video".
+  const root = base(singular(word));
+  return !stopWords.has(root) && root;
 }
 
 export const tidyQuery = (query: string | null) => (query ?? "").trim().slice(0, 200);

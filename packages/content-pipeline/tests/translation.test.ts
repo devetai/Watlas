@@ -70,6 +70,8 @@ describe("translation contract", () => {
     ["a component that the source does not have", () => edit(step, source => `${source}\n<Warning title="x">\n\nText.\n\n</Warning>\n`), /differ from the source/],
     ["unsafe MDX", () => edit(step, source => `${source}\n<script>x</script>\n`), /scope\.mdx/],
     ["Vietnamese that nobody translated", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "Một câu. ")), /untranslated/],
+    ["words with letters that other languages rarely use", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "Cũng theo nghĩa"; }), /untranslated/],
+    ["a word after a tab", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "End\tlà"; }), /untranslated/],
     ["a label copied from the source, whose accents other languages use too", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "Hoàn thành"; }), /untranslated/],
     ["a link to a page without a translation", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/en/workflows/lcp-improvement/) ")), /Unknown internal page/],
     ["a link to the page in the other language", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/vi/workflows/rag-design/) ")), /Unknown internal page/],
@@ -98,7 +100,7 @@ describe("review of translations", () => {
     expect(change({ exceptions: ["decision"] })).toMatch(/no exceptions/);
     // The author of a source stays a person.
     expect(checkReviews(files, workflowIds, { ...reviewed(files), [sample]: { ...review(files, sample) } })[0]?.message).toMatch(/a person answers/);
-    expect(check({ ...reviewed(files), "lcp-improvement@en": review(files, `${sample}@en`) })).toEqual(["lcp-improvement@en: Review of an unknown workflow"]);
+    expect(check({ ...reviewed(files), "lcp-improvement@en": review(files, `${sample}@en`) })).toEqual(["lcp-improvement@en: Review of a translation that does not exist. Remove the record with content:unstamp"]);
   });
   it("ends when the translation or its source changes, and leaves the record of the source alone", () => {
     const key = `${sample}@en`;
@@ -126,7 +128,12 @@ describe("review of translations", () => {
     expect(compareContent(published, complete)).toMatchObject({ added: [], changed: [], issues: [], pagesChanged: false, translations: expect.arrayContaining([`${sample}@en`, "discovery.json@en"]) });
     expect(compareContent(complete, edit(step, source => `${source} `))).toMatchObject({ changed: [], issues: [], translations: [`${sample}@en`] });
     expect(compareContent(complete, published).issues.length).toBe(0);
-    expect(compareContent(complete, published).withdrawn).toHaveLength(ids.length + pages.collections.length + pages.guides.length);
+    expect(compareContent(complete, published).withdrawn).toHaveLength(1 + ids.length + pages.collections.length + pages.guides.length);
+    // Without its only guide the whole language closes: all its pages are named, not only the guide.
+    const closed = compareContent(complete, editJson("discovery.en.json", value => { (value as unknown as { guides: object }).guides = {}; })).withdrawn;
+    expect(closed).toHaveLength(1 + ids.length + pages.collections.length + pages.guides.length);
+    expect(closed[0]).toBe('every page in "en"');
+    expect(compareContent(published, complete).withdrawn).toEqual([]);
   });
 });
 

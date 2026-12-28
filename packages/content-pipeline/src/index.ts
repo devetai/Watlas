@@ -8,10 +8,12 @@ import { parseStep, rejectHiddenText } from "./text-safety";
 import snapshot from "../snapshot.json" with { type: "json" };
 import release from "../release.json" with { type: "json" };
 import recorded from "../reviews.json" with { type: "json" };
-import { buildDiscovery, localizeDiscovery, TAXONOMY, type EditorialSection } from "@watlas/search";
-import { parseTranslations, type Translations } from "./editorial";
-import { CONTENT_PATH, MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, TRANSLATION_LOCALES, contentFileLimit } from "./limits";
-import { hasReview, PAGES, translationKey, type Reviews } from "./reviews";
+import { buildDiscovery, localizeDiscovery } from "@watlas/search";
+import { openTranslations, parseTranslations, type Translations } from "./editorial";
+import { CONTENT_PATH, MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
+import { hasReview, PAGES, type Reviews } from "./reviews";
+
+export { openTranslations };
 
 export const fixtureRoot = fileURLToPath(new URL("../../../experiments/phase-0/fixtures/", import.meta.url));
 export const releaseRoot = fileURLToPath(new URL("../../../content-release/", import.meta.url));
@@ -112,28 +114,6 @@ export function loadRelease(root = releaseRoot, pin: Release = release) {
  * a collection or guide waits with it when it leads to a workflow that waits. */
 export function reviewedTranslations(files: ReadonlyMap<string, string>, translations: Translations, reviews: Reviews): Translations {
   return openTranslations(translations, key => hasReview(files, key, reviews));
-}
-
-/** The languages that can open with the workflows, collections and guides that `accept` lets through. */
-export function openTranslations(translations: Translations, accept: (key: string) => boolean): Translations {
-  const result: Translations = {};
-  for (const locale of TRANSLATION_LOCALES) {
-    const all = translations[locale];
-    if (!all) continue;
-    const reviewed = (id: string) => accept(translationKey(id, locale));
-    const workflows = all.workflows.filter(entry => reviewed(entry.definition.id));
-    const known = new Set(workflows.map(entry => entry.definition.id));
-    let collections = reviewed(PAGES) ? all.collections.filter(entry => entry.workflowIds.every(id => known.has(id))) : [];
-    const leads = ({ sections = [] }: { sections?: EditorialSection[] }) => sections.every(section =>
-      (section.workflowIds ?? []).every(id => known.has(id)) && (section.collectionIds ?? []).every(id => collections.some(entry => entry.id === id)));
-    // One that waits can make another wait that leads to it.
-    while (!collections.every(leads)) collections = collections.filter(leads);
-    const guides = reviewed(PAGES) ? all.guides.filter(leads) : [];
-    // A language opens as a whole: with less than this its menus would lead to empty pages.
-    if (!collections.length || !guides.length || TAXONOMY.domains.some(({ id }) => !workflows.some(entry => entry.definition.domain === id))) continue;
-    result[locale] = { workflows, details: all.details.filter(entry => known.has(entry.id)), collections, guides };
-  }
-  return result;
 }
 
 export function loadCatalog(): Workflow[] {
