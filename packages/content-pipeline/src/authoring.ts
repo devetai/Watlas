@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { lintContent, linksOf, loadDraft, type Exceptions, type Issue } from "./editorial";
-import { compareContent, resetNotice } from "./compare";
+import { compareContent, resetNotice, withdrawnNotice } from "./compare";
 import { describeIssues } from "./hints";
 import { addDraftMetadata, scaffoldWorkflow, type DraftOptions } from "./scaffold";
 
@@ -54,9 +54,11 @@ export function lintDirectory(content: string, exceptions: Exceptions): void {
 export function compareDirectories(base: string, content: string): void {
   const [before, after] = [loadDraft(base), loadDraft(content)];
   if (before.issues.length || after.issues.length) { finish([...before.issues, ...after.issues], ""); return; }
-  const { added, changed, removed, pagesChanged, resets, issues } = compareContent(before.files, after.files);
+  const { added, changed, removed, pagesChanged, translations, withdrawn, resets, issues } = compareContent(before.files, after.files);
   for (const [label, ids] of [["Added", added], ["Changed", changed], ["Removed", removed]] as const) console.log(`${label}: ${ids.join(", ") || "none"}`);
   console.log(`Collections and guides: ${pagesChanged ? "changed" : "unchanged"}`);
+  console.log(`Translations: ${translations.join(", ") || "none"}`);
+  if (withdrawn.length) console.log(withdrawnNotice(withdrawn));
   if (resets.length) console.log(resetNotice(resets));
   finish(issues, resets.length ? "Addresses stay valid" : "Addresses and saved progress stay valid");
 }

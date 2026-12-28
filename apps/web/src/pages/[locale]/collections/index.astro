@@ -1,0 +1,32 @@
+---
+import CollectionList from "../../../components/CollectionList.astro";
+import Shell from "../../../layouts/Shell.astro";
+import { isLearningPath, publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { localePath } from "../../../i18n/locale";
+import { pageTexts } from "../../../i18n/pages";
+
+export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
+const { locale } = Astro.props;
+const text = pageTexts[locale].collections;
+const { collections, guides } = readDiscovery(locale);
+const paths = collections.filter(isLearningPath);
+---
+<Shell locale={locale} title={text.title} summary={text.summary}>
+  <section class="page-intro">
+    <h1>{text.title}</h1>
+    <p>{text.summary}</p>
+  </section>
+  {paths.length > 0 && (
+    <section aria-labelledby="collection-paths">
+      <div class="section-heading">
+        <h2 id="collection-paths">{text.paths}</h2>
+        {guides.some(({ id }) => id === "choose-learning-path") && <a href={localePath(locale, "guides/choose-learning-path/")}>{text.choosePath}</a>}
+      </div>
+      <CollectionList locale={locale} collections={paths} />
+    </section>
+  )}
+  <section class="discovery-section" aria-labelledby="collection-goals">
+    <div class="section-heading"><h2 id="collection-goals">{text.goals}</h2></div>
+    <CollectionList locale={locale} collections={collections.filter(collection => !isLearningPath(collection))} />
+  </section>
+</Shell>

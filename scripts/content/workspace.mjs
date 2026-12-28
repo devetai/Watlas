@@ -10,7 +10,7 @@ import { mirrors, toPeer } from "./mirrors.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 /** Documents that both repositories carry, at the same path. */
 const documents = ["CODE_OF_CONDUCT.md", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/MIT-0.txt", "LICENSES/MIT.txt", "docs/community/WORKFLOW_AUTHORING.md", "docs/community/CONTRIBUTION_PIPELINE.md",
-  "docs/community/REVIEW_CHECKLIST.md", "docs/community/GOVERNANCE.md", "docs/content/EDITORIAL_HANDBOOK.md"];
+  "docs/community/REVIEW_CHECKLIST.md", "docs/community/GOVERNANCE.md", "docs/content/EDITORIAL_HANDBOOK.md", "docs/content/TRANSLATION_GUIDE.md"];
 
 export function writeWorkspace(target) {
   if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty`);

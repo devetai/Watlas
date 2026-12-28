@@ -147,6 +147,9 @@ export async function runPublicSmoke(root, approvedOrigin, fetchImpl = globalThi
   }
   await verify("/", files.get("index.html"), "HEAD");
   await verify("/vi/data/catalog.json", files.get("vi/data/catalog.json"), "HEAD");
+  // A language without reviewed content has no address at all, and English never had a workflow list to redirect.
+  if (!files.has("en/index.html")) await verify("/en/", notFound, "GET", 404);
+  await verify("/en/workflows/", notFound, "GET", 404);
 
   return { files: files.size, pages, requests, indexing: settings.publicIndexing };
 }

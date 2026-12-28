@@ -1,0 +1,91 @@
+---
+import { isLearningPath, readDiscovery } from "../catalog-discovery";
+import { taxonomyFor } from "@watlas/search";
+import { website } from "../lib/structured-data";
+import { type Locale, SOURCE_LOCALE, localePath } from "../i18n/locale";
+import { anchors, pageTexts } from "../i18n/pages";
+import Shell from "../layouts/Shell.astro";
+import DiscoveryList from "../components/DiscoveryList";
+import GlobalSearch from "../components/GlobalSearch";
+import CollectionList from "../components/CollectionList.astro";
+import DomainLinks from "../components/DomainLinks.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const text = pageTexts[locale].home;
+const to = (path: string) => localePath(locale, path);
+const { workflows, collections, guides } = readDiscovery(locale);
+const source = readDiscovery(SOURCE_LOCALE);
+const featuredIds = ["prompt-improvement", "ai-model-evaluation", "ai-assisted-development", "debug-reproduction", "technical-blog", "technical-tutorial"];
+/** A curated ID that no longer exists must stop the build, not leave a gap. What a language does not have
+ * yet gives its place to the next entry it has. */
+const curated = <T extends { id: string }>(ids: string[], items: T[], known: readonly { id: string }[]) => {
+  const missing = ids.find(id => !known.some(entry => entry.id === id));
+  if (missing) throw new Error(`Unknown featured entry: ${missing}`);
+  const chosen = ids.flatMap(id => items.filter(entry => entry.id === id));
+  return [...chosen, ...items.filter(entry => !ids.includes(entry.id))].slice(0, ids.length);
+};
+const featured = curated(featuredIds, workflows, source.workflows);
+const translated = new Set(workflows.map(({ id }) => id));
+const untranslated = source.workflows.flatMap(({ id }) => translated.has(id) ? [] : [id]);
+const paths = collections.filter(isLearningPath);
+const featuredCollections = curated(["ai-for-daily-work", "ai-powered-developer", "agent-building", "incident-response-toolkit", "codebase-maintenance", "technical-content-toolkit"], collections.filter(collection => !isLearningPath(collection)), source.collections);
+const topicSize = (id: string) => workflows.filter(({ topic }) => topic === id).length;
+const topics = taxonomyFor(locale).topics.filter(({ id }) => topicSize(id) > 0).sort((a, b) => topicSize(b.id) - topicSize(a.id)).slice(0, 8);
+const { summary } = text;
+---
+<Shell locale={locale} title={text.title} summary={summary} structured={canonical => [website(canonical, summary, locale)]}>
+  <section class="intro home-intro">
+    <h1>{text.heading[0]}<em>{text.heading[1]}</em>{text.heading[2]}</h1>
+    <p>{summary}</p>
+    <p class="home-how">{text.how}</p>
+    <div id={anchors[locale].search} tabindex="-1" class="home-search">
+      <GlobalSearch client:load locale={locale} {...(untranslated.length > 0 && { untranslated })} />
+      <noscript><p class="discovery-note">{text.noScript[0]}<a href={to("explore/")}>{text.noScript[1]}</a>{text.noScript[2]}</p></noscript>
+    </div>
+  </section>
+  <section aria-labelledby="home-topics">
+    <div class="section-heading">
+      <h2 id="home-topics">{text.browse}</h2>
+      <a href={to("explore/")}>{text.all(workflows.length)}</a>
+    </div>
+    <DomainLinks locale={locale} />
+    <nav class="topic-links" aria-label={text.topics}>
+      {topics.map(topic => <a href={to(`explore/${topic.domain}/?topic=${topic.id}`)}>{topic.label}</a>)}
+    </nav>
+  </section>
+  <section aria-labelledby="home-workflows">
+    <div class="section-heading"><h2 id="home-workflows">{text.featured}</h2></div>
+    <DiscoveryList locale={locale} workflows={featured} />
+  </section>
+  {paths.length > 0 && (
+    <section class="discovery-section" aria-labelledby="home-paths">
+      <div class="section-heading">
+        <h2 id="home-paths">{text.paths}</h2>
+        {guides.some(({ id }) => id === "choose-learning-path") && <a href={to("guides/choose-learning-path/")}>{text.choosePath}</a>}
+      </div>
+      <CollectionList locale={locale} collections={paths} />
+    </section>
+  )}
+  <section class="discovery-section" aria-labelledby="home-collections">
+    <div class="section-heading">
+      <h2 id="home-collections">{text.collections}</h2>
+      <a href={to("collections/")}>{text.allCollections(collections.length)}</a>
+    </div>
+    <CollectionList locale={locale} collections={featuredCollections} />
+  </section>
+  <section class="discovery-section" aria-labelledby="home-guides">
+    <div class="section-heading">
+      <h2 id="home-guides">{text.guides}</h2>
+      <a href={to("guides/")}>{text.allGuides}</a>
+    </div>
+    <ul class="document-list">
+      {guides.map(guide => (
+        <li><a href={to(`guides/${guide.id}/`)}>
+          <strong>{guide.title}</strong>
+          <p>{guide.summary}</p>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+</Shell>

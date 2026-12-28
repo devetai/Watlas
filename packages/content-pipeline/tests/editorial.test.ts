@@ -3,22 +3,23 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { duplicateKeys, lintContent, loadDraft } from "../src/editorial";
+import { duplicateKeys, lintContent, loadDraft, parseDraft } from "../src/editorial";
 import { releaseRoot } from "../src/index";
 import { checkReviews, contentDigest, dueReviews, PAGES, type Reviews } from "../src/reviews";
 import { scaffoldWorkflow } from "../src/scaffold";
 import { parseStep } from "../src/text-safety";
 import reviews from "../reviews.json" with { type: "json" };
+import { sourceFiles, sourceReviews, writeFiles } from "./support/source";
 
 // Many cases read the whole corpus while other suites run. Speed limits are measured where they matter.
 vi.setConfig({ testTimeout: 30_000 });
-const recorded = reviews as Reviews;
+const recorded: Reviews = sourceReviews;
 const temporary: string[] = [];
 afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 function copy() {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), "watlas-editorial-"));
   temporary.push(dir);
-  cpSync(releaseRoot, dir, { recursive: true });
+  writeFiles(dir, sourceFiles);
   const edit = (file: string, change: (source: string) => string) => writeFileSync(join(dir, file), change(readFileSync(join(dir, file), "utf8")));
   const lint = () => lintContent(loadDraft(dir), recorded);
   return { dir, edit, lint };
@@ -29,9 +30,9 @@ const ruleOf = (issues: { workflow: string; rule: string }[], id = sample) => is
 
 describe("published content", () => {
   const draft = loadDraft(releaseRoot);
-  it("meets the editorial standard", () => expect(lintContent(draft, recorded)).toEqual([]));
+  it("meets the editorial standard", () => expect(lintContent(draft, reviews as Reviews)).toEqual([]));
   it("has a recorded review of exactly its current content", () =>
-    expect(checkReviews(draft.files, draft.workflows.map(entry => entry.definition.id), recorded)).toEqual([]));
+    expect(checkReviews(draft.files, draft.workflows.map(entry => entry.definition.id), reviews as Reviews)).toEqual([]));
   it("grants exceptions only to workflows published before the standard", () =>
     expect(Object.keys(recorded).filter(id => recorded[id]?.exceptions)).toEqual(["ai-assisted-development", "technical-blog"]));
 });
@@ -132,7 +133,7 @@ describe("editorial checks", () => {
 });
 
 describe("review records", () => {
-  const { files, workflows } = loadDraft(releaseRoot);
+  const { files, workflows } = parseDraft(new Map(sourceFiles));
   const ids = workflows.map(entry => entry.definition.id);
   it("invalidates a review when a step, the graph or the metadata changes", () => {
     const base = contentDigest(files, sample);

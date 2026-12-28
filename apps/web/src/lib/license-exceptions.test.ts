@@ -10,7 +10,7 @@ it("names on its own page every passage that the licenses leave out", () => {
     const ids = [...exceptions.matchAll(/in `([a-z0-9-]+)`/g)].map(match => match[1] ?? "");
     expect(Object.keys(LICENSE_EXCEPTIONS).sort(), path).toEqual(ids.sort());
   }
-  for (const [id, text] of Object.entries(LICENSE_EXCEPTIONS)) {
+  for (const [id, { vi: text }] of Object.entries(LICENSE_EXCEPTIONS)) {
     const step = /“(.+)”/.exec(text)?.[1];
     if (step) expect(read(`content-release/${id}/workflow.json`)).toContain(`"label": "${step}"`);
   }

@@ -57,3 +57,10 @@ the texts that need a review record. Records name people. Collections and guides
 `content:gate` checks a whole change between two revisions, and the host build refuses text without a record.
 `content:workspace` writes the companion from `companion/`, the published content and the mirrored validator.
 Full process: [contribution pipeline](../community/CONTRIBUTION_PIPELINE.md).
+
+Phase 18 (ADR-021): a workflow may carry a translation, `<id>/en/text.json` and one `<id>/en/<step>.mdx` per step, and
+`discovery.en.json` holds collections and guides. The validator compares each with its source: every node, option and
+checklist ID has a label, headings, code blocks, components and external links correspond, no Vietnamese is left, links lead to pages that
+exist. A translation is complete or absent. Its record `<id>@en` covers translation and source together. The catalog
+keeps translated words apart from the workflows, whose graph signature a test holds fixed. Rules for authors:
+[translation guide](../content/TRANSLATION_GUIDE.md).

@@ -49,3 +49,6 @@ for the owner.
 
 Phase 17 open source and community: contribution guides and templates, author workspace, content gate with named
 reviews, IP audit, third-party notices, licensing proposal and publication runbook. No license granted, nothing published.
+
+Phase 18 internationalization: Vietnamese and English interface, translations that carry only words, search and budgets
+per language, one saved progress for all languages, reviewed English pilot of 13 workflows.

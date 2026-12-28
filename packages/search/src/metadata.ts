@@ -106,26 +106,29 @@ function entryText(item: Record<string, unknown>, context: string) {
   return {id: nonempty(item.id, context), title: nonempty(item.title, context),
     summary: nonempty(item.summary, context), aliases: textList(item.aliases, context)};
 }
+/** The label lists of one language. IDs and their order are the same in every language. */
+export type Taxonomy = { [Name in keyof typeof taxonomy]: { id: string; label: string; domain?: string }[] };
 function labels(registry: readonly Item[], ids: string[]): string[] {
   return ids.flatMap(id => [id.replace(/-/g, " "), registry.find(item => item.id === id)?.label ?? id]);
 }
-function toDocuments(workflows: DiscoveryWorkflow[], collections: Collection[], guides: Guide[]): DiscoveryDocument[] {
+/** What the search of one language finds, and where it leads. */
+export function toDocuments(workflows: readonly DiscoveryWorkflow[], collections: readonly Collection[], guides: readonly Guide[], locale = "vi", names: Taxonomy = TAXONOMY): DiscoveryDocument[] {
   return [
     ...workflows.map(w => ({
       id: `workflow:${w.id}`, slug: w.id, kind: "workflow" as const,
-      href: `/vi/workflows/${w.id}/`,
+      href: `/${locale}/workflows/${w.id}/`,
       title: w.title, summary: w.summary, aliases: w.aliases,
-      domain: labels(TAXONOMY.domains, [w.domain]),
-      topic: labels(TAXONOMY.topics, [w.topic, ...w.secondaryTopics]),
-      intent: labels(TAXONOMY.intents, w.intents),
-      tags: labels(TAXONOMY.tags, w.tags), tools: labels(TAXONOMY.tools, w.tools),
+      domain: labels(names.domains, [w.domain]),
+      topic: labels(names.topics, [w.topic, ...w.secondaryTopics]),
+      intent: labels(names.intents, w.intents),
+      tags: labels(names.tags, w.tags), tools: labels(names.tools, w.tools),
     })),
     ...collections.map(c => ({
-      id: `collection:${c.id}`, slug: c.id, kind: "collection" as const, href: `/vi/collections/${c.id}/`,
+      id: `collection:${c.id}`, slug: c.id, kind: "collection" as const, href: `/${locale}/collections/${c.id}/`,
       title: c.title, summary: c.summary, aliases: c.aliases,
     })),
     ...guides.map(g => ({
-      id: `guide:${g.id}`, slug: g.id, kind: "guide" as const, href: `/vi/guides/${g.id}/`,
+      id: `guide:${g.id}`, slug: g.id, kind: "guide" as const, href: `/${locale}/guides/${g.id}/`,
       title: g.title, summary: g.summary, aliases: g.aliases,
     })),
   ];

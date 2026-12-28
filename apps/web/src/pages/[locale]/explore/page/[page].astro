@@ -1,0 +1,13 @@
+---
+import ExplorePage from "../../../../components/ExplorePage.astro";
+import { publishedLocales, readDiscovery } from "../../../../catalog-discovery";
+import { explorePages } from "../../../../lib/explore";
+
+export function getStaticPaths() {
+  return publishedLocales().flatMap(locale => explorePages(readDiscovery(locale).workflows, [])
+    .filter(({ page }) => page > 1)
+    .map(({ page }) => ({ params: { locale, page: String(page) }, props: { locale, page } })));
+}
+const { locale, page } = Astro.props;
+---
+<ExplorePage locale={locale} page={page} />

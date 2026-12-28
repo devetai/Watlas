@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { REDIRECTS } from "../redirects";
 import policy from "../release-policy.json";
-import { createRobots, createSitemap, pageMetadata, readReleaseSettings, robotsHeader, socialImage } from "../release-site";
+import { alternatesOf, createRobots, createSitemap, pageMetadata, readReleaseSettings, robotsHeader, socialImage } from "../release-site";
 
 describe("release SEO policy", () => {
   it("keeps preview artifacts private even when an origin was provided", () => {
@@ -41,6 +41,23 @@ describe("release SEO policy", () => {
 
   // Approved by the owner on 28 December 2026. Changing this again is the owner's decision too:
   // docs/development/OPEN_DECISIONS.md, and the way back in SEARCH_LAUNCH.md.
+  it("announces only the languages in which a page exists", () => {
+    expect(alternatesOf("/vi/explore/", [])).toEqual([]);
+    expect(alternatesOf("/en/", ["/"])).toEqual([{ lang: "vi", path: "/" }, { lang: "en", path: "/en/" }, { lang: "x-default", path: "/" }]);
+    const settings = readReleaseSettings({ WATLAS_PUBLIC_INDEXING: "1", WATLAS_SITE_URL: "https://example.com/" });
+    expect(createSitemap(settings, ["/", "/vi/workflows/a/"])).not.toContain("xhtml");
+    const sitemap = createSitemap(settings, ["/", "/vi/workflows/a/", "/vi/workflows/b/", "/vi/my-workflows/", "/en/", "/en/workflows/a/", "/en/my-workflows/"]);
+    const line = (path: string) => sitemap.split("\n").find(text => text.includes(`<loc>https://example.com${path}</loc>`));
+    // Both versions name each other and themselves, as search engines require.
+    const links = (path: string) => line(path)?.replace(/<loc>.*<\/loc>/, "");
+    expect(links("/en/workflows/a/")).toBe(links("/vi/workflows/a/"));
+    expect(links("/vi/workflows/a/")).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://example.com/en/workflows/a/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/vi/workflows/a/"/>');
+    expect(line("/vi/workflows/b/")).not.toContain("xhtml");
+    expect(sitemap).not.toContain("my-workflows");
+    expect(pageMetadata(settings, "/en/my-workflows/")).toEqual({ robots: "noindex,follow", canonical: null });
+    expect(pageMetadata(settings, "/en/workflows/a/").canonical).toBe("https://example.com/en/workflows/a/");
+  });
+
   it("is committed as indexed", () => {
     expect(policy).toEqual({ publicIndexing: true, origin: "https://watlas.devet.dev" });
     expect(readReleaseSettings({})).toEqual({ publicIndexing: true, origin: "https://watlas.devet.dev" });

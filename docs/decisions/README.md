@@ -21,3 +21,4 @@
 - [ADR-018: Verified releases and rollback by revision](ADR-018-known-good-releases.md)
 - [ADR-019: The indexing policy is committed](ADR-019-committed-indexing-policy.md)
 - [ADR-020: Contributions pass gates that the contribution cannot change](ADR-020-contribution-gates.md)
+- [ADR-021: One graph, many languages, and only reviewed ones](ADR-021-languages.md)

@@ -47,3 +47,9 @@ this release requests the removed file and shows the retry error until it is rel
 Phase 13 ([ADR-017](../decisions/ADR-017-compact-wire-data.md)) encodes the same data more
 compactly. Fields, normalization, weights, results and order are unchanged. The library of 100
 is above the inline threshold, so a query also loads the shards it needs.
+
+Phase 18 ([ADR-021](../decisions/ADR-021-languages.md)): every published language has its own catalog and index under
+`/<locale>/data/`, over its own titles, summaries, aliases and taxonomy labels. IDs, facets, weights and filter addresses
+are the same. English terms lose accents, plural endings, “-ing”, a final “e” and filler words, in the index and in the query; a query of filler words
+alone finds nothing. Vietnamese normalization and ranking are unchanged and stay pinned to the frozen Phase 11 index.
+Related workflows use the one editorial graph and show only what exists in the language.

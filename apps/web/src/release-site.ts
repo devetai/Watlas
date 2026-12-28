@@ -1,3 +1,4 @@
+import { LOCALES, type Locale, SOURCE_LOCALE, parsePath, translatedPath } from "./i18n/locale.ts";
 import policy from "./release-policy.json" with { type: "json" };
 
 // Build-only release policy. release-policy.json is the one switch between noindex and index, so
@@ -5,7 +6,8 @@ import policy from "./release-policy.json" with { type: "json" };
 // it on: docs/development/SEARCH_LAUNCH.md. WATLAS_PUBLIC_INDEXING overrides it for local rehearsals;
 // at the host it can only close the site, so that a setting there never publishes without a commit.
 type Settings = { publicIndexing: boolean; origin: string | null };
-export const privateDashboard = "/vi/my-workflows/";
+/** Shows only what the reader's browser holds, in any language. */
+const isPrivateDashboard = (path: string) => LOCALES.some(locale => path === `/${locale}/my-workflows/`);
 type Environment = { WATLAS_PUBLIC_INDEXING?: string; WATLAS_SITE_URL?: string; VERCEL?: string; VERCEL_ENV?: string };
 export function readReleaseSettings(env: Environment, committed: { publicIndexing: boolean; origin: string } = policy): Settings {
   const flag = env.WATLAS_PUBLIC_INDEXING;
@@ -43,7 +45,7 @@ function canonicalPath(pathname: string) {
 export function pageMetadata(settings: Settings, pathname: string) {
   const path = canonicalPath(pathname);
   if (!settings.publicIndexing) return { robots: "noindex,nofollow", canonical: null };
-  if (path === privateDashboard || path === "/404/") return { robots: "noindex,follow", canonical: null };
+  if (isPrivateDashboard(path) || path === "/404/") return { robots: "noindex,follow", canonical: null };
   return { robots: "index,follow", canonical: `${settings.origin}${path}` };
 }
 
@@ -61,15 +63,32 @@ export function socialImage(settings: Settings, name: string) {
   return `${settings.origin ?? policy.origin}/social/${name}.png`;
 }
 
+export type Alternate = { lang: Locale | "x-default"; path: string };
+/** The versions of one page, itself included, for hreflang. `others` holds the same page in other languages and must
+ * exist; without any there is nothing to announce. Readers of any other language get the source. */
+export function alternatesOf(path: string, others: readonly string[]): Alternate[] {
+  if (!others.length) return [];
+  const order = ({ lang }: Alternate) => (LOCALES as readonly string[]).indexOf(lang);
+  const versions: Alternate[] = [path, ...others].map(version => ({ lang: parsePath(version).locale, path: version }))
+    .sort((a, b) => order(a) - order(b));
+  const source = versions.find(({ lang }) => lang === SOURCE_LOCALE);
+  return source ? [...versions, { lang: "x-default", path: source.path }] : versions;
+}
+
 export function createSitemap(settings: Settings, pages: string[]) {
-  const canonicalUrls = pages.flatMap(pathname => {
-    const meta = pageMetadata(settings, pathname);
-    return meta.canonical ? [meta.canonical] : [];
-  });
+  const paths = [...new Set(pages.map(canonicalPath))].filter(path => pageMetadata(settings, path).canonical);
+  const indexed = new Set(paths);
   const escapeXml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
-  const publicPages = [...new Set(canonicalUrls)].sort().map(url => `  <url><loc>${escapeXml(url)}</loc></url>`);
-  return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...publicPages, '</urlset>', ''].join("\n");
+  const address = (path: string) => escapeXml(`${settings.origin}${path}`);
+  let translated = false;
+  const publicPages = paths.sort().map(path => {
+    const others = LOCALES.filter(locale => locale !== parsePath(path).locale).flatMap(locale => translatedPath(path, locale) ?? []).filter(other => indexed.has(other));
+    const links = alternatesOf(path, others).map(({ lang, path: href }) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${address(href)}"/>`).join("");
+    translated ||= links !== "";
+    return `  <url><loc>${address(path)}</loc>${links}</url>`;
+  });
+  return ['<?xml version="1.0" encoding="UTF-8"?>', `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${translated ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ""}>`, ...publicPages, '</urlset>', ''].join("\n");
 }
 
 export function createRobots(settings: Settings) {

@@ -5,15 +5,15 @@ import { join, relative, resolve, sep } from "node:path";
 
 const dist = resolve("apps/web/dist");
 const manifestPath = resolve("release-output/manifest.json");
-const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "third-party-notices.txt", "vi/data/catalog.json", "vi/data/search/core.json",
-  "vi/about/index.html", "vi/explore/index.html", "vi/collections/index.html",
-  "vi/guides/index.html", "vi/my-workflows/index.html"]);
+const staticFiles = new Set(["index.html", "404.html", "robots.txt", "sitemap.xml", "third-party-notices.txt", "en/index.html",
+  ...["vi", "en"].flatMap(locale => ["data/catalog.json", "data/search/core.json", "about/index.html", "explore/index.html", "collections/index.html",
+    "guides/index.html", "my-workflows/index.html"].map(path => `${locale}/${path}`))]);
 // Synthetic scale-lab workflows never enter a manifest. Which data files must
 // exist is checked against the catalog in check-release-artifacts.mjs.
 const allowed = (name) => !name.includes("lab-workflow-") && (staticFiles.has(name) ||
-  /^vi\/(?:workflows|collections|guides|explore)\/[a-z0-9-]+\/index\.html$/.test(name) ||
-  /^vi\/explore\/(?:[a-z0-9-]+\/)?page\/(?:[2-9]|[1-9][0-9]{1,2})\/index\.html$/.test(name) ||
-  /^vi\/data\/search\/terms-(?:0|[1-9][0-9]{0,2})\.json$/.test(name) ||
+  /^(?:vi|en)\/(?:workflows|collections|guides|explore)\/[a-z0-9-]+\/index\.html$/.test(name) ||
+  /^(?:vi|en)\/explore\/(?:[a-z0-9-]+\/)?page\/(?:[2-9]|[1-9][0-9]{1,2})\/index\.html$/.test(name) ||
+  /^(?:vi|en)\/data\/search\/terms-(?:0|[1-9][0-9]{0,2})\.json$/.test(name) ||
   /^vi\/data\/execution\/[a-z][a-z0-9-]{0,63}\.json$/.test(name) ||
   /^social\/(?:watlas|ai|development|content-creation)\.png$/.test(name) ||
   /^_astro\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(name));

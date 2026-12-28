@@ -1,0 +1,11 @@
+---
+import { publishedLocales } from "../../../catalog-discovery";
+import ExplorePage from "../../../components/ExplorePage.astro";
+import { TAXONOMY } from "@watlas/search";
+
+export function getStaticPaths() {
+  return publishedLocales().flatMap(locale => TAXONOMY.domains.map(domain => ({ params: { locale, domain: domain.id }, props: { locale, domain: domain.id } })));
+}
+const { locale, domain } = Astro.props;
+---
+<ExplorePage locale={locale} domain={domain} />

@@ -1,11 +1,12 @@
 ---
 import type { EditorialSection } from "@watlas/search";
 import { readDiscovery } from "../catalog-discovery";
-interface Props { sections: EditorialSection[] }
-const { sections } = Astro.props;
-const { workflows, collections } = readDiscovery();
+import { type Locale, localePath } from "../i18n/locale";
+interface Props { locale: Locale; sections: EditorialSection[] }
+const { locale, sections } = Astro.props;
+const { workflows, collections } = readDiscovery(locale);
 const pick = (kind: string, items: { id: string; title: string }[], ids: string[] = []) =>
-  ids.flatMap(id => items.filter(item => item.id === id)).map(({ id, title }) => ({ href: `/vi/${kind}/${id}/`, title }));
+  ids.flatMap(id => items.filter(item => item.id === id)).map(({ id, title }) => ({ href: localePath(locale, `${kind}/${id}/`), title }));
 ---
 {sections.map(section => {
   const links = [...pick("workflows", workflows, section.workflowIds), ...pick("collections", collections, section.collectionIds)];

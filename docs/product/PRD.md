@@ -1,7 +1,7 @@
 # Product requirements — accepted direction
 
 Watlas is an interactive workflow atlas for developers and tech creators.
-Vietnamese first; prepare English localization but do not publish placeholder English content.
+Vietnamese first; English since Phase 18, only with complete and reviewed content, never placeholders (ADR-021).
 Three domains: AI, Development, Content Creation.
 
 Core user journey: discover a workflow → understand problem, prerequisites and expected output →
@@ -18,5 +18,5 @@ Controlled intent, audience, tag and tool registries, difficulty beginner/interm
 estimated duration. Domain determined by outcome, not tool. Collection references IDs across domains.
 
 Stable slugs/IDs independent of locale; /vi/workflows/<id>, /vi/explore/<domain>,
-/vi/collections/<id>, /vi/my-workflows, /vi/guides/<slug>. Graph shared across locales.
+/vi/collections/<id>, /vi/my-workflows, /vi/guides/<slug>, the same below /en/. Graph and progress shared across locales.
 Related workflows: editorial links first, topic then intent/tags/tools/domain.

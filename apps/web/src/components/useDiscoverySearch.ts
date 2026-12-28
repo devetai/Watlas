@@ -1,5 +1,6 @@
 import type { SearchDocumentResult } from "@watlas/search";
 import { useEffect, useState } from "react";
+import type { Locale } from "../i18n/locale";
 import { dataClient } from "../lib/data-client";
 
 type SearchState = {
@@ -9,7 +10,7 @@ type SearchState = {
   results: SearchDocumentResult[];
 };
 
-export function useDiscoverySearch(query: string) {
+export function useDiscoverySearch(query: string, locale: Locale) {
   const normalized = query.trim();
   const [state, setState] = useState<SearchState>({
     query: "", attempt: 0, status: "ready", results: []
@@ -20,13 +21,13 @@ export function useDiscoverySearch(query: string) {
     if (!normalized) return;
     let active = true;
     setState({ query: normalized, attempt, status: "loading", results: [] });
-    dataClient.search(normalized).then(results => {
+    dataClient(locale).search(normalized).then(results => {
       if (active) setState({ query: normalized, attempt, status: "ready", results });
     }).catch(() => {
       if (active) setState({ query: normalized, attempt, status: "error", results: [] });
     });
     return () => { active = false; };
-  }, [normalized, attempt]);
+  }, [normalized, attempt, locale]);
 
   const effective: SearchState = !normalized
     ? { query: "", attempt: 0, status: "ready", results: [] }

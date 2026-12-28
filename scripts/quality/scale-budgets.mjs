@@ -6,7 +6,6 @@ import { gzipSync } from "node:zlib";
 import ts from "typescript";
 
 const kib = 1024;
-export const dashboardPage = "vi/my-workflows/index.html";
 
 // `visit`: gzip bytes one reader downloads. `build`: size of the whole artifact.
 // Limits that predate Phase 12 are never raised for the published 30 tier:
@@ -132,9 +131,18 @@ export function pageAssets(page, byPath, imports = new Map()) {
   return { js: [...js], lazy: [...lazy].filter(path => !js.has(path)), css: [...css] };
 }
 
-/** `routes` comes from buildVercelConfig, the same code that deploys them. */
-export function measureArtifact(files, routes) {
-  const byPath = new Map(files.map(file => [file.path, file]));
+/** Files and host routes of one language. The source also answers for everything that has no language: the
+ * home page, the error page, scripts and styles. Together the languages hold each file and route once. */
+const others = locales => locales.filter(locale => locale !== "vi");
+const startsWith = (path, locale) => path?.startsWith(`/${locale}/`);
+const inLocale = (path, locale, locales) => locale === "vi" ? !others(locales).some(other => startsWith(path, other)) : startsWith(path, locale);
+
+/** One language as its readers and the host see it, so that every language meets the budgets of its own size
+ * (ADR-021). `routes` comes from buildVercelConfig, the same code that deploys them. */
+export function measureArtifact(all, routes, locale = "vi", locales = ["vi"]) {
+  const files = all.filter(file => inLocale(`/${file.path}`, locale, locales));
+  const byPath = new Map(all.map(file => [file.path, file]));
+  const dashboardPage = `${locale}/my-workflows/index.html`;
   const sum = items => items.reduce((total, file) => total + file.gzip, 0);
   const max = items => Math.max(...items.map(file => file.gzip));
   const get = path => {
@@ -143,7 +151,7 @@ export function measureArtifact(files, routes) {
     return file;
   };
   const pages = files.filter(file => file.path.endsWith(".html"));
-  const explore = pages.filter(file => file.path.startsWith("vi/explore/"));
+  const explore = pages.filter(file => file.path.startsWith(`${locale}/explore/`));
   const imports = new Map();
   const load = group => {
     if (!group.length) throw new Error("Missing page type");
@@ -152,22 +160,23 @@ export function measureArtifact(files, routes) {
     return { js: largest("js"), lazy: largest("lazy"), css: largest("css") };
   };
   const types = {
-    Home: load([get("index.html")]), Explore: load(explore),
-    Workflow: load(pages.filter(file => file.path.startsWith("vi/workflows/"))), Dashboard: load([get(dashboardPage)]),
+    Home: load([get(locale === "vi" ? "index.html" : `${locale}/index.html`)]), Explore: load(explore),
+    Workflow: load(pages.filter(file => file.path.startsWith(`${locale}/workflows/`))), Dashboard: load([get(dashboardPage)]),
   };
-  const catalog = get("vi/data/catalog.json").gzip;
-  const firstSearch = catalog + get("vi/data/search/core.json").gzip;
-  const shards = files.filter(file => file.path.startsWith("vi/data/search/terms-"));
+  const catalog = get(`${locale}/data/catalog.json`).gzip;
+  const firstSearch = catalog + get(`${locale}/data/search/core.json`).gzip;
+  const shards = files.filter(file => file.path.startsWith(`${locale}/data/search/terms-`));
   return {
     visit: {
       htmlMax: max(pages.filter(file => file.path !== dashboardPage)), dashboardHtml: get(dashboardPage).gzip, exploreHtml: max(explore),
       ...Object.fromEntries(Object.entries(types).map(([name, { js }]) => [`js${name}`, js])),
       cssPage: load(pages).css, firstSearch, shardMax: shards.length ? max(shards) : 0, searchAll: firstSearch + sum(shards),
-      catalog, executionMax: max(files.filter(file => file.path.startsWith("vi/data/execution/"))),
+      catalog, executionMax: max(all.filter(file => file.path.startsWith("vi/data/execution/"))),
     },
     build: {
-      jsGzipTotal: sum(files.filter(file => /\.[cm]?js$/.test(file.path))), cssGzipTotal: sum(files.filter(file => file.path.endsWith(".css"))),
-      rawTotal: files.reduce((total, file) => total + file.raw, 0), files: files.length, routes,
+      jsGzipTotal: sum(all.filter(file => /\.[cm]?js$/.test(file.path))), cssGzipTotal: sum(all.filter(file => file.path.endsWith(".css"))),
+      rawTotal: files.reduce((total, file) => total + file.raw, 0), files: files.length,
+      routes: routes.filter(route => inLocale(route.dest ?? route.headers?.Location ?? "/", locale, locales)).length,
     },
     // Reported, not budgeted: on-demand code is still bounded by jsGzipTotal.
     lazyJs: Object.fromEntries(Object.entries(types).map(([name, { lazy }]) => [name.toLowerCase(), lazy])),

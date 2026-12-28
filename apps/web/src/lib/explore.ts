@@ -1,4 +1,5 @@
 import { type DiscoveryWorkflow, type ExploreWorkflow, type Filters, serializeFilters } from "@watlas/search";
+import type { Locale } from "../i18n/locale";
 
 export const EXPLORE_PAGE_SIZE = 30;
 
@@ -24,12 +25,12 @@ export function explorePages(workflows: readonly { domain: string }[], domains: 
   });
 }
 
-export function explorePaths(workflows: readonly { domain: string }[], domains: readonly { id: string }[]): string[] {
-  return explorePages(workflows, domains).map(({ domain, page }) => explorePagePath(domain, page));
+export function explorePaths(workflows: readonly { domain: string }[], domains: readonly { id: string }[], locale: Locale = "vi"): string[] {
+  return explorePages(workflows, domains).map(({ domain, page }) => explorePagePath(domain, page, locale));
 }
 
-export function explorePagePath(domain = "", page = 1): string {
-  return `/vi/explore/${domain ? `${domain}/` : ""}${page > 1 ? `page/${page}/` : ""}`;
+export function explorePagePath(domain = "", page = 1, locale: Locale = "vi"): string {
+  return `/${locale}/explore/${domain ? `${domain}/` : ""}${page > 1 ? `page/${page}/` : ""}`;
 }
 
 /** The domain of a static route is not a filter; the same domain in the query
@@ -38,23 +39,23 @@ export function hasActiveFilters(filters: Filters, routeDomain = ""): boolean {
   return Object.entries(filters).some(([name, value]) => value && !(name === "domain" && value === routeDomain));
 }
 
-export function exploreDestination(filters: Filters, page = 1, keepGenericRoute = false): string {
+export function exploreDestination(filters: Filters, page = 1, keepGenericRoute = false, locale: Locale = "vi"): string {
   const params = serializeFilters(filters);
   const domain = keepGenericRoute ? "" : filters.domain;
   if (domain) params.delete("domain");
-  if (!params.size) return explorePagePath(domain, page);
+  if (!params.size) return explorePagePath(domain, page, locale);
   if (page > 1) params.set("page", String(page));
-  return `${explorePagePath(domain)}?${params}`;
+  return `${explorePagePath(domain, 1, locale)}?${params}`;
 }
 
 /** Where a URL that does not belong to the current static route should go:
  * unfiltered ?page=N links to their static page, filters to page one's route. */
-export function exploreRedirect(filters: Filters, requested: number, route: { domain: string; page: number; total: number }): string | undefined {
+export function exploreRedirect(filters: Filters, requested: number, route: { domain: string; page: number; total: number }, locale: Locale = "vi"): string | undefined {
   if (hasActiveFilters(filters, route.domain)) {
-    return route.page > 1 ? exploreDestination(filters, requested, !route.domain) : undefined;
+    return route.page > 1 ? exploreDestination(filters, requested, !route.domain, locale) : undefined;
   }
   const page = Math.min(requested, pageCount(route.total));
-  return route.page === 1 && page > 1 ? explorePagePath(route.domain, page) : undefined;
+  return route.page === 1 && page > 1 ? explorePagePath(route.domain, page, locale) : undefined;
 }
 
 const pageCount = (total: number) => Math.max(1, Math.ceil(total / EXPLORE_PAGE_SIZE));

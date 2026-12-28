@@ -4,10 +4,11 @@ import { BaseEdge, type EdgeProps, Background, MarkerType, ReactFlow, type React
 import { useEffect, useMemo, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import "./diagram.css";
-import { diagramModel, dimensions, labels, layout } from "./model";
+import { diagramModel, dimensions, layout, texts } from "./model";
 export { diagramModel, layout } from "./model";
 
 type Props = {
+  locale: keyof typeof texts;
   workflow: Workflow;
   session: Session | null;
   view: string | null;
@@ -20,7 +21,6 @@ const fit = { padding: "16px" as const, minZoom: 0.004, maxZoom: 1.4 };
 // Below this the 17px labels drop under 10px on screen.
 const readableZoom = 0.6;
 const margin = 16;
-const instructions = "Nhấn Enter hoặc phím cách để xem trước bước này.";
 
 // Preserve Dagre waypoints so a branch that skips a rank goes around its nodes.
 function RoutedEdge(props: EdgeProps) {
@@ -33,7 +33,8 @@ function RoutedEdge(props: EdgeProps) {
 }
 const edgeTypes = { routed: RoutedEdge };
 
-export function WorkflowDiagram({workflow, session, view, onPreview, overview = false}: Props) {
+export function WorkflowDiagram({locale, workflow, session, view, onPreview, overview = false}: Props) {
+  const text = texts[locale];
   const canvas = useRef<HTMLDivElement>(null);
   const flow = useRef<ReactFlowInstance | null>(null);
   const [visible, setVisible] = useState(false);
@@ -98,15 +99,15 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
       cancelAnimationFrame(frame);
     };
   }, []);
-  const model = useMemo(() => diagramModel(workflow, session, view, positions),
-    [workflow, session, view, positions]);
+  const model = useMemo(() => diagramModel(workflow, session, view, positions, text),
+    [workflow, session, view, positions, text]);
   const nodes: Node[] = model.nodes.map(node => ({
     id: node.id,
     position: node.position,
     style: dimensions,
     data: { label: <>
       <span className="diagram-label" title={node.label}>{node.label}</span>
-      {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>}
+      {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {text[node.state]}</span>}
     </> },
     className: [node.state, node.terminal && "terminal", node.preview && "preview"].filter(Boolean).join(" "),
     ariaLabel: node.ariaLabel,
@@ -123,19 +124,19 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
       labelBgStyle: { fill: "var(--surface)" },
       style: { stroke, strokeWidth: edge.selected ? 3 : 2, strokeDasharray: edge.inactive ? "6 6" : "none" },
       markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
-      ariaLabel: `Từ ${nodeLabels.get(edge.source)} đến ${nodeLabels.get(edge.target)}${edge.label ? ` · ${edge.label}` : ""}${edge.selected ? " · Đường đi đã chọn" : edge.inactive ? " · Nhánh không chọn" : ""}`,
+      ariaLabel: `${text.edge(nodeLabels.get(edge.source), nodeLabels.get(edge.target))}${edge.label ? ` · ${edge.label}` : ""}${edge.selected ? ` · ${text.chosen}` : edge.inactive ? ` · ${text.inactive}` : ""}`,
       selectable: false, deletable: false,
     };
   });
   return <div className="watlas-diagram">
     <div className={overview && !zoomed ? "diagram-canvas still" : "diagram-canvas"} ref={canvas}>
-      {visible && <ReactFlow aria-label="Sơ đồ các bước và nhánh" edgeTypes={edgeTypes} nodes={nodes} edges={edges} fitView fitViewOptions={fit}
+      {visible && <ReactFlow aria-label={text.map} edgeTypes={edgeTypes} nodes={nodes} edges={edges} fitView fitViewOptions={fit}
         panOnDrag={!overview || zoomed} zoomOnScroll={false} preventScrolling={false}
         minZoom={fit.minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false}
         edgesFocusable={false} edgesReconnectable={false} deleteKeyCode={null}
         onMoveEnd={(_, { zoom }) => settleZoom(zoom > fitted.current * 1.02)}
         onInit={instance => { flow.current = instance; void latest.current.start(); }}
-        ariaLabelConfig={{"node.a11yDescription.default": instructions, "node.a11yDescription.keyboardDisabled": instructions}}
+        ariaLabelConfig={{"node.a11yDescription.default": text.instructions, "node.a11yDescription.keyboardDisabled": text.instructions}}
         onNodesChange={changes => {
           const picked = changes.getByType("select").find(change => change.selected);
           if (picked) onPreview(picked.id);
@@ -144,17 +145,17 @@ export function WorkflowDiagram({workflow, session, view, onPreview, overview = 
       </ReactFlow>}
     </div>
     <div className="diagram-controls">
-      <button className="button" type="button" aria-label="Phóng to" onClick={() => void flow.current?.zoomIn()}>+</button>
-      <button className="button" type="button" aria-label="Thu nhỏ" onClick={() => void flow.current?.zoomOut()}>−</button>
-      <button className="button" type="button" onClick={() => void flow.current?.fitView(fit)}>Vừa khung</button>
+      <button className="button" type="button" aria-label={text.zoomIn} onClick={() => void flow.current?.zoomIn()}>+</button>
+      <button className="button" type="button" aria-label={text.zoomOut} onClick={() => void flow.current?.zoomOut()}>−</button>
+      <button className="button" type="button" onClick={() => void flow.current?.fitView(fit)}>{text.fit}</button>
     </div>
     <details className="diagram-steps" open>
-      <summary>Danh sách bước</summary>
+      <summary>{text.steps}</summary>
       <ul>{model.nodes.map(node => <li key={node.id}>
         <button type="button" data-id={node.id} aria-label={node.ariaLabel}
           aria-pressed={view === node.id} className={`button ${node.state}`} onClick={() => onPreview(node.id)}>
-          <span>{node.label}{node.decision && <small> · Quyết định</small>}</span>
-          {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {labels[node.state]}</span>}
+          <span>{node.label}{node.decision && <small> · {text.decision}</small>}</span>
+          {node.state !== "available" && <span className="diagram-state">{symbols[node.state]} {text[node.state]}</span>}
         </button>
       </li>)}</ul>
     </details>

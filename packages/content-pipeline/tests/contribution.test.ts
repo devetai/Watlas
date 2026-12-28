@@ -6,12 +6,13 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { compareContent } from "../src/compare";
-import { EXEMPTABLE, loadDraft, readFiles } from "../src/editorial";
+import { EXEMPTABLE, loadDraft } from "../src/editorial";
 import { checkChange } from "../src/gate";
 import { describeIssues, HINTS } from "../src/hints";
 import { assertAccepted, importReviewedContent } from "../src/import-reviewed";
 import { releaseRoot } from "../src/index";
 import { contentDigest, type Reviews } from "../src/reviews";
+import { sourceFiles, sourceReviews, writeFiles } from "./support/source";
 
 vi.setConfig({ testTimeout: 60_000 });
 const root = join(releaseRoot, "..");
@@ -25,7 +26,7 @@ function scratch() {
   return dir;
 }
 const git = (dir: string, ...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args], { encoding: "utf8" }).trim();
-const published = readFiles(releaseRoot);
+const published = sourceFiles;
 const edited = (file: string, change: (source: string) => string) => new Map(published).set(file, change(published.get(file) ?? ""));
 const bump = (source: string) => source.replace(/"version": "(\d+)\.(\d+)\.\d+"/, '"version": "$1.$2.99"');
 
@@ -33,7 +34,7 @@ describe("comparison with the published version", () => {
   const rules = (files: Map<string, string>) => compareContent(published, files).issues.map(issue => issue.rule);
   const graph = `${sample}/workflow.json`;
   it("accepts new text with a newer version, and nothing else silently", () => {
-    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], pagesChanged: false, resets: [], issues: [] });
+    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], translations: [], withdrawn: [], pagesChanged: false, resets: [], issues: [] });
     const text = edited(step, source => `${source}\nThêm một câu.\n`);
     expect(rules(text)).toEqual(["version"]);
     expect(compareContent(published, text.set(graph, bump(published.get(graph) ?? "")))).toMatchObject({ changed: [sample], issues: [] });
@@ -60,8 +61,10 @@ describe("content gate", () => {
   beforeAll(() => {
     template = mkdtempSync(join(realpathSync(tmpdir()), "watlas-gate-"));
     git(template, "init", "-q", "-b", "main");
-    cpSync(releaseRoot, join(template, "content-release"), { recursive: true });
-    for (const path of [pinPath, reviewsPath]) { mkdirSync(dirname(join(template, path)), { recursive: true }); cpSync(join(root, path), join(template, path)); }
+    writeFiles(join(template, "content-release"), published);
+    const pin = JSON.parse(readFileSync(join(root, pinPath), "utf8"));
+    pin.files = Object.fromEntries(Object.entries(pin.files).filter(([file]) => published.has(file)));
+    writeFiles(template, new Map([[pinPath, JSON.stringify(pin)], [reviewsPath, JSON.stringify(sourceReviews)]]));
     git(template, "add", "-A"); git(template, "commit", "-qm", "published");
   });
   afterAll(() => rmSync(template, { recursive: true, force: true }));
@@ -168,7 +171,7 @@ describe("content gate", () => {
   it("accepts a first record only for published text from the closed founding list, and only once", () => {
     const { dir, write, verdict } = repository();
     const founding = JSON.parse(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"), "utf8")) as Record<string, string>;
-    const reviews = JSON.parse(readFileSync(join(root, reviewsPath), "utf8")) as Reviews;
+    const reviews: Reviews = sourceReviews;
     // Any text that was not republished since: the test must also hold after content releases.
     const id = Object.keys(founding).find(name => name !== "discovery.json" && !reviews[name]?.exceptions && contentDigest(published, name) === founding[name]) ?? "";
     expect(id).not.toBe("");

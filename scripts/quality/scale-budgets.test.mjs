@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRobots, createSitemap, socialImage } from "../../apps/web/src/release-site.ts";
 import { tsImport } from "tsx/esm/api";
-import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyLinks, verifyMarkup, verifyPages, verifyStructuredData } from "./release-contract.mjs";
+import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyLanguage, verifyLinks, verifyMarkup, verifyPages, verifyStructuredData } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
 
 const revision = "0123456789abcdef";
@@ -65,8 +65,72 @@ test("measurement separates first search, one shard and all shards", () => {
   const files = [...["index.html", "vi/explore/index.html", "vi/workflows/w0/index.html", "vi/my-workflows/index.html"].map(path => file(path, "<html>")),
     file("vi/data/catalog.json", "x".repeat(10)), file("vi/data/search/core.json", "x".repeat(20)), file("vi/data/search/terms-0.json", "x".repeat(3)),
     file("vi/data/search/terms-1.json", "x".repeat(5)), file("vi/data/execution/w0.json", "x".repeat(7))];
-  const { visit, build } = measureArtifact(files, 9);
+  const { visit, build } = measureArtifact(files, Array.from({ length: 9 }, () => ({ dest: "/vi/" })));
   assert.deepEqual([visit.catalog, visit.firstSearch, visit.shardMax, visit.searchAll, visit.executionMax, visit.jsHome, build.routes, build.files], [10, 30, 5, 38, 7, 0, 9, 9]);
+});
+
+test("each language meets the budgets of its own size, and together they hold every file once", () => {
+  const pages = ["index.html", "en/index.html", ...["vi", "en"].flatMap(locale => ["explore", "workflows/w0", "my-workflows"].map(page => `${locale}/${page}/index.html`))];
+  const files = [...pages.map(path => file(path, "<html>")), file("_astro/a.js", "x".repeat(50)), file("vi/data/execution/w0.json", "x".repeat(7)),
+    ...["vi", "en"].flatMap((locale, i) => [file(`${locale}/data/catalog.json`, "x".repeat(10 + i)), file(`${locale}/data/search/core.json`, "x".repeat(20))])];
+  const routes = [...files.map(({ path }) => ({ dest: `/${path}` })), { headers: { Location: "/en/explore/" } }, { headers: { Location: "/vi/explore/" } }, { headers: {} }];
+  const [vi, en] = ["vi", "en"].map(locale => measureArtifact(files, routes, locale, ["vi", "en"]));
+  assert.deepEqual([vi.visit.catalog, en.visit.catalog, vi.build.jsGzipTotal, en.build.jsGzipTotal, en.visit.executionMax], [10, 11, 50, 50, 7]);
+  assert.deepEqual([vi.build.files, en.build.files, vi.build.routes, en.build.routes], [8, 6, 10, 7]);
+  assert.equal(vi.build.rawTotal + en.build.rawTotal, files.reduce((total, { raw }) => total + raw, 0));
+});
+
+test("a page in English shows no Vietnamese that is not marked", () => {
+  verifyLanguage('<a href="/" hreflang="vi" lang="vi">Tiếng Việt</a><p>Café résumé, naïve façade: Zoë, José and voilà.</p>', "/en/");
+  for (const html of ["<p>Bước tiếp</p>", "<p>Hoàn thành</p>", "<li>Không</li>", "<p>Có, là</p>", '<img alt="Sơ đồ">', "<title>Quy tr&#7883;nh</title>", '<a href="/">Tiếng Việt</a>', '<astro-island props="{&quot;title&quot;:&quot;Gỡ lỗi&quot;}">']) assert.throws(() => verifyLanguage(html, "/en/"), /Vietnamese text/, html);
+  verifyLanguage('<astro-island uid="1" props="{&quot;title&quot;:&quot;Gỡ lỗi&quot;}"><p>Loading</p></astro-island>', "/en/my-workflows/", true);
+  assert.throws(() => verifyLanguage('<astro-island props="x"><p>Đang tải</p></astro-island>', "/en/my-workflows/", true), /Vietnamese text/);
+});
+
+test("page contract covers every language, its switch and its hreflang", () => {
+  const settings = { publicIndexing: true, origin: "https://watlas.devet.dev" };
+  const taxonomy = { domains: [{ id: "ai" }] };
+  const discovery = (locale, ids) => ({ workflows: ids.map(id => ({ id, domain: "ai" })), collections: [], guides: [], documents: ids.map(id => ({ href: `/${locale}/workflows/${id}/` })) });
+  const bilingual = { discovery: discovery("vi", ["a", "b"]), translations: { en: { discovery: discovery("en", ["a"]) } } };
+  const own = locale => [locale === "vi" ? "/" : "/en/", ...["my-workflows", "collections", "guides", "about", "explore", "explore/ai", "workflows/a"].map(page => `/${locale}/${page}/`)];
+  const paths = [...own("vi"), "/vi/workflows/b/", "/404/", ...own("en")];
+  const pairs = path => {
+    const rest = path === "/" ? "" : path.replace(/^\/(?:vi|en)\//, "");
+    return ["/404/", "/vi/workflows/b/"].includes(path) ? null : [rest ? `/vi/${rest}` : "/", `/en/${rest}`];
+  };
+  const page = (path, change = html => html) => {
+    const locale = path.startsWith("/en/") ? "en" : "vi";
+    const url = `${settings.origin}${path}`;
+    const closed = path === "/404/" || path.endsWith("/my-workflows/");
+    const alternates = closed || !pairs(path) ? "" : [["vi", 0], ["en", 1], ["x-default", 0]].map(([lang, i]) => `<link rel="alternate" hreflang="${lang}" href="${settings.origin}${pairs(path)[i]}">`).join("");
+    const other = locale === "vi" ? "en" : "vi";
+    const target = pairs(path)?.[other === "vi" ? 0 : 1] ?? "/en/explore/";
+    return file(path === "/404/" ? "404.html" : `${path.slice(1)}index.html`, change(`<html lang="${locale}"><head><title>Page ${path}</title><meta name="description" content="Page ${path}">
+      <meta name="robots" content="${closed ? "noindex,follow" : "index,follow"}">${closed ? "" : `<link rel="canonical" href="${url}">`}${alternates}
+      <meta property="og:title" content="Page ${path}"><meta property="og:description" content="Page ${path}">${closed ? "" : `<meta property="og:url" content="${url}">`}
+      <meta property="og:image" content="${socialImage(settings, "ai")}"><meta name="twitter:card" content="summary_large_image">
+      ${closed ? "" : `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", url })}</script>`}</head>
+      <body><h1>x</h1><a href="${target}" hreflang="${other}">x</a>${paths.filter(item => item !== "/404/").map(item => `<a href="${item}">x</a>`).join("")}<a href="/third-party-notices.txt">x</a></body></html>`));
+  };
+  const png = Buffer.alloc(24);
+  png.write("PNG", 1, "latin1");
+  png.writeUInt32BE(1200, 16);
+  png.writeUInt32BE(630, 20);
+  const rest = [file("third-party-notices.txt", "Third-party software\n\nreact 19.0.0 (MIT)\n"), { path: "social/ai.png", content: png, raw: 24, gzip: 24 },
+    file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, paths))];
+  const verify = (path, change) => verifyPages([...paths.map(item => page(item, item === path ? change : undefined)), ...rest], bilingual, taxonomy, settings);
+  assert.equal(verify(), paths.length);
+  for (const [path, change, error] of [
+    ["/en/about/", html => html.replace('lang="en"', 'lang="vi"'), /language in \/en\/about/],
+    ["/en/about/", html => html.replace("<h1>x", "<h1>Giới thiệu"), /Vietnamese text/],
+    ["/vi/about/", html => html.replace(/<link rel="alternate" hreflang="en"[^>]*>/, ""), /hreflang/],
+    ["/vi/workflows/b/", html => html.replace("</head>", `<link rel="alternate" hreflang="en" href="${settings.origin}/en/workflows/b/"></head>`), /hreflang/],
+    ["/vi/my-workflows/", html => html.replace("</head>", `<link rel="alternate" hreflang="en" href="${settings.origin}/en/my-workflows/"></head>`), /hreflang/],
+    ["/vi/about/", html => html.replace('<a href="/en/about/" hreflang="en">', '<a href="/en/explore/" hreflang="en">'), /Language switch/],
+    ["/vi/workflows/b/", html => html.replace(' hreflang="en">x', ">x"), /Language switch/],
+    ["/en/about/", html => html.replace('href="/third-party-notices.txt"', 'href="/"'), /third-party notices/],
+  ]) assert.throws(() => verify(path, change), error);
+  assert.throws(() => verifyPages([...paths.filter(path => path !== "/en/explore/ai/").map(path => page(path, html => html.replaceAll('<a href="/en/explore/ai/">x</a>', ""))), ...rest], bilingual, taxonomy, settings), /Language switch|Missing routes/);
 });
 
 test("Explore paths cover 30 entries per page and exist only when needed", () => {

@@ -170,6 +170,8 @@ của trình soạn thảo: xóa nó, hoặc kiểm tra lại `--content=`.
 | `broken-link` | Liên kết ngoài không mở được | Tìm địa chỉ mới. Vài trang chặn công cụ tự động: mở bằng trình duyệt rồi báo reviewer |
 | `version` | Sửa workflow đã xuất bản mà chưa tăng phiên bản | Tăng số cuối của `version`; tăng số đầu nếu `progressVersion` tăng |
 | `graph-change` | Đổi bước, lựa chọn hoặc checklist đã xuất bản | Trả lại mã cũ. Nếu bắt buộc phải đổi, trao đổi trước: người đọc sẽ mất tiến độ đã lưu |
+| `translation` | Bản dịch thiếu hoặc không khớp bản gốc | Đủ mọi khóa trong `text.json`, mọi tệp bước, cùng số tiêu đề, khối mã, thành phần và liên kết ngoài. Xem [hướng dẫn dịch](../content/TRANSLATION_GUIDE.md) |
+| `untranslated` | Còn chữ tiếng Việt trong bản dịch | Dịch nốt, hoặc viết ví dụ không dùng tiếng Việt |
 | `removed` | Mất một trang đã xuất bản | Khôi phục. Xem “Ngừng sử dụng” trong [quản trị nội dung](GOVERNANCE.md) |
 
 Hai quy tắc `version` và `graph-change` xuất hiện khi so với bản trước. Để tự so, từ thư mục `watlas`:

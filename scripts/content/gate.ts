@@ -15,6 +15,7 @@ const { published, comparison, records, notices, issues } = checkChange(fileURLT
 if (comparison) {
   for (const kind of ["added", "changed", "removed"] as const) console.log(`${kind}: ${comparison[kind].join(", ") || "none"}`);
   console.log(`collections and guides: ${comparison.pagesChanged ? "changed" : "unchanged"}`);
+  console.log(`translations: ${comparison.translations.join(", ") || "none"}`);
 }
 if (records.length) console.log(`review records: ${records.join(", ")}`);
 for (const notice of notices) console.log(`NOTICE: ${notice}`);

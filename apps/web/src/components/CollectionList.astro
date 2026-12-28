@@ -1,14 +1,16 @@
 ---
 import type { Collection } from "@watlas/search";
-interface Props { collections: Collection[] }
-const { collections } = Astro.props;
+import { type Locale, localePath } from "../i18n/locale";
+import { pageTexts } from "../i18n/pages";
+interface Props { locale: Locale; collections: Collection[] }
+const { locale, collections } = Astro.props;
 ---
 <ul class="editorial-grid">
   {collections.map(collection => (
-    <li><a href={`/vi/collections/${collection.id}/`} class="editorial-card">
+    <li><a href={localePath(locale, `collections/${collection.id}/`)} class="editorial-card">
       <h3>{collection.title}</h3>
       <p>{collection.summary}</p>
-      <span class="collection-meta"><span class="document-meta">{collection.workflowIds.length} workflow</span><span aria-hidden="true">→</span></span>
+      <span class="collection-meta"><span class="document-meta">{pageTexts[locale].collections.size(collection.workflowIds.length)}</span><span aria-hidden="true">→</span></span>
     </a></li>
   ))}
 </ul>

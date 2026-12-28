@@ -1,29 +1,26 @@
 import { type ReactNode, useState } from "react";
 import type { CatalogEntry } from "../catalog";
+import type { Locale } from "../i18n/locale";
+import { workspaceTexts } from "../i18n/workspace";
 
 type Blocks = CatalogEntry["content"][string];
-const names = new Map([
-  ["Tip", "Gợi ý"],
-  ["Warning", "Lưu ý"],
-  ["ExpectedOutput", "Kết quả kỳ vọng"],
-  ["PromptBlock", "Prompt"],
-]);
 
-function Code({ value, lang }: { value: string; lang?: string }) {
+function Code({ value, lang, locale }: { value: string; lang?: string; locale: Locale }) {
+  const text = workspaceTexts[locale];
   const [message, setMessage] = useState("");
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setMessage("Đã sao chép");
+      setMessage(text.copied);
     } catch {
-      setMessage("Không thể sao chép tự động. Hãy chọn và sao chép đoạn mã.");
+      setMessage(text.copyFailed);
     }
   }
   return (
     <div className="code-block">
       <div className="workspace-actions">
         <span>{lang}</span>
-        <button type="button" className="button" onClick={copy}>Sao chép</button>
+        <button type="button" className="button" onClick={copy}>{text.copy}</button>
       </div>
       <output>{message}</output>
       <pre><code>{value}</code></pre>
@@ -32,8 +29,8 @@ function Code({ value, lang }: { value: string; lang?: string }) {
 }
 
 // Normalized blocks are immutable for the lifetime of a step. No arbitrary JSX or HTML.
-function render(block: Blocks[number], index: number): ReactNode {
-  const children = block.children?.map(render);
+function render(locale: Locale, block: Blocks[number], index: number): ReactNode {
+  const children = block.children?.map((child, position) => render(locale, child, position));
   const key = `${block.type}-${index}`;
   switch (block.type) {
     case "text": return block.value;
@@ -44,14 +41,15 @@ function render(block: Blocks[number], index: number): ReactNode {
     case "strong": return <strong key={key}>{children}</strong>;
     case "emphasis": return <em key={key}>{children}</em>;
     case "inlineCode": return <code key={key}>{block.value}</code>;
-    case "code": return <Code key={key} value={block.value ?? ""} lang={block.lang} />;
+    case "code": return <Code key={key} value={block.value ?? ""} lang={block.lang} locale={locale} />;
     case "list": return block.ordered ? <ol key={key}>{children}</ol> : <ul key={key}>{children}</ul>;
     case "listItem": return <li key={key}>{children}</li>;
     case "break": return <br key={key} />;
     case "thematicBreak": return <hr key={key} />;
     case "link": return <a key={key} href={block.url}>{children}</a>;
     case "component": {
-      const title = names.get(block.name ?? "");
+      const names = workspaceTexts[locale].blocks;
+      const title = Object.hasOwn(names, block.name ?? "") && names[block.name ?? ""];
       return title ? (
         <div role="note" key={key} data-kind={block.name}>
           <strong>{block.title || title}</strong>
@@ -63,6 +61,6 @@ function render(block: Blocks[number], index: number): ReactNode {
   }
 }
 
-export function Content({ blocks }: { blocks: Blocks }) {
-  return <div className="step-content">{blocks.map(render)}</div>;
+export function Content({ blocks, locale }: { blocks: Blocks; locale: Locale }) {
+  return <div className="step-content">{blocks.map((block, index) => render(locale, block, index))}</div>;
 }

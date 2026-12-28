@@ -1,14 +1,10 @@
 import { type Session, type Workflow, start } from "@watlas/workflow-core";
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "../i18n/locale";
+import { workspaceTexts } from "../i18n/workspace";
 import { progressKey, readProgress, readRawProgress, saveProgress } from "../lib/progress";
 import { touchRecent } from "../lib/recent";
 
-const blocked = "Trình duyệt không cho phép lưu tiến độ. Bạn vẫn có thể tiếp tục, nhưng tiến độ sẽ mất khi tải lại hoặc rời trang.";
-const updated = "Tiến độ vừa thay đổi ở tab khác. Đây là bản mới nhất.";
-const conflict = "Tiến độ đã thay đổi ở tab khác nên thao tác vừa rồi chưa được áp dụng. Đây là bản mới nhất; hãy thực hiện lại nếu cần.";
-const otherCopy = "Tab khác đã lưu tiến độ khác, còn phần làm ở tab này chưa được lưu. Hãy chọn bản muốn giữ.";
-const deletedCopy = "Tiến độ đã bị xóa ở tab khác, còn phần làm ở tab này chưa được lưu. Hãy chọn giữ lại hay bỏ.";
-const kept = "Đã lưu tiến độ.";
 
 type State = {
   session: Session | null;
@@ -24,14 +20,16 @@ type State = {
 };
 
 /** What to tell a reader whose unsaved work meets another stored state. */
-const conflicting = (raw: string | null) => raw === null
+const conflicting = (raw: string | null, { deletedCopy, otherCopy }: typeof workspaceTexts[Locale]) => raw === null
   ? { warning: deletedCopy, diverged: "deleted" as const }
   : { warning: otherCopy, diverged: "changed" as const };
 
 /** One workflow's session. Storage is shared by every open tab and by pages the
  * browser keeps for Back, so it is compared with what this page last saw before
  * each write: newer progress is shown, never overwritten. */
-export function useSession(workflow: Workflow, onExternalChange: () => void) {
+export function useSession(workflow: Workflow, onExternalChange: () => void, locale: Locale) {
+  const text = workspaceTexts[locale];
+  const { blocked, conflict, kept } = text;
   const [state, setState] = useState<State>({ session: null, requiresReset: false, warning: null, notice: null, unsaved: false, diverged: false });
   const seen = useRef<string | null>(null);
   const memoryOnly = useRef(false);
@@ -41,7 +39,7 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
 
   function load(notice: string | null) {
     try {
-      const saved = readProgress(workflow, localStorage);
+      const saved = readProgress(workflow, localStorage, locale);
       memoryOnly.current = !!saved.warning && !saved.requiresReset;
       if (!memoryOnly.current) seen.current = readRawProgress(workflow.id, localStorage);
       unsaved.current = false;
@@ -63,10 +61,10 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
       if (raw === seen.current) return;
       // Unsaved work on this page is not thrown away for another tab's copy.
       if (unsaved.current) {
-        setState(previous => ({ ...previous, ...conflicting(raw) }));
+        setState(previous => ({ ...previous, ...conflicting(raw, text) }));
         return;
       }
-      loadLatest.current(updated);
+      loadLatest.current(text.updated);
       changed.current();
     }
     const storage = (event: StorageEvent) => { if (event.key === null || event.key === progressKey(workflow.id)) sync(); };
@@ -76,7 +74,7 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
       window.removeEventListener("storage", storage);
       window.removeEventListener("pageshow", sync);
     };
-  }, [workflow]);
+  }, [workflow, text]);
 
   // Registered only while something would be lost: the listener disables the back/forward cache.
   useEffect(() => {
@@ -97,14 +95,14 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
       const raw = readRawProgress(workflow.id, localStorage);
       if (raw !== seen.current) {
         if (unsaved.current) {
-          const { warning, diverged } = conflicting(raw);
+          const { warning, diverged } = conflicting(raw, text);
           show(warning, true, diverged);
           return true;
         }
         load(conflict);
         return false;
       }
-      const error = saveProgress(workflow, session, localStorage);
+      const error = saveProgress(workflow, session, localStorage, locale);
       if (!error) {
         seen.current = readRawProgress(workflow.id, localStorage);
         touchRecent(workflow.id, localStorage);
@@ -126,7 +124,7 @@ export function useSession(workflow: Workflow, onExternalChange: () => void) {
   /** True when nothing is left unsaved. */
   function settle(write: (session: Session, notice: string) => unknown) {
     if (state.session) write(state.session, kept);
-    if (unsaved.current) setState(previous => ({ ...previous, warning: `Vẫn chưa lưu được. ${previous.warning ?? ""}` }));
+    if (unsaved.current) setState(previous => ({ ...previous, warning: `${text.stillUnsaved} ${previous.warning ?? ""}` }));
     return !unsaved.current;
   }
 

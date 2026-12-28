@@ -13,6 +13,7 @@ const origin = "https://example.com";
 const html = '<!doctype html><html lang="vi"><head><meta name="robots" content="noindex,nofollow"><script>const ready = true;</script></head><body>Fixture</body></html>';
 const mime = {
   "index.html": "text/html; charset=utf-8",
+  "en/index.html": "text/html; charset=utf-8",
   "404.html": "text/html",
   "vi/explore/index.html": "text/html; charset=utf-8",
   "vi/my-workflows/index.html": "text/html",
@@ -26,7 +27,7 @@ const mime = {
   "_astro/demo.abc123xy.css": "text/css"
 };
 
-async function fixture() {
+async function fixture(more = {}) {
   const root = await mkdtemp(join(tmpdir(), "watlas-public-smoke-"));
   const files = new Map([
     ["index.html", html], ["404.html", html.replace("Fixture", "Missing")],
@@ -39,7 +40,7 @@ async function fixture() {
     ["robots.txt", "User-agent: *\nDisallow: /\n"],
     ["sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'],
     ["_astro/demo.abc123xy.js", "export const demo = true;"],
-    ["_astro/demo.abc123xy.css", "body { margin: 0; }"]
+    ["_astro/demo.abc123xy.css", "body { margin: 0; }"], ...Object.entries(more)
   ]);
   const put = async (file, body) => {
     const path = join(root, "apps/web/dist", file);
@@ -63,7 +64,7 @@ async function fixture() {
     const path = url.pathname;
     calls.push([path, init.method]);
     const moved = { "/vi/": "/", "/vi": "/", "/vi/workflows/": "/vi/explore/", "/vi/workflows": "/vi/explore/" }[path];
-    const redirect = moved || ["/vi/my-workflows", "/vi/explore"].includes(path);
+    const redirect = moved || ["/vi/my-workflows", "/vi/explore", "/en"].includes(path);
     const file = path.endsWith("/") ? `${path.slice(1)}index.html` : path.slice(1);
     const name = files.has(file) ? file : "404.html";
     const html = !redirect && name.endsWith(".html") ? files.get(name) : undefined;
@@ -96,11 +97,23 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 12, pages: 4, requests: 33, indexing: false });
+    assert.deepEqual(result, { files: 12, pages: 4, requests: 35, indexing: false });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
     assert.ok(calls.some(([path]) => path === "/vi/explore"));
+    assert.ok(calls.some(([path]) => path === "/en/"), "asks whether an unpublished language is really absent");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("public smoke asks for no absent language when English is published", async () => {
+  const { root, put, manifest, fetch, calls } = await fixture({ "en/index.html": html.replace('lang="vi"', 'lang="en"') });
+  try {
+    await put("en/index.html", html.replace('lang="vi"', 'lang="en"'));
+    manifest();
+    const { files, pages } = await runPublicSmoke(root, origin, fetch);
+    assert.deepEqual([files, pages], [13, 5]);
+    assert.ok(calls.some(([path]) => path === "/en/"));
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -167,7 +180,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 33, indexing: false });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 35, indexing: false });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }

@@ -81,6 +81,35 @@ My Workflows also downloads the catalog when it shows a bookmark or a workflow w
   per deployment, so 300 workflows use about half.
 - **Build time:** a coarse ceiling that catches a hang, not a performance target.
 
+## Languages
+
+Every language is measured on its own against the tier of its own number of workflows; shared JavaScript and CSS count
+in full for each ([ADR-021](../decisions/ADR-021-languages.md)). `pnpm scale:rehearse languages` builds 100 workflows in
+two languages, with a synthetic second one, and applies the same checks:
+
+| 28 December 2026 | Vietnamese only | 13 in English (real pilot) | 100 in English (synthetic) |
+| --- | ---: | ---: | ---: |
+| Pages | 139 | 166 | 277 |
+| Files | 278 | 307 | 423 |
+| Raw bytes, whole artifact | 5,597,389 | 6,270,976 | 9,423,093 |
+| Deployment routes, documented limit 2,048 | 419 | 475 | 702 |
+| English: first search, gzip | – | 3,994 | 14,499 |
+| English: catalog, gzip | – | 1,937 | 10,839 |
+
+The second language costs every reader about 3.5 KB of gzip JavaScript, because both dictionaries are bundled, and adds no
+other data to a Vietnamese visit. A shared file for React and the small texts of every page won back part of it, with
+four files and preload links less:
+
+| gzip | Before Phase 18 | Now | Limit |
+| --- | ---: | ---: | ---: |
+| JavaScript, home | 81,892 | 84,284 | 94,208 |
+| JavaScript, My Workflows | 85,240 | 87,784 | 94,208 |
+| All JavaScript | 208,494 | 215,583 | 235,520 |
+| Largest Explore HTML at 300 | 9,724 | 9,694 | 9,728 |
+
+My Workflows has room for one more language at this rate; then the dictionaries must be split. A library of 300 with a second
+language adds about 36 bytes of `hreflang` to Explore pages, slightly more than is left there: review that page before then.
+
 ## Browser check at 300
 
 - Without JavaScript, following "Trang sau" visits every workflow exactly once, in the whole

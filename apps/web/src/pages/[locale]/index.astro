@@ -1,0 +1,10 @@
+---
+import { publishedLocales } from "../../catalog-discovery";
+import Home from "../../components/Home.astro";
+import { SOURCE_LOCALE } from "../../i18n/locale";
+
+// The Vietnamese home page is "/".
+export const getStaticPaths = () => publishedLocales().filter(locale => locale !== SOURCE_LOCALE).map(locale => ({ params: { locale }, props: { locale } }));
+const { locale } = Astro.props;
+---
+<Home locale={locale} />
