@@ -2,6 +2,9 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -83,4 +86,27 @@ test("a pull request to the content repository is judged by the validator of the
   const job = (await read("companion/.github/workflows/validate.yml")).split(/^ {2}(?=[a-z-]+:\n)/m).find(part => part.startsWith("content:"));
   assert.match(job, /BASE: \$\{\{ github\.event_name == 'pull_request' && 'HEAD\^1' \|\| 'HEAD' \}\}\n {8}run: git -C candidate worktree add --detach \.\.\/trusted "\$BASE"/);
   for (const [, command] of job.matchAll(/run: (pnpm .*)/g)) assert.match(command, /^pnpm --dir trusted /);
+});
+
+test("the content repository refuses a commit that its author did not sign off", async () => {
+  const text = await read("companion/.github/workflows/validate.yml");
+  const script = /name: Require the sign-off.*\n.*\n {8}run: \|\n((?: {10}.*\n)+)/.exec(text)[1].replace(/^ {10}/gm, "");
+  const directory = mkdtempSync(join(tmpdir(), "watlas-dco-"));
+  try {
+    const git = (...args) => execFileSync("git", ["-C", join(directory, "candidate"), "-c", "user.name=An", "-c", "user.email=an@example.com", ...args], { encoding: "utf8" });
+    const verdict = (...messages) => {
+      rmSync(join(directory, "candidate"), { recursive: true, force: true });
+      execFileSync("git", ["init", "-q", "-b", "main", join(directory, "candidate")]);
+      git("commit", "-q", "--allow-empty", "-m", "base without sign-off");
+      git("switch", "-qc", "change");
+      for (const message of messages) git("commit", "-q", "--allow-empty", "-m", message);
+      git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "-m", "merge", "change");
+      return spawnSync("bash", ["-c", script], { cwd: directory, encoding: "utf8" }).status;
+    };
+    const signed = "Edit\n\nSigned-off-by: An <an@example.com>";
+    assert.equal(verdict(signed), 0);
+    assert.equal(verdict(signed, "Edit"), 1);
+    assert.equal(verdict("Edit\n\nSigned-off-by: Binh <binh@example.com>"), 1);
+    assert.equal(verdict("Signed-off-by: An <an@example.com> is only mentioned here\n\nMore text"), 1);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });

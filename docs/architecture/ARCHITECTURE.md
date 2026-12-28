@@ -18,5 +18,5 @@ workflow payloads, search index, previews. Generated files are not hand-edited.
 Never run untrusted contributor scripts with write access, secrets or in a deployment job.
 
 MVP has no backend, database, authentication, external workflow execution or AI service.
-Platform repository: devetai/Watlas, public and without a license (all rights reserved).
-Planned content repository: watlas-workflows. Local only; publication and license wait for the owner (ADR-020).
+Platform repository: devetai/Watlas, public; platform code all rights reserved, texts and author tools licensed (LICENSE).
+Planned content repository: watlas-workflows. Local only; publication waits for the owner (ADR-020).

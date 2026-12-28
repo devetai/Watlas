@@ -23,7 +23,8 @@ no license exists.
    the content repository is not public. An exact return to an earlier release needs no new review.
 5. **Import takes only states of the companion's `main`**, not steps inside a merged proposal, and refuses content below the standard before changing a file.
 6. **No contribution is merged before the owner chooses a license and terms.** `publication.json` records the decisions,
-   and a test keeps it empty until then.
+   and a test keeps it empty until then. *28 December 2026: licenses, terms and authorship are decided, and the test holds
+   exactly those answers. Contributions still wait for the publication of the companion.*
 
 ## Alternatives
 - *Trust CI alone:* a pull request can change the CI that judges it, and the host does not wait for CI.

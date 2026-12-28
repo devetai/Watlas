@@ -32,6 +32,10 @@ test("a new repository is ready only after real decisions, a license and correct
     writeFileSync(join(directory, "LICENSE"), "Text of the license. ".repeat(20));
     git("add", "-A"); git("commit", "-qm", "license");
     assert.deepEqual(blockers(directory, answers), []);
+    writeFileSync(join(directory, "LICENSES/MIT.txt"), "changed");
+    git("commit", "-qam", "edit a license");
+    assert.deepEqual(blockers(directory, answers), ["LICENSES/MIT.txt is not the approved license text"]);
+    git("revert", "--no-edit", "HEAD");
     const [step] = readdirSync(join(directory, "content/safe-refactoring/vi"));
     writeFileSync(join(directory, "content/safe-refactoring/vi", step), "x");
     git("commit", "-qam", "edit");

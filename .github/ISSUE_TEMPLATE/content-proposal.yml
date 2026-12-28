@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Issue này công khai. Đừng ghi thông tin cá nhân, dữ liệu công ty hay khóa truy cập.
-        Dự án chưa có giấy phép nên chưa nhận bài viết; đề xuất vẫn được xem và trả lời.
+        Kho nội dung chưa công khai nên dự án chưa nhận bài viết; đề xuất vẫn được xem và trả lời.
   - type: textarea
     id: task
     attributes:

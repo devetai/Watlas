@@ -3,8 +3,16 @@
 Vietnamese-first interactive workflow atlas for developers and tech creators.
 https://watlas.devet.dev
 
-**License: none.** The source is visible, and all rights are reserved. The content will live in a
-separate repository, `watlas-workflows`, which is not public yet.
+**License**, per kind of asset; [LICENSE](LICENSE) has the exact scope and exceptions:
+
+| Part | License |
+| --- | --- |
+| Workflow texts, collections, guides | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Code samples and prompts in them | [MIT-0](LICENSES/MIT-0.txt) |
+| Author tools: schema, validator, templates | [MIT](LICENSES/MIT.txt) |
+| Everything else: website, build tools, design, documents, name and logo | All rights reserved |
+
+The content will live in a separate repository, `watlas-workflows`, which is not public yet.
 
 **Muốn đóng góp?** Đọc [CONTRIBUTING](CONTRIBUTING.md) và [hướng dẫn soạn workflow](docs/community/WORKFLOW_AUTHORING.md).
 
@@ -81,5 +89,5 @@ commands](docs/content/EDITORIAL_HANDBOOK.md), [inventory](docs/content/CONTENT_
 ## Community
 
 [Governance](docs/community/GOVERNANCE.md), [review checklist](docs/community/REVIEW_CHECKLIST.md),
-[licensing proposal](docs/community/LICENSING_PROPOSAL.md), [IP audit](docs/community/IP_AUDIT.md),
+[licensing decision](docs/community/LICENSING_PROPOSAL.md), [IP audit](docs/community/IP_AUDIT.md),
 [publication runbook](docs/community/COMPANION_PUBLICATION.md) and [Phase 17 report](docs/delivery/reports/PHASE-17.md).

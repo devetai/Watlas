@@ -8,7 +8,7 @@ Core user journey: discover a workflow → understand problem, prerequisites and
 follow interactive guided steps and synchronized diagram → validate outcome → save progress or discover related work.
 
 Content as code: JSON graph/metadata and Restricted MDX authored separately from the website.
-Content repository to be opened after an owner decision. Platform source is visible, without a license. Website frontend code is observable in browsers;
+Content repository to be opened after an owner decision. Platform source is visible, all rights reserved; texts and author tools are licensed (LICENSE). Website frontend code is observable in browsers;
 secrets must never enter bundles.
 
 Information architecture: Home, Explore (domain/topic browsing + filtering), workflow overview/workspace,

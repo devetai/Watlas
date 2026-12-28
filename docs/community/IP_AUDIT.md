@@ -29,7 +29,8 @@ Done on 28 December 2026 at revision `5922871`, by three independent readers. A 
 Steps of 58 of 100 workflows were read, and all 795 step files were compared by machine with 185 of the 186 cited
 pages. No copied paragraph and no closely translated passage was found.
 
-To correct **before a content license is granted**:
+To correct. Since 28 December 2026 the texts have a license; [LICENSE](../../LICENSE) leaves these passages out until
+they are corrected. Take each exception out together with its correction:
 
 | Where | Finding | Correction |
 | --- | --- | --- |
@@ -44,8 +45,8 @@ other, with acceptance by a maintainer, and were therefore not made in this phas
 - No real person, customer, company, key or address was found in the samples. `content:lint` now refuses sample email
   addresses outside the reserved domains.
 - Statements about licenses and law that were checked are correct. No legal, medical or financial advice was found.
-- The repository does not record who wrote each text or how AI was used. See the
-  [licensing proposal](LICENSING_PROPOSAL.md). New texts carry this record.
+- The repository does not record who wrote each text. The owner has confirmed the general case, see the
+  [licensing decision](LICENSING_PROPOSAL.md). New texts carry this record.
 
 ## Private data
 

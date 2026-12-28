@@ -19,6 +19,8 @@ const approvals = ["authorshipConfirmed", "visibilityApproved"];
 /** Sentences about the time before the decisions. They are false afterwards. */
 const pending = /chưa có giấy phép|chưa nhận|chưa được chọn|chưa có\*\* địa chỉ|chưa công khai/i;
 
+const licenses = ["LICENSES/CC-BY-SA-4.0.txt", "LICENSES/MIT-0.txt", "LICENSES/MIT.txt"];
+
 /** Reasons not to publish, empty when nothing is left. */
 export function blockers(repository, decisions) {
   const found = [];
@@ -30,6 +32,7 @@ export function blockers(repository, decisions) {
     if (!answer || approvals.includes(key) && !/^approved\b/i.test(answer)) found.push(`Owner decision: ${question} (${key})`);
   }
   if ((read("LICENSE") ?? "").trim().length < 200) found.push("No LICENSE file with the text of a license");
+  for (const path of licenses) if (read(path) !== readFileSync(join(root, path), "utf8")) found.push(`${path} is not the approved license text`);
   const tracked = git("ls-files", "-z").split("\0").filter(Boolean);
   if (!tracked.length) return [...found, "Nothing is committed"];
   for (const path of ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "docs/community/GOVERNANCE.md"]) if (!tracked.includes(path)) found.push(`Missing ${path}`);

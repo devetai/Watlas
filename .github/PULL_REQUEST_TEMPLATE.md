@@ -1,5 +1,5 @@
 <!--
-Kho này chưa có giấy phép và chưa nhận mã nguồn hoặc bài viết của người ngoài: xem CONTRIBUTING.md.
+Kho này chưa nhận mã nguồn hoặc bài viết của người ngoài: xem CONTRIBUTING.md.
 Không ghi khóa, thông tin cá nhân hay dữ liệu nội bộ.
 -->
 

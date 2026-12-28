@@ -1,22 +1,25 @@
 # Publishing the content repository
 
-For the owner and maintainers. **Nothing here has been done.** The content repository is local, has no remote and no
-license. Publishing cannot be undone: assume that everything in it, history included, stays public.
+For the owner and maintainers. **Nothing here has been done.** The content repository is local, has no
+remote. Its licenses are chosen and come with the kit. Publishing cannot be undone: assume that everything in it, history included, stays public.
 
 `pnpm content:readiness <repository>` lists what is still open. It reads only. It cannot give an approval.
 
 ## Gate A: decisions of the owner
 
-1. Answer the six questions of the [licensing proposal](LICENSING_PROPOSAL.md).
+1. Answer the six questions of the [licensing decision](LICENSING_PROPOSAL.md).
 2. Record them in [OPEN_DECISIONS](../development/OPEN_DECISIONS.md) and `packages/content-pipeline/publication.json`,
    in a pull request that the owner approves. The two approvals are written as `approved <date>`. A test compares the
    file with “nothing decided”, so it changes too.
 
-Stop here until all six are answered.
+Answered on 28 December 2026: 1 to 4. **Open: the conduct contact and the publication itself.** Stop here until all six are
+answered. Decide in the same step about a license for `docs/` and `CODE_OF_CONDUCT.md`; without one, others may not
+reuse or change them.
 
-## Gate B: content that may be licensed
+## Gate B: content without exceptions
 
-1. Make the three corrections in the [IP audit](IP_AUDIT.md), through the pipeline.
+1. Make the three corrections in the [IP audit](IP_AUDIT.md), through the pipeline, and take the exceptions out of both
+   `LICENSE` files.
 2. Recheck fast-changing pages: `pnpm content:due`.
 
 ## Gate C: prepare the repository, still private
@@ -36,8 +39,7 @@ Stop here until all six are answered.
    git config user.email <id>+<account>@users.noreply.github.com
    git add -A && git commit -m "Watlas workflows"
    ```
-3. Add the approved `LICENSE` file or files, exactly as published by their authors. State the license per kind of asset
-   in `README.md`, and replace every sentence that says a decision is pending: `README`, `CONTRIBUTING`,
+3. `LICENSE`, `LICENSES/` and `DCO` are in the kit. Do not edit the texts in `LICENSES/`. Replace every sentence that says a decision is pending: `README`, `CONTRIBUTING`,
    `CODE_OF_CONDUCT`, `docs/community/GOVERNANCE.md`, `docs/community/WORKFLOW_AUTHORING.md` and the issue
    form `content-proposal.yml`. Commit again. Change the shared documents
    in the platform repository first, so that both stay the same.

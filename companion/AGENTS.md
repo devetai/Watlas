@@ -8,4 +8,5 @@
 - Keep every published ID. A changed graph makes readers start again and needs the owner.
 - Say what you ran and what you did not. An assistant that reviews is recorded as `ai:<name>`, never as a person, and
   cannot be the author or the one who accepts.
-- Never publish this repository, add a license or change its visibility. The owner decides.
+- Never publish this repository, change its licenses or its visibility. The owner decides.
+- Never sign off a commit (DCO) in the name of a person. The author does that.
