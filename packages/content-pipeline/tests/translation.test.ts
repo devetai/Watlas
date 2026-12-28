@@ -78,7 +78,7 @@ describe("translation contract", () => {
     ["a label copied from the source, whose accents other languages use too", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "Hoàn thành"; }), /untranslated/],
     ["a link to a page without a translation", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/en/workflows/lcp-improvement/) ")), /Unknown internal page/],
     ["a link to the page in the other language", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/vi/workflows/rag-design/) ")), /Unknown internal page/],
-    ["a collection with a workflow that is missing", () => translate(published, ids.slice(1), pages), /workflows without a translation: debug-reproduction/],
+    ["a collection with a workflow that is missing", () => translate(published, ids.slice(1), pages), new RegExp(`workflows without a translation: ${ids[0]}`)],
     ["a page that the source does not have", () => editJson("discovery.en.json", value => { Object.assign(value.guides, { other: { title: "x" } }); }), /not in the source/],
     ["a guide with fewer sections", () => editJson("discovery.en.json", value => { (value.guides as Record<string, { sections: unknown[] }>)["using-watlas"]?.sections.pop(); }), /sections of the source/],
   ])("refuses %s", (_, files, message) => { expect(problems(files())).toMatch(message); });

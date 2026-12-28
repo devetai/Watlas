@@ -23,14 +23,14 @@ content/ : write here                  content-release/ : copy      deploys ever
 | Decision | Rule |
 | --- | --- |
 | Topics, number of workflows, translations | The owner orders them. Propose first when the order leaves them open |
-| Author and acceptance | A person answers for each Vietnamese workflow, so the record names the owner's account as author even when an agent wrote the text. Say this in your plan and in the pull request. A translator may be `ai:<name>` |
-| Push to `main` of the content repository, merge in the platform repository | Only when the owner's order, or a rule they gave, covers it. Otherwise stop with a branch or pull request and ask |
+| Author and acceptance | A person answers for each Vietnamese workflow, so the record names the owner's account as author even when an agent wrote the text. The records are public: do this only after the owner agreed to it for this batch, and say in the pull request that an agent wrote the text. A translator may be `ai:<name>` |
+| Every push, pull request and merge | Only when the owner's order, or a rule they gave, covers it. Otherwise stop at local commits and ask. A branch of the platform repository is public the moment it is pushed |
 | `progressVersion` goes up | Readers start again. Ask for this one by name, every time |
 | License, visibility, limits, exceptions | Never part of content work |
 
 ## 1. Set up
 
-Node 24 and pnpm 11.25.0 (`npm install --global pnpm@11.25.0`). Both repositories next to each other, with full history. Your session needs access to both; the
+Node 24, OpenSSL and pnpm 11.25.0 (`npm install --global pnpm@11.25.0`). Both repositories next to each other, with full history. Your session needs access to both; the
 content repository is private, so ask the owner if it is refused.
 
 ```sh
@@ -86,12 +86,14 @@ Never record a review that did not take place.
 
 ## 4. Accept, in the content repository
 
-Commit. Before you go on, try step 5 up to `pnpm test` with this commit on your local `main` in a clone without a remote,
-if the content is large or new in kind: a correction is cheaper before the push.
+Commit on your branch. If the content is large or new in kind, `pnpm test` in the platform repository may be tried first: import the
+commit into a throwaway clone of it, from a throwaway clone of the content repository with the
+commit on `main` and its remote removed (`git remote remove origin`, then `rev-parse main` in step 5). Records
+stamped there describe an acceptance that has not happened. Delete both clones afterwards and carry nothing over.
 
 - **Authorized by the owner:** `git switch main && git merge --ff-only <branch> && git push origin main`. That is the
   acceptance. Wait for `verify` on that commit.
-- **Not authorized:** push the branch and ask the owner. A pull request there needs the sign-off line of the author (DCO) in
+- **Not authorized:** stop with the local branch and ask the owner. A pull request there needs the sign-off line of the author (DCO) in
   every commit. Only the person may write it, so never add one for them.
 
 ## 5. Import, in the platform repository
@@ -136,7 +138,7 @@ the next number by itself. If a test or a tool must change, that is another pull
 
 ## 6. Publish
 
-1. Pull request with the template's section for content. Say who wrote and who reviewed, also when it was an assistant.
+1. With authorization, push the branch and open a pull request with the template's section for content. Say who wrote and who reviewed, also when it was an assistant.
 2. Before the merge, judge it once more with the tools of `main`, because a pull request can change its own checks:
 
    ```sh
