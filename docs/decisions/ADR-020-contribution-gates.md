@@ -1,13 +1,13 @@
 # ADR-020: Contributions pass gates that the contribution cannot change
 
 Status: Accepted under the owner's authorization of Phase 17, 28 December 2026. Amends ADR-002, whose words “private
-platform” no longer describe this repository: it is public, without a license.
+platform” no longer describe this repository: it was public, without a license.
 
 ## Context
 People outside the project should be able to write workflows. Until now a review was a dated record that the author could
 write alone; an import took any commit; collections and guides had no review record; the host published a merge about
 four minutes before CI had finished, and its build did not look at reviews. The companion repository is not public and
-no license exists.
+no license existed then.
 
 ## Decision
 1. **The author tools and the site share one set of rules.** Validator files are mirrored, and `content:workspace` writes a
