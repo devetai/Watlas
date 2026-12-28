@@ -32,6 +32,7 @@ Stop here until all six are answered.
 
    ```sh
    git init -b main
+   git config user.name <account>
    git config user.email <id>+<account>@users.noreply.github.com
    git add -A && git commit -m "Watlas workflows"
    ```
@@ -43,19 +44,22 @@ Stop here until all six are answered.
 4. Make `WORKFLOW_AUTHORING` start with cloning the new repository. Only the preview still needs the platform.
 5. In the new directory: `pnpm install --frozen-lockfile`, `pnpm content:lint`, `pnpm security:audit`,
    `pnpm content:links`.
-6. From the platform: `pnpm content:readiness ../watlas-kit`. It must report nothing.
+6. From the platform: `pnpm content:readiness ../watlas-kit`. It must leave nothing open. Read the names it prints: they become
+   public too.
 7. An independent reviewer reads the file list, `LICENSE`, `README` and the result of step 6.
 
 ## Gate D: create it private, then open it
 
 The owner does these steps, or approves each one. On the free plan GitHub offers branch protection, secret scanning and
 private vulnerability reporting **for public repositories only**, so these settings follow directly after opening. With a
-paid plan, do step 4 before step 3.
+paid plan, protect `main` and turn on secret scanning before step 3 where the plan offers it. Private vulnerability
+reporting, reported content and the approval of fork runs always follow after opening.
 
 1. Create the repository **private** and push `main`. Check on GitHub that only the expected files are there.
-2. Actions: read-only default token, approval for every outside contributor. No secret, no deploy key, no other access.
+2. Actions: read-only default token. No secret, no deploy key, no other access.
 3. Make it public. Do not announce it.
 4. In the same sitting:
+   - Actions: approval for **all** outside contributors, not only for first-time ones;
    - protect `main`: pull request required with **0** approvals, `verify` required, no force push, no deletion. With one
      maintainer, required approval or code-owner review would block every merge, because nobody approves their own
      request. Turn them on with the second maintainer;

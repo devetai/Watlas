@@ -28,13 +28,22 @@ Documents: [contributing](../../../CONTRIBUTING.md), [authoring](../../community
 | --- | --- |
 | A contributor can write and check a workflow alone | A reviewer without knowledge of the project used only the guide: 11 nodes, two branches, both followed in a browser. It also made about 60 typical mistakes; unclear messages were rewritten |
 | A maintainer can review and import safely | Edit, import, stamp, gate, lint and build repeated from the document in a copy |
-| The gate cannot be bypassed | More than 40 attempts. The holes found are closed and tested. **Limits remain**, see below |
+| The gate cannot be bypassed | About 50 attempts in two rounds. The holes found are closed and tested. **Limits remain**, see below |
 | No change of ownership or license | A test fails when a license file or a recorded decision appears |
 | Contribution documents complete | Every topic of the task has a document |
 
 ## Evidence
 
-EVIDENCE
+| Check | Result |
+| --- | --- |
+| Unit tests; browser tests | 679 passed; 123 passed |
+| Lint, types, license policy (361 packages), secret scan of the whole history, audit and signatures of three lockfiles | Pass |
+| Budgets, unchanged limits | Files 276 of 290, the rest as in Phase 16 |
+| Scale rehearsal at 100 and 300 workflows, with browser | Pass |
+| Rollback rehearsal from and to v1.0.0; reproducible build | Pass, saved progress kept |
+| Release candidate, staging and public smoke tests | Pass |
+| Complete content release in a copy: edit, import, stamp, gate with and without the source, lint, unit tests, revert | Pass |
+| Review | Four independent reviewers, then three on the corrections, then one on the last change. All findings were fixed |
 
 ## Limits
 

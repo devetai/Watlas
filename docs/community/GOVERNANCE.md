@@ -72,8 +72,9 @@ Trang đã xuất bản không bị xóa: người đọc có liên kết và ti
 
 **Có yêu cầu pháp lý, hoặc nội dung gây hại:** hành động trong ngày, tìm hiểu sau.
 
-1. Thay phần bị khiếu nại bằng một khối `Warning` ngắn, giữ nguyên các bước, rồi nhập như thường. Việc này không vướng
-   cổng nội dung và trang vẫn mở được.
+1. Thay phần bị khiếu nại, giữ nguyên các bước, rồi nhập như thường để trang vẫn mở được. Nếu là cả một bước: viết khối
+   `Warning`, ít nhất 200 ký tự hướng dẫn trung lập và một `ExpectedOutput`. Vẫn phải tăng `version` và có hai review;
+   trợ lý AI được ghi rõ tên giúp làm việc này trong ngày.
 2. Báo chủ dự án. Trả lời người yêu cầu: đã làm gì, khi nào quyết định xong.
 3. Chỉ khi phải gỡ cả trang: chủ dự án duyệt, một pull request riêng đổi quy tắc và chuyển hướng địa chỉ cũ, sau đó mới
    nhập nội dung. Cổng cố ý không cho gỡ trang bằng một lần nhập thường.

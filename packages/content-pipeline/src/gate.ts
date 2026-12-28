@@ -16,7 +16,7 @@ const REVIEWS = "packages/content-pipeline/reviews.json";
 const RULES = ["packages/content-pipeline/maintainers.json", "packages/content-pipeline/founding-reviews.json"];
 /** All that may travel with a content change. Everything else could change the rules, for people or for agents. */
 const companions = (path: string) => path.startsWith(CONTENT) || path === PIN || path === REVIEWS ||
-  /^docs\/delivery\/[\w./-]+\.md$/.test(path) && !/(?:^|\/)(?:agents|claude)\.md$/i.test(path);
+  /^docs\/delivery\/(?:(?:phases|reports|tasks)\/)?[\w-]+\.md$/.test(path) && !/\/(?:agents|claude)\.md$/i.test(path);
 
 function git(repository: string, args: string[], input?: string): Buffer {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith("GIT_")));
@@ -103,11 +103,13 @@ export function checkChange(repository: string, base: string, head: string, sour
     const path = entry.slice(entry.indexOf("\t") + 1);
     if (paths.includes(path) && !entry.startsWith("100644 ")) report(path, "Not a regular file");
   }
-  const restored = restoredFrom(repository, from, to);
+  const restored = restoredFrom(repository, commit(base), to);
   if (restored) notices.push(`Content and reviews are exactly those of ${restored.slice(0, 12)}: an earlier release is restored`);
   const records = Object.keys(after.reviews).filter(id => JSON.stringify(after.reviews[id]) !== JSON.stringify(before.reviews[id]));
   // The day after the commit, because dates are written in the local time of the reviewer.
-  const latest = new Date(Date.parse(git(repository, ["show", "-s", "--format=%cI", to]).toString().trim()) + 86_400_000).toISOString().slice(0, 10);
+  // The author of a commit chooses its date, so it counts only when it is not later than now.
+  const committed = Date.parse(git(repository, ["show", "-s", "--format=%cI", to]).toString().trim());
+  const latest = new Date(Math.min(committed, Date.now()) + 86_400_000).toISOString().slice(0, 10);
   if (!restored) for (const id of records) {
     const { people, technicalReview, editorialReview } = after.reviews[id] as Review;
     if (!people) report(id, "A new or edited review record must name its people");
@@ -122,11 +124,16 @@ export function checkChange(repository: string, base: string, head: string, sour
   if (draft.issues.length) return { published: content, records, notices, issues };
   const comparison = compareContent(before.files, after.files);
   if (!restored) issues.push(...comparison.issues);
+  else {
+    const lost = comparison.issues.filter(issue => issue.rule !== "version").map(issue => issue.workflow);
+    if (lost.length) notices.push(`Readers lose newer progress or a page: ${lost.join(", ")}. See "Readers' data" in docs/development/INCIDENT_RUNBOOK.md`);
+  }
   if (comparison.resets.length) notices.push(resetNotice(comparison.resets));
   const text = comparison.added.length + comparison.changed.length + comparison.removed.length > 0 || comparison.pagesChanged;
   if (text && before.pin.sourceRevision === after.pin.sourceRevision) report("release.json", "The text changed but the source revision did not");
   if (!/^[a-f0-9]{40}$/.test(after.pin.sourceRevision)) report("release.json", "Invalid source revision");
-  else if (source) {
+  // An earlier release was compared when it was published, perhaps with a history that is gone.
+  else if (source && !restored) {
     assertAccepted(source, after.pin.sourceRevision);
     if (contentObjects(source, after.pin.sourceRevision, "content") !== contentObjects(repository, to, CONTENT.slice(0, -1))) report("release.json", "The content differs from the source revision it names");
   }

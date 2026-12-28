@@ -9,7 +9,7 @@ Không ghi khóa, thông tin cá nhân hay dữ liệu nội bộ.
 
 <!-- Giữ đúng một dòng. Nội dung không đi chung với công cụ, quy tắc hoặc CI. -->
 
-- Nhập nội dung: chỉ `content-release/`, `release.json`, `reviews.json` và `docs/`
+- Nhập nội dung: chỉ `content-release/`, `release.json`, `reviews.json` và `docs/delivery/`
 - Nền tảng, công cụ, quy tắc hoặc tài liệu
 
 ## Bằng chứng

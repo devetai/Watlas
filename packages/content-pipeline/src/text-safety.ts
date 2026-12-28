@@ -23,14 +23,21 @@ export function rejectHiddenText(value: unknown): void {
 const nesting = /[*_]{65}|\{{17}|^[-+*>\d.) \t]{100}/m;
 
 // The parser does not know this common syntax and would show its characters as text.
-const unsupported = (line: string): string => /^\|?\s*:?-+:?\s*\|[\s|:-]*$/.test(line) ? "table" : /~~\S/.test(line) ? "strikethrough" : "";
-function rejectUnreadSyntax(blocks: Block[]): void {
-  for (const block of blocks) {
-    const [first] = block.type === "listItem" ? block.children?.[0]?.children ?? [] : [];
-    const found = first?.type === "text" && /^\[[ xX]\]\s/.test(first.value ?? "") ? "task list"
-      : block.type === "text" ? (block.value ?? "").split("\n").map(line => unsupported(line.trim())).find(Boolean) : "";
-    if (found) throw new Error(`Unsupported syntax ${found}`);
-    rejectUnreadSyntax(block.children ?? []);
+const unread: [RegExp, string][] = [
+  [/^(?:\|?\s*:?-+:?\s*\|[\s|:-]*|\|\s*:?-+:?)$/, "table"],
+  [/~~\S/, "strikethrough"],
+  [/^(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s/, "task list"],
+];
+function rejectUnreadSyntax(source: string): void {
+  let fence = "";
+  for (const [index, line] of source.split("\n").entries()) {
+    const mark = /^[\s>]*(`{3,}|~{3,})/.exec(line)?.[1] ?? "";
+    if (fence) { if (mark.startsWith(fence)) fence = ""; continue; }
+    if (mark) { fence = mark; continue; }
+    // Code spans and escaped characters mean themselves.
+    const text = line.replace(/\\./g, "x").replace(/`+[^`]*`+/g, "x").trim();
+    const found = unread.find(([pattern]) => pattern.test(text));
+    if (found) throw new Error(`Unsupported syntax ${found[1]} (line ${index + 1})`);
   }
 }
 
@@ -40,6 +47,6 @@ export function parseStep(source: string): Block[] {
   if (nesting.test(source)) throw new Error("Nesting resource limit");
   const blocks = parseRestricted(source);
   rejectHiddenText(blocks);
-  rejectUnreadSyntax(blocks);
+  rejectUnreadSyntax(source);
   return blocks;
 }

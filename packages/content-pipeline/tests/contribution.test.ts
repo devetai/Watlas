@@ -108,6 +108,7 @@ describe("content gate", () => {
     ["new rules in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/src/editorial.ts", "export {}"); }],
     ["a new maintainer in the same change", /Changed together/, repo => { repo.publish(newText(), people); repo.write("packages/content-pipeline/maintainers.json", '["writer"]'); }],
     ["instructions for agents beside the text", /Changed together/, repo => { repo.publish(newText(), people); repo.write("docs/delivery/AGENTS.md", "x"); }],
+    ["other instruction files", /Changed together/, repo => { repo.publish(newText(), people); repo.write("docs/delivery/CLAUDE.local.md", "x"); }],
     ["a link among the reports", /Not a regular file/, repo => { repo.publish(newText(), people); repo.write("docs/delivery/a.txt", ""); rmSync(join(repo.dir, "docs/delivery/a.txt")); symlinkSync("/etc/hostname", join(repo.dir, "docs/delivery/x.md")); }],
     ["a review from the future", /after the commit/, repo => {
       repo.publish(newText(), people);
@@ -118,6 +119,7 @@ describe("content gate", () => {
     ["new dates without people", /must name its people/, repo => {
       const reviews = JSON.parse(readFileSync(join(repo.dir, reviewsPath), "utf8"));
       reviews[sample].technicalReview = "2026-12-01";
+      delete reviews[sample].people;
       repo.write(reviewsPath, JSON.stringify(reviews));
     }],
     ["a new exception", /New exception/, repo => {
@@ -137,10 +139,31 @@ describe("content gate", () => {
     git(dir, "checkout", "-q", "main"); git(dir, "merge", "-q", "--ff-only", "change"); git(dir, "checkout", "-q", "change");
     git(dir, "revert", "--no-edit", "HEAD");
     expect(checkChange(dir, "main", "change")).toMatchObject({ issues: [], notices: [expect.stringMatching(/earlier release is restored/)] });
+    // Its source revision may belong to a history that the content repository no longer has.
+    expect(checkChange(dir, "main", "change", scratch()).issues).toEqual([]);
     // Old text under a new story is not a revert.
     git(dir, "reset", "-q", "--hard", "main");
     publish(new Map([[step, `${published.get(step)}\nKhác.\n`]]), people);
     expect(verdict().issues.length).toBeGreaterThan(0);
+  });
+  it("counts only states of main as earlier releases, and no date that a commit invents", () => {
+    const { dir, write, publish, verdict } = repository();
+    publish(newText()); // no review
+    verdict();
+    const state = git(dir, "rev-parse", "HEAD");
+    git(dir, "revert", "--no-edit", "HEAD"); write("scripts/tool.mjs", "x"); verdict();
+    git(dir, "checkout", "-q", "main"); git(dir, "merge", "-q", "--no-ff", "--no-edit", "change"); git(dir, "checkout", "-q", "change");
+    git(dir, "checkout", state, "--", "content-release", pinPath, reviewsPath);
+    expect(verdict().issues.length).toBeGreaterThan(0);
+
+    git(dir, "reset", "-q", "--hard", "main");
+    publish(newText(), people);
+    const reviews = JSON.parse(readFileSync(join(dir, reviewsPath), "utf8"));
+    Object.assign(reviews[sample], { technicalReview: "2098-01-01", editorialReview: "2098-01-01", reviewBy: "2098-02-01" });
+    write(reviewsPath, JSON.stringify(reviews));
+    git(dir, "add", "-A");
+    execFileSync("git", ["-C", dir, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"], { env: { ...process.env, GIT_COMMITTER_DATE: "2098-02-01T00:00:00Z" } });
+    expect(checkChange(dir, "main", "change").issues.map(issue => issue.message)).toEqual(["The review date is after the commit"]);
   });
   it("points at changes of who may accept", () => {
     const { write, verdict } = repository();

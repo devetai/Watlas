@@ -44,14 +44,19 @@ export function blockers(repository, decisions) {
   const same = path => createHash("sha256").update(readFileSync(join(repository, path))).digest("hex") === pin.files[path.slice("content/".length)];
   if (texts.length !== Object.keys(pin.files).length || !texts.every(same)) found.push("The content differs from what the site publishes: import it first");
   for (const { kind, path } of scanRepository(repository).findings) found.push(`${kind} in ${path}`);
-  const people = new Set(git("log", "--all", "--format=%ae%n%ce").split("\n").filter(email => email && !/@users\.noreply\.github\.com$/.test(email)));
+  const people = new Set(git("log", "--all", "--format=%ae%n%ce").split("\n").filter(email => email && !/@users\.noreply\.github\.com$|^noreply@github\.com$/.test(email)));
   if (people.size) found.push(`${people.size} personal email address(es) in the commit history`);
   return found;
 }
 
+/** Names that become public with the history. Nobody can judge them but their owners. */
+export const publicNames = repository => [...new Set(execFileSync("git", ["-C", repository, "log", "--all", "--format=%an%n%cn"], { encoding: "utf8", maxBuffer: 64_000_000 }).split("\n").filter(Boolean))];
+
 if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   try {
     if (!process.argv[2]) throw new Error("Usage: pnpm content:readiness <repository>");
+    const names = publicNames(resolve(process.argv[2]));
+    console.log(`Names in the history that would become public: ${names.join(", ")}`);
     const found = blockers(resolve(process.argv[2]), JSON.parse(readFileSync(join(root, "packages/content-pipeline/publication.json"), "utf8")));
     console.log(found.length ? `NOT READY to publish, ${found.length} open:\n${found.map(item => `- ${item}`).join("\n")}` : "Every check passed. Publishing is still a manual step: docs/community/COMPANION_PUBLICATION.md");
     if (found.length) process.exitCode = 1;

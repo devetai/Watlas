@@ -206,12 +206,12 @@ describe("what a beginner gets wrong", () => {
     edit(file, change);
     return lint();
   };
-  it.each([["| Tệp | Nhãn |\n| --- | --- |\n| `a` | giữ |", "table"], ["Tệp | Nhãn\n--- | ---\na | b", "table"], ["Bỏ ~~cũ~~ mới", "strikethrough"], ["- [ ] việc", "task list"]])(
+  it.each([["| Tệp | Nhãn |\n| --- | --- |\n| `a` | giữ |", "table"], ["Tệp | Nhãn\n--- | ---\na | b", "table"], ["Tệp | Nhãn\n- | -\na | b", "table"], ["| Tệp |\n| ---\n| b", "table"], ["Bỏ ~~cũ~~ mới", "strikethrough"], ["- [ ] việc", "task list"]])(
     "names syntax that would reach the reader as raw characters: %s", (source, name) => {
       expect(text(step, old => `${old}\n\n${source}\n`).map(issue => issue.message)).toEqual([expect.stringContaining(`Unsupported syntax ${name}`)]);
     });
   it("leaves the same characters alone in code", () => {
-    expect(text(step, old => `${old}\n\n\`~~a~~ | b\`\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).toEqual([]);
+    expect(text(step, old => `${old}\n\n\`~~a~~ | b\` và \\~\\~x\\~\\~\n\n- \\[ ] việc\n\n\\| --- \\| --- \\|\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).toEqual([]);
   });
   it("refuses invisible and blank characters that can carry text", () => {
     for (const hidden of ["\u{E0101}", "\uFE0F", "\u3164", "\u115F", "\u2800", "\u200B"]) {
