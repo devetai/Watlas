@@ -81,8 +81,8 @@ test("each language meets the budgets of its own size, and together they hold ev
 });
 
 test("a page in English shows no Vietnamese that is not marked", () => {
-  verifyLanguage('<a href="/" hreflang="vi" lang="vi">Tiếng Việt</a><p>Café naive</p>', "/en/");
-  for (const html of ["<p>Bước tiếp</p>", '<img alt="Sơ đồ">', "<title>Quy tr&#7883;nh</title>", '<a href="/">Tiếng Việt</a>', '<astro-island props="{&quot;title&quot;:&quot;Gỡ lỗi&quot;}">']) assert.throws(() => verifyLanguage(html, "/en/"), /Vietnamese text/, html);
+  verifyLanguage('<a href="/" hreflang="vi" lang="vi">Tiếng Việt</a><p>Café résumé, naïve façade: Zoë, José and voilà.</p>', "/en/");
+  for (const html of ["<p>Bước tiếp</p>", "<p>Hoàn thành</p>", "<li>Không</li>", "<p>Có, là</p>", '<img alt="Sơ đồ">', "<title>Quy tr&#7883;nh</title>", '<a href="/">Tiếng Việt</a>', '<astro-island props="{&quot;title&quot;:&quot;Gỡ lỗi&quot;}">']) assert.throws(() => verifyLanguage(html, "/en/"), /Vietnamese text/, html);
   verifyLanguage('<astro-island uid="1" props="{&quot;title&quot;:&quot;Gỡ lỗi&quot;}"><p>Loading</p></astro-island>', "/en/my-workflows/", true);
   assert.throws(() => verifyLanguage('<astro-island props="x"><p>Đang tải</p></astro-island>', "/en/my-workflows/", true), /Vietnamese text/);
 });

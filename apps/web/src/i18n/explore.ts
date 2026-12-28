@@ -14,7 +14,7 @@ const en: typeof vi = {
   empty: "No matching workflows yet.", all: "All", form: "Workflow filters", query: "Keyword", placeholder: "Find a workflow…",
   advanced: chosen => `More filters${chosen > 0 ? ` (${chosen} selected)` : ""}`,
   facets: { domain: "Area", topic: "Topic", difficulty: "Difficulty", intent: "Goal", duration: "Duration", tool: "Tool" },
-  keyword: q => `Keyword: “${q}”`, apply: "Apply filters", clear: "Clear filters", results: "Matching workflows", remove: filter => `Remove filter: ${filter}`,
+  keyword: q => `Keyword: “${q}”`, apply: "Apply filters", clear: "Clear filters", results: "Matching workflows", remove: filter => `Remove filter “${filter}”`,
   failed: "The data for the filters did not load. Try again, or clear the filters to keep browsing.", retry: "Try again", reload: "Reload the page",
   loading: "Loading results…", count: n => counted(n, "workflow"),
   none: "No workflows match these filters. Remove a filter above, or show all workflows.", showAll: "Show all workflows",

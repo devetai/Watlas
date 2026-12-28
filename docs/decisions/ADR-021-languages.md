@@ -22,7 +22,7 @@ of ADR-002, ADR-008 and ADR-017 may not change. The site is static and has no se
    browser language: it would hide a language from readers and search engines. `x-default` is Vietnamese.
 6. **Texts are typed dictionaries** in `apps/web/src/i18n`. A missing text does not compile. No i18n dependency.
 7. **Search per language:** own index, own normalizer, labels from `taxonomy.en.json` for the same IDs. English leaves out
-   filler words and plural endings, because every word of a query must match. Vietnamese ranking is unchanged.
+   filler words, plural endings and “-ing”, because every word of a query must match. Vietnamese ranking is unchanged.
 8. **Budgets apply to each language on its own,** with the existing tiers, because a reader visits one language and pays
    for one. JavaScript and CSS are shared and count in full for each. The release check also prints the whole artifact
    and holds it below the 2,048 routes the host documents. No limit was raised.
@@ -36,9 +36,10 @@ of ADR-002, ADR-008 and ADR-017 may not change. The site is static and has no se
 - *One budget for the whole artifact:* the 100-workflow tier would forbid any second language although no visit gets heavier.
 
 ## Consequences
-- A correction in Vietnamese closes its translation until that is updated and reviewed, or removed, in the same change.
-  Editing a translated workflow therefore costs more.
-- Both dictionaries travel in the scripts. The JavaScript limit of the home page has room for about three more
-  languages; then the dictionaries must be split.
+- A correction in Vietnamese closes its translation until that is updated and reviewed, or withdrawn, in the same change.
+  Import and gate name a withdrawn page, and a maintainer decides. Editing a translated workflow therefore costs more.
+- Both dictionaries travel in the scripts, about 3.5 KB on My workflows, the page with the least room: one more language
+  fits, then the dictionaries must be split.
+- The switch keeps filters and the place in the workspace, not the keyword, which belongs to its language.
 - Vercel's route limit is reached with about six languages of 100 fully translated workflows.
 - An automatic check cannot tell whether a translation is right. That rests on two reviews and on the maintainer.

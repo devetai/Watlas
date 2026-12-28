@@ -58,10 +58,41 @@ if (!english) {
     await expect(title).toHaveAttribute("lang", "vi");
     await expect(page.getByRole("link", { name: `Continue workflow: ${titleOf(only.id)}` })).toHaveAttribute("href", `/vi/workflows/${only.id}/#workflow-workspace`);
     await expect(page.getByText("0 of ", { exact: false })).toBeVisible();
-    // The home page names no page it does not have.
+    // Its name is read in its own language wherever a message repeats it.
+    page.once("dialog", dialog => dialog.accept());
     await page.goto("/en/");
     await expect(page.locator(".resume a").first()).toHaveAttribute("href", "/en/my-workflows/");
+    await page.goto("/en/my-workflows/");
+    await page.getByRole("button", { name: /^Delete progress/ }).click();
+    await expect(page.locator("output span[lang=vi]")).toHaveText(titleOf(only.id));
   });
+
+  test("progress of a workflow that left the library is not offered in any language", async ({ page }) => {
+    await page.goto(`/vi/workflows/${only.id}/`);
+    await start(page, "Bắt đầu workflow");
+    await page.evaluate(id => {
+      const key = `watlas:session:v1:${id}`;
+      localStorage.setItem("watlas:session:v1:gone-flow", (localStorage.getItem(key) ?? "").replaceAll(id, "gone-flow"));
+      localStorage.removeItem(key);
+    }, only.id);
+    for (const path of ["/", "/en/"]) {
+      const catalog = page.waitForResponse(/data\/catalog\.json/);
+      await page.goto(path);
+      await catalog;
+      await expect(page.locator(".resume"), path).toHaveCount(0);
+    }
+  });
+
+  test("the switch keeps filters and the place in the workspace", async ({ page }) => {
+    await page.goto("/vi/explore/development/?difficulty=intermediate&q=api");
+    await expect(page.locator("#explore-query")).toBeEnabled();
+    await page.getByRole("link", { name: "English", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/explore\/development\/\?difficulty=intermediate$/);
+    await expect(page.getByRole("button", { name: "Remove filter “Difficulty: Intermediate”" })).toBeVisible();
+    await page.goto(`/en/workflows/${sample.id}/#workflow-workspace`);
+    await expect(page.locator("header select")).toBeEnabled();
+    await page.getByRole("link", { name: "Tiếng Việt", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/vi/workflows/${sample.id}/#workflow-workspace$`));  });
 
   test("each language searches its own library", async ({ page }) => {
     await page.goto(`/en/?q=${encodeURIComponent(sample.title.toUpperCase())}`);

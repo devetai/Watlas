@@ -26,6 +26,8 @@ const curated = <T extends { id: string }>(ids: string[], items: T[], known: rea
   return [...chosen, ...items.filter(entry => !ids.includes(entry.id))].slice(0, ids.length);
 };
 const featured = curated(featuredIds, workflows, source.workflows);
+const translated = new Set(workflows.map(({ id }) => id));
+const untranslated = source.workflows.flatMap(({ id }) => translated.has(id) ? [] : [id]);
 const paths = collections.filter(isLearningPath);
 const featuredCollections = curated(["ai-for-daily-work", "ai-powered-developer", "agent-building", "incident-response-toolkit", "codebase-maintenance", "technical-content-toolkit"], collections.filter(collection => !isLearningPath(collection)), source.collections);
 const topicSize = (id: string) => workflows.filter(({ topic }) => topic === id).length;
@@ -38,7 +40,7 @@ const { summary } = text;
     <p>{summary}</p>
     <p class="home-how">{text.how}</p>
     <div id={anchors[locale].search} tabindex="-1" class="home-search">
-      <GlobalSearch client:load locale={locale} />
+      <GlobalSearch client:load locale={locale} {...(untranslated.length > 0 && { untranslated })} />
       <noscript><p class="discovery-note">{text.noScript[0]}<a href={to("explore/")}>{text.noScript[1]}</a>{text.noScript[2]}</p></noscript>
     </div>
   </section>

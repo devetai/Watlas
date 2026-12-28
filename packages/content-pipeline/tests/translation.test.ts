@@ -5,11 +5,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compareContent } from "../src/compare";
-import { lintContent, parseDraft, readFiles } from "../src/editorial";
+import { lintContent, parseDraft } from "../src/editorial";
 import { checkChange } from "../src/gate";
 import { importReviewedContent } from "../src/import-reviewed";
 import { loadRelease, openTranslations, releaseRoot, reviewedTranslations, serializeCatalog } from "../src/index";
 import { checkReviews, contentDigest, translationKeys, type Reviews } from "../src/reviews";
+import { sourceFiles, sourceReviews } from "./support/source";
 import { translate } from "./support/translate";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -18,11 +19,10 @@ const quality = ["debug-reproduction", "api-contract-design", "regression-test-p
 const builder = ["prompt-improvement", "automation-design", "rag-design"];
 const creator = ["technical-idea-research", "technical-blog", "build-in-public-video"];
 const ids = [...quality, ...builder, ...creator];
-const published = new Map([...readFiles(releaseRoot)].filter(([file]) => !file.includes("/en/") && file !== "discovery.en.json"));
+const published = sourceFiles;
 const pages = { collections: ["developer-quality-toolkit", "ai-builder-essentials", "tech-creator-toolkit"], guides: ["using-watlas"] };
 const complete = translate(published, ids, pages);
-const exceptions = JSON.parse(readFileSync(join(root, "packages/content-pipeline/reviews.json"), "utf8")) as Reviews;
-const recorded = Object.fromEntries(Object.entries(exceptions).filter(([id]) => !id.includes("@")));
+const recorded: Reviews = sourceReviews;
 const people = { author: "ai:translator", technical: "ai:checker", editorial: "ai:editor", accepted: "devet-git", proposal: "maintainer" };
 const review = (files: ReadonlyMap<string, string>, id: string) => ({ batch: "en", digest: contentDigest(files, id), technicalReview: "2026-12-28", editorialReview: "2026-12-28", reviewBy: "2027-03-28", freshnessRisk: "high" as const, people });
 const reviewed = (files: ReadonlyMap<string, string>, keys = translationKeys(files)): Reviews => ({ ...recorded, ...Object.fromEntries(keys.map(id => [id, review(files, id)])) });
@@ -70,6 +70,7 @@ describe("translation contract", () => {
     ["a component that the source does not have", () => edit(step, source => `${source}\n<Warning title="x">\n\nText.\n\n</Warning>\n`), /differ from the source/],
     ["unsafe MDX", () => edit(step, source => `${source}\n<script>x</script>\n`), /scope\.mdx/],
     ["Vietnamese that nobody translated", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "Một câu. ")), /untranslated/],
+    ["a label copied from the source, whose accents other languages use too", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "Hoàn thành"; }), /untranslated/],
     ["a link to a page without a translation", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/en/workflows/lcp-improvement/) ")), /Unknown internal page/],
     ["a link to the page in the other language", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/vi/workflows/rag-design/) ")), /Unknown internal page/],
     ["a collection with a workflow that is missing", () => translate(published, ids.slice(1), pages), /workflows without a translation: debug-reproduction/],
@@ -124,7 +125,8 @@ describe("review of translations", () => {
   it("keeps the source and every translation apart in comparisons", () => {
     expect(compareContent(published, complete)).toMatchObject({ added: [], changed: [], issues: [], pagesChanged: false, translations: expect.arrayContaining([`${sample}@en`, "discovery.json@en"]) });
     expect(compareContent(complete, edit(step, source => `${source} `))).toMatchObject({ changed: [], issues: [], translations: [`${sample}@en`] });
-    expect(compareContent(complete, published).issues.map(issue => issue.rule)).toEqual(Array(ids.length + pages.collections.length + pages.guides.length).fill("removed"));
+    expect(compareContent(complete, published).issues.length).toBe(0);
+    expect(compareContent(complete, published).withdrawn).toHaveLength(ids.length + pages.collections.length + pages.guides.length);
   });
 });
 

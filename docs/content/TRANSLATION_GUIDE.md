@@ -50,7 +50,8 @@ complete, reviewed translation does not exist in English, and the language switc
 - An example that depends on Vietnamese (diacritics, Vietnamese names or addresses) gets an English equivalent that
   shows the same point. Sample people, companies and data stay invented; addresses use `example.com` or `.example`.
 - `.` is the decimal separator and `,` groups thousands. Dates are written out or as `YYYY-MM-DD`.
-- No Vietnamese letters remain anywhere: the check `untranslated` refuses them.
+- No Vietnamese remains anywhere: the check `untranslated` refuses letters that only Vietnamese uses and accented words
+  built like a Vietnamese syllable (“không”, “là”). It also refuses a rare foreign name such as “São”; choose another.
 
 | Vietnamese | English |
 | --- | --- |
@@ -78,7 +79,7 @@ UI texts follow the same words; labels of domains, topics and tools come from `t
    the record is the translator. An AI translator or reviewer is named as `ai:<name>`, never as a person.
 
 The record binds the translation **and** the source it was made from. When the Vietnamese text changes, the record no
-longer fits and the checks fail until the translation is updated, or removed, in the same change: an outdated translation is
+longer fits and the checks fail until the translation is updated, or withdrawn, in the same change: an outdated translation is
 never shown. English opens with at least one workflow in every domain, one collection and one guide, all reviewed.
 
 Correcting only a translation needs no new workflow `version`. Removing a published translation takes away

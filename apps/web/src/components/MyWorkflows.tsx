@@ -8,6 +8,7 @@ import { dataClient } from "../lib/data-client";
 import { createGraphLoader } from "../lib/graph-loader";
 import BackupPanel from "./BackupPanel";
 import Bookmark from "./Bookmark";
+import Titled from "./Titled";
 import "./my-workflows.css";
 
 // Not from the taxonomy, which would add all its labels to this page.
@@ -136,6 +137,7 @@ export default function MyWorkflows({ locale, workflows }: { locale: Locale; wor
   const completedHeading = useRef<HTMLHeadingElement>(null);
   const [removed, setRemoved] = useState<DashboardWorkflow | null>(null);
   const [message, setMessage] = useState("");
+  const [forgotten, setForgotten] = useState<DashboardWorkflow | null>(null);
   const [dataMessage, setDataMessage] = useState("");
   const [checking, setChecking] = useState(false);
   const progressHeading = useRef<HTMLHeadingElement>(null);
@@ -171,6 +173,7 @@ export default function MyWorkflows({ locale, workflows }: { locale: Locale; wor
     try {
       removeProgress(workflow.id, window.localStorage);
       setMessage(text.forgotten(workflow.title));
+      setForgotten(workflow);
     } catch {
       setMessage(text.notForgotten);
     }
@@ -243,7 +246,7 @@ export default function MyWorkflows({ locale, workflows }: { locale: Locale; wor
   return (
     <div className="my-workflows">
       {/* While loading, the cards say so themselves; a visible line would push them down. */}
-      <output className={pending && !message ? "sr-only" : "saved-status"}>{pending && message ? message : status || message}</output>
+      <output className={pending && !message ? "sr-only" : "saved-status"}><Titled text={pending && message ? message : status || message} workflow={forgotten} /></output>
       {data.inProgress.length + data.saved.length + data.completed.length > 3 && <nav className="saved-jump" aria-label={text.onPage}>
         <a href="#my-in-progress">{text.inProgress}</a><a href="#my-saved">{text.saved}</a><a href="#my-completed">{text.completed}</a><a href="#my-data">{text.data}</a>
       </nav>}
@@ -285,7 +288,7 @@ export default function MyWorkflows({ locale, workflows }: { locale: Locale; wor
         <h2 tabIndex={-1} ref={savedHeading} id="my-saved">{text.saved}{data.bookmarks.status === "ready" && <span> ({data.saved.length})</span>}</h2>
         {data.bookmarks.warning && <output className="saved-warning">{data.bookmarks.warning}</output>}
         {removed && !data.saved.some(({ id }) => id === removed.id) && <div className="saved-undo">
-          <output>{text.removed(removed.title)}</output>
+          <output><Titled text={text.removed(removed.title)} workflow={removed} /></output>
           <button type="button" className="button" onClick={undoRemove}>{text.undo}</button>
         </div>}
         {resetError && <output className="saved-warning">{resetError}</output>}

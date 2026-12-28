@@ -96,9 +96,19 @@ two languages, with a synthetic second one, and applies the same checks:
 | English: first search, gzip | – | 3,994 | 14,499 |
 | English: catalog, gzip | – | 1,937 | 10,839 |
 
-The second language costs every reader 3,159 bytes of gzip JavaScript on the home page, because both dictionaries are
-bundled (81,892 before Phase 18, 85,051 of 94,208 now), and adds no other data to a Vietnamese visit. At this rate about
-three more languages fit; after that, split the dictionaries.
+The second language costs every reader about 3.5 KB of gzip JavaScript, because both dictionaries are bundled, and adds no
+other data to a Vietnamese visit. A shared file for React and the small texts of every page won back part of it, with
+four files and preload links less:
+
+| gzip | Before Phase 18 | Now | Limit |
+| --- | ---: | ---: | ---: |
+| JavaScript, home | 81,892 | 84,284 | 94,208 |
+| JavaScript, My Workflows | 85,240 | 87,784 | 94,208 |
+| All JavaScript | 208,494 | 215,583 | 235,520 |
+| Largest Explore HTML at 300 | 9,724 | 9,694 | 9,728 |
+
+My Workflows has room for one more language at this rate; then the dictionaries must be split. A library of 300 with a second
+language adds about 36 bytes of `hreflang` to Explore pages, slightly more than is left there: review that page before then.
 
 ## Browser check at 300
 

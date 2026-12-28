@@ -458,8 +458,9 @@ export function lintContent(draft: Draft, allowed: Exceptions = {}): Issue[] {
   return [...issues, ...lintTranslations(draft, allowed)];
 }
 
-/** Letters that only Vietnamese uses: text that nobody translated. */
-const VIETNAMESE = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]/i;
+/** Letters that only Vietnamese uses, or a whole word built like a Vietnamese syllable with an accent that other
+ * languages use too (“không”, “là”, not “café”): text that nobody translated. */
+const VIETNAMESE = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]|(?<!\p{L})(?=\p{L}*[àáâãèéêìíòóôõùúý])(?:ngh?|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdghklmnpqrstvx])?[aeiouyàáâãèéêìíòóôõùúý]{1,3}(?:ch|ng|nh|[cmnpt])?(?!\p{L})/iu;
 
 /** A translation follows the same standard as the source, in its own language. */
 function lintTranslations({ translations }: Draft, allowed: Exceptions): Issue[] {
@@ -471,7 +472,7 @@ function lintTranslations({ translations }: Draft, allowed: Exceptions): Issue[]
       ...all.workflows.map(entry => `/${locale}/workflows/${entry.definition.id}/`), ...all.collections.map(({ id }) => `/${locale}/collections/${id}/`), ...all.guides.map(({ id }) => `/${locale}/guides/${id}/`)]);
     const report = (workflow: string, rule: string, text: string) => issues.push({ workflow, rule, message: `${locale}: ${text}` });
     const untranslated = (id: string, value: unknown) => {
-      const text = JSON.stringify(value).normalize("NFC");
+      const text = JSON.stringify(value).replaceAll("\\n", " ").normalize("NFC");
       const found = VIETNAMESE.exec(text);
       if (found) report(id, "untranslated", `Vietnamese text near "${text.slice(Math.max(0, found.index - 20), found.index + 20)}"`);
     };

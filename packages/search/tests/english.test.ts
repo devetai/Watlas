@@ -25,11 +25,13 @@ function open(locale: string) {
 }
 
 describe("words of an English query", () => {
-  it.each([["Bugs", "bug"], ["queries", "query"], ["branches", "branch"], ["caches", "cache"], ["statuses", "status"], ["indexes", "index"],
-    ["process", "process"], ["analysis", "analysis"], ["status", "status"], ["css", "css"], ["cookies", "cookie"], ["Résumé", "resume"], ["releases", "release"]])(
+  it.each([["Bugs", "bug"], ["queries", "query"], ["branches", "branch"], ["caches", "cach"], ["statuses", "status"], ["indexes", "index"],
+    ["process", "process"], ["analysis", "analysis"], ["status", "status"], ["css", "css"], ["cookies", "cooki"], ["cookie", "cooki"], ["Résumé", "resum"], ["releases", "releas"], ["release", "releas"],
+    ["code", "code"], ["coding", "code"], ["coder", "code"], ["write", "writ"], ["writing", "writ"], ["writers", "writ"], ["debugging", "debug"], ["debugger", "debug"],
+    ["designing", "design"], ["reviewer", "review"], ["planning", "plan"], ["processing", "process"], ["adding", "add"], ["string", "string"], ["server", "server"], ["thing", "thing"]])(
     "reads %s as %s", (word, term) => { expect(normalizeEnglish(word)).toBe(term); });
   it("leaves out words that name no task, and only those", () => {
-    for (const word of ["how", "to", "The", "my", "s", "t"]) expect(normalizeEnglish(word), word).toBe(false);
+    for (const word of ["how", "to", "The", "my", "s", "t", "about", "better"]) expect(normalizeEnglish(word), word).toBe(false);
     for (const word of ["test", "not", "go", "c", "r", "no"]) expect(normalizeEnglish(word), word).not.toBe(false);
   });
   it("changes nothing in Vietnamese", () => {
@@ -40,7 +42,7 @@ describe("words of an English query", () => {
 describe("search in English", () => {
   const search = open("en");
   test("finds singular, plural and whole sentences, and links inside the language", () => {
-    for (const query of ["software bugs", "how do I reproduce a bug?", "REPRODUCE bugs"]) expect(search(query)[0], query).toBe("/en/workflows/debug/");
+    for (const query of ["software bugs", "how do I reproduce a bug?", "REPRODUCE bugs", "reproducing bugs", "better debugging"]) expect(search(query)[0], query).toBe("/en/workflows/debug/");
     expect(search("api contracts")[0]).toBe("/en/workflows/api/");
     expect(search("AI's code review")[0]).toBe("/en/workflows/review/");
   });

@@ -5,6 +5,7 @@ import { applyImport, BackupError, createBackup, type ImportPlan, planImport } f
 import type { DashboardWorkflow } from "../lib/bookmarks";
 import { dataClient } from "../lib/data-client";
 import { storedProgressIds } from "../lib/progress";
+import Titled from "./Titled";
 
 /** Saving to a file and reading it back. Nothing leaves the browser. */
 export default function BackupPanel({ locale, workflows, unusable, unchecked, message, setMessage, onImported, children }: {
@@ -104,7 +105,7 @@ export default function BackupPanel({ locale, workflows, unusable, unchecked, me
           {plan.added.length > 0 && <li>{text.added(plan.added.length)}</li>}
           {plan.bookmarks.length > 0 && <li>{text.bookmarks(plan.bookmarks.length)}</li>}
           {plan.unchanged > 0 && <li>{text.unchanged(plan.unchanged)}</li>}
-          {plan.conflicts.length > 0 && <li>{text.conflicts(plan.conflicts.length)}{plan.conflicts.map(({ id }) => titles.get(id)).join("; ")}</li>}
+          {plan.conflicts.length > 0 && <li>{text.conflicts(plan.conflicts.length)}{plan.conflicts.map(({ id }, index) => <span key={id}>{index > 0 && "; "}<Titled text={titles.get(id) ?? id} workflow={workflows.find(workflow => workflow.id === id)} /></span>)}</li>}
           {plan.rejected + plan.unknown > 0 && <li>{text.unusable(plan.rejected + plan.unknown)}</li>}
         </ul>
         <div className="saved-actions">

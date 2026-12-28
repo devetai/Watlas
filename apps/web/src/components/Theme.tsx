@@ -21,6 +21,22 @@ export default function Theme({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
+  // The page in the other language keeps the filters, whose IDs are the same, and the place in the workspace. A keyword
+  // belongs to its language, and page 2 of a list holds other entries.
+  useEffect(() => {
+    const follow = (event: Event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("header a[hreflang]") : null;
+      if (!link) return;
+      const filters = new URLSearchParams(location.search);
+      filters.delete("q");
+      filters.delete("page");
+      link.search = filters.toString();
+      link.hash = location.hash === "#workflow-workspace" && !link.ariaLabel ? location.hash : "";
+    };
+    document.addEventListener("click", follow, true);
+    return () => document.removeEventListener("click", follow, true);
+  }, []);
+
   function apply(next: string) {
     setValue(next);
     document.documentElement.dataset.theme = next;

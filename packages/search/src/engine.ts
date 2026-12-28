@@ -8,7 +8,7 @@ export function normalize(term: string): string {
 /** Words that say nothing about the task. Every word of a query has to match, so in English, unlike
  * in Vietnamese, they would hide the page someone describes in a sentence. */
 const stopWords = new Set(("a an and are as at be by can do does for from how i in into is it its me my of on or our " +
-  "should so that the their this to use using want we what when which who why with you your").split(" "));
+  "should so that the their this to up about better get make need without before use using want we what when which who why with you your").split(" "));
 
 /** The plural form of a word without its ending (Harman's S-stemmer). Longer endings change the meaning too often. */
 function singular(word: string): string {
@@ -19,12 +19,24 @@ function singular(word: string): string {
   return word !== "caches" && /(?:ss|tus|ias|x|[cs]h)es$/.test(word) ? word.slice(0, -2) : word.slice(0, -1);
 }
 
+/** One form for "write", "writing" and "writer". The ending -er has too many other uses ("server", "number"), so it
+ * is read only in the names of people who do the tasks of this library. */
+function base(word: string): string {
+  const doer = /^(?:review|blogg|cod|writ|test|debugg|build|mak)(?=er$)/.exec(word)?.[0];
+  const doing = /^(\w*[aeiouy]\w*)ing$/.exec(word)?.[1];
+  const stem = doer ?? (doing && doing.length > 2 ? doing : undefined);
+  if (!stem) return word.length > 4 && word.endsWith("e") ? word.slice(0, -1) : word;
+  if (/([bdgmnprt])\1$/.test(stem) && stem.length > 3) return stem.slice(0, -1);
+  // Short words keep their "e": "code", "make", "name".
+  return /^[^aeiou]+[aeiou][^aeiouwxy]$/.test(stem) && stem.length === 3 ? `${stem}e` : stem;
+}
+
 /** False: not indexed and not required, here and in the query. */
 export function normalizeEnglish(term: string): string | false {
   const word = normalize(term);
   // The tokenizer splits at an apostrophe: "team's" and "don't" leave one letter behind.
   if (word === "s" || word === "t" || stopWords.has(word)) return false;
-  return singular(word);
+  return base(singular(word));
 }
 
 export const tidyQuery = (query: string | null) => (query ?? "").trim().slice(0, 200);

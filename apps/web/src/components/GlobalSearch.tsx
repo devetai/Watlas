@@ -10,7 +10,7 @@ import { useDiscoverySearch } from "./useDiscoverySearch";
 const pageSize = 10;
 
 /** The way back for someone who left a workflow half done. */
-function Resume({ locale }: { locale: Locale }) {
+function Resume({ locale, untranslated }: { locale: Locale; untranslated: readonly string[] }) {
   const text = searchTexts[locale];
   const [ids, setIds] = useState<string[]>([]);
   const [titles, setTitles] = useState<ReadonlyMap<string, string>>();
@@ -29,20 +29,24 @@ function Resume({ locale }: { locale: Locale }) {
   }, [waiting, locale]);
   // Progress for a workflow the library no longer has leads nowhere.
   const known = titles ? ids.filter(id => titles.has(id)) : ids;
+  const elsewhere = ids.filter(id => untranslated.includes(id)).length;
   const [latest] = known;
-  // Only Vietnamese has every workflow. In another language a page is promised only once the catalog names it;
-  // My workflows leads to the ones without a translation.
-  if (waiting && (failed || locale !== "vi" && (!titles || !latest))) return <p className="resume"><a className="button" href={localePath(locale, "my-workflows/")}>{text.resumeAny}</a></p>;
-  if (!latest) return null;
+  // Only Vietnamese has every workflow. My workflows leads to the ones without a translation.
+  if (waiting && (failed || elsewhere > 0 && !(titles && latest))) return <p className="resume"><a className="button" href={localePath(locale, "my-workflows/")}>{text.resumeAny}</a></p>;
+  // In another language a page is promised only once the catalog names it.
+  if (!latest || locale !== "vi" && !titles) return null;
   return (
     <p className="resume">
       <a className="button" href={localePath(locale, `workflows/${latest}/#workflow-workspace`)}>{text.resume(titles?.get(latest))}</a>
-      <a href={localePath(locale, "my-workflows/")}>{text.unfinished(ids.length > known.length && locale !== "vi" ? ids.length : known.length)}</a>
+      <a href={localePath(locale, "my-workflows/")}>{text.unfinished(known.length + elsewhere)}</a>
     </p>
   );
 }
 
-export default function GlobalSearch({ locale }: { locale: Locale }) {
+const nothing: readonly string[] = [];
+
+/** `untranslated`: workflows of the library that this language does not have. */
+export default function GlobalSearch({ locale, untranslated = nothing }: { locale: Locale; untranslated?: readonly string[] }) {
   const text = searchTexts[locale];
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
@@ -120,7 +124,7 @@ export default function GlobalSearch({ locale }: { locale: Locale }) {
       </form></search>
       {/* Present before any search: a live region added together with its text is often not read out. */}
       <output className="sr-only">{query && (search.status === "ready" ? count : search.status === "loading" ? text.searching : "")}</output>
-      <Resume locale={locale} />
+      <Resume locale={locale} untranslated={untranslated} />
       {query && (
         <section className="search-results global-search-results" aria-labelledby="search-title" data-failed={search.status === "error" ? "" : undefined} aria-busy={search.status === "loading"}>
           <div className="section-heading">
