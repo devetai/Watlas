@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { compareContent } from "../src/compare";
 import { EXEMPTABLE, loadDraft, readFiles } from "../src/editorial";
@@ -292,7 +292,7 @@ describe("author workspace", () => {
     // Nothing may be published while decisions of the owner are open.
     const readiness = spawnSync(process.execPath, [join(root, "scripts/content/readiness.mjs"), workspace], { encoding: "utf8" });
     expect(readiness.status).toBe(1);
-    expect(readiness.stdout).toMatch(/NOT READY[\s\S]*approval to make the repository public[\s\S]*No LICENSE file[\s\S]*personal email/);
+    expect(readiness.stdout).toMatch(/NOT READY[\s\S]*approval to make the repository public[\s\S]*personal email/);
     const revision = git(workspace, "rev-parse", "HEAD");
     const refuse = (candidate: string) => { throw new Error(`refused ${loadDraft(candidate).workflows.length}`); };
     expect(() => importReviewedContent(platform, workspace, revision, refuse)).toThrow(/^refused \d+$/);
@@ -301,12 +301,38 @@ describe("author workspace", () => {
 });
 
 // ADR-020: a change here needs the owner, and then this test changes with it.
-it("records no license, publication or contribution terms before the owner decides", () => {
+it("records exactly the decisions of the owner, and leaves the open ones open", () => {
   const decisions = JSON.parse(readFileSync(join(root, "packages/content-pipeline/publication.json"), "utf8"));
-  expect(Object.values(decisions)).toEqual(Array(7).fill(null));
+  expect(decisions).toEqual({
+    contentLicense: "CC BY-SA 4.0",
+    codeLicense: "MIT-0 for samples and prompts, MIT for the author tools",
+    platformLicense: "all rights reserved",
+    contributionTerms: "license of the repository, with DCO 1.1 sign-off",
+    authorshipConfirmed: expect.stringMatching(/^approved 2026-12-28: /),
+    conductContact: null,
+    visibilityApproved: null
+  });
   // The records that need no names are closed: they are exactly those from before Phase 17.
   expect(createHash("sha256").update(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"))).digest("hex")).toBe("21c3472caadf9bb28f24fb42f85aafaa98f8f19aa1e7818e01d54825e290741b");
-  for (const path of ["LICENSE", "LICENSE.md", "companion/LICENSE", "companion/LICENSE.md"]) expect(existsSync(join(root, path)), path).toBe(false);
+  // License texts are quoted, never edited. These are the published ones, with the name of the holder.
+  // The two LICENSE files are the grant: any change of their words is a decision of the owner.
+  const texts = {
+    "LICENSES/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+    "LICENSES/MIT-0.txt": "5ebebe8db5fb506025c1bc8da58b8896b1592e0327626aadb163488fc8b4c906",
+    "LICENSES/MIT.txt": "8873f8a896d7212e9ab6c8592d835aa9744492c0c5fc3481f0f733c3fb930ff9",
+    LICENSE: "07f90e5b04cbac5d23a82e73c21f6a4fef48a80aa0d79421f8368bcf4fb6a43e",
+    "companion/LICENSE": "08ac21a10fc91527398350bf72716024853c9dc64995105b710e5694b5e46791",
+    "companion/DCO": "f7ac75b443f4ca16b503241344b41aeff9503b0c30bedc2b119551d83cb0fa90"
+  };
+  for (const [path, digest] of Object.entries(texts)) expect(createHash("sha256").update(readFileSync(join(root, path))).digest("hex"), path).toBe(digest);
+  const license = readFileSync(join(root, "LICENSE"), "utf8");
+  expect(license).toContain("ALL RIGHTS RESERVED");
+  // What the tools share with the content repository is what the grant names.
+  const shared = [...readFileSync(join(root, "scripts/content/mirrors.mjs"), "utf8").matchAll(/local: "([^"]+)"/g)].map(match => basename(match[1] ?? ""));
+  expect(shared.length).toBeGreaterThan(5);
+  for (const file of [...shared, "authoring.ts", "compare.ts", "editorial.ts", "hints.ts", "scaffold.ts", "text-safety.ts"]) expect(license, file).toContain(file);
+  // Passages of others stay out until they are corrected (docs/community/IP_AUDIT.md).
+  for (const path of ["LICENSE", "companion/LICENSE"]) for (const id of ["lcp-improvement", "service-slo-alerts", "pii-redaction-filter"]) expect(readFileSync(join(root, path), "utf8"), path).toContain(id);
   for (const path of ["package.json", "companion/package.json"]) expect(JSON.parse(readFileSync(join(root, path), "utf8"))).toMatchObject({ private: true });
 });
 

@@ -1,9 +1,9 @@
 {
-  "contentLicense": null,
-  "codeLicense": null,
-  "platformLicense": null,
-  "contributionTerms": null,
-  "authorshipConfirmed": null,
+  "contentLicense": "CC BY-SA 4.0",
+  "codeLicense": "MIT-0 for samples and prompts, MIT for the author tools",
+  "platformLicense": "all rights reserved",
+  "contributionTerms": "license of the repository, with DCO 1.1 sign-off",
+  "authorshipConfirmed": "approved 2026-12-28: written under the direction of the owner with AI assistance; the owner has the right to license them",
   "conductContact": null,
   "visibilityApproved": null
 }

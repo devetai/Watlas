@@ -26,12 +26,16 @@ test("a new repository is ready only after real decisions, a license and correct
       const text = readFileSync(join(directory, path), "utf8");
       writeFileSync(join(directory, path), text.replace(/chưa(?=\s+(?:có\s+giấy|nhận|được\s+chọn|công\s+khai)|\s+có\*\*)/gi, "đã"));
     }
-    writeFileSync(join(directory, "LICENSE"), "");
+    const grant = readFileSync(join(directory, "LICENSE"), "utf8");
+    writeFileSync(join(directory, "LICENSE"), grant.replace("all rights reserved", "MIT")); rmSync(join(directory, "DCO"));
     git("add", "-A"); git("commit", "-qm", "decided");
-    assert.deepEqual(blockers(directory, { ...answers, visibilityApproved: "no" }), ["Owner decision: approval to make the repository public (visibilityApproved)", "No LICENSE file with the text of a license"]);
-    writeFileSync(join(directory, "LICENSE"), "Text of the license. ".repeat(20));
-    git("add", "-A"); git("commit", "-qm", "license");
+    assert.deepEqual(blockers(directory, { ...answers, visibilityApproved: "no" }), ["Owner decision: approval to make the repository public (visibilityApproved)", "LICENSE is not the approved text", "DCO is not the approved text"]);
+    git("revert", "--no-edit", "HEAD"); git("checkout", "-q", "HEAD~1", "--", "*.md", "*.yml"); git("commit", "-qm", "approved texts");
     assert.deepEqual(blockers(directory, answers), []);
+    writeFileSync(join(directory, "LICENSES/MIT.txt"), "changed");
+    git("commit", "-qam", "edit a license");
+    assert.deepEqual(blockers(directory, answers), ["LICENSES/MIT.txt is not the approved text"]);
+    git("revert", "--no-edit", "HEAD");
     const [step] = readdirSync(join(directory, "content/safe-refactoring/vi"));
     writeFileSync(join(directory, "content/safe-refactoring/vi", step), "x");
     git("commit", "-qam", "edit");

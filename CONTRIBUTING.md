@@ -15,12 +15,23 @@ Cảm ơn bạn muốn giúp Watlas tốt hơn. Trang này cho biết bạn có 
 
 ## Vì sao chưa nhận bài viết và mã nguồn
 
-Watlas **chưa có giấy phép mã nguồn mở**. Kho này xem được công khai, nhưng điều đó không cho phép sao chép,
-sửa đổi hay phân phối lại, ngoài những quyền mà điều khoản của GitHub dành cho người xem và fork trên GitHub.
+- **Bài viết:** điều khoản đã có, nhưng kho nội dung chưa công khai nên chưa có nơi nhận. Khi mở, bạn giữ bản quyền,
+  đóng góp theo giấy phép của kho và ký mỗi commit theo [DCO](companion/DCO). Chi tiết:
+  [CONTRIBUTING của kho nội dung](companion/CONTRIBUTING.md).
+- **Mã nguồn của trang web:** phần này giữ toàn bộ bản quyền, nên chưa có điều khoản để nhận mã của người ngoài.
 
-Khi chưa có giấy phép, bạn và Watlas cũng chưa có thỏa thuận nào về quyền đối với phần bạn viết. Vì vậy, chúng
-tôi không gộp bài viết hay mã nguồn của người ngoài cho tới khi chủ dự án chọn giấy phép và điều khoản đóng góp.
-Khi có quyết định, bảng trên sẽ được cập nhật. Đừng gửi toàn văn bản nháp trong issue: chỉ cần ý tưởng.
+Đừng gửi toàn văn bản nháp trong issue: chỉ cần ý tưởng.
+
+## Được dùng lại những gì
+
+| Phần | Giấy phép |
+| --- | --- |
+| Bài viết, bộ sưu tập, hướng dẫn | CC BY-SA 4.0: dùng tự do kể cả thương mại, ghi nguồn Watlas, bản sửa giữ cùng giấy phép |
+| Mã mẫu và prompt trong bài | MIT-0: dùng tự do, không cần ghi nguồn |
+| Công cụ cho người viết | MIT |
+| Trang web, thiết kế, tài liệu dự án, tên và logo | Giữ toàn bộ bản quyền |
+
+Phạm vi chính xác và ngoại lệ nằm trong [LICENSE](LICENSE).
 
 ## Nội dung và nền tảng là hai phần riêng
 

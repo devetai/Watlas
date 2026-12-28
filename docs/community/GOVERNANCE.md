@@ -21,8 +21,11 @@ Bất đồng: tác giả và reviewer trao đổi trong pull request; maintaine
 
 ## Quyền sở hữu nội dung
 
-- Tác giả giữ bản quyền phần mình viết. Dự án chỉ cần quyền dùng nó theo giấy phép chung của kho nội dung.
-- Giấy phép đó **chưa được chọn**, nên chưa nhận bài của người ngoài.
+- Tác giả giữ bản quyền phần mình viết và đóng góp theo giấy phép của kho nội dung: bài viết CC BY-SA 4.0, mã mẫu và
+  prompt MIT-0, công cụ MIT. Mỗi commit có dòng ký theo DCO 1.1. Dự án không xin thêm quyền nào khác, nên muốn đổi
+  giấy phép về sau thì phải hỏi từng tác giả.
+- 100 workflow đầu tiên được soạn dưới sự chỉ đạo của chủ dự án, có AI hỗ trợ.
+- Kho nội dung chưa công khai, nên chưa nhận bài của người ngoài.
 - Tên, logo Watlas và tên miền không thuộc giấy phép nội dung trong bất kỳ trường hợp nào.
 - Sau khi xuất bản, maintainer có thể sửa để giữ bài đúng. Bài không “thuộc về” riêng tác giả, và người khác có thể
   đề xuất sửa.

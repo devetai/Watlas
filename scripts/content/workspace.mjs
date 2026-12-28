@@ -1,7 +1,7 @@
 // Writes a complete content repository into a new directory: the published content, the
 // validator, the author commands and the contributor documents. Authors work there today;
 // after the owner approves publication, the same files are the public repository.
-// It creates no remote and grants no license. Usage: pnpm content:workspace <new directory>
+// It creates no remote and publishes nothing. Usage: pnpm content:workspace <new directory>
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,7 @@ import { mirrors, toPeer } from "./mirrors.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 /** Documents that both repositories carry, at the same path. */
-const documents = ["CODE_OF_CONDUCT.md", "docs/community/WORKFLOW_AUTHORING.md", "docs/community/CONTRIBUTION_PIPELINE.md",
+const documents = ["CODE_OF_CONDUCT.md", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/MIT-0.txt", "LICENSES/MIT.txt", "docs/community/WORKFLOW_AUTHORING.md", "docs/community/CONTRIBUTION_PIPELINE.md",
   "docs/community/REVIEW_CHECKLIST.md", "docs/community/GOVERNANCE.md", "docs/content/EDITORIAL_HANDBOOK.md"];
 
 export function writeWorkspace(target) {

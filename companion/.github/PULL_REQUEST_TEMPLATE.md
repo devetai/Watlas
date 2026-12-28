@@ -19,7 +19,7 @@
 
 ## Quyền và nguồn
 
-- [ ] Tôi tự viết, hoặc có quyền đóng góp phần này theo giấy phép của kho
+- [ ] Tôi tự viết, hoặc có quyền đóng góp phần này theo giấy phép của kho, và mọi commit có dòng ký DCO (`git commit -s`)
 - [ ] Mọi đoạn mã, quy tắc, số liệu mượn đều ghi nguồn tại chỗ. Liệt kê:
 - [ ] Không có dữ liệu thật của người hoặc công ty nào
 - Có dùng AI để soạn không, và ở phần nào:

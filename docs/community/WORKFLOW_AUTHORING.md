@@ -3,7 +3,7 @@
 Đi từ con số không tới một workflow vượt qua mọi kiểm tra tự động, trên máy của bạn. Chưa cần quen dự án; bạn chỉ
 cần biết dùng terminal và một trình soạn thảo.
 
-> Hiện dự án chưa nhận bài viết của người ngoài vì chưa có giấy phép. Xem
+> Hiện dự án chưa nhận bài viết của người ngoài vì kho nội dung chưa công khai. Xem
 > [CONTRIBUTING](https://github.com/devetai/watlas/blob/main/CONTRIBUTING.md) trước khi bỏ nhiều công sức.
 
 ## 1. Chuẩn bị

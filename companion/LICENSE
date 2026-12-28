@@ -1,0 +1,27 @@
+Watlas workflows - licenses
+Copyright (c) 2026 Devet and the authors of the workflows
+
+1. Texts: Creative Commons Attribution-ShareAlike 4.0 International (LICENSES/CC-BY-SA-4.0.txt)
+   Everything in `content/`, except the samples under 2.
+
+2. Samples and prompts: MIT No Attribution (LICENSES/MIT-0.txt)
+   Inside those texts: fenced code blocks and `PromptBlock` elements.
+
+3. Tools: MIT (LICENSES/MIT.txt)
+   `schemas/`, `validator/`, `.github/` and the files in the top directory, except `DCO` and `CODE_OF_CONDUCT.md`.
+
+`CODE_OF_CONDUCT.md` and `docs/` have no license yet: all rights reserved. `DCO` carries its own terms.
+
+Exceptions. No license is granted here for:
+
+- material that a page names as the work of others, and everything behind its links;
+- the measuring script in `lcp-improvement`, step `split-phases`, which follows a published sample of the Chrome team;
+- the code block with the recording and alert rules in `service-slo-alerts`, step `burn-rate-rules`, which follows the
+  Google SRE Workbook;
+- the sample phone numbers in `pii-redaction-filter`, which have the form of real ones. Do not reuse them;
+- product names and trademarks of others, which are used only to name the product.
+- the name Watlas, its logo and its domain.
+
+Credit for the texts: name "Watlas", link the page of the workflow on https://watlas.devet.dev and the license, and say
+what you changed. An adapted text is shared under the same license. Do not suggest that Watlas endorses you.
+Samples and prompts need no credit.

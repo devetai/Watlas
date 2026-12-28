@@ -1,7 +1,8 @@
-# Licensing proposal
+# Licensing decision
 
-Status: **proposal, waiting for the owner.** No license is granted today, and this document grants none.
-It is a recommendation by the implementing team, not legal advice. Facts behind it: [IP audit](IP_AUDIT.md).
+Status: **accepted by the owner on 28 December 2026**: the recommended license for each asset, DCO sign-off for
+contributors, and the owner's confirmation of authorship. The grant itself is [LICENSE](../../LICENSE); this page keeps
+the reasons. It is a recommendation by the implementing team, not legal advice. Facts behind it: [IP audit](IP_AUDIT.md).
 
 ## Boundary
 
@@ -39,15 +40,18 @@ agreement would allow a later change of license, at the price of paperwork that 
 A sign-off publishes a name and an email address in the history. The guide must tell authors that they may use the
 no-reply address of GitHub.
 
-## Decisions needed
+## Decisions
 
-The names in brackets are the keys in `publication.json`.
+Answered: 1 to 4. For 4 the owner confirmed: written under the owner's direction with AI assistance, and the owner has the
+right to license them. The three passages in the [IP audit](IP_AUDIT.md) are excluded from the licenses until they are
+corrected. **Open: 5 and 6**, and a license for the shared documents (`docs/`, `CODE_OF_CONDUCT.md`), which the table
+above does not name. The names in brackets are the keys in `publication.json`.
 
 1. Licenses for texts (`contentLicense`), samples and tools (`codeLicense`): accept the table or change it.
 2. Platform code (`platformLicense`): stay reserved, or open it.
 3. Terms for contributors (`contributionTerms`): sign-off, agreement or neither.
 4. Authorship (`authorshipConfirmed`): confirm who wrote the 100 workflows, how AI was used, and that they may be licensed. The repository has
-   no such record, and rights in text that a machine wrote can be limited.
+   no other record, and rights in text that a machine wrote can be limited.
 5. A contact for the code of conduct (`conductContact`).
 6. Whether and when the companion repository becomes public (`visibilityApproved`).
 

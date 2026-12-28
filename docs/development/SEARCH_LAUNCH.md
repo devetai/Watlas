@@ -9,7 +9,7 @@ How it works: [search and sharing architecture](../architecture/SEO.md).
 | Decision | What it means | Recommendation |
 | --- | --- | --- |
 | 1. Index the site | Search engines may list all pages except My Workflows and 404. They keep copies: going back takes days to weeks | Yes, after the checks below |
-| 2. Rights | The texts have no public license. Indexing makes them easier to find and copy | Confirm that publishing and indexing them is wanted |
+| 2. Rights | The texts had no public license then; since 28 December 2026 they have one. Indexing makes them easier to find and copy | Confirm that publishing and indexing them is wanted |
 | 3. Search Console | Free. Google shows its own search data about the site; nothing is added to the pages. Needs a Google account and one DNS record | Yes, together with 1 |
 | 4. Feedback channel | See below | Mail link first |
 | 5. Visitor measurement | See below | Not now |
