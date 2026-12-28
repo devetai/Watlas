@@ -96,7 +96,7 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 12, pages: 4, requests: 32, indexing: false });
+    assert.deepEqual(result, { files: 12, pages: 4, requests: 33, indexing: false });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
@@ -167,7 +167,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 32, indexing: false });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 33, indexing: false });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }
