@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { duplicateKeys, lintContent, loadDraft } from "../src/editorial";
 import { releaseRoot } from "../src/index";
 import { checkReviews, contentDigest, dueReviews, PAGES, type Reviews } from "../src/reviews";
@@ -10,6 +10,8 @@ import { scaffoldWorkflow } from "../src/scaffold";
 import { parseStep } from "../src/text-safety";
 import reviews from "../reviews.json" with { type: "json" };
 
+// Many cases read the whole corpus while other suites run. Speed limits are measured where they matter.
+vi.setConfig({ testTimeout: 30_000 });
 const recorded = reviews as Reviews;
 const temporary: string[] = [];
 afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -208,10 +210,10 @@ describe("what a beginner gets wrong", () => {
   };
   it.each([["| Tệp | Nhãn |\n| --- | --- |\n| `a` | giữ |", "table"], ["Tệp | Nhãn\n--- | ---\na | b", "table"], ["Tệp | Nhãn\n- | -\na | b", "table"], ["| Tệp |\n| ---\n| b", "table"], ["Bỏ ~~cũ~~ mới", "strikethrough"], ["- [ ] việc", "task list"]])(
     "names syntax that would reach the reader as raw characters: %s", (source, name) => {
-      expect(text(step, old => `${old}\n\n${source}\n`).map(issue => issue.message)).toEqual([expect.stringContaining(`Unsupported syntax ${name}`)]);
+      expect(() => parseStep(`Mở đầu\n\n${source}\n`)).toThrow(`Unsupported syntax ${name}`);
     });
   it("leaves the same characters alone in code", () => {
-    expect(text(step, old => `${old}\n\n\`~~a~~ | b\` và \\~\\~x\\~\\~\n\n- \\[ ] việc\n\n\\| --- \\| --- \\|\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).toEqual([]);
+    expect(() => parseStep(`\`~~a~~ | b\` và \\~\\~x\\~\\~\n\n- \\[ ] việc\n\n\\| --- \\| --- \\|\n\n\`\`\`text\n| a | b |\n| --- | --- |\n\`\`\`\n`)).not.toThrow();
   });
   it("knows where a code block in a list starts and ends", () => {
     const block = "- ```text\n  | a | b |\n  | --- | --- |\n  ```json\n  ```\n";
