@@ -315,10 +315,13 @@ it("records exactly the decisions of the owner, and leaves the open ones open", 
   // The records that need no names are closed: they are exactly those from before Phase 17.
   expect(createHash("sha256").update(readFileSync(join(root, "packages/content-pipeline/founding-reviews.json"))).digest("hex")).toBe("21c3472caadf9bb28f24fb42f85aafaa98f8f19aa1e7818e01d54825e290741b");
   // License texts are quoted, never edited. These are the published ones, with the name of the holder.
+  // The two LICENSE files are the grant: any change of their words is a decision of the owner.
   const texts = {
     "LICENSES/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
     "LICENSES/MIT-0.txt": "5ebebe8db5fb506025c1bc8da58b8896b1592e0327626aadb163488fc8b4c906",
     "LICENSES/MIT.txt": "8873f8a896d7212e9ab6c8592d835aa9744492c0c5fc3481f0f733c3fb930ff9",
+    LICENSE: "07f90e5b04cbac5d23a82e73c21f6a4fef48a80aa0d79421f8368bcf4fb6a43e",
+    "companion/LICENSE": "08ac21a10fc91527398350bf72716024853c9dc64995105b710e5694b5e46791",
     "companion/DCO": "f7ac75b443f4ca16b503241344b41aeff9503b0c30bedc2b119551d83cb0fa90"
   };
   for (const [path, digest] of Object.entries(texts)) expect(createHash("sha256").update(readFileSync(join(root, path))).digest("hex"), path).toBe(digest);

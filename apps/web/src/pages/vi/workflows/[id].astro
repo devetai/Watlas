@@ -7,6 +7,7 @@ import Bookmark from "../../../components/Bookmark";
 import CopyLink from "../../../components/CopyLink";
 import Workspace from "../../../components/Workspace";
 import { breadcrumbs, workflowResource } from "../../../lib/structured-data";
+import { LICENSE_EXCEPTIONS } from "../../../lib/license-exceptions";
 import { packWorkspace } from "../../../lib/workspace-data";
 import Shell from "../../../layouts/Shell.astro";
 import Metadata from "../../../components/Metadata.astro";
@@ -32,6 +33,7 @@ const places = discovery.collections.filter(isLearningPath).filter(({ workflowId
 const collections = discovery.collections.filter(item => !isLearningPath(item) && item.workflowIds.includes(workflow.id));
 const level = TAXONOMY.difficulties.find(item => item.id === details.difficulty)?.label;
 const next = places.find(place => place.next)?.next;
+const exception = LICENSE_EXCEPTIONS[workflow.id];
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
 <Shell title={workflow.title} summary={workflow.summary} image={workflow.domain}
@@ -87,7 +89,7 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     </ul>
     </details>
     </div>
-    <p class="rights">Bài viết dùng lại được theo CC BY-SA 4.0, mã mẫu và prompt theo MIT-0. <a href="/vi/about/#giay-phep">Điều kiện sử dụng</a></p>
+    <p class="rights">Bài viết dùng lại được theo CC BY-SA 4.0, mã mẫu và prompt theo MIT-0{exception && <>, <strong>trừ {exception}</strong></>}. <a href="/vi/about/#giay-phep">Điều kiện sử dụng</a></p>
     {related.length > 0 && (
       <section class="discovery-section" aria-labelledby="related-workflows">
         <div class="section-heading">

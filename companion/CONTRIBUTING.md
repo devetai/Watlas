@@ -14,13 +14,21 @@
 Bạn giữ bản quyền và đóng góp theo giấy phép của kho: bài viết CC BY-SA 4.0, mã mẫu và prompt MIT-0, công cụ MIT
 ([LICENSE](LICENSE)). Mỗi commit có dòng ký, nghĩa là bạn xác nhận [DCO](DCO): bạn có quyền đóng góp phần đó.
 
+Dòng ký ghi tên và email của tác giả commit, và **ở lại công khai trong lịch sử**. Bạn có thể dùng tên tài khoản GitHub và
+địa chỉ no-reply (GitHub → Settings → Emails). Đặt trước commit đầu tiên:
+
 ```sh
+git config user.name "ten-tai-khoan"
+git config user.email "123+ten-tai-khoan@users.noreply.github.com"
 git commit -s -m "Thêm workflow …"
 ```
 
-Dòng ký ghi tên và email của tác giả commit, và **ở lại công khai trong lịch sử**. Có thể dùng tên tài khoản GitHub và địa chỉ
-no-reply tại GitHub → Settings → Emails. Quên ký: `git rebase --signoff main` trên nhánh của bạn rồi đẩy lại nhánh đó.
-Kiểm tra tự động dừng khi một commit thiếu dòng ký.
+Kiểm tra tự động dừng khi một commit thiếu dòng ký của tác giả. Nếu quên ký hoặc vừa đổi email, chạy lệnh sau trên nhánh
+chỉ có commit của bạn, rồi đẩy lại nhánh đó:
+
+```sh
+git rebase main --exec "git commit --amend --no-edit --reset-author -s"
+```
 
 Vai trò, ghi công, bản quyền, trùng lặp và ngừng sử dụng: [quản trị nội dung](docs/community/GOVERNANCE.md).
 Mọi người tham gia tuân theo [quy tắc ứng xử](CODE_OF_CONDUCT.md).

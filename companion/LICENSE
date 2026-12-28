@@ -16,7 +16,8 @@ Exceptions. No license is granted here for:
 
 - material that a page names as the work of others, and everything behind its links;
 - the measuring script in `lcp-improvement`, step `split-phases`, which follows a published sample of the Chrome team;
-- the alert rule in `service-slo-alerts`, step `burn-rate-rules`, which follows the Google SRE Workbook;
+- the code block with the recording and alert rules in `service-slo-alerts`, step `burn-rate-rules`, which follows the
+  Google SRE Workbook;
 - the sample phone numbers in `pii-redaction-filter`, which have the form of real ones. Do not reuse them;
 - product names and trademarks of others, which are used only to name the product.
 - the name Watlas, its logo and its domain.

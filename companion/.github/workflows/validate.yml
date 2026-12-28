@@ -51,10 +51,16 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for commit in $(git -C candidate rev-list --no-merges HEAD^1..HEAD^2); do
+          commits=$(git -C candidate rev-list HEAD^1..HEAD^2)
+          for commit in $commits; do
+            # A merge that Git made alone adds nothing of its own.
+            if git -C candidate rev-parse -q --verify "$commit^2" > /dev/null; then
+              own=$(git -C candidate show --remerge-diff --format= "$commit")
+              [[ -n "$own" ]] || continue
+            fi
             author=$(git -C candidate show -s --format=%ae "$commit")
             if ! git -C candidate show -s --format='%(trailers:key=Signed-off-by,valueonly)' "$commit" | grep -qiF "<$author>"; then
-              echo "::error::Commit $commit has no Signed-off-by line of its author. See CONTRIBUTING.md."
+              echo "::error::Commit $commit has no line 'Signed-off-by: name <$author>'. See CONTRIBUTING.md."
               missing=1
             fi
           done

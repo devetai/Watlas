@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -94,6 +94,7 @@ test("the content repository refuses a commit that its author did not sign off",
   const directory = mkdtempSync(join(tmpdir(), "watlas-dco-"));
   try {
     const git = (...args) => execFileSync("git", ["-C", join(directory, "candidate"), "-c", "user.name=An", "-c", "user.email=an@example.com", ...args], { encoding: "utf8" });
+    const run = () => spawnSync("bash", ["-c", script], { cwd: directory, encoding: "utf8" }).status;
     const verdict = (...messages) => {
       rmSync(join(directory, "candidate"), { recursive: true, force: true });
       execFileSync("git", ["init", "-q", "-b", "main", join(directory, "candidate")]);
@@ -101,12 +102,26 @@ test("the content repository refuses a commit that its author did not sign off",
       git("switch", "-qc", "change");
       for (const message of messages) git("commit", "-q", "--allow-empty", "-m", message);
       git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "-m", "merge", "change");
-      return spawnSync("bash", ["-c", script], { cwd: directory, encoding: "utf8" }).status;
+      return run();
     };
     const signed = "Edit\n\nSigned-off-by: An <an@example.com>";
     assert.equal(verdict(signed), 0);
     assert.equal(verdict(signed, "Edit"), 1);
     assert.equal(verdict("Edit\n\nSigned-off-by: Binh <binh@example.com>"), 1);
     assert.equal(verdict("Signed-off-by: An <an@example.com> is only mentioned here\n\nMore text"), 1);
+    // A merge of main needs no sign-off, but one that carries text of its own does.
+    const merge = own => {
+      verdict(signed);
+      git("switch", "-q", "change"); git("switch", "-qc", "side"); git("commit", "-q", "--allow-empty", "-m", signed);
+      git("switch", "-q", "change"); git("merge", "-q", "--no-ff", "--no-commit", "side");
+      if (own) { writeFileSync(join(directory, "candidate/new.txt"), "own"); git("add", "."); }
+      git("commit", "-qm", "merge side");
+      git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "-m", "merge again", "change");
+      return run();
+    };
+    assert.equal(merge(false), 0);
+    assert.equal(merge(true), 1);
+    git("commit", "-q", "--allow-empty", "-m", "not a merge");
+    assert.notEqual(run(), 0);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });

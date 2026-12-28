@@ -9,8 +9,8 @@ remote. Its licenses are chosen and come with the kit. Publishing cannot be undo
 
 1. Answer the six questions of the [licensing decision](LICENSING_PROPOSAL.md).
 2. Record them in [OPEN_DECISIONS](../development/OPEN_DECISIONS.md) and `packages/content-pipeline/publication.json`,
-   in a pull request that the owner approves. The two approvals are written as `approved <date>`. A test compares the
-   file with “nothing decided”, so it changes too.
+   in a pull request that the owner approves. The two approvals are written as `approved <date>`. A test holds
+   exactly the recorded answers, so it changes too.
 
 Answered on 28 December 2026: 1 to 4. **Open: the conduct contact and the publication itself.** Stop here until all six are
 answered. Decide in the same step about a license for `docs/` and `CODE_OF_CONDUCT.md`; without one, others may not
@@ -19,7 +19,7 @@ reuse or change them.
 ## Gate B: content without exceptions
 
 1. Make the three corrections in the [IP audit](IP_AUDIT.md), through the pipeline, and take the exceptions out of both
-   `LICENSE` files.
+   `LICENSE` files and `apps/web/src/lib/license-exceptions.ts`.
 2. Recheck fast-changing pages: `pnpm content:due`.
 
 ## Gate C: prepare the repository, still private
