@@ -55,4 +55,5 @@
 - After Phase 16 the owner approved indexing: [launch](../development/SEARCH_LAUNCH.md), PR #20 merged at 5922871, release v1.0.0.
 - Phase 17 authorized: [scope](phases/phase-17.md), [report](reports/PHASE-17.md). PR #21 merged at c9722d2, release v1.1.0.
 - After Phase 17 the owner approved the [licenses](../community/LICENSING_PROPOSAL.md) and DCO sign-off. Companion publication remains open.
-- Phase 18 authorized: [scope](phases/phase-18.md), [report](reports/PHASE-18.md). Platform PR #23 merged at 5ca3c13, release v1.2.0; PR #25 merged at ad665d9; the English pilot follows as its own content change.
+- Phase 18 authorized: [scope](phases/phase-18.md), [report](reports/PHASE-18.md). Platform PR #23 merged at 5ca3c13, release v1.2.0; PR #25 merged at ad665d9; English pilot PR #24 merged at a6476be, release v1.2.2; main CI, branch cleanup and production check passed.
+- After Phase 18 the owner approved a private GitHub repository for the content: devetai/watlas-workflows.

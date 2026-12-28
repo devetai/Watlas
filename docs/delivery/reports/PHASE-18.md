@@ -64,8 +64,8 @@ first result of Explore off the screen. #25 corrected it.
 
 ## Limits
 
-- The owner's local content repository could not be reached. The translations were committed in a copy of it and must be taken
-  over there before the next content change.
+- The owner's local content repository could not be reached. The translations were committed in a copy of it, which the owner
+  then approved as the private repository devetai/watlas-workflows. Older local changes, if any, are not in it.
 - 87 workflows have no English version. Their pages say so by absence: the switch leads to the English library.
 - Dictionaries of both languages travel in every page. One more language fits, then they must be split.
 - At 300 workflows the largest Explore page has 34 bytes left, less than its `hreflang` links need. Review it before then.

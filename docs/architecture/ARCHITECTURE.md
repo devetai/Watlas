@@ -19,4 +19,4 @@ Never run untrusted contributor scripts with write access, secrets or in a deplo
 
 MVP has no backend, database, authentication, external workflow execution or AI service.
 Platform repository: devetai/Watlas, public; platform code all rights reserved, texts and author tools licensed (LICENSE).
-Planned content repository: watlas-workflows. Local only; publication waits for the owner (ADR-020).
+Content repository: devetai/watlas-workflows, private; publication waits for the owner (ADR-020).

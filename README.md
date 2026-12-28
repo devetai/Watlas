@@ -13,7 +13,7 @@ https://watlas.devet.dev
 | Author tools: schema, validator, templates | [MIT](LICENSES/MIT.txt) |
 | Everything else: website, build tools, design, documents, name and logo | All rights reserved |
 
-The content will live in a separate repository, `watlas-workflows`, which is not public yet.
+The content is written in a separate repository, `watlas-workflows`, which is not public yet.
 
 **Muốn đóng góp?** Đọc [CONTRIBUTING](CONTRIBUTING.md) và [hướng dẫn soạn workflow](docs/community/WORKFLOW_AUTHORING.md).
 

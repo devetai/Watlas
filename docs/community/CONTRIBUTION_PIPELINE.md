@@ -32,8 +32,6 @@ Chạy trong kho nền tảng, trên một nhánh mới từ `main`, với bản
    git -C ../watlas-workflows rev-parse origin/main
    ```
 
-   Khi kho nội dung chưa có remote: commit vào `main` trên máy và dùng `git -C ../watlas-workflows rev-parse main`.
-
 2. Nhập. Lệnh từ chối commit không thuộc `main`, nội dung không đạt tiêu chuẩn, trang bị xóa, và đường đi bị đổi mà
    không khai báo. Nếu lệnh báo `Readers lose saved progress`, dừng lại và xin chủ dự án đồng ý trong issue. Khi từ chối,
    không tệp nào bị đổi.
