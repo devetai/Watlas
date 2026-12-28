@@ -63,3 +63,7 @@ Phase 15 ([report](../delivery/reports/PHASE-15.md)): keys, format and replay ar
 with a **newer** `progressVersion` than the page, as after a rollback, is kept and described as newer,
 not as outdated. Before deleting progress of an unknown workflow the page says that the workflow may
 have been withdrawn only for a time.
+
+Phase 18 (ADR-021): keys, format and replay are unchanged and know no language. A reader who switches language continues
+the same session with the same bookmarks; a backup from one language imports in the other. My Workflows in English also
+lists progress of workflows without translation, by their Vietnamese title, and links to the page where it can continue.

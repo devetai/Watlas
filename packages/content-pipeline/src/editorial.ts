@@ -1,8 +1,8 @@
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { validateWorkflow, type Workflow } from "@watlas/contracts";
-import { buildDiscovery, type DiscoveryData } from "@watlas/search";
-import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
+import { buildDiscovery, type Collection, type DiscoveryData, type DiscoveryWorkflow, type EditorialSection, type Guide } from "@watlas/search";
+import { CONTENT_PATH, MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, TRANSLATION_LOCALES, type TranslationLocale, contentFileLimit } from "./limits";
 import type { Block } from "./restricted";
 import { parseStep, rejectHiddenText } from "./text-safety";
 
@@ -12,18 +12,24 @@ import { parseStep, rejectHiddenText } from "./text-safety";
 
 export type Issue = { workflow: string; rule: string; message: string };
 type Entry = { definition: Workflow; content: Record<string, Block[]> };
-export type Draft = { files: Map<string, string>; workflows: Entry[]; discovery?: DiscoveryData; issues: Issue[] };
+export type Draft = { files: Map<string, string>; workflows: Entry[]; discovery?: DiscoveryData; translations: Translations; issues: Issue[] };
+/** What one language has: complete workflows, collections and guides. A page that is not here has no translation. */
+export type Translation = { workflows: Entry[]; details: DiscoveryWorkflow[]; collections: Collection[]; guides: Guide[] };
+export type Translations = Partial<Record<TranslationLocale, Translation>>;
 /** Rules that a workflow is exempt from, by workflow ID. */
 export type Exceptions = Readonly<Record<string, { exceptions?: string[] } | undefined>>;
 
 export const MISTAKES_HEADING = "Lỗi thường gặp";
 export const REFERENCES_HEADING = "Tham khảo";
+/** The same two headings in a translation. The checks look for them. */
+export const TRANSLATED_HEADINGS: Record<TranslationLocale, { mistakes: string; references: string }> = {
+  en: { mistakes: "Common mistakes", references: "References" },
+};
 /** Rules a workflow may be exempt from, only to keep its published graph stable. */
 export const EXEMPTABLE = ["decision", "checkpoint", "checkpoint-path", "node-count", "checklist"];
 const SHINGLE = 6;
 const MAX_SHARED = 0.15;
 const PLACEHOLDER = /\b(?:TODO|TBD|FIXME|lorem ipsum|coming soon)\b|sẽ bổ sung sau|nội dung đang cập nhật/i;
-const path = /^(?:discovery\.json|[a-z][a-z0-9-]{0,63}\/(?:workflow\.json|vi\/[a-z][a-z0-9-]{0,63}\.mdx))$/;
 // Domains that can never belong to a person or a company (RFC 2606 and 6761).
 const address = /[\w.%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi;
 const reserved = /@(?:.*\.)?(?:example\.(?:com|net|org)|example|invalid|test|localhost)$/i;
@@ -97,7 +103,7 @@ export function readFiles(root: string): Map<string, string> {
       const stat = lstatSync(join(root, file));
       if (stat.isDirectory()) { walk(file); continue; }
       bytes += stat.size;
-      if (!stat.isFile() || !path.test(file)) throw new Error(`Unexpected content file ${file}. Xóa hoặc đổi tên tệp này. Nếu đó không phải thư mục nội dung, sửa --content= để trỏ tới thư mục có discovery.json`);
+      if (!stat.isFile() || !CONTENT_PATH.test(file)) throw new Error(`Unexpected content file ${file}. Xóa hoặc đổi tên tệp này. Nếu đó không phải thư mục nội dung, sửa --content= để trỏ tới thư mục có discovery.json`);
       if (stat.size > contentFileLimit(file) || bytes > MAX_CONTENT_BYTES || files.size >= MAX_CONTENT_FILES) throw new Error(`Content limits exceeded at ${file}`);
       files.set(file, new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(join(root, file))));
     }
@@ -111,7 +117,7 @@ export const loadDraft = (root: string): Draft => parseDraft(readFiles(root));
 
 /** The same for files that were read some other way, such as from a Git revision. */
 export function parseDraft(files: Map<string, string>): Draft {
-  for (const file of files.keys()) if (!path.test(file)) throw new Error(`Unexpected content file ${file}`);
+  for (const file of files.keys()) if (!CONTENT_PATH.test(file)) throw new Error(`Unexpected content file ${file}`);
   const issues: Issue[] = [];
   const workflows: Entry[] = [];
   const directories = [...new Set([...files.keys()].filter(file => file.includes("/")).map(file => file.slice(0, file.indexOf("/"))))];
@@ -162,7 +168,147 @@ export function parseDraft(files: Map<string, string>): Draft {
     // Metadata about a workflow that cannot be read is not wrong. It is checked when that one is fixed.
     if (workflows.length === directories.length) discovery = buildDiscovery(workflows.map(entry => entry.definition), metadata);
   } catch (error) { issues.push({ workflow: "discovery.json", rule: "taxonomy", message: message(error) }); }
-  return { files, workflows, discovery, issues };
+  // The source comes first: a translation of something broken cannot be judged.
+  const translated = discovery && !issues.length ? parseTranslations(files, workflows, discovery) : { translations: {}, issues: [] };
+  return { files, workflows, discovery, translations: translated.translations, issues: [...issues, ...translated.issues] };
+}
+
+type Fields = Record<string, unknown>;
+const isRecord = (value: unknown): value is Fields => value !== null && typeof value === "object" && !Array.isArray(value);
+/** Exactly these keys: a missing one is untranslated text, another one is a mistake. */
+function exact(value: unknown, keys: readonly string[], where: string): Fields {
+  if (!isRecord(value)) throw new Error(`${where}: must be an object`);
+  const missing = keys.filter(key => !Object.hasOwn(value, key));
+  const unknown = Object.keys(value).filter(key => !keys.includes(key));
+  if (missing.length) throw new Error(`${where}: not translated: ${missing.join(", ")}`);
+  if (unknown.length) throw new Error(`${where}: not in the source: ${unknown.join(", ")}`);
+  return value;
+}
+function words(value: unknown, where: string): string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 2000) throw new Error(`${where}: invalid text`);
+  return value;
+}
+function wordList(value: unknown, where: string, count?: number): string[] {
+  if (!Array.isArray(value) || count !== undefined && value.length !== count) throw new Error(`${where}: must be a list${count === undefined ? "" : ` of ${count}, as in the source`}`);
+  const items = value.map(item => words(item, where));
+  if (new Set(items).size !== items.length) throw new Error(`${where}: the same text twice`);
+  return items;
+}
+
+/** The graph, its IDs, times and versions stay those of the source. Only words are replaced. */
+function translateWorkflow(source: Workflow, input: unknown): { definition: Workflow; prerequisites: unknown; outputs: unknown } {
+  const text = exact(input, ["title", "summary", "aliases", "prerequisites", "outputs", "nodes"], "text.json");
+  const nodes = exact(text.nodes, source.nodes.map(node => node.id), "nodes");
+  const labels = (items: readonly { id: string }[], value: unknown, where: string) => {
+    const translated = exact(value, items.map(item => item.id), where);
+    return items.map(item => ({ ...item, label: words(translated[item.id], `${where}.${item.id}`) }));
+  };
+  const definition = {
+    ...source, title: words(text.title, "title"), summary: words(text.summary, "summary"), aliases: wordList(text.aliases, "aliases"),
+    nodes: source.nodes.map(node => {
+      const own = exact(nodes[node.id], ["label", ...(node.options ? ["options"] : []), ...(node.checklist ? ["checklist"] : [])], node.id);
+      return { ...node, label: words(own.label, `${node.id}.label`),
+        ...(node.options && { options: labels(node.options, own.options, `${node.id}.options`) }),
+        ...(node.checklist && { checklist: labels(node.checklist, own.checklist, `${node.id}.checklist`) }) };
+    }),
+  };
+  return { definition: validateWorkflow(definition), prerequisites: text.prerequisites, outputs: text.outputs };
+}
+
+/** Parts of a step that a translation keeps, whatever its sentences look like. */
+function shape(blocks: Block[]): Record<string, string> {
+  const all = flatten(blocks);
+  const of = (type: string) => all.filter(block => block.type === type);
+  return {
+    headings: of("heading").map(block => block.depth).join(" "), "code blocks": of("code").map(block => block.lang ?? "text").join(" "),
+    components: of("component").map(block => block.name).join(" "), "external links": [...new Set(linksOf(blocks).filter(url => /^https?:/.test(url)))].sort().join(" "),
+  };
+}
+
+function translateSections(source: readonly EditorialSection[] | undefined, value: unknown, where: string): EditorialSection[] | undefined {
+  if (!source) return undefined;
+  if (!Array.isArray(value) || value.length !== source.length) throw new Error(`${where}: must have the ${source.length} sections of the source`);
+  return source.map((section, index) => {
+    const own = exact(value[index], ["title", "paragraphs"], `${where} ${index + 1}`);
+    return { ...section, title: words(own.title, where), paragraphs: wordList(own.paragraphs, `${where} ${index + 1}`, section.paragraphs.length) };
+  });
+}
+
+/** Complete translations of a valid source. Whatever is incomplete is reported and left out, never filled with
+ * Vietnamese. Whether a translation was reviewed is decided elsewhere: reviews.ts. */
+export function parseTranslations(files: ReadonlyMap<string, string>, source: readonly Entry[], discovery: DiscoveryData): { translations: Translations; issues: Issue[] } {
+  const translations: Translations = {};
+  const issues: Issue[] = [];
+  const json = (file: string) => {
+    const text = files.get(file);
+    if (text === undefined) throw new Error(`Missing ${file}`);
+    const repeated = duplicateKeys(text);
+    if (repeated.length) throw new Error(`Duplicate JSON keys: ${repeated.join(", ")}`);
+    const value: unknown = JSON.parse(text);
+    rejectHiddenText(value);
+    return value;
+  };
+  for (const locale of TRANSLATION_LOCALES) {
+    const report = (workflow: string, error: unknown) => issues.push({ workflow, rule: "translation", message: `${locale}: ${message(error)}` });
+    const result: Translation = { workflows: [], details: [], collections: [], guides: [] };
+    for (const { definition: original, content: vietnamese } of source) {
+      const { id } = original;
+      const unused = new Set([...files.keys()].filter(file => file.startsWith(`${id}/${locale}/`)));
+      if (!unused.size) continue;
+      const count = issues.length;
+      try {
+        unused.delete(`${id}/${locale}/text.json`);
+        const { definition, prerequisites, outputs } = translateWorkflow(original, json(`${id}/${locale}/text.json`));
+        const details = discovery.workflows.find(entry => entry.id === id);
+        if (!details) throw new Error("No metadata of the source");
+        const content: Record<string, Block[]> = Object.create(null);
+        for (const node of original.nodes) {
+          if (!node.contentFile) continue;
+          const file = `${id}/${locale}/${node.contentFile}`;
+          try {
+            const text = files.get(file);
+            if (text === undefined || !unused.delete(file)) throw new Error("not translated");
+            content[node.id] = parseStep(text);
+            const [before, after] = [shape(vietnamese[node.id] ?? []), shape(content[node.id] ?? [])];
+            for (const [part, value] of Object.entries(before)) if (after[part] !== value) throw new Error(`${part} differ from the source: "${after[part]}" instead of "${value}"`);
+          } catch (error) { report(id, new Error(`${node.contentFile}: ${message(error)}`)); }
+        }
+        for (const file of unused) report(id, new Error(`Orphan file ${file}`));
+        const entry = { ...details, title: definition.title, summary: definition.summary, aliases: [...definition.aliases],
+          prerequisites: wordList(prerequisites, "prerequisites", details.prerequisites.length), outputs: wordList(outputs, "outputs", details.outputs.length) };
+        if (issues.length === count) { result.workflows.push({ definition, content }); result.details.push(entry); }
+      } catch (error) { report(id, error); }
+    }
+    const pages = `discovery.${locale}.json`;
+    if (files.has(pages)) try {
+      const input = exact(json(pages), ["collections", "guides"], pages);
+      const known = new Set(result.workflows.map(entry => entry.definition.id));
+      const translate = <T extends Collection | Guide>(entries: readonly T[], value: unknown, kind: string): T[] => {
+        if (!isRecord(value)) throw new Error(`${kind}: must be an object`);
+        for (const id of Object.keys(value)) if (!entries.some(entry => entry.id === id)) report(id, new Error(`${kind}: not in the source`));
+        return entries.flatMap(entry => {
+          if (!Object.hasOwn(value, entry.id)) return [];
+          try {
+            const own = exact(value[entry.id], ["title", "summary", "aliases", ...(entry.sections ? ["sections"] : [])], entry.id);
+            const listed = "workflowIds" in entry ? entry.workflowIds : [];
+            const missing = [...new Set([...listed, ...(entry.sections ?? []).flatMap(section => section.workflowIds ?? [])])].filter(id => !known.has(id));
+            if (missing.length) throw new Error(`leads to workflows without a translation: ${missing.join(", ")}`);
+            const sections = translateSections(entry.sections, own.sections, `${entry.id} sections`);
+            return [{ ...entry, title: words(own.title, entry.id), summary: words(own.summary, entry.id), aliases: wordList(own.aliases, entry.id), ...(sections && { sections }) }];
+          } catch (error) { report(entry.id, error); return []; }
+        });
+      };
+      result.collections = translate(discovery.collections, input.collections, "collections");
+      result.guides = translate(discovery.guides, input.guides, "guides");
+      const places = new Set(result.collections.map(entry => entry.id));
+      for (const entry of [...result.collections, ...result.guides]) for (const id of (entry.sections ?? []).flatMap(section => section.collectionIds ?? [])) {
+        if (!places.has(id)) report(entry.id, new Error(`leads to a collection without a translation: ${id}`));
+      }
+    } catch (error) { report("discovery.json", error); }
+    if (result.workflows.length) translations[locale] = result;
+    else if (files.has(pages)) report("discovery.json", new Error("No workflow is translated"));
+  }
+  return { translations, issues };
 }
 
 const flatten = (blocks: Block[]): Block[] => blocks.flatMap(block => [block, ...flatten(block.children ?? [])]);
@@ -207,7 +353,7 @@ function onEveryPath(workflow: Workflow, type: string): boolean {
 /** Sample data must not belong to anyone. */
 const realAddress = (text: string) => [...text.matchAll(address)].some(([found]) => !found.startsWith("git@") && !reserved.test(found));
 
-function lintWorkflow({ definition: workflow, content }: Entry, routes: ReadonlySet<string>): [string, string][] {
+function lintWorkflow({ definition: workflow, content }: Entry, routes: ReadonlySet<string>, headings = { mistakes: MISTAKES_HEADING, references: REFERENCES_HEADING }): [string, string][] {
   const found: [string, string][] = [];
   const check = (ok: boolean, rule: string, text: string) => { if (!ok) found.push([rule, text]); };
   const working = workflow.nodes.filter(node => node.type === "action" || node.type === "checkpoint");
@@ -249,12 +395,12 @@ function lintWorkflow({ definition: workflow, content }: Entry, routes: Readonly
       else if (url.startsWith("/") && !routes.has(url)) at("link", `Unknown internal page ${url}`);
     }
     inventedOnly(all.map(block => `${block.value ?? ""} ${block.url ?? ""} ${block.title ?? ""}`).join("\n"), node.contentFile ?? node.id);
-    const listed = section(blocks, MISTAKES_HEADING);
+    const listed = section(blocks, headings.mistakes);
     if (listed) mistakes += flatten(listed).filter(block => block.type === "listItem").length;
-    const references = section(blocks, REFERENCES_HEADING);
-    if (references && !linksOf(references).length) at("references", `"${REFERENCES_HEADING}" has no link`);
+    const references = section(blocks, headings.references);
+    if (references && !linksOf(references).length) at("references", `"${headings.references}" has no link`);
   }
-  check(mistakes >= 2, "common-mistakes", `Needs a "## ${MISTAKES_HEADING}" section with at least two items`);
+  check(mistakes >= 2, "common-mistakes", `Needs a "## ${headings.mistakes}" section with at least two items`);
   return found;
 }
 
@@ -307,6 +453,46 @@ export function lintContent(draft: Draft, allowed: Exceptions = {}): Issue[] {
       const other = ids.get(slug);
       if (other) issues.push({ workflow: slug, rule: "duplicate-id", message: `Used by a ${other} and a ${kind}` });
       ids.set(slug, kind);
+    }
+  }
+  return [...issues, ...lintTranslations(draft, allowed)];
+}
+
+/** Letters that only Vietnamese uses: text that nobody translated. */
+const VIETNAMESE = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]/i;
+
+/** A translation follows the same standard as the source, in its own language. */
+function lintTranslations({ translations }: Draft, allowed: Exceptions): Issue[] {
+  const issues: Issue[] = [];
+  for (const locale of TRANSLATION_LOCALES) {
+    const all = translations[locale];
+    if (!all) continue;
+    const routes = new Set([`/${locale}/`, ...["explore/", "collections/", "guides/", "my-workflows/", "about/", ...["ai", "development", "content-creation"].map(domain => `explore/${domain}/`)].map(page => `/${locale}/${page}`),
+      ...all.workflows.map(entry => `/${locale}/workflows/${entry.definition.id}/`), ...all.collections.map(({ id }) => `/${locale}/collections/${id}/`), ...all.guides.map(({ id }) => `/${locale}/guides/${id}/`)]);
+    const report = (workflow: string, rule: string, text: string) => issues.push({ workflow, rule, message: `${locale}: ${text}` });
+    const untranslated = (id: string, value: unknown) => {
+      const text = JSON.stringify(value).normalize("NFC");
+      const found = VIETNAMESE.exec(text);
+      if (found) report(id, "untranslated", `Vietnamese text near "${text.slice(Math.max(0, found.index - 20), found.index + 20)}"`);
+    };
+    const titles = new Map<string, string>();
+    for (const entry of all.workflows) {
+      const { id, title } = entry.definition;
+      const exempt = (allowed[id]?.exceptions ?? []).filter(rule => EXEMPTABLE.includes(rule));
+      for (const [rule, text] of lintWorkflow(entry, routes, TRANSLATED_HEADINGS[locale])) if (!exempt.includes(rule)) report(id, rule, text);
+      const details = all.details.find(item => item.id === id);
+      untranslated(id, [entry.definition, entry.content, details?.prerequisites, details?.outputs]);
+      const other = titles.get(title.toLowerCase());
+      if (other) report(id, "duplicate-title", `Same title as ${other}`);
+      titles.set(title.toLowerCase(), id);
+      for (const item of [...details?.prerequisites ?? [], ...details?.outputs ?? []]) if (PLACEHOLDER.test(item)) report(id, "placeholder", `Placeholder metadata "${item}"`);
+      if (realAddress(JSON.stringify([details?.prerequisites, details?.outputs]))) report(id, "sample-data", "text.json: address outside the example domains");
+    }
+    for (const { id, title, summary, aliases, sections = [] } of [...all.collections, ...all.guides]) {
+      const text = [title, summary, ...aliases, ...sections.flatMap(part => [part.title, ...part.paragraphs])];
+      untranslated(id, text);
+      for (const item of text) if (PLACEHOLDER.test(item)) report(id, "placeholder", `Placeholder text "${item}"`);
+      if (realAddress(text.join("\n"))) report(id, "sample-data", "Address outside the example domains");
     }
   }
   return issues;

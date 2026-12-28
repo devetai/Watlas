@@ -1,0 +1,127 @@
+---
+import { readEntries } from "../../../catalog";
+import { isLearningPath, publishedLocales, readDiscovery, relatedIn } from "../../../catalog-discovery";
+import { homePath, localePath } from "../../../i18n/locale";
+import { anchors, pageTexts } from "../../../i18n/pages";
+import { taxonomyFor } from "@watlas/search";
+import DiscoveryList from "../../../components/DiscoveryList";
+import Bookmark from "../../../components/Bookmark";
+import CopyLink from "../../../components/CopyLink";
+import Workspace from "../../../components/Workspace";
+import { breadcrumbs, workflowResource } from "../../../lib/structured-data";
+import { LICENSE_EXCEPTIONS } from "../../../lib/license-exceptions";
+import { packWorkspace } from "../../../lib/workspace-data";
+import Shell from "../../../layouts/Shell.astro";
+import Metadata from "../../../components/Metadata.astro";
+
+export function getStaticPaths() {
+  return publishedLocales().flatMap(locale => readEntries(locale).map(({ definition: workflow, content }) => ({
+    params: { locale, id: workflow.id },
+    props: { locale, workflow, content }
+  })));
+}
+const { locale, workflow, content } = Astro.props;
+const text = pageTexts[locale].workflow;
+const to = (path: string) => localePath(locale, path);
+const taxonomy = taxonomyFor(locale);
+const discovery = readDiscovery(locale);
+const details = discovery.workflows.find(item => item.id === workflow.id);
+if (!details) throw new Error("Missing workflow discovery metadata");
+const related = relatedIn(locale, workflow.id);
+const domain = taxonomy.domains.find(item => item.id === workflow.domain);
+const topic = taxonomy.topics.find(item => item.id === details.topic);
+const places = discovery.collections.filter(isLearningPath).filter(({ workflowIds }) => workflowIds.includes(workflow.id)).map(path => {
+  const index = path.workflowIds.indexOf(workflow.id);
+  const following = discovery.workflows.find(item => item.id === path.workflowIds[index + 1]);
+  return { path, index, next: following && { href: to(`workflows/${following.id}/`), title: following.title } };
+});
+const collections = discovery.collections.filter(item => !isLearningPath(item) && item.workflowIds.includes(workflow.id));
+const level = taxonomy.difficulties.find(item => item.id === details.difficulty)?.label;
+const next = places.find(place => place.next)?.next;
+const exception = LICENSE_EXCEPTIONS[workflow.id]?.[locale];
+const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
+---
+<Shell locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
+  structured={canonical => [workflowResource(canonical, details, level, locale), breadcrumbs(canonical, [
+    { name: text.library, path: homePath(locale) }, { name: domain?.label ?? workflow.domain, path: to(`explore/${workflow.domain}/`) },
+    { name: workflow.title, path: to(`workflows/${workflow.id}/`) }
+  ])]}>
+  <article class="workflow-page">
+    <nav class="crumbs" aria-label={text.position}>
+      <a href={homePath(locale)}>{text.library}</a>
+      <a href={to(`explore/${workflow.domain}/`)}>{domain?.label}</a>
+      {topic && <a href={to(`explore/${topic.domain}/?topic=${topic.id}`)}>{topic.label}</a>}
+    </nav>
+    <Metadata locale={locale} domain={workflow.domain} minutes={workflow.estimatedMinutes} difficulty={details.difficulty} />
+    <h1>{workflow.title}</h1>
+    <p>{workflow.summary}</p>
+    {places.length + collections.length > 0 && <ul class="path-places">
+      {places.map(({ path, index, next }) => (
+        <li>{text.place(index + 1, path.workflowIds.length)}<a href={to(`collections/${path.id}/`)}>{path.title}</a>{next && <>{text.next}<a href={next.href}>{next.title}</a></>}</li>
+      ))}
+      {collections.length > 0 && <li>{text.collections}{collections.map((item, index) => <>{index > 0 && ", "}<a href={to(`collections/${item.id}/`)}>{item.title}</a></>)}</li>}
+    </ul>}
+    <div class="overview-actions">
+      <a class="button primary" id="workflow-jump" href="#workflow-workspace">{text.jump}</a>
+      <Bookmark client:load locale={locale} workflowId={workflow.id} title={workflow.title} />
+      <CopyLink client:load locale={locale} />
+    </div>
+    <div class="overview-facts">
+      <section aria-labelledby="workflow-prerequisites"><h2 id="workflow-prerequisites">{text.prerequisites}</h2>
+        <ul>{details.prerequisites.map(item => <li>{item}</li>)}</ul>
+      </section>
+      <section aria-labelledby="workflow-outputs"><h2 id="workflow-outputs">{text.outputs}</h2>
+        <ul>{details.outputs.map(item => <li>{item}</li>)}</ul>
+      </section>
+    </div>
+    <div id="workflow-workspace" tabindex="-1">
+    <Workspace client:load locale={locale} data={packWorkspace(workflow, content)} outputs={details.outputs} next={next} />
+    <noscript><p>{text.noScript}</p></noscript>
+    <details open class="static-steps">
+    <summary>{text.steps}</summary>
+    <ul class="steps">
+      {steps.map(step => (
+        <li>
+          <strong>{step.label}</strong>
+          {step.options?.map(option => (
+            <p>{option.label} → {workflow.nodes.find(node =>
+              node.id === workflow.edges.find(edge => edge.source === step.id && edge.option === option.id)?.target
+            )?.label}</p>
+          ))}
+          {step.checklist?.map(item => <p>{item.label}{item.required ? text.required : ""}</p>)}
+        </li>
+      ))}
+    </ul>
+    </details>
+    </div>
+    <p class="rights">{text.rights}{exception && <>, <strong>{text.except}{exception}</strong></>}. <a href={to(`about/#${anchors[locale].license}`)}>{text.terms}</a></p>
+    {related.length > 0 && (
+      <section class="discovery-section" aria-labelledby="related-workflows">
+        <div class="section-heading">
+          <h2 id="related-workflows">{text.related}</h2>
+          <a href={to("explore/")}>{text.more}</a>
+        </div>
+        <DiscoveryList locale={locale} workflows={related} />
+      </section>
+    )}
+  </article>
+</Shell>
+
+<style>
+  .overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .path-places { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .rights { margin-block-start: var(--space-5); color: var(--muted); font-size: .9375rem; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; margin-block: var(--space-4) var(--space-3); font-size: .9375rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+  .crumbs a:not(:last-child)::after { content: "/"; margin-inline: var(--space-2); color: var(--muted); }
+  #workflow-workspace { scroll-margin-block-start: var(--space-4); }
+  @media (max-width: 24rem) {
+    .overview-actions > a { flex-grow: 1; }
+  }
+</style>

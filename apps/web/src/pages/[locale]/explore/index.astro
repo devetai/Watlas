@@ -1,0 +1,8 @@
+---
+import { publishedLocales } from "../../../catalog-discovery";
+import ExplorePage from "../../../components/ExplorePage.astro";
+
+export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
+const { locale } = Astro.props;
+---
+<ExplorePage locale={locale} />

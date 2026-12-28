@@ -5,6 +5,28 @@ export function normalize(term: string): string {
   return term.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
 }
 
+/** Words that say nothing about the task. Every word of a query has to match, so in English, unlike
+ * in Vietnamese, they would hide the page someone describes in a sentence. */
+const stopWords = new Set(("a an and are as at be by can do does for from how i in into is it its me my of on or our " +
+  "should so that the their this to use using want we what when which who why with you your").split(" "));
+
+/** The plural form of a word without its ending (Harman's S-stemmer). Longer endings change the meaning too often. */
+function singular(word: string): string {
+  if (word.length < 4 || !word.endsWith("s")) return word;
+  if (/[kv]ies$/.test(word)) return word.slice(0, -1); // cookies, movies
+  if (word.endsWith("ies")) return /[ae]ies$/.test(word) ? word : `${word.slice(0, -3)}y`;
+  if (/(?:ss|us|is)$/.test(word)) return word;
+  return word !== "caches" && /(?:ss|tus|ias|x|[cs]h)es$/.test(word) ? word.slice(0, -2) : word.slice(0, -1);
+}
+
+/** False: not indexed and not required, here and in the query. */
+export function normalizeEnglish(term: string): string | false {
+  const word = normalize(term);
+  // The tokenizer splits at an apostrophe: "team's" and "don't" leave one letter behind.
+  if (word === "s" || word === "t" || stopWords.has(word)) return false;
+  return singular(word);
+}
+
 export const tidyQuery = (query: string | null) => (query ?? "").trim().slice(0, 200);
 
 // Result cards come from the shared static catalog, not from the index.
@@ -20,3 +42,7 @@ export const searchIndexOptions = {
   stringifyField: (value: unknown) => Array.isArray(value) ? value.join(" ") : String(value),
   searchOptions: { ...matchOptions, boost: { title: 5, aliases: 3, topic: 2, intent: 2 }, combineWith: "AND" },
 } satisfies Options<DiscoveryDocument>;
+
+/** Weights and matching are the same in every language; only the words are read differently. */
+export const searchIndexOptionsFor = (locale: string): Options<DiscoveryDocument> =>
+  locale === "en" ? { ...searchIndexOptions, processTerm: normalizeEnglish } : searchIndexOptions;

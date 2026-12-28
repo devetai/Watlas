@@ -1,13 +1,14 @@
 import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { backupErrors, backupTexts } from "../i18n/backup";
+import type { Locale } from "../i18n/locale";
 import { applyImport, BackupError, createBackup, type ImportPlan, planImport } from "../lib/backup";
 import type { DashboardWorkflow } from "../lib/bookmarks";
 import { dataClient } from "../lib/data-client";
 import { storedProgressIds } from "../lib/progress";
 
-const failure = (error: unknown) => error instanceof BackupError ? error.message : "Không thể truy cập bộ nhớ trình duyệt. Chưa có gì thay đổi.";
-
 /** Saving to a file and reading it back. Nothing leaves the browser. */
-export default function BackupPanel({ workflows, unusable, unchecked, message, setMessage, onImported, children }: {
+export default function BackupPanel({ locale, workflows, unusable, unchecked, message, setMessage, onImported, children }: {
+  locale: Locale;
   workflows: readonly DashboardWorkflow[];
   /** Stored progress that the current library cannot use. */
   unusable: readonly string[];
@@ -19,6 +20,8 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
   onImported: () => void;
   children?: ReactNode;
 }) {
+  const text = backupTexts[locale];
+  const failure = (error: unknown) => error instanceof BackupError ? error.message : text.noStorage;
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -36,7 +39,7 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
       const outdated = unusable.filter(id => backup.ids.includes(id)).length;
-      setMessage(`Đã tạo tệp với ${backup.sessions} tiến độ và ${backup.bookmarks} workflow đã lưu.${backup.skipped ? ` ${backup.skipped} mục bị hỏng không đưa vào được.` : ""}${outdated ? ` Có ${outdated} tiến độ không khớp với workflow hiện tại; tệp vẫn giữ nhưng có thể không nhập lại được.` : ""}${unchecked ? ` Chưa kiểm tra được ${unchecked} tiến độ vì dữ liệu workflow chưa tải được.` : ""}`);
+      setMessage(text.created(backup.sessions, backup.bookmarks, backup.skipped, outdated, unchecked));
     } catch (error) {
       setMessage(failure(error));
     }
@@ -49,16 +52,16 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
     if (!chosen) return;
     setPlan(null);
     setBusy(true);
-    setMessage("Đang kiểm tra tệp…");
+    setMessage(text.checking);
     try {
-      if (chosen.size > 20_000_000) throw new BackupError("Tệp quá lớn để là bản sao lưu của Watlas.");
-      const next = await planImport(await chosen.text(), new Set(titles.keys()), localStorage, id => dataClient.execution(id));
+      if (chosen.size > 20_000_000) throw new BackupError(backupErrors[locale].tooLarge);
+      const next = await planImport(await chosen.text(), new Set(titles.keys()), localStorage, id => dataClient(locale).execution(id), locale);
       const unusable = next.rejected + next.unknown;
       if (next.added.length + next.conflicts.length + next.bookmarks.length) {
         setPlan(next);
         setMessage("");
       } else {
-        setMessage(unusable ? `Không có gì để nhập: ${unusable} mục trong tệp không dùng được với thư viện hiện tại.` : "Trình duyệt này đã có đủ dữ liệu trong tệp.");
+        setMessage(unusable ? text.nothingUsable(unusable) : text.nothingNew);
       }
     } catch (error) {
       setMessage(failure(error));
@@ -66,20 +69,20 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
     setBusy(false);
   }
 
-  function finish(text: string) {
+  function finish(outcome: string) {
     setPlan(null);
-    setMessage(text);
+    setMessage(outcome);
     heading.current?.focus();
   }
 
   function run(replace: boolean) {
     if (!plan) return;
-    if (replace && !window.confirm(`Thay ${plan.conflicts.length} tiến độ hiện có bằng bản trong tệp? Không thể hoàn tác.`)) return;
+    if (replace && !window.confirm(text.confirmReplace(plan.conflicts.length))) return;
     try {
-      applyImport(plan, replace, localStorage);
+      applyImport(plan, replace, localStorage, locale);
       const count = plan.added.length + (replace ? plan.conflicts.length : 0);
       onImported();
-      finish(`Đã nhập ${count} tiến độ và ${plan.bookmarks.length} workflow đã lưu.`);
+      finish(text.imported(count, plan.bookmarks.length));
     } catch (error) {
       finish(failure(error));
     }
@@ -87,27 +90,27 @@ export default function BackupPanel({ workflows, unusable, unchecked, message, s
 
   return (
     <section className="backup" aria-labelledby="my-data">
-      <h2 id="my-data" ref={heading} tabIndex={-1}>Dữ liệu của bạn</h2>
-      <p>Tiến độ và danh sách đã lưu chỉ nằm trên trình duyệt này; xóa dữ liệu trang sẽ mất chúng. Tải tệp sao lưu để giữ lại hoặc chuyển sang thiết bị khác.</p>
+      <h2 id="my-data" ref={heading} tabIndex={-1}>{text.title}</h2>
+      <p>{text.intro}</p>
       <div className="saved-actions">
-        <button type="button" className="button" onClick={download}>Tải tệp sao lưu</button>
-        <button type="button" className="button" disabled={busy} onClick={() => file.current?.click()}>Nhập từ tệp</button>
-        <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Chọn tệp sao lưu" onChange={choose} />
+        <button type="button" className="button" onClick={download}>{text.download}</button>
+        <button type="button" className="button" disabled={busy} onClick={() => file.current?.click()}>{text.upload}</button>
+        <input ref={file} type="file" accept=".json,application/json" hidden aria-label={text.choose} onChange={choose} />
       </div>
       <output>{message}</output>
       {plan && <div className="backup-plan">
-        <h3 ref={review} tabIndex={-1}>Kiểm tra trước khi nhập</h3>
+        <h3 ref={review} tabIndex={-1}>{text.review}</h3>
         <ul>
-          {plan.added.length > 0 && <li>{plan.added.length} tiến độ mới</li>}
-          {plan.bookmarks.length > 0 && <li>{plan.bookmarks.length} workflow đã lưu mới</li>}
-          {plan.unchanged > 0 && <li>{plan.unchanged} tiến độ đã giống nhau</li>}
-          {plan.conflicts.length > 0 && <li>{plan.conflicts.length} tiến độ khác với bản trên trình duyệt này: {plan.conflicts.map(({ id }) => titles.get(id)).join("; ")}</li>}
-          {plan.rejected + plan.unknown > 0 && <li>{plan.rejected + plan.unknown} mục không dùng được với thư viện hiện tại, sẽ bị bỏ qua</li>}
+          {plan.added.length > 0 && <li>{text.added(plan.added.length)}</li>}
+          {plan.bookmarks.length > 0 && <li>{text.bookmarks(plan.bookmarks.length)}</li>}
+          {plan.unchanged > 0 && <li>{text.unchanged(plan.unchanged)}</li>}
+          {plan.conflicts.length > 0 && <li>{text.conflicts(plan.conflicts.length)}{plan.conflicts.map(({ id }) => titles.get(id)).join("; ")}</li>}
+          {plan.rejected + plan.unknown > 0 && <li>{text.unusable(plan.rejected + plan.unknown)}</li>}
         </ul>
         <div className="saved-actions">
-          {plan.added.length + plan.bookmarks.length > 0 && <button type="button" className="button primary" onClick={() => run(false)}>{plan.conflicts.length ? "Chỉ nhập phần mới" : "Nhập"}</button>}
-          {plan.conflicts.length > 0 && <button type="button" className="button" onClick={() => run(true)}>Nhập và thay bản hiện có</button>}
-          <button type="button" className="button quiet" onClick={() => finish("Chưa có gì được nhập.")}>Hủy</button>
+          {plan.added.length + plan.bookmarks.length > 0 && <button type="button" className="button primary" onClick={() => run(false)}>{plan.conflicts.length ? text.importNew : text.import}</button>}
+          {plan.conflicts.length > 0 && <button type="button" className="button" onClick={() => run(true)}>{text.importAll}</button>}
+          <button type="button" className="button quiet" onClick={() => finish(text.cancelled)}>{text.cancel}</button>
         </div>
       </div>}
       {children}

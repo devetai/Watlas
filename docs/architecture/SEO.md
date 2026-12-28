@@ -23,7 +23,7 @@ cannot move unnoticed. The private candidate and staging stay closed and are tes
 
 ## Addresses
 
-`/` is the Vietnamese home page. Below `/vi/`: `workflows/<id>/`, `collections/<id>/`, `guides/<id>/`,
+`/` is the Vietnamese home page and `/en/` the English one. Below `/vi/` and `/en/`: `workflows/<id>/`, `collections/<id>/`, `guides/<id>/`,
 `explore/`, `explore/<domain>/` and their `page/<n>/`. IDs are stable.
 
 - One spelling answers: no trailing slash redirects with 308. `…/index.html` answers too, and names the
@@ -34,6 +34,15 @@ cannot move unnoticed. The private candidate and staging stay closed and are tes
   and never remove it. A release fails if a redirect hides a page, has no target or is linked from inside.
 - The deployment's own `vercel.app` address serves the same site. Its canonical points to the public
   origin; checking its headers is part of the launch checklist.
+
+## Languages
+
+An English page exists only with reviewed content ([ADR-021](../decisions/ADR-021-languages.md)); an unfinished translation
+has no address, so nothing has to be hidden from search engines. Every page is canonical for itself. Where the same page
+exists in both languages, both name each other, themselves and `x-default` (Vietnamese) with `hreflang`, in the page and
+in the sitemap; a page without counterpart names none. Page 2 and later of a list have none either, because every language
+lists other entries. `/en/my-workflows/` is `noindex` like the Vietnamese one. The release contract checks that the pairs
+are mutual, stay inside the site and lead to indexable pages, and that `lang`, titles and data belong to the language.
 
 ## Metadata
 

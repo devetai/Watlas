@@ -12,7 +12,7 @@ const workflow = readCatalog()[0];
 /** A static deployment: file name → body, sharded so that every path is used. */
 function deployment(revision = "r1", limits = { inline: 0, shard: 4_096 }) {
   const { core, shards } = buildSearchAssets(discovery.documents, revision, limits);
-  const catalog = JSON.stringify({ ...JSON.parse(staticData().catalog), revision });
+  const catalog = JSON.stringify({ ...JSON.parse(staticData("vi").catalog), revision });
   return new Map<string, string>([
     ["catalog", catalog], ["search/core", core], ...shards.map((body, i) => [`search/terms-${i}`, body] as const),
     [`execution/${workflow.id}`, JSON.stringify(packExecution(projectExecution(workflow)))],
@@ -140,7 +140,7 @@ it("calls a workflow removed only when the site says so now", async () => {
 describe("data revision", () => {
   const revision = (limits?: { inline: number; shard: number }) => buildStaticData(limits).revision;
   it("is stable for one build and changes with the partition, even for the same content", () => {
-    expect(revision()).toBe(staticData().revision);
+    expect(revision()).toBe(staticData("vi").revision);
     const layouts = [{ inline: 1e9, shard: 1e9 }, { inline: 0, shard: 4_096 }, { inline: 0, shard: 4_160 }, { inline: 0, shard: 8_192 }];
     expect(new Set(layouts.map(revision)).size).toBe(layouts.length);
   });

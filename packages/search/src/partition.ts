@@ -1,5 +1,5 @@
 import MiniSearch, { type Options } from "minisearch";
-import { matchOptions, searchIndexOptions, tidyQuery, type SearchDocumentResult } from "./engine";
+import { matchOptions, searchIndexOptions, searchIndexOptionsFor, tidyQuery, type SearchDocumentResult } from "./engine";
 import type { DiscoveryDocument } from "./metadata";
 
 // Client side of the term-partitioned search data (ADR-013). Relevance uses
@@ -116,10 +116,12 @@ export class PartitionedSearch {
   private readonly loaded = new Set<number>();
   private readonly postings = new Map<string, FieldPostings>();
   private readonly vocabulary: MiniSearch<{ id: number; term: string }>;
+  private readonly options: Options<DiscoveryDocument>;
   private engine: MiniSearch<DiscoveryDocument> | null = null;
 
-  /** `documents` and `revision` come from the catalog the core belongs to. */
-  constructor(raw: unknown, documents: readonly SearchDocumentResult[], revision: string) {
+  /** `documents` and `revision` come from the catalog the core belongs to; `locale` is the language of both. */
+  constructor(raw: unknown, documents: readonly SearchDocumentResult[], revision: string, locale = "vi") {
+    this.options = searchIndexOptionsFor(locale);
     this.documents = documents;
     this.core = parseCore(raw, documents.length, revision);
     const { terms, bounds, postings } = this.core;
@@ -138,7 +140,7 @@ export class PartitionedSearch {
       fields: ["term"], tokenize: term => [term], processTerm: term => term,
       searchOptions: {
         ...matchOptions, combineWith: "OR",
-        tokenize: MiniSearch.getDefault("tokenize"), processTerm: searchIndexOptions.processTerm,
+        tokenize: MiniSearch.getDefault("tokenize"), processTerm: this.options.processTerm,
       },
     });
     this.vocabulary.addAll(terms.map((term, id) => ({ id, term })));
@@ -193,7 +195,7 @@ export class PartitionedSearch {
       storedFields: {}, dirtCount: 0,
       index: terms.map(term => [term, this.postings.get(term) ?? {}]), serializationVersion: 2,
     };
-    return MiniSearch.loadJSON<DiscoveryDocument>(JSON.stringify(plain), searchIndexOptions as Options<DiscoveryDocument>);
+    return MiniSearch.loadJSON<DiscoveryDocument>(JSON.stringify(plain), this.options);
   }
 }
 

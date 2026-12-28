@@ -1,15 +1,16 @@
 import type { Workflow } from "@watlas/contracts";
 import type { Issue } from "./editorial";
+import { TRANSLATION_LOCALES } from "./limits";
 
 // What a new version of the content does to addresses and to progress that readers
 // saved in their browser. Rules: "Stable IDs" in docs/content/EDITORIAL_HANDBOOK.md.
 
-export type Comparison = { added: string[]; changed: string[]; removed: string[]; pagesChanged: boolean; /** Readers of these must start again. Only the owner may decide that. */ resets: string[]; issues: Issue[] };
+export type Comparison = { added: string[]; changed: string[]; removed: string[]; pagesChanged: boolean; /** Translations whose review no longer holds, as <id>@<locale>. */ translations: string[]; /** Readers of these must start again. Only the owner may decide that. */ resets: string[]; issues: Issue[] };
 type Files = ReadonlyMap<string, string>;
 type Pages = { workflows?: Record<string, unknown>; collections?: { id: string }[]; guides?: { id: string }[] };
 
 const idsOf = (files: Files) => [...files.keys()].flatMap(file => file.endsWith("/workflow.json") ? [file.slice(0, -"/workflow.json".length)] : []);
-const own = (files: Files, id: string) => JSON.stringify([...files].filter(([file]) => file.startsWith(`${id}/`)).sort(([a], [b]) => a < b ? -1 : 1));
+const own = (files: Files, id: string) => JSON.stringify([...files].filter(([file]) => file === `${id}/workflow.json` || file.startsWith(`${id}/vi/`)).sort(([a], [b]) => a < b ? -1 : 1));
 
 /** Everything that saved progress refers to. Labels and text may change freely. */
 function graph(workflow: Workflow): string {
@@ -57,6 +58,22 @@ export function compareContent(before: Files, after: Files): Comparison {
   for (const kind of ["collections", "guides"] as const) for (const { id } of old[kind] ?? []) {
     if (!current[kind]?.some(entry => entry.id === id)) report(id, "removed", `A published page was removed or renamed (${kind})`);
   }
+  // A translation has no version and no graph of its own: it can only appear, change or, never, go away.
+  const translations: string[] = [];
+  for (const locale of TRANSLATION_LOCALES) {
+    const translated = (files: Files, id: string) => JSON.stringify([...files].filter(([file]) => file.startsWith(`${id}/${locale}/`)).sort(([a], [b]) => a < b ? -1 : 1));
+    for (const id of ids) {
+      const [was, now] = [translated(before, id), translated(after, id)];
+      if (now === "[]") { if (was !== "[]") report(id, "removed", `A published translation was removed (${locale})`); }
+      else if (was !== now || changed.includes(id)) translations.push(`${id}@${locale}`);
+    }
+    const name = `discovery.${locale}.json`;
+    const [was, now] = [before, after].map(files => JSON.parse(files.get(name) ?? "{}") as Record<"collections" | "guides", Record<string, unknown> | undefined>) as [Record<"collections" | "guides", Record<string, unknown> | undefined>, Record<"collections" | "guides", Record<string, unknown> | undefined>];
+    for (const kind of ["collections", "guides"] as const) for (const id of Object.keys(was[kind] ?? {})) {
+      if (!now[kind]?.[id]) report(id, "removed", `A published translation was removed (${kind}, ${locale})`);
+    }
+    if (after.has(name) && (before.get(name) !== after.get(name) || JSON.stringify([old.collections, old.guides]) !== JSON.stringify([current.collections, current.guides]))) translations.push(`discovery.json@${locale}`);
+  }
   const pages = ({ collections, guides }: Pages) => JSON.stringify([collections, guides]);
-  return { added: ids.filter(id => !oldIds.includes(id)), changed, removed, pagesChanged: pages(old) !== pages(current), resets, issues };
+  return { added: ids.filter(id => !oldIds.includes(id)), changed, removed, pagesChanged: pages(old) !== pages(current), translations, resets, issues };
 }

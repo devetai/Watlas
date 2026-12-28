@@ -3,11 +3,13 @@ import type { SearchDocumentResult } from "@watlas/search";
 import { catalogDocuments, parseCatalog, type CatalogData } from "@watlas/search/catalog";
 import type { PartitionedSearch } from "@watlas/search/partition";
 import type { ExecutionWorkflow } from "@watlas/workflow-core";
+import type { Locale } from "../i18n/locale";
 
 // Browser access to the static data files. One instance per page: concurrent
 // callers share a request, successful data stays in memory, failures are never
 // cached (so a retry really re-fetches) and nothing is written to storage.
-const base = "/vi/data";
+// Execution graphs hold no text, so every language reads the same file.
+const graphs = "/vi/data/execution";
 const timeoutMs = 15_000;
 
 /** A script that never answers would otherwise leave the search loading for ever. */
@@ -17,14 +19,15 @@ function inTime<T>(work: Promise<T>): Promise<T> {
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
-export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
+export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args), locale: Locale = "vi") {
+  const base = `/${locale}/data`;
   const cache = new Map<string, Promise<unknown>>();
 
-  function load<T>(name: string, parse: (raw: unknown) => T | Promise<T>): Promise<T> {
+  function load<T>(name: string, parse: (raw: unknown) => T | Promise<T>, url = `${base}/${name}.json`): Promise<T> {
     const existing = cache.get(name);
     if (existing) return existing as Promise<T>;
     const pending = (async () => {
-      const response = await fetchImpl(`${base}/${name}.json`, { signal: AbortSignal.timeout(timeoutMs) });
+      const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
       if (!response.ok) throw new Error(`Static data unavailable: ${name}`);
       return parse(await response.json());
     })();
@@ -45,7 +48,7 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
       const [{ PartitionedSearch }, data, core] = await Promise.all([
         inTime(import("@watlas/search/partition")), catalog(), load("search/core", raw => raw),
       ]);
-      return new PartitionedSearch(core, catalogDocuments(data), data.revision);
+      return new PartitionedSearch(core, catalogDocuments(data, locale), data.revision, locale);
     })();
     searcher = pending;
     pending.catch(() => { if (searcher === pending) resetSearch(); });
@@ -79,10 +82,10 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
     execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw => {
       const { parseExecution, unpackExecution } = await inTime(import("@watlas/workflow-core"));
       return parseExecution(unpackExecution(raw), id);
-    }),
+    }, `${graphs}/${id}.json`),
     /** Asks the site itself, past every cache. Throws unless the answer is certain. */
     async isRemoved(id: string): Promise<boolean> {
-      const response = await fetchImpl(`${base}/execution/${encodeURIComponent(id)}.json`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+      const response = await fetchImpl(`${graphs}/${encodeURIComponent(id)}.json`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
       if (response.status === 404) return true;
       if (!response.ok) throw new Error(`Static data unavailable: ${id}`);
       return false;
@@ -102,4 +105,10 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
   };
 }
 
-export const dataClient = createDataClient();
+const clients = new Map<Locale, ReturnType<typeof createDataClient>>();
+/** The one client of a page for its language. */
+export function dataClient(locale: Locale) {
+  const client = clients.get(locale) ?? createDataClient(undefined, locale);
+  clients.set(locale, client);
+  return client;
+}

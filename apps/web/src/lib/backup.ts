@@ -1,4 +1,6 @@
 import { type ExecutionWorkflow, restore } from "@watlas/workflow-core";
+import { backupErrors } from "../i18n/backup";
+import type { Locale } from "../i18n/locale";
 import { bookmarksKey, readBookmarks } from "./bookmarks";
 import { progressKey } from "./progress";
 import { cleanRecent, readRecent, recentKey } from "./recent";
@@ -52,17 +54,18 @@ export type ImportPlan = {
 };
 
 /** Reads and checks a file. Nothing is written, whatever the file holds. */
-export async function planImport(text: string, known: ReadonlySet<string>, store: Pick<Store, "getItem">, graphs: Graphs): Promise<ImportPlan> {
-  if (text.length > maxBytes) throw new BackupError("Tệp quá lớn để là bản sao lưu của Watlas.");
+export async function planImport(file: string, known: ReadonlySet<string>, store: Pick<Store, "getItem">, graphs: Graphs, locale: Locale = "vi"): Promise<ImportPlan> {
+  const text = backupErrors[locale];
+  if (file.length > maxBytes) throw new BackupError(text.tooLarge);
   let data: unknown;
-  try { data = JSON.parse(text); } catch { throw new BackupError("Tệp không phải bản sao lưu của Watlas."); }
-  if (!record(data) || data.format !== format) throw new BackupError("Tệp không phải bản sao lưu của Watlas.");
-  if (data.version !== version) throw new BackupError("Bản sao lưu này thuộc phiên bản chưa được hỗ trợ. Hãy tải lại trang rồi thử lại.");
+  try { data = JSON.parse(file); } catch { throw new BackupError(text.notBackup); }
+  if (!record(data) || data.format !== format) throw new BackupError(text.notBackup);
+  if (data.version !== version) throw new BackupError(text.unsupported);
   const { sessions, bookmarks } = data;
   if (!record(sessions) || !Array.isArray(bookmarks) || Object.keys(sessions).length > maxWorkflows || bookmarks.length > maxWorkflows ||
-      !bookmarks.every(id => typeof id === "string" && validId(id))) throw new BackupError("Bản sao lưu bị hỏng.");
+      !bookmarks.every(id => typeof id === "string" && validId(id))) throw new BackupError(text.damaged);
   const saved = readBookmarks(store);
-  if (saved.status !== "ready") throw new BackupError("Danh sách đã lưu trên trình duyệt đang lỗi. Hãy đặt lại danh sách trước khi nhập.");
+  if (saved.status !== "ready") throw new BackupError(text.listInvalid);
   const plan: ImportPlan = { added: [], conflicts: [], unchanged: 0, rejected: 0, unknown: 0, bookmarks: [], recent: cleanRecent(data.recent) };
   const wantedBookmarks = [...new Set(bookmarks as string[])];
   const usable = wantedBookmarks.filter(id => known.has(id));
@@ -71,7 +74,7 @@ export async function planImport(text: string, known: ReadonlySet<string>, store
   plan.unknown = Object.keys(sessions).length - wanted.length + wantedBookmarks.length - usable.length;
   const loaded = await Promise.all(wanted.map(async ([id, session]) => {
     try { return { id, session, graph: await graphs(id) }; }
-    catch { throw new BackupError("Không tải được dữ liệu để kiểm tra bản sao lưu. Chưa có gì thay đổi; hãy kiểm tra kết nối rồi thử lại."); }
+    catch { throw new BackupError(text.noGraph); }
   }));
   for (const { id, session, graph } of loaded) {
     let raw: string;
@@ -87,17 +90,18 @@ export async function planImport(text: string, known: ReadonlySet<string>, store
 }
 
 /** All or nothing: a failed write puts back everything written before it. */
-export function applyImport(plan: ImportPlan, replace: boolean, store: Store): void {
+export function applyImport(plan: ImportPlan, replace: boolean, store: Store, locale: Locale = "vi"): void {
+  const text = backupErrors[locale];
   const writes = [...plan.added, ...(replace ? plan.conflicts : [])];
   if (writes.some(({ id, current }) => store.getItem(progressKey(id)) !== current)) {
-    throw new BackupError("Tiến độ vừa thay đổi ở tab khác. Chưa có gì được nhập; hãy chọn lại tệp.");
+    throw new BackupError(text.raced);
   }
   const previousBookmarks = store.getItem(bookmarksKey);
   const currentIds = readBookmarks(store);
-  if (currentIds.status !== "ready") throw new BackupError("Không đọc được danh sách đã lưu. Chưa có gì được nhập.");
+  if (currentIds.status !== "ready") throw new BackupError(text.listUnreadable);
   // The list is read again here: a workflow removed or saved during the review stays that way.
   const workflowIds = [...new Set([...currentIds.ids, ...plan.bookmarks])];
-  if (workflowIds.length > maxWorkflows) throw new BackupError("Danh sách đã lưu sẽ vượt giới hạn. Chưa có gì được nhập.");
+  if (workflowIds.length > maxWorkflows) throw new BackupError(text.listFull);
   const done: [string, string | null][] = [];
   const put = (key: string, value: string, previous: string | null) => { store.setItem(key, value); done.push([key, previous]); };
   try {
@@ -108,6 +112,6 @@ export function applyImport(plan: ImportPlan, replace: boolean, store: Store): v
     if (recent.length) put(recentKey, JSON.stringify({ storageVersion: 1, workflowIds: recent }), store.getItem(recentKey));
   } catch {
     for (const [key, previous] of done.reverse()) if (previous === null) store.removeItem(key); else store.setItem(key, previous);
-    throw new BackupError("Trình duyệt không còn chỗ để lưu. Dữ liệu trước đó được giữ nguyên.");
+    throw new BackupError(text.noRoom);
   }
 }

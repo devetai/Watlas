@@ -33,7 +33,7 @@ describe("comparison with the published version", () => {
   const rules = (files: Map<string, string>) => compareContent(published, files).issues.map(issue => issue.rule);
   const graph = `${sample}/workflow.json`;
   it("accepts new text with a newer version, and nothing else silently", () => {
-    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], pagesChanged: false, resets: [], issues: [] });
+    expect(compareContent(published, published)).toEqual({ added: [], changed: [], removed: [], translations: [], pagesChanged: false, resets: [], issues: [] });
     const text = edited(step, source => `${source}\nThêm một câu.\n`);
     expect(rules(text)).toEqual(["version"]);
     expect(compareContent(published, text.set(graph, bump(published.get(graph) ?? "")))).toMatchObject({ changed: [sample], issues: [] });

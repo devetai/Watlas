@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Workflow } from "@watlas/contracts";
 import { start, transition } from "@watlas/workflow-core";
 import { expect, it } from "vitest";
-import { diagramModel, dimensions, layout } from "../src/model";
+import { diagramModel, dimensions, layout, texts } from "../src/model";
 
 const workflow: Workflow = JSON.parse(readFileSync(
   new URL("../../../experiments/phase-0/fixtures/ai-assisted-development/workflow.json", import.meta.url), "utf8"));
@@ -73,4 +73,11 @@ it("does not show preview highlight for the initial guide or active step", () =>
   const active = diagramModel(workflow, session, session.activeNodeId);
   expect(active.nodes.some(node => node.preview)).toBe(false);
   expect(active.nodes.find(node => node.id === session.activeNodeId)?.state).toBe("active");
+});
+it("says the same graph in the language of the page", () => {
+  const vi = diagramModel(workflow, select("simple"), "planning");
+  const en = diagramModel(workflow, select("simple"), "planning", layout(workflow), texts.en);
+  expect(en.nodes.map(({ id, state, position }) => ({ id, state, position }))).toEqual(vi.nodes.map(({ id, state, position }) => ({ id, state, position })));
+  expect(Object.keys(texts.en)).toEqual(Object.keys(texts.vi));
+  expect(JSON.stringify({ ...texts.en, edge: texts.en.edge("a", "b") })).not.toMatch(/[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]/i);
 });

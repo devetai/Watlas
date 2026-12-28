@@ -43,6 +43,18 @@ Nên có:
 - [ ] “Lỗi thường gặp” cụ thể cho việc này
 - [ ] Bộ sưu tập, workflow liên quan, độ khó và từ khóa hợp lý
 
+## Bản dịch tiếng Anh
+
+Chặn:
+
+- [ ] Kỹ thuật: đã so từng bước với bản tiếng Việt; số liệu, điều kiện, cảnh báo và mục checklist mang cùng nghĩa
+- [ ] Kỹ thuật: đoạn mã và dữ liệu mẫu đã đổi vẫn chạy được, và nhất quán giữa các bước
+- [ ] Ngôn ngữ: đọc bản tiếng Anh trước, không nhìn bản gốc; không câu nào hiểu sai hoặc hiểu theo hai cách
+
+Nên có:
+
+- [ ] Ngôn ngữ: tự nhiên, thuật ngữ nhất quán, nhãn trên sơ đồ khớp với tên được nhắc trong các bước
+
 ## Maintainer, khi chấp nhận
 
 - [ ] Đề xuất đã được đồng ý; tác giả đã xác nhận quyền đóng góp

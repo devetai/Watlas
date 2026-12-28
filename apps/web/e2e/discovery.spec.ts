@@ -400,7 +400,7 @@ test("Explore island receives no workflow entries", async ({ page }) => {
     await page.goto(path);
     const island = page.locator('astro-island[component-url*="Explore"]');
     const props = JSON.parse((await island.getAttribute("props")) ?? "{}");
-    expect(props).toEqual({ initialDomain: [0, domain], page: [0, 1], total: [0, count] });
+    expect(props).toEqual({ locale: [0, "vi"], initialDomain: [0, domain], page: [0, 1], total: [0, count] });
   }
 });
 

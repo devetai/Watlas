@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { bookmarksChanged, bookmarksKey, type BookmarkRead, readBookmarks, setBookmark, unavailableBookmarks } from "../lib/bookmarks";
+import { controlTexts } from "../i18n/controls";
+import { type Locale, localePath } from "../i18n/locale";
 import "./bookmark.css";
 
-type Props = { workflowId: string; title?: string; onRemoved?: () => void };
+type Props = { locale: Locale; workflowId: string; title?: string; onRemoved?: () => void };
 
-export default function Bookmark({ workflowId, title, onRemoved }: Props) {
+export default function Bookmark({ locale, workflowId, title, onRemoved }: Props) {
+  const text = controlTexts[locale];
   const [state, setState] = useState<BookmarkRead | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => {
-      try { setState(readBookmarks(window.localStorage)); }
-      catch { setState(unavailableBookmarks()); }
+      try { setState(readBookmarks(window.localStorage, locale)); }
+      catch { setState(unavailableBookmarks(locale)); }
     };
     const storage = (event: StorageEvent) => {
       if (event.key === bookmarksKey || event.key === null) sync();
@@ -25,16 +28,16 @@ export default function Bookmark({ workflowId, title, onRemoved }: Props) {
       window.removeEventListener("storage", storage);
       window.removeEventListener("pageshow", sync);
     };
-  }, []);
+  }, [locale]);
 
   // Keeps its place while the browser is asked, so that nothing below moves.
   const saved = state?.status === "ready" && state.ids.includes(workflowId);
 
-  const label = saved ? "Bỏ lưu workflow" : "Lưu workflow";
+  const label = saved ? text.unsave : text.save;
 
   function toggle() {
     try {
-      const result = setBookmark(window.localStorage, workflowId, !saved);
+      const result = setBookmark(window.localStorage, workflowId, !saved, locale);
       setState(result.data);
       setError(result.error);
       if (!result.error) {
@@ -42,7 +45,7 @@ export default function Bookmark({ workflowId, title, onRemoved }: Props) {
         window.dispatchEvent(new Event(bookmarksChanged));
       }
     } catch {
-      setState(unavailableBookmarks());
+      setState(unavailableBookmarks(locale));
     }
   }
 
@@ -52,9 +55,9 @@ export default function Bookmark({ workflowId, title, onRemoved }: Props) {
         disabled={state?.status !== "ready"} onClick={toggle}>
         {label}
       </button>
-      <output className="bookmark-status">{saved && "Đã lưu"}</output>
+      <output className="bookmark-status">{saved && text.saved}</output>
       {(error || state?.warning) && <output className="saved-warning">{state?.warning ?? error}
-        {state?.status === "invalid" && <> <a href="/vi/my-workflows/">Quản lý danh sách đã lưu</a></>}
+        {state?.status === "invalid" && <> <a href={localePath(locale, "my-workflows/")}>{text.manage}</a></>}
       </output>}
     </div>
   );

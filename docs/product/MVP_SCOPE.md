@@ -17,7 +17,8 @@ Collections: AI-Powered Developer, AI Builder Essentials, Tech Creator Toolkit.
 
 Should-have: recently updated, fullscreen diagram, lightweight graph previews (when feasible).
 Non-goals: accounts, backend/database, cloud sync, CMS, builder/editor, automatic external
-execution, AI assistant, learning paths, payments, community, semantic search, mobile app, English content.
+execution, AI assistant, learning paths, payments, community, semantic search, mobile app, English content
+(the last one was opened by the owner in Phase 18).
 
 Release: all must-haves, actual critical E2E checks, no unresolved blocker/critical issue,
 reviewed content, approved license, security/accessibility/performance review, rollback.

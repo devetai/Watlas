@@ -1,6 +1,6 @@
 # Quy trình đóng góp nội dung
 
-Mỗi thay đổi nội dung đi qua đủ tám bước. Bước sau chỉ bắt đầu khi bước trước xong. Lý do và phương án khác:
+Mỗi thay đổi nội dung, kể cả bản dịch ([hướng dẫn](../content/TRANSLATION_GUIDE.md)), đi qua đủ tám bước. Bước sau chỉ bắt đầu khi bước trước xong. Lý do và phương án khác:
 [ADR-020](https://github.com/devetai/watlas/blob/main/docs/decisions/ADR-020-contribution-gates.md).
 
 | Bước | Ai | Xong khi | Điều chặn |

@@ -13,9 +13,10 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { loadRelease } from "../../packages/content-pipeline/src/index.ts";
 import { importReviewedContent } from "../../packages/content-pipeline/src/import-reviewed.ts";
+import { localizeDiscovery } from "../../packages/search/src/index.ts";
 import { createWordSource, syntheticText } from "../../packages/search/tests/support/corpus.ts";
 import { buildVercelConfig } from "../release/vercel-output.mjs";
-import { rejectSynthetic, SYNTHETIC_ID, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
+import { librariesOf, rejectSynthetic, SYNTHETIC_ID, verifyData, verifyDataContents, verifyPages } from "./release-contract.mjs";
 import { evaluateBudgets, measureArtifact, readArtifact, tierFor, tiers } from "./scale-budgets.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -26,6 +27,7 @@ const generatedCatalog = join(root, "generated/catalog.json");
 const metadata = JSON.parse(readFileSync(join(sourceRoot, "discovery.json"), "utf8"));
 const taxonomy = JSON.parse(readFileSync(join(root, "packages/search/src/taxonomy.json"), "utf8"));
 const baseline = loadRelease();
+const LANGUAGES = "languages";
 const reviewedText = baseline.workflows.flatMap(({ definition: { id } }) => {
   const dir = join(sourceRoot, id, "vi");
   return readdirSync(dir).map(name => readFileSync(join(dir, name), "utf8"));
@@ -37,10 +39,11 @@ const requested = args.filter(arg => arg !== "--browser");
 // The tier of the published corpus is built from exactly that corpus. Smaller
 // tiers no longer describe a build that can be released.
 const published = baseline.workflows.length;
-const available = [published, ...tiers.map(tier => tier.workflows).filter(size => size > published)].map(String);
+const available = [...[published, ...tiers.map(tier => tier.workflows).filter(size => size > published)].map(String), LANGUAGES];
 assert.ok(new Set(args).size === args.length && requested.length <= 1 && requested.every(arg => available.includes(arg)),
   `Usage: scale-rehearsal.mjs [${available.join("|")}] [--browser]`);
-const sizes = (requested.length ? requested : available).map(Number);
+const languages = !requested.length || requested[0] === LANGUAGES;
+const sizes = (requested.length ? requested : available).filter(size => size !== LANGUAGES).map(Number);
 const browserSize = 300;
 assert.ok(!browser || sizes.includes(browserSize), `--browser needs the ${browserSize} build`);
 
@@ -90,7 +93,15 @@ function writeSource(source, size) {
   if (size > baseline.workflows.length) writeFileSync(join(content, "discovery.json"), JSON.stringify(discovery));
 }
 
-async function rehearse(size, scratch) {
+/** Every workflow in a second language: what a complete translation would cost. The words are the Vietnamese
+ * ones without accents, so sizes are realistic and nothing reads as a reviewed translation. */
+function translateAll({ workflows, discovery: { workflows: details, collections, guides } }) {
+  const plain = value => JSON.parse(JSON.stringify(value).normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+    .replaceAll("/vi/", "/en/"));
+  return { en: { workflows: plain(workflows), discovery: localizeDiscovery("en", ...plain([details, collections, guides])) } };
+}
+
+async function rehearse(size, scratch, translated = false) {
   const source = join(scratch, "source");
   const platform = join(scratch, "platform");
   const app = join(platform, "apps/web");
@@ -113,7 +124,8 @@ async function rehearse(size, scratch) {
   const importMs = Math.round(performance.now() - importStart);
 
   const pin = JSON.parse(readFileSync(join(platform, "packages/content-pipeline/release.json"), "utf8"));
-  const catalog = { schemaVersion: 1, locale: "vi", ...loadRelease(join(platform, "content-release"), pin) };
+  const { files: _files, translations: _translations, ...release } = loadRelease(join(platform, "content-release"), pin);
+  const catalog = { schemaVersion: 1, locale: "vi", ...release, translations: translated ? translateAll(release) : {} };
   const catalogPath = join(platform, "generated/catalog.json");
   mkdirSync(dirname(catalogPath));
   writeFileSync(catalogPath, JSON.stringify(catalog));
@@ -128,12 +140,14 @@ async function rehearse(size, scratch) {
   const files = readArtifact(dist);
   const config = await buildVercelConfig(dist, files, "public-access");
   const tier = tierFor(size);
-  const actual = measureArtifact(files, config.routes.length);
-  const budgets = [...evaluateBudgets(actual, tier),
+  const locales = [...librariesOf(catalog).keys()];
+  const measured = locales.map(locale => measureArtifact(files, config.routes, locale, locales));
+  const [actual] = measured;
+  const budgets = [...measured.flatMap((values, i) => evaluateBudgets(values, tier).map(item => locales.length > 1 ? { ...item, group: `${locales[i]} ${item.group}` } : item)),
     { group: "build", metric: "buildMs", value: buildMs, limit: tier.buildMs, passed: buildMs <= tier.buildMs }];
   const pages = files.filter(file => file.path.endsWith(".html")).length;
-  console.log(JSON.stringify({ label: size === baseline.workflows.length ? "published corpus, lab build" : "synthetic lab, not published",
-    workflows: size, inputFiles: Object.keys(pin.files).length, importMs, buildMs, pages, ...actual }));
+  console.log(JSON.stringify({ label: translated ? "every workflow in two languages, lab build" : size === baseline.workflows.length ? "published corpus, lab build" : "synthetic lab, not published",
+    workflows: size, languages: locales.length, total: { files: files.length, raw: files.reduce((sum, file) => sum + file.raw, 0), routes: config.routes.length }, inputFiles: Object.keys(pin.files).length, importMs, buildMs, pages, ...actual }));
 
   const problems = budgets.filter(item => !item.passed).map(item => `${item.metric} ${item.value} exceeds ${item.limit}`);
   // Collect rather than stop: one lab run should show every defect of a size.
@@ -145,20 +159,20 @@ async function rehearse(size, scratch) {
   await check("data contents", () => verifyDataContents(files, catalog));
   await check("synthetic guard", () => size > baseline.workflows.length
     ? assert.throws(() => rejectSynthetic(files, catalog), /Synthetic lab workflow/) : rejectSynthetic(files, catalog));
-  if (browser && size === browserSize) await check("browser", () => execFileSync(process.execPath,
+  if (browser && size === browserSize && !translated) await check("browser", () => execFileSync(process.execPath,
     [packageBin(root, "@playwright/test", "playwright"), "test", "--config", join(root, "playwright.scale.config.ts")],
     { cwd: root, stdio: "inherit", timeout: 420_000,
       env: { ...env, WATLAS_SCALE_DIST: dist, WATLAS_SCALE_CATALOG: catalogPath, WATLAS_SCALE_OUTPUT: join(scratch, "test-results") } }));
-  return { size, budgets, problems };
+  return { size, label: `${size} workflows${translated ? " x 2 languages" : ""}`, budgets, problems };
 }
 
 assertNoSynthetic();
 const before = releaseFingerprint();
 const results = [];
 try {
-  for (const size of sizes) {
+  for (const [size, translated] of [...sizes.map(size => [size, false]), ...(languages ? [[published, true]] : [])]) {
     const scratch = mkdtempSync(join(realpathSync(tmpdir()), "watlas-scale-"));
-    try { results.push(await rehearse(size, scratch)); }
+    try { results.push(await rehearse(size, scratch, translated)); }
     finally { rmSync(scratch, { recursive: true, force: true }); }
   }
 } finally {
@@ -167,13 +181,17 @@ try {
 }
 
 const cell = (value, width) => String(value).padStart(width);
-const table = results[0].budgets.map(({ group, metric }, row) => `${`${group}.${metric}`.padEnd(22)}${results.map(({ budgets }) => {
-  const { value, limit, passed } = budgets[row];
-  return `${cell(value, 12)} /${cell(limit, 10)}${passed ? "  " : " !"}`;
-}).join("")}`);
-console.log(["", `${"value / limit".padEnd(22)}${results.map(({ size }) => cell(`${size} workflows`, 24)).join("  ")}`, ...table, ""].join("\n"));
-const problems = results.flatMap(result => result.problems.map(problem => `${result.size} workflows: ${problem}`));
+// One table per set of measures: the build in two languages has more rows.
+for (const group of [results.filter(({ label }) => !label.includes("languages")), results.filter(({ label }) => label.includes("languages"))]) {
+  if (!group.length) continue;
+  const table = group[0].budgets.map(({ group: kind, metric }, row) => `${`${kind}.${metric}`.padEnd(25)}${group.map(({ budgets }) => {
+    const { value, limit, passed } = budgets[row];
+    return `${cell(value, 12)} /${cell(limit, 10)}${passed ? "  " : " !"}`;
+  }).join("")}`);
+  console.log(["", `${"value / limit".padEnd(25)}${group.map(({ label }) => cell(label, 24)).join("  ")}`, ...table, ""].join("\n"));
+}
+const problems = results.flatMap(result => result.problems.map(problem => `${result.label}: ${problem}`));
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exitCode = 1;
-} else console.log(`Scale rehearsal PASS (${sizes.join(", ")} workflows${browser ? "; browser check at 300" : ""})`);
+} else console.log(`Scale rehearsal PASS (${results.map(({ label }) => label).join(", ")}${browser ? "; browser check at 300" : ""})`);

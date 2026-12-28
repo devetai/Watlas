@@ -22,6 +22,8 @@ export const HINTS: Readonly<Record<string, string>> = {
   "code-language": "Ghi ngôn ngữ sau dấu ```, ví dụ ```bash hoặc ```text.",
   "sample-data": "Địa chỉ email mẫu chỉ dùng example.com, example.org, example.net hoặc tên miền kết thúc bằng .example. Không đưa dữ liệu của người thật vào ví dụ.",
   link: "Dùng https:// cho trang ngoài. Liên kết trong Watlas phải là trang có thật, ví dụ /vi/workflows/rag-design/.",
+  translation: "Bản dịch phải đủ và khớp với bản gốc: mọi khóa trong text.json, mọi tệp bước, cùng số tiêu đề, khối mã, thành phần và liên kết ngoài. Xem docs/content/TRANSLATION_GUIDE.md.",
+  untranslated: "Còn chữ tiếng Việt trong bản dịch. Dịch nốt, hoặc viết ví dụ không dùng tiếng Việt.",
   references: "Mục “Tham khảo” cần ít nhất một liên kết tới nguồn chính thức. Nếu không có, xóa cả mục.",
   "common-mistakes": "Thêm mục “## Lỗi thường gặp” với ít nhất hai gạch đầu dòng: lỗi gì, nhận ra thế nào, tránh ra sao.",
   "duplicate-title": "Đã có workflow trùng tên. Đổi tên, hoặc đề xuất cải tiến workflow có sẵn.",

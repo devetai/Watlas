@@ -1,0 +1,19 @@
+---
+import { publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import AboutEn from "../../../components/AboutEn.astro";
+import AboutVi from "../../../components/AboutVi.astro";
+import type { Texts } from "../../../i18n/locale";
+import Shell from "../../../layouts/Shell.astro";
+
+export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
+const { locale } = Astro.props;
+const texts: Texts<{ title: string; summary: string }> = {
+  vi: { title: "Giới thiệu Watlas", summary: "Watlas là thư viện workflow tương tác dành cho developer và tech creator." },
+  en: { title: "About Watlas", summary: "Watlas is a library of interactive workflows for developers and tech creators." },
+};
+const { workflows, collections } = readDiscovery(locale);
+const props = { ...texts[locale], workflows: workflows.length, collections: collections.length };
+---
+<Shell locale={locale} {...texts[locale]}>
+  {locale === "en" ? <AboutEn {...props} all={readDiscovery().workflows.length} /> : <AboutVi {...props} />}
+</Shell>

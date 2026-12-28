@@ -1,5 +1,5 @@
 import MiniSearch, { type AsPlainObject } from "minisearch";
-import { searchIndexOptions } from "./engine";
+import { searchIndexOptions, searchIndexOptionsFor } from "./engine";
 import type { DiscoveryDocument } from "./metadata";
 import { byCodeUnit, encodePosting, LIST_SEPARATOR, SEARCH_DATA_FORMAT, type FieldPostings, type SearchCore } from "./partition";
 
@@ -14,8 +14,8 @@ export type SearchAssets = { core: string; shards: string[] };
 const fields = searchIndexOptions.fields;
 
 export function buildSearchAssets(documents: readonly DiscoveryDocument[], revision: string,
-  limits = { inline: INLINE_POSTINGS_BYTES, shard: SHARD_TARGET_BYTES }): SearchAssets {
-  const index = new MiniSearch<DiscoveryDocument>(searchIndexOptions);
+  limits = { inline: INLINE_POSTINGS_BYTES, shard: SHARD_TARGET_BYTES }, locale = "vi"): SearchAssets {
+  const index = new MiniSearch<DiscoveryDocument>(searchIndexOptionsFor(locale));
   index.addAll([...documents]);
   // Integer-keyed objects in the serialized form fix the document/field order.
   const plain: AsPlainObject = JSON.parse(JSON.stringify(index));

@@ -1,6 +1,6 @@
 {
   "name": "watlas-platform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -13,7 +13,7 @@
     "dev": "pnpm content:build && pnpm --filter @watlas/web dev",
     "lint": "node scripts/quality/check-governance.mjs && node scripts/quality/boundaries.mjs && biome lint --error-on-warnings packages apps/web/src apps/web/e2e apps/web/e2e-scale scripts/quality scripts/content scripts/release playwright.config.ts playwright.scale.config.ts",
     "typecheck": "pnpm content:build && tsc --noEmit && pnpm --filter @watlas/web typecheck",
-    "test": "pnpm content:build && vitest run packages apps/web/src/lib",
+    "test": "pnpm content:build && vitest run packages apps/web/src",
     "content:validate": "node --import tsx packages/content-pipeline/src/cli.ts validate",
     "build": "pnpm content:build && pnpm --filter @watlas/web build",
     "test:e2e": "playwright test",

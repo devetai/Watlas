@@ -50,7 +50,8 @@ test("exact artifact manifest rejects changes, extra files, and symlinks", async
       await put(required, "fixture");
     }
     for (const name of ["vi/explore/page/2/index.html", "vi/explore/ai/page/10/index.html",
-      "vi/data/search/terms-0.json", "vi/data/search/terms-12.json", "vi/data/execution/rag-design.json"]) {
+      "vi/data/search/terms-0.json", "vi/data/search/terms-12.json", "vi/data/execution/rag-design.json",
+      "en/index.html", "en/about/index.html", "en/workflows/rag-design/index.html", "en/data/catalog.json", "en/data/search/terms-0.json"]) {
       await put(name, "fixture");
       assert.equal(run("write").status, 0, name);
       await rm(join(dist, name));
@@ -58,7 +59,8 @@ test("exact artifact manifest rejects changes, extra files, and symlinks", async
     for (const name of ["vi/search-index.json", "vi/data/private.json", "vi/data/search/terms-01.json", "vi/data/search/terms-x.json",
       "vi/data/search/core.backup.json", "vi/data/search/nested/core.json", "vi/data/execution/Rag.json", "vi/data/execution/a/b.json",
       "vi/data/execution/lab-workflow-31.json", "vi/workflows/lab-workflow-31/index.html", "vi/data/catalog.json.map",
-      "vi/explore/page/1/index.html", "vi/explore/page/02/index.html", "vi/explore/page/x/index.html", "vi/guides/page/2/index.html"]) {
+      "vi/explore/page/1/index.html", "vi/explore/page/02/index.html", "vi/explore/page/x/index.html", "vi/guides/page/2/index.html",
+      "vi/index.html", "fr/index.html", "en/data/execution/rag-design.json", "en/text.json"]) {
       await put(name, "fixture");
       const result = run("write");
       assert.notEqual(result.status, 0, name);

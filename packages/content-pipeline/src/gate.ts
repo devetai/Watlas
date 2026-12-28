@@ -133,7 +133,7 @@ export function checkChange(repository: string, base: string, head: string, sour
     if (lost.length) notices.push(`Readers lose newer progress or a page: ${lost.join(", ")}. See "Readers' data" in docs/development/INCIDENT_RUNBOOK.md`);
   }
   if (comparison.resets.length) notices.push(resetNotice(comparison.resets));
-  const text = comparison.added.length + comparison.changed.length + comparison.removed.length > 0 || comparison.pagesChanged;
+  const text = comparison.added.length + comparison.changed.length + comparison.removed.length + comparison.translations.length > 0 || comparison.pagesChanged;
   if (text && before.pin.sourceRevision === after.pin.sourceRevision) report("release.json", "The text changed but the source revision did not");
   if (!/^[a-f0-9]{40}$/.test(after.pin.sourceRevision)) report("release.json", "Invalid source revision");
   // An earlier release was compared when it was published, perhaps with a history that is gone.

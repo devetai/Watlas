@@ -7,6 +7,15 @@ const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" 
   .map(path => `/${path.replace(/index\.html$/, "")}`)
   .sort();
 
+// Every generated page is checked, in the language it is written in.
+const names = {
+  vi: { theme: "Giao diện", nav: "Điều hướng chính", keywords: "Từ khóa", apply: "Áp dụng bộ lọc", active: /Đang thực hiện/, start: "Bắt đầu workflow", required: "Bắt buộc", preview: "Đang xem trước" },
+  en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", apply: "Apply filters", active: /In progress/, start: "Start workflow", required: "Required", preview: "Preview" },
+};
+// Parts of the page list, so that workers share it. Together they are every page.
+const parts = Array.from({ length: Math.ceil(routes.length / 45) }, (_, index) => ({ part: index + 1, pages: routes.slice(index * 45, index * 45 + 45) }));
+const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"];
+
 async function contrastFindings(page: Page) {
   return page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -73,19 +82,24 @@ async function contrastFindings(page: Page) {
   });
 }
 
-test("all generated pages have semantic landmarks, named controls, and unique IDs", async ({ page }) => {
-  test.setTimeout(90_000);
+test("the page list is the built site", () => {
   expect(routes.length).toBeGreaterThanOrEqual(22);
+  expect(parts.flatMap(({ pages }) => pages)).toEqual(routes);
+});
+
+for (const { part, pages } of parts) test(`all generated pages have semantic landmarks, named controls, and unique IDs (part ${part})`, async ({ page }) => {
+  test.setTimeout(90_000);
   const cdp = await page.context().newCDPSession(page);
-  for (const route of routes) {
+  for (const route of pages) {
+    const text = namesOf(route);
     await page.goto(route);
-    await expect(page.getByRole("combobox", { name: "Giao diện" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: text.theme })).toBeVisible();
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
-    await expect(page.getByRole("navigation", { name: "Điều hướng chính" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", route.startsWith("/en/") ? "en" : "vi");
+    await expect(page.getByRole("navigation", { name: text.nav })).toBeVisible();
     if (route.includes("/workflows/")) await expect(page.locator(".diagram-steps button").first()).toBeVisible();
-    if (route.includes("/explore/")) await expect(page.getByRole("searchbox", { name: "Từ khóa" })).toBeVisible();
+    if (route.includes("/explore/")) await expect(page.getByRole("searchbox", { name: text.keywords })).toBeVisible();
     const { nodes } = await cdp.send("Accessibility.getFullAXTree");
     const named = new Set(["button", "link", "combobox", "checkbox", "searchbox", "textbox", "application"]);
     const unlabeled = nodes.filter(node => !node.ignored && named.has(node.role?.value) && !node.name?.value?.trim());
@@ -106,32 +120,33 @@ test("all generated pages have semantic landmarks, named controls, and unique ID
   await cdp.detach();
 });
 
-for (const theme of ["light", "dark"] as const) {
-  test(`resolved text/control contrast and touch targets in ${theme} mode`, async ({ page }) => {
+for (const theme of ["light", "dark"] as const) for (const { part, pages } of parts) {
+  test(`resolved text/control contrast and touch targets in ${theme} mode (part ${part})`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    for (const route of routes) {
+    for (const route of pages) {
+      const text = namesOf(route);
       await page.goto(route);
-      await expect(page.getByRole("combobox", { name: "Giao diện" })).toBeVisible();
+      await expect(page.getByRole("combobox", { name: text.theme })).toBeVisible();
       if (route === "/") {
         await page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" }).fill("AI");
         await page.locator(".global-search form").getByRole("button", { name: "Tìm kiếm" }).click();
         await expect(page.locator(".search-results .result-count")).toContainText("kết quả");
       }
       if (route.includes("/explore/")) {
-        await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
+        await expect(page.getByRole("button", { name: text.apply })).toBeEnabled();
         await page.locator(".advanced-filters summary").click();
       }
-      if (route === "/vi/my-workflows/") await expect(page.getByRole("heading", { name: /Đang thực hiện/ })).toBeVisible();
+      if (route.endsWith("/my-workflows/")) await expect(page.getByRole("heading", { name: text.active })).toBeVisible();
       if (route.includes("/workflows/")) {
-        await page.getByRole("button", { name: "Bắt đầu workflow" }).click();
+        await page.getByRole("button", { name: text.start }).click();
         await expect(page.locator(".diagram-steps button").first()).toBeVisible();
         await expect(page.locator(".workspace-guide")).toBeVisible();
         if (route.includes("ai-assisted-development")) {
-          await expect(page.locator(".workspace-guide")).toContainText("Bắt buộc");
+          await expect(page.locator(".workspace-guide")).toContainText(text.required);
           await expect(page.getByRole("note").first()).toBeVisible();
           await page.locator('.diagram-steps button[data-id="start"]').click();
-          await expect(page.locator(".workspace-guide")).toContainText("Đang xem trước");
+          await expect(page.locator(".workspace-guide")).toContainText(text.preview);
         }
       }
       expect(await contrastFindings(page), route).toEqual([]);
@@ -147,6 +162,7 @@ test("desktop header visual order follows keyboard focus", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
   const stops = [
     page.getByRole("link", { name: "Watlas – Trang chủ" }),
+    ...await page.locator("header a[hreflang]").all(),
     page.getByRole("combobox", { name: "Giao diện" }),
     page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Tìm kiếm" }),
   ];

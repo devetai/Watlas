@@ -1,0 +1,33 @@
+---
+import { formatNumber } from "../i18n/locale";
+interface Props { title: string; summary: string; workflows: number; collections: number }
+const { title, summary, workflows, collections } = Astro.props;
+---
+<article class="guide-article">
+  <h1 class="about-title">{title}</h1>
+  <p>{summary}</p>
+  <section>
+    <h2>Học bằng cách thực hành</h2>
+    <p>Chọn workflow phù hợp, đọc yêu cầu rồi thực hiện các bước theo hướng dẫn. Sơ đồ giúp bạn hiểu các lựa chọn và mối liên hệ giữa những bước trong quy trình. Watlas không tự chạy tác vụ thay bạn. Đọc <a href="/vi/guides/">hướng dẫn sử dụng</a> để bắt đầu.</p>
+  </section>
+  <section>
+    <h2>Nội dung và ngôn ngữ</h2>
+    <p>Thư viện tập trung vào AI, Development và Content Creation, với nội dung tiếng Việt trước. Phiên bản nội dung tiếng Việt gồm {formatNumber("vi", workflows)} workflow thuộc ba lĩnh vực, được tổ chức thành {formatNumber("vi", collections)} bộ sưu tập. Nội dung được kiểm định và cập nhật theo từng giai đoạn.</p>
+  </section>
+  <section>
+    <h2>Tiến độ và quyền riêng tư</h2>
+    <p>Xem danh sách đã lưu và tiến độ tại <a href="/vi/my-workflows/">Workflow của tôi</a>. Dữ liệu được lưu trong trình duyệt đang sử dụng. Watlas chưa có tài khoản hoặc cơ chế đồng bộ giữa các thiết bị. Xóa dữ liệu của trang web sẽ làm mất thông tin đã lưu cục bộ.</p>
+  </section>
+  <section>
+    <h2>Đóng góp và bản quyền</h2>
+    <p>Bạn có thể <a href="https://github.com/devetai/watlas/blob/main/CONTRIBUTING.md">đề xuất workflow hoặc báo lỗi nội dung</a> trên GitHub. Phần mềm của bên thứ ba trong trang web được liệt kê tại <a href="/third-party-notices.txt">thông báo bản quyền</a>.</p>
+    <h3 id="giay-phep">Bạn được dùng lại những gì</h3>
+    <ul>
+      <li><strong>Bài viết:</strong> <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.vi">CC BY-SA 4.0</a>. Dùng tự do, kể cả cho công việc. Ghi nguồn Watlas kèm liên kết tới bài, nêu phần đã sửa, và giữ cùng giấy phép cho bản sửa.</li>
+      <li><strong>Mã mẫu và prompt trong bài:</strong> <a href="https://spdx.org/licenses/MIT-0.html">MIT-0</a>. Dùng tự do, không cần ghi nguồn.</li>
+      <li><strong>Trang web, thiết kế, tên và logo Watlas:</strong> giữ toàn bộ bản quyền.</li>
+    </ul>
+    <p>Phần không thuộc giấy phép được ghi ngay trên trang của workflow đó. Phạm vi chính xác nằm trong <a href="https://github.com/devetai/watlas/blob/main/LICENSE">LICENSE</a>.</p>
+  </section>
+  <a class="back" href="/vi/explore/">Khám phá workflow</a>
+</article>

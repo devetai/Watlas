@@ -1,12 +1,16 @@
 ---
+import { publishedLocales } from "../catalog";
+import { homePath } from "../i18n/locale";
 import Shell from "../layouts/Shell.astro";
 const summary = "Trang bạn tìm không tồn tại hoặc đường dẫn đã thay đổi.";
 ---
-<Shell title="Không tìm thấy trang" summary={summary} errorPage>
+<Shell locale="vi" title="Không tìm thấy trang" summary={summary} errorPage>
   <section class="page-intro">
     <h1>Không tìm thấy trang</h1>
     <p>{summary}</p>
     <a class="back" href="/">Về thư viện workflow</a>
     <a class="back" href="/vi/explore/">Khám phá workflow</a>
+    {/* The host has one page for every missing address, whatever its language. */}
+    {publishedLocales().includes("en") && <p lang="en">This page does not exist. <a href={homePath("en")}>Go to the English library</a></p>}
   </section>
 </Shell>

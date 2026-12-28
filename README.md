@@ -1,6 +1,7 @@
 # Watlas Platform
 
-Vietnamese-first interactive workflow atlas for developers and tech creators.
+Interactive workflow atlas for developers and tech creators, in Vietnamese first and in English where a reviewed
+translation exists.
 https://watlas.devet.dev
 
 **License**, per kind of asset; [LICENSE](LICENSE) has the exact scope and exceptions:
@@ -85,6 +86,11 @@ Phase 14 polishes the reader experience: [UX audit](docs/design/UX_AUDIT.md) and
 See the [content strategy](docs/content/CONTENT_STRATEGY.md), [editorial handbook and authoring
 commands](docs/content/EDITORIAL_HANDBOOK.md), [inventory](docs/content/CONTENT_INVENTORY.md) and
 [Phase 13 report](docs/delivery/reports/PHASE-13.md).
+
+## Languages
+
+Vietnamese owns every workflow; a translation holds only words and appears after review. See
+[ADR-021](docs/decisions/ADR-021-languages.md) and the [translation guide](docs/content/TRANSLATION_GUIDE.md).
 
 ## Community
 

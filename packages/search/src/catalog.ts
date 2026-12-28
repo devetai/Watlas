@@ -92,9 +92,9 @@ export function parseCatalog(raw: unknown): CatalogData {
   return data as unknown as CatalogData;
 }
 
-export function catalogDocuments({ workflows, collections, guides }: CatalogData): SearchDocumentResult[] {
+export function catalogDocuments({ workflows, collections, guides }: CatalogData, locale = "vi"): SearchDocumentResult[] {
   const list = (kind: SearchDocumentResult["kind"], entries: readonly CatalogEntrySummary[]) =>
     entries.map(({ id, title, summary }): SearchDocumentResult =>
-      ({ id: `${kind}:${id}`, kind, slug: id, title, summary, href: `/vi/${kind}s/${id}/` }));
+      ({ id: `${kind}:${id}`, kind, slug: id, title, summary, href: `/${locale}/${kind}s/${id}/` }));
   return [...list("workflow", workflows), ...list("collection", collections), ...list("guide", guides)];
 }

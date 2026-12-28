@@ -3,41 +3,50 @@ import "@watlas/design-system/tokens.css";
 import "@watlas/design-system/primitives.css";
 import "../site.css";
 import { serializeStructuredData } from "../lib/structured-data";
+import { type Locale, homePath, localeInfo, localePath } from "../i18n/locale";
+import { anchors, pageTexts } from "../i18n/pages";
+import { languageLinks } from "../site-pages";
 import Theme from "../components/Theme";
-import { pageMetadata, readReleaseSettings, socialImage } from "../release-site";
+import { alternatesOf, pageMetadata, readReleaseSettings, socialImage } from "../release-site";
 
 interface Props {
+  locale: Locale;
   title: string; summary: string; errorPage?: boolean;
   /** File name in public/social, without extension. */
   image?: string;
   /** JSON-LD for an indexed page, given its canonical address. */
   structured?: (canonical: string) => object[];
 }
-const { title, summary, errorPage = false, image = "watlas", structured } = Astro.props;
+const { locale, title, summary, errorPage = false, image = "watlas", structured } = Astro.props;
+const text = pageTexts[locale].shell;
 const navigation = [
-  { href: "/vi/explore/", label: "Khám phá" },
-  { href: "/vi/collections/", label: "Bộ sưu tập" },
-  { href: "/vi/guides/", label: "Hướng dẫn" },
-  { href: "/vi/my-workflows/", label: "Workflow của tôi" },
-  { href: "/vi/about/", label: "Giới thiệu" }
+  { href: localePath(locale, "explore/"), label: text.explore },
+  { href: localePath(locale, "collections/"), label: text.collections },
+  { href: localePath(locale, "guides/"), label: text.guides },
+  { href: localePath(locale, "my-workflows/"), label: text.saved },
+  { href: localePath(locale, "about/"), label: text.about }
 ];
 const path = Astro.url.pathname;
 const settings = readReleaseSettings(process.env);
 const metadata = pageMetadata(settings, errorPage ? "/404/" : path);
+// The error page answers for any address: it has no counterpart.
+const languages = errorPage ? [] : languageLinks(path);
+const alternates = metadata.canonical ? alternatesOf(path, languages.filter(({ exact }) => exact).map(({ href }) => href)) : [];
 const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
 ---
 <!doctype html>
-<html lang="vi">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content={metadata.robots} />
     {metadata.canonical && <link rel="canonical" href={metadata.canonical} />}
+    {alternates.map(({ lang, path }) => <link rel="alternate" hreflang={lang} href={`${settings.origin}${path}`} />)}
     <meta name="description" content={summary} />
     <title>{title} · Watlas</title>
     <meta property="og:title" content={`${title} · Watlas`} />
     <meta property="og:description" content={summary} />
-    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:locale" content={localeInfo[locale].openGraph} />
     <meta property="og:site_name" content="Watlas" />
     <meta property="og:image" content={socialImage(settings, image)} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -54,17 +63,20 @@ const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Đến nội dung chính</a>
+    <a class="skip" href="#main">{text.skip}</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="/" aria-label="Watlas – Trang chủ">
+        <a class="brand" href={homePath(locale)} aria-label={text.brand}>
           <span class="mark" aria-hidden="true"><i></i><i></i></span>watlas
         </a>
         <div class="header-tools">
-          <Theme client:load />
+          {languages.map(({ locale: language, name, href, exact }) => (
+            <a class="button quiet" href={href} hreflang={language} lang={language} aria-label={exact ? undefined : pageTexts[language].shell.library}>{name}</a>
+          ))}
+          <Theme client:load locale={locale} />
         </div>
-        <nav class="main-nav" aria-label="Điều hướng chính">
-          <a href="/#tim-kiem">Tìm kiếm</a>
+        <nav class="main-nav" aria-label={text.navigation}>
+          <a href={`${homePath(locale)}#${anchors[locale].search}`}>{text.search}</a>
           {navigation.map(item => (
             <a href={item.href} aria-current={path === item.href ? "page" : path.startsWith(item.href) ? "location" : undefined}>{item.label}</a>
           ))}
@@ -72,7 +84,7 @@ const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
       </div>
     </header>
     <main class="wrap" id="main" tabindex="-1">
-      <p id="load-error" role="alert" hidden>Một phần trang chưa tải được. Dữ liệu của bạn vẫn còn. <a href="">Tải lại trang</a></p>
+      <p id="load-error" role="alert" hidden>{text.loadError} <a href="">{text.reload}</a></p>
       <slot />
     </main>
   </body>

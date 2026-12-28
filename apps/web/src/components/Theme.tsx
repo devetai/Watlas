@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { controlTexts } from "../i18n/controls";
+import type { Locale } from "../i18n/locale";
 
-export default function Theme() {
+export default function Theme({ locale }: { locale: Locale }) {
+  const text = controlTexts[locale];
   const [value, setValue] = useState("system");
   const [ready, setReady] = useState(false);
 
@@ -30,11 +33,11 @@ export default function Theme() {
 
   return (
     <label className="theme">
-      <span className="theme-label">Giao diện</span>
+      <span className="theme-label">{text.theme}</span>
       <select disabled={!ready} value={value} onChange={event => apply(event.target.value)}>
-        <option value="system">Hệ thống</option>
-        <option value="light">Sáng</option>
-        <option value="dark">Tối</option>
+        <option value="system">{text.system}</option>
+        <option value="light">{text.light}</option>
+        <option value="dark">{text.dark}</option>
       </select>
     </label>
   );

@@ -1,0 +1,57 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import DiscoveryList from "../../../components/DiscoveryList";
+import CollectionList from "../../../components/CollectionList.astro";
+import CopyLink from "../../../components/CopyLink";
+import EditorialSections from "../../../components/EditorialSections.astro";
+import { isLearningPath, publishedLocales, readDiscovery, relatedCollections } from "../../../catalog-discovery";
+import { localePath } from "../../../i18n/locale";
+import { pageTexts } from "../../../i18n/pages";
+import { breadcrumbs, collectionPage } from "../../../lib/structured-data";
+
+export function getStaticPaths() {
+  return publishedLocales().flatMap(locale => {
+    const { collections, workflows } = readDiscovery(locale);
+    return collections.map(collection => ({
+      params: { locale, id: collection.id },
+      props: {
+        locale, collection,
+        related: relatedCollections(collections, collection.id),
+        workflows: collection.workflowIds.flatMap(id => workflows.filter(workflow => workflow.id === id))
+      }
+    }));
+  });
+}
+const { locale, collection, related, workflows } = Astro.props;
+const text = pageTexts[locale].collections;
+const to = (path: string) => localePath(locale, path);
+const path = isLearningPath(collection);
+const domains = new Set(workflows.map(({ domain }) => domain));
+const image = domains.size === 1 ? workflows[0]?.domain : undefined;
+---
+<Shell locale={locale} title={collection.title} summary={collection.summary} image={image}
+  structured={canonical => [collectionPage(canonical, collection, workflows, path, locale), breadcrumbs(canonical, [
+    { name: text.title, path: to("collections/") }, { name: collection.title, path: to(`collections/${collection.id}/`) }
+  ])]}>
+  <a class="back" href={to("collections/")}>← {text.title}</a>
+  <section class="page-intro compact-intro">
+    <h1>{collection.title}</h1>
+    <p>{collection.summary}</p>
+    <div class="bookmark-slot"><CopyLink client:load locale={locale} /></div>
+  </section>
+  <section aria-labelledby="collection-workflows">
+    <div class="section-heading">
+      <h2 id="collection-workflows">{path ? text.order : text.list}</h2>
+      <span class="document-meta">{text.size(workflows.length)}</span>
+    </div>
+    {path && <p class="discovery-note">{text.orderNote}</p>}
+    <DiscoveryList locale={locale} workflows={workflows} ordered={path} />
+  </section>
+  {collection.sections && <article class="guide-article discovery-section"><EditorialSections locale={locale} sections={collection.sections} /></article>}
+  {related.length > 0 && (
+    <section class="discovery-section" aria-labelledby="related-collections">
+      <div class="section-heading"><h2 id="related-collections">{text.related}</h2></div>
+      <CollectionList locale={locale} collections={related} />
+    </section>
+  )}
+</Shell>

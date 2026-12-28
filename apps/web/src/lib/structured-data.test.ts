@@ -21,6 +21,14 @@ describe("structured data", () => {
     });
   });
 
+  it("says which language the page has and links inside it", () => {
+    const collection = collections[0];
+    if (!collection) throw new Error("Missing fixture");
+    const data = collectionPage("https://example.com/en/collections/x/", collection, workflows.slice(0, 1), false, "en");
+    expect(data.inLanguage).toBe("en");
+    expect(data.mainEntity.itemListElement[0]?.url).toBe(`https://example.com/en/workflows/${workflows[0]?.id}/`);
+  });
+
   it("numbers a trail with absolute addresses of the same site", () => {
     expect(breadcrumbs(page, [{ name: "A", path: "/" }, { name: "B", path: "/vi/workflows/rag-design/" }]).itemListElement).toEqual([
       { "@type": "ListItem", position: 1, name: "A", item: "https://example.com/" },

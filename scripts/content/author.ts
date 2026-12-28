@@ -1,4 +1,4 @@
-// Authoring commands for reviewed Vietnamese content. The content directory is
+// Authoring commands for reviewed content and its translations. The content directory is
 // data: nothing in it is executed. See docs/content/EDITORIAL_HANDBOOK.md.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLinks, compareDirectories, createDraft, finish, lintDirectory, outline, parseArguments } from "../../packages/content-pipeline/src/authoring.ts";
 import { lintContent, loadDraft } from "../../packages/content-pipeline/src/editorial.ts";
-import { serializeCatalog } from "../../packages/content-pipeline/src/index.ts";
+import { localizeTranslations, openTranslations, serializeCatalog } from "../../packages/content-pipeline/src/index.ts";
 import { checkReviews, contentDigest, dueReviews, type Review, type Reviews } from "../../packages/content-pipeline/src/reviews.ts";
 
 // A mistake of the author is not a crash: show the message without the stack.
@@ -87,7 +87,9 @@ switch (command) {
     if (draft.issues.length || !draft.discovery) { finish(draft.issues, ""); break; }
     // Local only: every build command regenerates this ignored file from the pinned release.
     mkdirSync(dirname(catalogPath), { recursive: true });
-    writeFileSync(catalogPath, JSON.stringify({ schemaVersion: 1, locale: "vi", sourceRevision: "0".repeat(40), workflows: draft.workflows, discovery: draft.discovery }));
+    writeFileSync(catalogPath, JSON.stringify({ schemaVersion: 1, locale: "vi", sourceRevision: "0".repeat(40), workflows: draft.workflows, discovery: draft.discovery,
+      // Also what nobody has reviewed: this is where the reviewer reads it.
+      translations: localizeTranslations(openTranslations(draft.translations, () => true)) }));
     const web = join(root, "apps/web");
     const manifest = createRequire(join(web, "package.json")).resolve("astro/package.json");
     const bin = join(dirname(manifest), (JSON.parse(readFileSync(manifest, "utf8")) as { bin: { astro: string } }).bin.astro);

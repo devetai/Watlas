@@ -1,0 +1,32 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import EditorialSections from "../../../components/EditorialSections.astro";
+import { publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { localePath } from "../../../i18n/locale";
+import { pageTexts } from "../../../i18n/pages";
+import { breadcrumbs } from "../../../lib/structured-data";
+export function getStaticPaths() {
+  return publishedLocales().flatMap(locale => readDiscovery(locale).guides.map(guide => ({ params: { locale, id: guide.id }, props: { locale, guide } })));
+}
+const { locale, guide } = Astro.props;
+const text = pageTexts[locale].guides;
+const to = (path: string) => localePath(locale, path);
+---
+<Shell locale={locale} title={guide.title} summary={guide.summary}
+  structured={canonical => [breadcrumbs(canonical, [{ name: text.title, path: to("guides/") }, { name: guide.title, path: to(`guides/${guide.id}/`) }])]}>
+  <article class="guide-article">
+    <a class="back" href={to("guides/")}>← {text.title}</a>
+    <h1>{guide.title}</h1>
+    <p>{guide.summary}</p>
+    <EditorialSections locale={locale} sections={guide.sections} />
+    <nav class="guide-links" aria-label={text.more}>
+      <a href={to("explore/")}>{text.explore}</a>
+      <a href={to("collections/")}>{text.collections}</a>
+      <a href={to("my-workflows/")}>{text.saved}</a>
+    </nav>
+  </article>
+</Shell>
+<style>
+  .guide-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  .guide-links a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

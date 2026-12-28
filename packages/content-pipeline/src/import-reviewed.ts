@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync, existsSync, readFileSync, rmdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { loadRelease } from "./index";
-import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, contentFileLimit } from "./limits";
+import { MAX_CONTENT_BYTES, MAX_CONTENT_FILES, MAX_WORKFLOWS, CONTENT_PATH, contentFileLimit } from "./limits";
 
 /**
  * The source repository is data, not trusted tooling. Ignore ambient Git context
@@ -75,8 +75,8 @@ export function importReviewedContent(root: string, source: string, revision: st
     let bytes = 0;
     try {
       for (const line of lines) {
-        const match = /^100644 blob ([a-f0-9]{40})\tcontent\/(discovery\.json|[a-z][a-z0-9-]{0,63}\/(?:workflow\.json|vi\/[a-z][a-z0-9-]{0,63}\.mdx))$/.exec(line);
-        if (!match) throw new Error(`Unexpected source path or mode: ${line.replace("\t", " ")}`);
+        const match = /^100644 blob ([a-f0-9]{40})\tcontent\/(.+)$/s.exec(line);
+        if (!match || !CONTENT_PATH.test(match[2] ?? "")) throw new Error(`Unexpected source path or mode: ${line.replace("\t", " ")}`);
         const [, object, path] = match;
         if (!object || !path || Object.hasOwn(files, path)) throw new Error("Invalid duplicate path");
         const data = git(["cat-file", "blob", object]);

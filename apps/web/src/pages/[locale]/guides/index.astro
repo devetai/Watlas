@@ -1,0 +1,28 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { localePath } from "../../../i18n/locale";
+import { pageTexts } from "../../../i18n/pages";
+
+export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
+const { locale } = Astro.props;
+const { guides } = readDiscovery(locale);
+const { title, summary } = pageTexts[locale].guides;
+---
+<Shell locale={locale} title={title} summary={summary}>
+  <section class="page-intro">
+    <h1>{title}</h1>
+    <p>{summary}</p>
+  </section>
+  <ul class="document-list">
+    {guides.map(guide => (
+      <li><a href={localePath(locale, `guides/${guide.id}/`)}>
+        <h2>{guide.title}</h2>
+        <p>{guide.summary}</p>
+      </a></li>
+    ))}
+  </ul>
+</Shell>
+<style>
+  .document-list a h2 { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+</style>

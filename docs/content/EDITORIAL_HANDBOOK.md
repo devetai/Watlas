@@ -1,7 +1,7 @@
 # Editorial handbook
 
 How Watlas workflows are chosen, written, reviewed and kept current. Reader-facing content is
-Vietnamese. The content contract is JSON Schema v1 and restricted MDX; this handbook adds
+Vietnamese first; English versions follow the [translation guide](TRANSLATION_GUIDE.md). The content contract is JSON Schema v1 and restricted MDX; this handbook adds
 editorial rules and never loosens the contract.
 
 ## Choosing a workflow

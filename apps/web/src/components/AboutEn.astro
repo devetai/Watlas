@@ -1,0 +1,33 @@
+---
+import { counted } from "../i18n/locale";
+interface Props { title: string; summary: string; workflows: number; collections: number; /** Size of the Vietnamese library. */ all: number }
+const { title, summary, workflows, collections, all } = Astro.props;
+---
+<article class="guide-article">
+  <h1 class="about-title">{title}</h1>
+  <p>{summary}</p>
+  <section>
+    <h2>Learn by doing</h2>
+    <p>Pick a workflow that fits your task, read what you need, and follow the steps. The map shows the choices and how the steps connect. Watlas does not run anything for you. Read the <a href="/en/guides/">guides</a> to get started.</p>
+  </section>
+  <section>
+    <h2>Content and languages</h2>
+    <p>The library covers AI, development, and content creation. It is written in Vietnamese first and has {counted(all, "workflow")} in that language. {counted(workflows, "workflow")} and {counted(collections, "collection")} are available in English. Each one appears only after a technical review and a language review. The first translations and their reviews were made with AI assistance. If something doesn't read right, please report it.</p>
+  </section>
+  <section>
+    <h2>Progress and privacy</h2>
+    <p>Find your saved list and your progress in <a href="/en/my-workflows/">My workflows</a>. They are stored in the browser you are using, and they are the same in both languages. Watlas has no accounts and does not sync between devices. If you clear the site data, that information is gone.</p>
+  </section>
+  <section>
+    <h2>Contributing and copyright</h2>
+    <p>You can <a href="https://github.com/devetai/watlas/blob/main/CONTRIBUTING.md">suggest a workflow or report a mistake</a> on GitHub. The third-party software on this site is listed in the <a href="/third-party-notices.txt">third-party notices</a>.</p>
+    <h3 id="license">What you may reuse</h3>
+    <ul>
+      <li><strong>Texts:</strong> <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>. Use them freely, including at work. Credit Watlas with a link to the page, say what you changed, and keep the same license for your version.</li>
+      <li><strong>Code samples and prompts in the texts:</strong> <a href="https://spdx.org/licenses/MIT-0.html">MIT-0</a>. Use them freely. No credit needed.</li>
+      <li><strong>The website, its design, and the Watlas name and logo:</strong> all rights reserved.</li>
+    </ul>
+    <p>Anything these licenses do not cover is named on the page of that workflow. The exact scope is in the <a href="https://github.com/devetai/watlas/blob/main/LICENSE">LICENSE</a> file.</p>
+  </section>
+  <a class="back" href="/en/explore/">Explore workflows</a>
+</article>

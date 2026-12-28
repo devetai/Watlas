@@ -2,6 +2,7 @@
 // Cold browser contexts and a local server; no external origin and no reader data.
 // These are lab numbers: Core Web Vitals proper are the 75th percentile of real visits.
 //   node scripts/quality/measure-browser-performance.mjs [--network=fast|slow-4g|slow-3g] [--runs=3]
+import { existsSync } from "node:fs";
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -32,6 +33,9 @@ const routes = [
   { path: "/vi/workflows/rag-design/", ready: '.workspace button:has-text("Bắt đầu workflow")', act: button("Bắt đầu workflow") },
   { path: "/vi/my-workflows/", ready: "#my-in-progress" }
 ];
+if (existsSync(resolve(web, "dist/en"))) routes.push(
+  { path: "/en/", ready: "#global-query:not([disabled])", act: page => page.locator("#global-query").pressSequentially("ap", { delay: 80 }) },
+  { path: "/en/workflows/rag-design/", ready: '.workspace button:has-text("Start workflow")', act: button("Start workflow") });
 const viewports = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 
 function observe() {
