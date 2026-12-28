@@ -6,6 +6,9 @@ Read [CURRENT](docs/delivery/CURRENT.md), the assigned task and referenced speci
 Inspect the working tree and existing implementation before edits. Read relevant scoped
 instructions. Report conflicts instead of picking the most convenient requirement.
 
+To add, change or translate a workflow, follow [ADDING_WORKFLOWS](docs/content/ADDING_WORKFLOWS.md). Never edit
+`content-release/` by hand.
+
 ## Scope and architecture
 
 - Implement only the approved task scope and follow accepted ADRs.

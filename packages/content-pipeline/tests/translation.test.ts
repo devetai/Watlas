@@ -15,10 +15,13 @@ import { translate } from "./support/translate";
 
 vi.setConfig({ testTimeout: 60_000 });
 const root = join(releaseRoot, "..");
-const quality = ["debug-reproduction", "api-contract-design", "regression-test-plan", "safe-refactoring"];
-const builder = ["prompt-improvement", "automation-design", "rag-design"];
-const creator = ["technical-idea-research", "technical-blog", "build-in-public-video"];
-const ids = [...quality, ...builder, ...creator];
+// Read from the content: a new workflow in one of these collections must not break the tests.
+const collections = (JSON.parse(sourceFiles.get("discovery.json") ?? "{}") as { collections: { id: string; workflowIds: string[] }[] }).collections;
+const members = (id: string) => collections.find(entry => entry.id === id)?.workflowIds ?? [];
+const quality = members("developer-quality-toolkit");
+const builder = members("ai-builder-essentials");
+const creator = members("tech-creator-toolkit");
+const ids = [...new Set([...quality, ...builder, ...creator])];
 const published = sourceFiles;
 const pages = { collections: ["developer-quality-toolkit", "ai-builder-essentials", "tech-creator-toolkit"], guides: ["using-watlas"] };
 const complete = translate(published, ids, pages);
@@ -75,7 +78,7 @@ describe("translation contract", () => {
     ["a label copied from the source, whose accents other languages use too", () => editJson(text, value => { (value as unknown as { nodes: { end: { label: string } } }).nodes.end.label = "Hoàn thành"; }), /untranslated/],
     ["a link to a page without a translation", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/en/workflows/lcp-improvement/) ")), /Unknown internal page/],
     ["a link to the page in the other language", () => edit(step, source => source.replace(/^(?=[A-Z])/m, "[x](/vi/workflows/rag-design/) ")), /Unknown internal page/],
-    ["a collection with a workflow that is missing", () => translate(published, ids.slice(1), pages), /workflows without a translation: debug-reproduction/],
+    ["a collection with a workflow that is missing", () => translate(published, ids.slice(1), pages), new RegExp(`workflows without a translation: ${ids[0]}`)],
     ["a page that the source does not have", () => editJson("discovery.en.json", value => { Object.assign(value.guides, { other: { title: "x" } }); }), /not in the source/],
     ["a guide with fewer sections", () => editJson("discovery.en.json", value => { (value.guides as Record<string, { sections: unknown[] }>)["using-watlas"]?.sections.pop(); }), /sections of the source/],
   ])("refuses %s", (_, files, message) => { expect(problems(files())).toMatch(message); });

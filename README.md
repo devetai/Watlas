@@ -15,6 +15,8 @@ https://watlas.devet.dev
 
 The content is written in a separate repository, `watlas-workflows`, which is not public yet.
 
+**Agents and maintainers who add workflows:** [runbook](docs/content/ADDING_WORKFLOWS.md).
+
 **Muốn đóng góp?** Đọc [CONTRIBUTING](CONTRIBUTING.md) và [hướng dẫn soạn workflow](docs/community/WORKFLOW_AUTHORING.md).
 
 Start with [AGENTS.md](AGENTS.md), [current delivery state](docs/delivery/CURRENT.md),

@@ -8,7 +8,8 @@ type Metadata = { topic: string; secondaryTopics: string[]; difficulty: string; 
 export const metadata = JSON.parse(readFileSync(new URL("discovery.json", release), "utf8")) as {
   workflows: Record<string, Metadata>; collections: Collection[]; guides: { id: string }[];
 };
-export const library = Object.keys(metadata.workflows).map(id =>
+// In catalog order, which is by ID; new entries stand last in the file.
+export const library = Object.keys(metadata.workflows).sort().map(id =>
   JSON.parse(readFileSync(new URL(`${id}/workflow.json`, release), "utf8")) as Workflow);
 export const inDomain = (domain: string) => library.filter(workflow => workflow.domain === domain);
 export const withTopic = (topic: string) => library.filter(({ id }) => {

@@ -40,8 +40,8 @@ Chạy trong kho nền tảng, trên một nhánh mới từ `main`, với bản
    pnpm content:import ../watlas-workflows <commit>
    ```
 
-3. Đọc `git diff content-release`. Đây là lần cuối nhìn thấy đúng những gì sẽ lên trang.
-4. Ghi lại review cho những mã mà lệnh nhập liệt kê. `discovery.json` là phần chữ của bộ sưu tập và hướng dẫn.
+3. Đọc `git add content-release && git diff --cached content-release`. Thiếu `git add` thì tệp mới không hiện ra. Đây là lần cuối nhìn thấy đúng những gì sẽ lên trang.
+4. Ghi lại review cho những mã mà lệnh nhập liệt kê, mỗi nhóm cùng tác giả, reviewer, ngày và mức rủi ro một lệnh. `discovery.json` là phần chữ của bộ sưu tập và hướng dẫn.
 
    ```sh
    pnpm content:stamp <mã...> --batch=<lô> --risk=<low|medium|high> --technical=<ngày> --editorial=<ngày> --review-by=<ngày> --author=<tài khoản> --technical-by=<tài khoản> --editorial-by=<tài khoản> --accepted-by=<maintainer> --proposal=<kho>#<số>

@@ -75,7 +75,7 @@ workflows. Plain text, no summary repeated, no sentence that would fit another c
 7. **Commit** the batch in the companion repository, then `content:import` that exact commit.
 8. **Record** the review with `content:stamp`, and pass the release gates.
 
-Who does what, and what each step refuses: `docs/community/CONTRIBUTION_PIPELINE.md`.
+The steps as commands, for agents: `docs/content/ADDING_WORKFLOWS.md` in the platform repository. Who does what, and what each step refuses: `docs/community/CONTRIBUTION_PIPELINE.md`.
 
 Batches stay small enough to review completely: normally five workflows, at most ten.
 
