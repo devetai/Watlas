@@ -64,9 +64,21 @@ The host puts every push to `main` online at once and does not wait for CI, so t
 - This rule replaces any default attribution an agent tool adds. Check before pushing:
   `git log origin/main..HEAD --format='%an %ae %cn %ce %B'`.
 
+## Clean up after finished work
+
+The owner's rule of 29 December 2026. Work is finished only when this is done, without being asked:
+
+1. `Quality gates` and `Production` are green for the pushed commit. Until then keep the branch.
+2. Delete the branch of the task, locally and on GitHub, and remove its worktree.
+3. In the main checkout: `git switch main && git pull --ff-only`, so that it equals `origin/main`.
+4. Stop servers and background processes that the task started; delete its temporary files and test folders.
+5. Check with `git status`, `git branch -a` and `git worktree list`, and report what was removed.
+
+Remove only what the task made. Uncommitted changes, commits that are not in `main`, and branches or worktrees of
+other work stay until the owner agrees; name them in the report.
+
 ## Merged branches
 
-A branch whose commits are all in `main` after a direct push is deleted by hand, locally and on GitHub.
 After every successful merge, verify the PR is merged and delete its source branch
 when it still points to the reviewed head. Verify deletion. Preserve the default
 branch, protected or long-lived branches, foreign forks, bases of open PRs, and
