@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khám phá workflow – Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+</head>
+<body data-page="explore">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="top"></header>
+<main id="main">
+
+<div class="wrap find">
+  <h1>Khám phá workflow</h1>
+  <form class="filters" role="search" aria-label="Bộ lọc workflow">
+    <label class="vh" for="q">Từ khóa</label>
+    <input id="q" name="q" type="search" placeholder="Tìm workflow…">
+    <fieldset class="lines"><legend class="vh">Lĩnh vực</legend></fieldset>
+    <label class="pick"><span>Độ khó</span><select id="level"><option value="">Tất cả</option></select></label>
+    <label class="pick topic"><span>Chủ đề</span><select id="topic"><option value="">Tất cả</option></select></label>
+  </form>
+</div>
+<div class="sheet"><div class="wrap">
+  <div class="list-head"><p class="count"><strong role="status" id="count"></strong> <button class="text" id="clear" hidden>Xóa bộ lọc</button></p><button class="text" id="key-open" aria-expanded="false" aria-controls="key">Cách đọc tuyến</button><ul class="key" id="key"></ul></div>
+  <ol class="rows" id="rows"></ol>
+  <p class="more"><button class="btn quiet" id="more"></button></p>
+</div></div>
+</main>
+<footer class="foot"></footer>
+<script src="app.js"></script>
+</body>
+</html>

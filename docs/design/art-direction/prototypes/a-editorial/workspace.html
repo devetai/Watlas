@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tái hiện và khoanh vùng lỗi phần mềm – Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body data-page="workspace">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="masthead"></header>
+<main id="main">
+<div class="running">
+  <div>
+    <h1></h1>
+    <p class="facts"></p>
+  </div>
+  <div class="tools">
+    <button type="button" class="text" id="save" aria-pressed="false"></button>
+    <button type="button" class="text" id="copy"></button>
+    <button type="button" class="text" id="reset"></button>
+  </div>
+</div>
+<div class="gauge" id="gauge" role="progressbar" aria-label="Tiến độ workflow" aria-valuemin="0"></div>
+<div class="folio">
+  <figure class="map" id="map"></figure>
+  <article class="step" id="step"></article>
+  <aside class="check" id="check" aria-label="Việc cần làm ở bước này"><div id="todo"></div><p id="gate" role="status"></p></aside>
+  <nav class="turn" id="turn" aria-label="Chuyển bước"></nav>
+</div>
+<section class="back" id="chuan-bi"></section>
+</main>
+<footer class="colophon" id="gioi-thieu"></footer>
+</body>
+</html>

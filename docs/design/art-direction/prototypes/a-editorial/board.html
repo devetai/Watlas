@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng A, Editorial Atlas – Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body data-page="board">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="masthead"></header>
+<main id="main" class="board">
+<div class="board-top">
+  <h1>Editorial Atlas</h1>
+  <p>Một cuốn atlas tra cứu, đọc trên màn hình. Chữ dẫn đường, lề giữ dữ kiện, và đường kẻ tách đôi ở đúng chỗ người làm phải chọn.</p>
+</div>
+<section class="mood" aria-label="Bảng cảm hứng">
+  <div class="m-lens" data-art="lens"></div>
+  <div class="m-sign"><span aria-hidden="true">¶</span></div>
+  <div class="m-type"><span lang="vi" aria-hidden="true">chỗ rẽ</span></div>
+  <div class="m-routes" data-theme="dark" data-art="routes"></div>
+  <div class="m-here"><span data-art="here"></span><p>bạn đang ở đây</p></div>
+  <div class="m-index" data-art="index"></div>
+</section>
+<p class="legend">Từ trái qua: đường kẻ mở ra ở điểm chọn; dấu của lĩnh vực; dấu tiếng Việt ở cỡ lớn; bảy workflow của một lộ trình xếp chồng; vị trí hiện tại; mục từ trong bản tra cứu.</p>
+
+<section class="chapter" aria-labelledby="b-idea"><h2 id="b-idea">Ý tưởng cốt lõi</h2>
+  <div class="wide-col three">
+    <div><div data-art="idea1"></div><h3>Còn phải chọn</h3><p>Mỗi nét đậm là một lối đi, đi sát nhau cho đến điểm chọn. Nét mảnh ở giữa chỉ là bóng, làm nổi chỗ phải chọn.</p></div>
+    <div><div data-art="idea2"></div><h3>Đã chọn</h3><p>Các nét thành một. Phần đã làm đậm lên, nhánh bỏ lại thành nét đứt.</p></div>
+    <div><div data-art="idea3"></div><h3>Trong câu chữ</h3><p>Cùng hình ấy, thu nhỏ bằng một dòng chữ. Đường càng dài, việc càng nhiều bước.</p></div>
+  </div></section>
+
+<section class="plate" id="three" aria-label="Bản vẽ của workflow có ba nhánh"></section>
+<p class="legend">Ba nhánh thì ba nét đậm. Bản vẽ nằm ngang dùng cho workflow có tối đa ba nhánh và tám chặng; dài hơn hoặc nhiều nhánh hơn thì dựng đứng, như trên điện thoại.</p>
+
+<section class="chapter" aria-labelledby="b-sign"><h2 id="b-sign">Dấu lĩnh vực</h2>
+  <div class="wide-col three signs"></div></section>
+
+<section class="chapter" aria-labelledby="b-color"><h2 id="b-color">Màu và vai trò</h2>
+  <div class="wide-col two"><div data-theme="light" class="swatches"></div><div data-theme="dark" class="swatches"></div></div></section>
+
+<section class="chapter" aria-labelledby="b-type"><h2 id="b-type">Chữ</h2>
+  <div class="wide-col specimen">
+    <p class="t-display">Điểm quyết định</p>
+    <dl>
+      <div><dt>Newsreader 500, 44/51</dt><dd class="t-title">Tái hiện và khoanh vùng lỗi phần mềm</dd></div>
+      <div><dt>Newsreader 500, 34/41</dt><dd class="t-head">Ước lượng một tính năng bằng khoảng thời gian</dd></div>
+      <div><dt>Newsreader nghiêng 400, 24/31</dt><dd class="t-ital">Thu nhỏ phạm vi lỗi có kiểm soát</dd></div>
+      <div><dt>Newsreader 400, 19/30</dt><dd class="t-read">Đọc call stack và điểm biến đổi trạng thái. Nếu xác định commit tốt và commit lỗi, dùng <code>git bisect</code> trên bản sao Git riêng để tìm nhị phân commit gây lỗi.</dd></div>
+      <div lang="en"><dt lang="vi">Tiếng Anh, cùng cỡ</dt><dd class="t-read">Every workflow has steps, decision points, and checklists. Your progress stays in your browser.</dd></div>
+      <div><dt>Be Vietnam Pro 400 và 600, 16/26</dt><dd><strong>Hoàn thành bước này</strong><br>Tiến độ được lưu ngay trên trình duyệt của bạn.</dd></div>
+      <div><dt>IBM Plex Mono 400, 14/22</dt><dd><code>git bisect run node --test cart.test.mjs</code></dd></div>
+      <div><dt>Dấu chồng</dt><dd class="t-head">ẵ ặ ẩ ẫ ễ ệ ổ ỗ ộ ở ợ ử ự ỹ Ấ Ễ Ộ Ữ</dd></div>
+    </dl></div></section>
+
+<section class="chapter" aria-labelledby="b-node"><h2 id="b-node">Điểm dừng và đường nối</h2>
+  <div class="wide-col"><div class="scroll" tabindex="0" role="region" aria-label="Bảng điểm dừng"><table class="nodes"></table></div><div class="lines"></div></div></section>
+
+<section class="chapter" aria-labelledby="b-comp"><h2 id="b-comp">Thành phần</h2>
+  <div class="wide-col parts"></div></section>
+
+<section class="chapter" aria-labelledby="b-icon"><h2 id="b-icon">Biểu tượng</h2>
+  <ul class="wide-col icons"></ul></section>
+
+<section class="chapter" aria-labelledby="b-ill"><h2 id="b-ill">Minh họa</h2>
+  <div class="wide-col ills">
+    <figure><div class="social" data-art="social"></div><figcaption>Ảnh chia sẻ, 1200 × 630. Đường vẽ từ đúng workflow được chia sẻ.</figcaption></figure>
+    <figure><div class="book" data-art="book"></div><figcaption>Bìa bộ sưu tập. Mỗi dòng là một workflow; các chỗ chọn nằm đúng vị trí thật nên mỗi bìa một dáng.</figcaption></figure>
+  </div></section>
+
+<section class="chapter" aria-labelledby="b-lay"><h2 id="b-lay">Bố cục</h2>
+  <div class="wide-col four layouts"></div></section>
+</main>
+<footer class="colophon" id="gioi-thieu"></footer>
+</body>
+</html>

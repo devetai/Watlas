@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watlas – Thư viện workflow cho developer và tech creator</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="masthead"></header>
+<main id="main">
+<div class="spread">
+  <h1>Biết việc nào làm trước, <em>chỗ nào phải chọn.</em></h1>
+  <form class="find" action="explore.html" role="search">
+    <label for="q">Tìm trong 100 workflow</label>
+    <input id="q" name="q" type="search" placeholder="Ví dụ: tái hiện lỗi" autocomplete="off">
+    <button type="submit" class="button" data-icon="search"><span>Tìm kiếm</span></button>
+    <p class="said" id="said" role="status"></p>
+    <ul id="hits" hidden></ul>
+  </form>
+  <p class="opening">Watlas là thư viện workflow cho developer và tech creator. Mỗi workflow có các bước, điểm quyết định và checklist.</p>
+</div>
+<section class="plate" aria-labelledby="plate-title"></section>
+<section class="chapter" aria-labelledby="fields-title">
+  <h2 id="fields-title">Duyệt theo lĩnh vực</h2>
+  <div class="fields" id="fields"></div>
+</section>
+<section class="chapter" id="lo-trinh" aria-labelledby="paths-title">
+  <div class="aside"><h2 id="paths-title">Lộ trình học</h2>
+  <p>Các workflow xếp theo thứ tự nên làm. Mỗi đoạn đường là một workflow; chỗ đường tách ra là điểm phải chọn.</p></div>
+  <ol class="paths" id="paths"></ol>
+</section>
+</main>
+<footer class="colophon" id="gioi-thieu"></footer>
+</body>
+</html>

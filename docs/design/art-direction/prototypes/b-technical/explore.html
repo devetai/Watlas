@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khám phá workflow | Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="explore">
+<header class="top"></header>
+<main id="main">
+  <div class="title"><h1>Khám phá workflow</h1><p id="count" role="status"></p><button type="button" class="text" id="clear" hidden>Xóa bộ lọc</button>
+    <ul class="legend" id="legend" aria-label="Ký hiệu trong sơ đồ"></ul></div>
+  <form class="filters" role="search" aria-label="Bộ lọc workflow">
+    <div class="field"><label class="sr" for="q">Từ khóa</label><span data-icon="search"></span><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Tìm workflow…"><kbd aria-hidden="true">/</kbd></div>
+    <details id="filters"><summary><span data-icon="filter"></span><span id="filters-label">Bộ lọc</span></summary><div class="more"><div id="segs"></div>
+    <label class="sr" for="topic">Chủ đề</label><select id="topic"></select></div></details>
+  </form>
+  <table>
+    <caption class="sr">Workflow phù hợp. Dùng phím mũi tên lên và xuống để chuyển giữa các hàng.</caption>
+    <thead><tr>
+      <th scope="col" class="c-title"><button type="button" data-sort="title">Workflow<i></i></button></th>
+      <th scope="col" class="c-domain"><button type="button" data-sort="domain">Lĩnh vực<i></i></button></th>
+      <th scope="col" class="c-topic"><button type="button" data-sort="topic">Chủ đề<i></i></button></th>
+      <th scope="col" class="c-level"><button type="button" data-sort="level">Độ khó<i></i></button></th>
+      <th scope="col" class="c-min"><button type="button" data-sort="min">Phút<i></i></button></th>
+      <th scope="col" class="c-steps"><button type="button" data-sort="steps">Bước<i></i></button></th>
+      <th scope="col" class="c-map"><button type="button" data-sort="branch">Số workflow rẽ nhánh ở mỗi bước<i></i></button><span id="ruler"></span></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="none" hidden><h2>Chưa có workflow phù hợp</h2><p>Hãy bỏ bớt điều kiện ở trên hoặc xem lại toàn bộ thư viện.</p><button type="button" class="btn">Xem tất cả workflow</button></div>
+  <nav class="pages" aria-label="Trang kết quả"><button type="button" class="btn" id="back"><span data-icon="prev"></span>Trang trước</button><p id="where"></p><button type="button" class="btn" id="more">Trang sau<span data-icon="next"></span></button><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> chuyển hàng <kbd>Enter</kbd> mở <kbd>/</kbd> tìm</p></nav>
+</main>
+<footer class="foot"></footer>
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js"></script>
+</body></html>

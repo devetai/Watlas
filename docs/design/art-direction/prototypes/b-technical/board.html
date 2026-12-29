@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng B: Tối giản kỹ thuật | Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="board">
+<header class="top"></header>
+<main id="main">
+  <div class="b-open"><h1>Tối giản<br>kỹ thuật</h1><p>Watlas là một dụng cụ chính xác cho người làm việc với mã. Trang nào cũng bắt đầu bằng việc cần làm: tìm, chọn, thực hiện. Sơ đồ là hình vẽ duy nhất, và màu vàng chỉ trả lời một câu hỏi: lúc này bạn đang ở đâu.</p></div>
+
+  <div class="b-board">
+    <figure class="b-type"><svg id="type" viewBox="0 0 600 480" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg><figcaption>Dấu tiếng Việt quyết định chiều cao dòng.</figcaption></figure>
+    <figure class="b-all" data-theme="dark"><div id="all" role="img" aria-label="Sơ đồ của cả 100 workflow, xếp theo số bước và vị trí rẽ nhánh"></div></figure>
+    <figure class="b-sign"><svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path stroke-width="10" d="M-10 140H92M388 140H500M240 -8 388 140 240 288 92 140Z"/><circle cx="388" cy="140" r="16" fill="#0d0e10"/></svg></figure>
+    <figure class="b-keys"><code>git bisect run<i></i></code><p aria-hidden="true"><kbd>J</kbd><kbd>K</kbd><kbd>X</kbd><kbd>/</kbd></p><figcaption>Bốn phím, tắt được, không cản việc gõ.</figcaption></figure>
+    <figure class="b-plot"><svg id="plot" viewBox="0 0 480 280" role="img" aria-label="100 workflow theo số phút và số bước"></svg><figcaption>100 workflow: số bước theo số phút.</figcaption></figure>
+  </div>
+
+  <section class="b-sec"><h2>Màu</h2><div class="b-two"><div data-theme="light" data-palette></div><div data-theme="dark" data-palette></div></div></section>
+
+  <section class="b-sec"><h2>Chữ</h2><ul class="b-spec">
+    <li><span class="s1">Thư viện workflow cho developer</span><small>Tên trang chủ, Sans 600<br>46/54, phone 28/33</small></li>
+    <li><span class="s2">Thu nhỏ ca tái hiện</span><small>Tên bước, Sans 600<br>32/40, phone 28/35</small></li>
+    <li><span class="s3">Kiểm tra giả thuyết và bản sửa</span><small>Tiêu đề phụ, Sans 600<br>20/28</small></li>
+    <li><span class="s4">Bỏ từng dữ liệu, cấu hình hoặc lớp tích hợp; mỗi lần chạy ghi giả thuyết và kết quả. <span lang="en">Change one variable at a time, and write down what each run rules out.</span></span><small>Nội dung bước, Sans 400<br>17/28,5</small></li>
+    <li><span class="s5">git bisect run node --test cart.test.mjs</span><small>Mã, phút, số bước, phím<br>Mono 400, 14/22</small></li>
+  </ul></section>
+
+  <section class="b-sec"><h2>Thành phần</h2><div class="b-parts">
+    <section class="w8"><h3>Nút</h3><div class="b-states">
+      <div><button class="btn primary" type="button">Hoàn thành</button>Hành động chính</div><div><button class="btn primary is-hover" type="button">Hoàn thành</button>Rê chuột</div><div><button class="btn primary is-down" type="button">Hoàn thành</button>Đang nhấn</div><div><button class="btn primary is-focus" type="button">Hoàn thành</button>Tiêu điểm</div><div><button class="btn primary" type="button" disabled>Hoàn thành</button>Chưa đủ điều kiện</div>
+      <div><button class="btn" type="button">Trang sau</button>Hành động khác</div><div><button class="btn is-hover" type="button">Trang sau</button>Rê chuột</div><div><button class="btn is-down" type="button">Trang sau</button>Đang nhấn</div><div><button class="btn is-focus" type="button">Trang sau</button>Tiêu điểm</div><div><button class="btn" type="button" disabled>Trang sau</button>Không dùng được</div>
+    </div></section>
+    <section class="v"><h3>Ô đánh dấu và liên kết</h3><ul class="checks"><li><label><input type="checkbox"><span>Đã lưu ca lỗi tối thiểu<small>Bắt buộc</small></span></label></li><li><label><input type="checkbox" checked><span>Đã xác nhận hành vi mong muốn<small>Bắt buộc</small></span></label></li></ul><p><a href="#main">Tài liệu git bisect</a></p></section>
+    <section class="w6"><h3>Ô tìm kiếm và bộ lọc</h3><div class="flush"><div class="command"><span data-icon="search"></span><input type="search" value="tái hiện lỗi" aria-label="Ví dụ ô tìm kiếm"><button type="button">Tìm kiếm</button></div><div class="seg"><button type="button" aria-pressed="false">Mọi độ khó</button><button type="button" aria-pressed="false">Cơ bản</button><button type="button" aria-pressed="true">Trung cấp</button><button type="button" aria-pressed="false">Nâng cao</button></div></div></section>
+    <section class="w6 v"><h3>Tiến độ</h3><div class="bar" role="img" aria-label="2 trên 5 bước đã xong"><i class="done"></i><i class="done"></i><i class="active"></i><i></i><i></i></div><p class="where active"><b>3</b><span>Bước 3/5 · Thực hiện</span></p><p>Khối đặc là đã xong, vàng viền đậm là đang làm, khối rỗng là chưa làm.</p></section>
+    <section class="w12"><h3>Hàng trong danh sách</h3><div class="flush"><table><caption class="sr">Ba hàng, hàng giữa đang được chọn</caption><tbody id="rows"></tbody></table></div></section>
+    <section class="w6"><h3>Ghi chú</h3><aside class="note" data-kind="ExpectedOutput"><strong class="note-title"><span data-icon="output"></span>Kết quả kỳ vọng</strong><p>Ca thất bại nhỏ nhất cùng ca đối chứng và vị trí cần kiểm tra.</p></aside><aside class="note" data-kind="Warning"><strong class="note-title"><span data-icon="warning"></span>Lưu ý</strong><p>Log thêm vào có thể làm đổi thời điểm chạy và khiến lỗi biến mất.</p></aside></section>
+    <section class="w6 v"><h3>Trạng thái trống</h3><svg class="b-empty" width="300" height="40" viewBox="0 0 300 40" aria-hidden="true"><g class="node"><circle cx="12" cy="20.5" r="8"/></g><path class="wire skipped" d="M20 20.5H250"/><g class="node skipped"><circle cx="262" cy="20.5" r="8"/></g></svg><p><strong>Bạn chưa có workflow đang thực hiện.</strong></p><p>Mở một workflow và hoàn thành bước đầu tiên; tiến độ sẽ hiện ở đây.</p><p><a class="btn" href="explore.html">Khám phá workflow</a></p></section>
+  </div></section>
+
+  <section class="b-sec"><h2>Ngôn ngữ sơ đồ</h2><div class="b-parts">
+    <section class="w8"><h3>Hình là loại bước, nét và nền là trạng thái</h3><table class="b-matrix"><caption class="sr">Năm loại bước trong bốn trạng thái</caption><thead><tr><td></td><th scope="col">Đã xong</th><th scope="col">Đang làm</th><th scope="col">Chưa làm</th><th scope="col">Bỏ qua</th></tr></thead><tbody id="matrix"></tbody></table><h3 class="b-gap">Đường nối</h3><ul class="b-wires" id="wires"></ul></section>
+    <section class="v"><h3>Một lần chạy</h3><div id="run"></div></section>
+    <section class="w12 b-ladder"><div><h3>Ba nhánh trở lên: hình thang</h3><p>Hai nhánh đứng cạnh nhau. Từ ba nhánh, mỗi nhánh là một bậc giữa hai thanh dẫn, tên lựa chọn nằm ngay trên bậc. Ô luôn cao theo chữ, nên bốn nhánh vẫn đọc được trên điện thoại.</p></div><div id="run4"></div></section>
+  </div></section>
+
+  <section class="b-sec"><h2>Biểu tượng</h2><div class="b-pad"><p>Lưới 20 px, nét 1,5 px, đầu nét vuông. Ưu tiên góc 90 độ; góc 45 độ chỉ cho hướng và dấu kiểm.</p><ul class="b-icons" id="icons"></ul></div></section>
+
+  <section class="b-sec"><h2>Hình minh họa</h2><div class="b-art">
+    <figure><svg data-theme="light" class="pic" id="cover" viewBox="0 0 1200 630" role="img" aria-label="Bìa lộ trình Developer mới nhận dự án"></svg><figcaption>Bìa lộ trình: mỗi khối là một workflow, rộng theo số phút.</figcaption></figure>
+    <figure><svg data-theme="dark" class="pic" id="social" viewBox="0 0 1200 630" role="img" aria-label="Ảnh chia sẻ của workflow Tái hiện và khoanh vùng lỗi phần mềm"></svg><figcaption>Ảnh chia sẻ: sơ đồ thật, điểm rẽ nhánh màu vàng.</figcaption></figure>
+  </div></section>
+
+  <section class="b-sec"><h2>Nguyên tắc bố cục</h2><ul class="b-rules">
+    <li><svg viewBox="0 0 240 150" aria-hidden="true"><path class="l" d="M.5 0V150M20.5 0V150M40.5 0V150M60.5 0V150M80.5 0V150M100.5 0V150M120.5 0V150M140.5 0V150M160.5 0V150M180.5 0V150M200.5 0V150M220.5 0V150M239.5 0V150"/><path stroke-width="2" d="M0 30H240M140.5 30V150"/><path d="M130 30.5h21M140.5 20v21"/></svg><p><strong>Nét nằm trên cột.</strong> Trang chia 12 cột, bước 8 px. Đường chia chỉ xuất hiện nơi hai cột nội dung gặp nhau.</p></li>
+    <li><svg viewBox="0 0 240 150" aria-hidden="true"><path class="y" d="M0 40h130v24H0z"/><path class="l" d="M0 88.5H130M0 112.5H130M0 136.5H130M130.5 0V150"/><path stroke-width="2" d="M130 52H150V20H186"/><circle cx="192" cy="20" r="6"/><path d="M192.5 26V46M166.5 46.5h52v22h-52zM192.5 68V90M166.5 90.5h52v22h-52z"/></svg><p><strong>Chọn bên trái, thấy bên phải.</strong> Hàng đang chọn nối bằng một nét liền tới sơ đồ của nó.</p></li>
+    <li><svg viewBox="0 0 240 150" aria-hidden="true"><path class="k" d="M0 0h94v10H0z"/><path class="y" d="M96 0h47v10H96z"/><path d="M144.5.5h46v9h-46zM192.5.5h46v9h-46z"/><path class="l" d="M80.5 16V150M180.5 16V150"/><path class="y" d="M14 60h52v20H14z"/><path d="M14.5 30.5h52v20h-52zM14.5 90.5h52v20h-52z"/><path stroke-width="6" d="M92 34h54"/><path class="l" stroke-width="3" d="M92 54h76M92 66h70M92 78h76M92 90h48M192 34h40M192 46h34"/></svg><p><strong>Ba khung, một việc.</strong> Sơ đồ, bước, checklist cùng nằm trong màn hình đầu. Vàng nối cùng một bước ở cả ba nơi.</p></li>
+    <li><svg viewBox="0 0 240 150" aria-hidden="true"><path d="M75.5.5h88v149h-88z"/><path stroke-width="2" d="M84 30h70"/><path class="k" d="M81 26h8v8h-8zM97 26h8v8h-8z"/><path class="y" d="M112 24h12v12h-12z"/><path class="l" d="M76 44.5h88M76 128.5h88"/><path stroke-width="4" d="M84 58h44"/><path class="l" stroke-width="3" d="M84 72h70M84 82h64M84 92h70M84 102h40"/><path stroke-width="2" d="M96 139H84l4-4M144 139h12l-4-4"/></svg><p><strong>Điện thoại: sơ đồ nằm ngang.</strong> Cả quy trình thành một dải luôn thấy ở trên; nút hoàn thành ở dưới, trong tầm ngón cái.</p></li>
+  </ul></section>
+</main>
+<footer class="foot"></footer>
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js"></script>
+</body></html>

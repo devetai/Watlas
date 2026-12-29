@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tái hiện và khoanh vùng lỗi phần mềm | Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="workspace">
+<header class="top"></header>
+<main id="main">
+  <div class="name">
+    <nav aria-label="Vị trí trang" id="place"></nav>
+    <h1>Tái hiện và khoanh vùng lỗi phần mềm</h1>
+    <div class="acts"><button type="button" class="text" id="save" aria-pressed="false"><span data-icon="save"></span><span>Lưu workflow</span></button><button type="button" class="text" id="copy"><span data-icon="link"></span><span>Sao chép liên kết</span></button><button type="button" class="text" id="reset"><span data-icon="reset"></span><span>Đặt lại</span></button></div>
+  </div>
+  <div class="bar" id="bar" role="progressbar" aria-label="Tiến độ workflow" aria-valuemin="0"></div>
+  <div class="panes">
+    <section class="map" aria-labelledby="map-title"><div class="pane-head"><h2 id="map-title">Sơ đồ quy trình</h2><p class="amount"></p><a class="over" href="#step-title">Bỏ qua sơ đồ</a></div><div id="map" data-align="center"></div></section>
+    <details class="phone-map" id="phone-map"><summary aria-label="Mở sơ đồ và danh sách bước"><span id="strip"></span><span id="strip-now"></span><span data-icon="down"></span></summary><div id="rail"></div></details>
+    <article class="step" aria-labelledby="step-title"><div id="step-head"></div><div class="prose" id="step-body"></div><div id="ways"></div></article>
+    <aside class="side" aria-label="Checklist và thông tin workflow"><section id="check"></section><p id="gate" role="status"></p>
+      <p class="hints"><span><kbd>J</kbd> bước sau</span> <span><kbd>K</kbd> bước trước</span> <span><kbd>X</kbd> đánh dấu</span> <span><kbd>/</kbd> tìm</span> <button type="button" class="text" data-shortcuts></button></p>
+      <section data-demo><h2>Kết quả đầu ra</h2><ul id="outputs"></ul></section><section data-demo><h2>Chuẩn bị</h2><ul id="needs"></ul></section></aside>
+    <i class="reg r1"></i><i class="reg r2"></i><i class="reg r3"></i><i class="reg r4"></i>
+  </div>
+  <section class="band"><h2 id="near"></h2><table><caption class="sr">Workflow liên quan</caption><tbody id="related"></tbody></table></section>
+  <div id="dock" role="group" aria-label="Điều khiển bước"></div>
+</main>
+<footer class="foot"></footer>
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js"></script>
+</body></html>

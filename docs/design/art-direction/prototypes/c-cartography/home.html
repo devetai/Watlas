@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watlas – Thư viện workflow cho developer và tech creator</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="top"></header>
+<main id="main">
+
+<section class="map wrap" aria-labelledby="t">
+  <div class="intro">
+    <h1 id="t">Thư viện workflow cho developer và tech creator</h1>
+    <p class="lede">Mỗi workflow có các bước, điểm quyết định và checklist. Tiến độ được lưu ngay trên trình duyệt của bạn, không cần tài khoản.</p>
+    <form class="search" action="explore.html" role="search">
+      <label class="vh" for="q">Tìm kiếm toàn bộ Watlas</label>
+      <input id="q" name="q" type="search" placeholder="Ví dụ: AI coding, viết blog…">
+      <button class="btn">Tìm kiếm</button>
+    </form>
+  </div>
+  <svg class="trunk" aria-hidden="true"></svg>
+  <h2 class="hub"><strong>Bạn ở đây.</strong> Chọn một lộ trình học.</h2>
+  <div class="routes"></div>
+  <div class="peek" id="peek" hidden></div>
+</section>
+<section class="inside" aria-labelledby="i"><div class="wrap">
+  <div class="inside-head"></div>
+  <div class="big" id="big"></div>
+</div></section>
+<section class="wrap domains" aria-labelledby="d">
+  <h2 id="d">Duyệt theo lĩnh vực</h2>
+  <ul id="domains"></ul>
+</section>
+</main>
+<footer class="foot"></footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư viện workflow cho developer và tech creator | Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<header class="top"></header>
+<main id="main">
+  <div class="lead">
+    <h1>Thư viện workflow cho developer và tech creator</h1>
+    <p>Mỗi workflow có các bước, điểm quyết định và checklist. Gõ việc bạn đang cần làm.</p>
+  </div>
+  <form class="command" id="find" role="search" aria-label="Tìm kiếm thư viện">
+    <label class="sr" for="q">Tìm kiếm toàn bộ Watlas</label>
+    <span data-icon="search"></span>
+    <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ví dụ: AI coding, viết blog…">
+    <kbd aria-hidden="true">/</kbd>
+    <button type="submit">Tìm kiếm</button>
+  </form>
+  <p class="sr" id="say" role="status"></p>
+  <div class="bench">
+    <div class="finder"><div id="results"></div><div id="about"></div></div>
+    <section class="sheet" aria-labelledby="drawing-title"><h2 class="sr" id="drawing-title">Sơ đồ quy trình</h2><div id="drawing" data-align="center"></div></section>
+    <svg id="wire" aria-hidden="true"></svg>
+    <i class="reg r1"></i><i class="reg r2"></i>
+  </div>
+  <section class="band" aria-labelledby="d"><h2 id="d">Duyệt theo lĩnh vực</h2><ul id="domains"></ul></section>
+  <section class="band" id="lo-trinh" aria-labelledby="p"><div class="band-head"><h2 id="p">Lộ trình học</h2><p>Mỗi khối là một workflow, rộng theo số phút cần làm.</p></div><ul id="paths"></ul></section>
+  <p class="last" id="huong-dan"><a href="#huong-dan">Cách sử dụng Watlas</a><a href="#huong-dan">Chọn lộ trình học phù hợp</a><a href="explore.html">Xem toàn bộ 100 workflow</a><a href="#lo-trinh">Xem toàn bộ 22 bộ sưu tập</a></p>
+</main>
+<footer class="foot"></footer>
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow – Watlas</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/kit.js"></script>
+</head>
+<body data-page="workspace">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="top"></header>
+<main id="main">
+<div class="wrap job"></div>
+<div class="work" id="work">
+  <aside class="plan" id="plan" aria-label="Sơ đồ quy trình"></aside>
+  <section class="step" aria-label="Bước đang xem"><div class="leg" id="leg"></div></section>
+  <section class="do" id="do" aria-label="Việc cần làm ở bước này">
+    <div id="fields"></div>
+    <div id="done-box"><button class="btn" id="done"></button></div>
+    <p id="gate" role="status"></p>
+  </section>
+  <div class="dock" id="dock"><button class="btn" id="dock-go"></button></div>
+</div>
+<div class="wrap after" id="after"></div>
+</main>
+<footer class="foot"></footer>
+<script src="app.js"></script>
+</body>
+</html>
