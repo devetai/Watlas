@@ -1,0 +1,16 @@
+@import "../../../../packages/design-system/tokens.css";
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--body); }
+body { margin: 0; }
+main { padding: var(--space-5) var(--space-4); }
+h1, h2 { margin: 0 0 var(--space-2); font: 600 1.5rem/1.3 var(--display); } h2 { font-size: 1.125rem; }
+main > p { max-width: 46rem; }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); padding-block: var(--space-3); border-block: 1px solid var(--line); }
+form label { display: grid; gap: var(--space-1); max-width: 100%; font-size: .9375rem; } form .check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+select { max-width: 20rem; min-height: 44px; padding-inline: var(--space-2); border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: var(--surface); color: inherit; font: inherit; } input[type=range] { height: 44px; width: 14rem; }
+.pair { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-5); } .pair section { max-width: 100%; }
+.pair[data-width="290"] section { width: 290px; } .pair[data-width="360"] section { width: 360px; } .pair[data-width="560"] section { width: 560px; } .pair[data-width="740"] section { width: 740px; } .pair[data-width="1200"] section { width: 1200px; }
+/* as in site.css */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); border: 1px solid var(--control-line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 600 1rem/1.4 var(--body); cursor: pointer; }
+.button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lab { padding: 0 16px; }

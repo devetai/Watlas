@@ -22,3 +22,5 @@
 - [ADR-019: The indexing policy is committed](ADR-019-committed-indexing-policy.md)
 - [ADR-020: Contributions pass gates that the contribution cannot change](ADR-020-contribution-gates.md)
 - [ADR-021: One graph, many languages, and only reviewed ones](ADR-021-languages.md)
+- [ADR-022: CSS total of 28 KiB, page limit unchanged](ADR-022-css-budget.md)
+- [ADR-023: Custom workflow map in place of React Flow (proposed)](ADR-023-diagram-architecture.md)

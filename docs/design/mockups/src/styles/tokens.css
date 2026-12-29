@@ -1,0 +1,21 @@
+/* Values of direction D. Color: a field (ai, development, content-creation), an action (ink), the place of the reader (here). Nothing else.
+   light-dark() reads the color-scheme of the element that uses the value, so a part of a page can have its own theme. */
+:root { color-scheme: light dark; } [data-theme=light] { color-scheme: light; } [data-theme=dark] { color-scheme: dark; }
+:root {
+  --ground: light-dark(#eaf0ef, #0d1a20); --surface: light-dark(#fff, #15262e); --tint: light-dark(#f1f5f4, #0f1e25); --ink: light-dark(#10232c, #e6eff1); --muted: light-dark(#465a63, #a5b7bd); --rule: light-dark(#b9c7c8, #33474f); --edge: light-dark(#6d8087, #7a9098);
+  --ai: light-dark(#843c80, #dba0d5); --development: light-dark(#0b6759, #5cc7b0); --content-creation: light-dark(#855c00, #e3b552); --on-field: light-dark(#fff, #0d1a20);
+  --here: light-dark(#c8102e, #ff5964); --error: light-dark(#a3150f, #ff9b8a); --act: var(--ink); --act-over: light-dark(#2c4450, #fff); --on-act: light-dark(#fff, #0d1a20); --band: light-dark(#10232c, #071014); --on-band: light-dark(#fff, #e6eff1); --band-soft: light-dark(#c3d0d3, #a5b7bd); --veil: light-dark(#10232c99, #000a);
+
+  --serif: Newsreader, Cambria, "Times New Roman", serif; --sans: "Be Vietnam Pro", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* type: size / line height is set where the size is used, once per role, in base.css */
+  --display: clamp(2.625rem, 1.05rem + 5.1vw, 5.5rem); --title: clamp(1.875rem, 1.35rem + 1.9vw, 2.75rem); --head: clamp(1.5rem, 1.3rem + .8vw, 2.125rem); --sub: 1.375rem;
+  --read: 1.1875rem; --entry: 1.125rem; --ui: 1rem; --note: .9375rem; --small: .875rem; --tiny: .8125rem;
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
+  --edge-x: clamp(1.25rem, 4.5vw, 4rem); --gap: clamp(1rem, 2.25vw, 2rem); --page: 88rem;
+  /* form: grounds 28, panels 20, small parts 10, actions fully round */
+  --r-l: 1.75rem; --r-m: 1.25rem; --r-s: .625rem; --round: 99rem;
+  --fast: 140ms; --calm: 240ms; --ease: cubic-bezier(.3, 0, .2, 1);
+  --route: var(--ink);
+}
+[data-field=ai] { --route: var(--ai); } [data-field=development] { --route: var(--development); } [data-field=content-creation] { --route: var(--content-creation); }
+@media (forced-colors: active) { :root { --ground: Canvas; --surface: Canvas; --tint: Canvas; --ink: CanvasText; --muted: CanvasText; --rule: GrayText; --edge: CanvasText; --ai: CanvasText; --development: CanvasText; --content-creation: CanvasText; --on-field: Canvas; --here: Highlight; --error: CanvasText; --act: LinkText; --act-over: LinkText; --on-act: Canvas; --band: Canvas; --on-band: CanvasText; --band-soft: CanvasText; } }

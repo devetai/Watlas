@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "jsx": "react-jsx", "noEmit": true, "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["react", "react-dom"], "typeRoots": ["../../../apps/web/node_modules/@types"], "allowArbitraryExtensions": true,
+    "paths": { "@watlas/workflow-core": ["../../../packages/workflow-core/src/index.ts"], "@watlas/search": ["../../../packages/search/src/index.ts"], "@watlas/contracts": ["../../../packages/contracts/src/index.ts"], "react": ["../../../apps/web/node_modules/@types/react"], "react/*": ["../../../apps/web/node_modules/@types/react/*"], "react-dom/*": ["../../../apps/web/node_modules/@types/react-dom/*"], "minisearch": ["../../../packages/search/node_modules/minisearch"] } },
+  "include": ["src"]
+}

@@ -1,0 +1,49 @@
+# ADR-022: CSS total of 28 KiB, page limit unchanged
+
+Status: Accepted by the project owner on 29 December 2026, with conditions. In force in the release check only when they are met.
+
+## Context
+
+ADR-016 allows 8 KiB gzip of CSS on a page and 12 KiB for all files together. Today two files hold 8,113 bytes, and a workflow page loads both.
+
+The design of Phase 19.3 gives each page type its own composition. Measured with
+[css-split.mjs](../design/mockups/css-split.mjs), gzip, font rules included:
+
+| Page type | Bytes |
+| --- | ---: |
+| Home | 6,986 |
+| Explore | 7,094 |
+| Collections | 6,453 |
+| Guides | 5,096 |
+| Workflow with map and workspace | 8,036 |
+| My workflows | 5,397 |
+| About | 4,718 |
+| **All files together** | **23,588** |
+
+Everything in one file would be 15,839 bytes: over the old total, and almost twice the page limit for every reader. So the old total and small
+pages exclude each other for this design. The total does not slow down a visit; the page limit does.
+
+## Decision
+
+- CSS a page loads: **8 KiB gzip, unchanged**.
+- All CSS files of the site: **28 KiB gzip**, before 12 KiB.
+- No other budget changes: HTML, JavaScript, search data, raw size, number of files and routes, build time.
+
+Conditions before `cssGzipTotal` in `scripts/quality/scale-budgets.mjs` is changed:
+
+1. The built site, not the mockup, is measured for rules that stand in more than one file, and each repetition has a reason.
+2. Unused rules are removed; the check covers every page type and state.
+3. Each page type loads only its own file and the shared one. Search, dialogs and the large map load when they are needed.
+4. The results are added to this record.
+
+## Alternatives
+
+- **Keep 12 KiB:** remove page types or states from the design. The reader gains nothing.
+- **One file for all:** smaller in total, breaks the page limit on every page.
+- **Raise the page limit:** slower first view. Refused.
+
+## Consequences
+
+About 5 KiB of room remains for later parts. A growing total no longer shows a growing page; the page limit alone guards that, so it must stay
+strict. The workflow page has 156 bytes left and depends on [ADR-023](ADR-023-diagram-architecture.md): its number holds only without the CSS of
+React Flow.
