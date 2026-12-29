@@ -57,4 +57,5 @@
 - After Phase 17 the owner approved the [licenses](../community/LICENSING_PROPOSAL.md) and DCO sign-off. Companion publication remains open.
 - Phase 18 authorized: [scope](phases/phase-18.md), [report](reports/PHASE-18.md). Platform PR #23 merged at 5ca3c13, release v1.2.0; PR #25 merged at ad665d9; English pilot PR #24 merged at a6476be, release v1.2.2; main CI, branch cleanup and production check passed.
 - After Phase 18 the owner approved a private GitHub repository for the content: devetai/watlas-workflows.
-- Phase 19.1 authorized: [scope](phases/phase-19.1.md), [report](reports/PHASE-19.1-REPORT.md). Documents only. Phase 19.2 needs its own authorization.
+- Phase 19.1 authorized: [scope](phases/phase-19.1.md), [report](reports/PHASE-19.1-REPORT.md). Documents only, pushed to `main` at 795e1c3 without a pull request, as the owner decided. Phase 19.2 needs its own authorization.
+- 29 December 2026: the owner decided that finished work goes to `main` without a pull request; conditions in [AGENTS](../../AGENTS.md).

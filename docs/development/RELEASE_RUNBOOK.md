@@ -6,6 +6,9 @@ Recurring care of the project: [OPERATIONS](OPERATIONS.md). Reasons: [ADR-018](.
 
 ## The path of a change
 
+Since 29 December 2026 the usual path is a direct push: the checks of [AGENTS.md](../../AGENTS.md), "Publishing to main",
+run on the author's computer, then steps 4 to 6 follow. Steps 1 to 3 and 7 apply when a pull request is used.
+
 | Step | Who | What happens |
 | --- | --- | --- |
 | 1. Pull request | GitHub Actions | `Quality gates`: three jobs in parallel, summed up by `verify` |
@@ -22,17 +25,17 @@ CI ended. The owner can close it with the two settings in
 
 ## Release checklist
 
-Before the merge:
+Before the push or merge:
 
-- [ ] The pull request has an independent review of its last commit.
-- [ ] `verify` and Vercel are green on that same commit.
+- [ ] Work that needs an independent review has one, of its last commit.
+- [ ] Direct push: the checks named in AGENTS.md passed on that same commit. Pull request: `verify` and Vercel are green on it.
 - [ ] Saved reader data: keys and formats are unchanged, or a migration is tested in both directions.
       The rollback rehearsal in CI passed.
 - [ ] No limit was raised and no test disabled.
 - [ ] `version` in `package.json` names the right line (see below).
 - [ ] Commits carry the project owner's identity, as [AGENTS.md](../../AGENTS.md) requires.
 
-After the merge:
+After the push or merge:
 
 - [ ] `Quality gates` and `Production` are green for the merged revision.
 - [ ] The release exists and names that revision.
@@ -45,7 +48,7 @@ revision. Nothing else gets a tag.
 
 - `version` in the root `package.json` names the line, for example `0.15.0`. The first release of a
   line takes that number; each later one takes the next patch number by itself.
-- **Minor**: a phase, or a change readers notice. Set it in the pull request.
+- **Minor**: a phase, or a change readers notice. Set it in the same change.
 - **Patch**: everything else. Nothing to do.
 - **Major**: saved progress, the workflow contract or a public address stops working. Needs the owner.
 - `1.0.0` is reserved for the owner's decision to open the site to search engines.

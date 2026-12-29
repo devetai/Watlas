@@ -26,6 +26,9 @@ no license existed then.
    and a test keeps it empty until then. *28 December 2026: licenses, terms and authorship are decided, and the test holds
    exactly those answers. Contributions still wait for the publication of the companion.*
 
+*29 December 2026: the owner publishes without a pull request. The gate then runs before the push, with `--source=`, and
+rules and content go in separate pushes. Contributions by other people still need a pull request.*
+
 ## Alternatives
 - *Trust CI alone:* a pull request can change the CI that judges it, and the host does not wait for CI.
 - *`pull_request_target` with a trusted checkout:* gives a write token to a run that a stranger starts. Not needed.

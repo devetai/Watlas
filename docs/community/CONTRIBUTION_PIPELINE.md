@@ -11,7 +11,7 @@ Mỗi thay đổi nội dung, kể cả bản dịch ([hướng dẫn](../conten
 | 4. Review kỹ thuật | Reviewer khác tác giả | Đã đi hết nhánh, chạy lệnh, mở nguồn | Người review phải khác tác giả |
 | 5. Review biên tập | Người thứ ba | Hữu ích, đúng tiêu chuẩn, không trùng | Phải khác cả hai người trên |
 | 6. Chấp nhận | Maintainer | Gộp vào `main` của kho nội dung | Chỉ người trong `maintainers.json`; lệnh nhập chỉ nhận trạng thái mà `main` đã từng có |
-| 7. Nhập bản chụp | Maintainer | Pull request vào kho nền tảng | Cổng nội dung, xem bên dưới |
+| 7. Nhập bản chụp | Maintainer | Commit vào kho nền tảng | Cổng nội dung, xem bên dưới |
 | 8. Phát hành | CI, máy chủ | Bản đang chạy khớp bản đã kiểm tra | `build:vercel` tự dừng nếu có chữ chưa được review |
 
 Mục mới gồm nhiều workflow thì chia lô: thường năm, tối đa mười.
@@ -50,7 +50,8 @@ Chạy trong kho nền tảng, trên một nhánh mới từ `main`, với bản
    Chỉ ghi những gì đã thật sự diễn ra. Bản ghi là công khai: dùng tài khoản GitHub, không ghi tên thật hay email.
 5. Chạy `pnpm check`, rồi commit, sau đó
    `pnpm content:gate --base=origin/main --source=../watlas-workflows`.
-6. Mở pull request chỉ chứa nội dung, và báo cáo trong `docs/delivery/` nếu cần. Gộp khi `verify` xanh.
+6. Khi bước 5 đạt, đẩy thẳng lên `main` một commit chỉ chứa nội dung, và báo cáo trong `docs/delivery/` nếu cần, theo mục
+   “Publishing to main” của [AGENTS.md](../../AGENTS.md). Bài của người ngoài vẫn đi qua pull request, gộp khi `verify` xanh.
 
 ## Cổng nội dung
 

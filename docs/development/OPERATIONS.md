@@ -8,7 +8,9 @@ See also [RELEASE_RUNBOOK](RELEASE_RUNBOOK.md) and [INCIDENT_RUNBOOK](INCIDENT_R
 Checked on 27 December 2026: `main` has no protection, and secret scanning, push protection and
 Dependabot alerts are off. All settings below are free for a public repository. Nothing here was changed.
 
-**1. Protect `main`.** GitHub → Settings → Rules → Rulesets → New branch ruleset, target the default branch:
+**1. Protect `main`.** Since 29 December 2026 the owner publishes by direct push. The first two rules below would block that:
+leave them off while this holds, and use only the third. Setting 2 matters more now, because it is what keeps a red
+revision offline. GitHub → Settings → Rules → Rulesets → New branch ruleset, target the default branch:
 
 | Rule | Value | Why |
 | --- | --- | --- |

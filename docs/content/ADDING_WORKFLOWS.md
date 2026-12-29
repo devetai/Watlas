@@ -23,8 +23,8 @@ content/ : write here                  content-release/ : copy      deploys ever
 | Decision | Rule |
 | --- | --- |
 | Topics, number of workflows, translations | The owner orders them. Propose first when the order leaves them open |
-| Author and acceptance | A person answers for each Vietnamese workflow, so the record names the owner's account as author even when an agent wrote the text. The records are public: do this only after the owner agreed to it for this batch, and say in the pull request that an agent wrote the text. A translator may be `ai:<name>` |
-| Every push, pull request and merge | Only when the owner's order, or a rule they gave, covers it. Otherwise stop at local commits and ask. A branch of the platform repository is public the moment it is pushed |
+| Author and acceptance | A person answers for each Vietnamese workflow, so the record names the owner's account as author even when an agent wrote the text. The records are public: do this only after the owner agreed to it for this batch, and say in the commit message or pull request that an agent wrote the text. A translator may be `ai:<name>` |
+| Every push, pull request and merge | Only when the owner's order, or a rule they gave, covers it. For ordered work on the platform, "Publishing to main" in [AGENTS](../../AGENTS.md) is such a rule. Otherwise stop at local commits and ask. A branch of the platform repository is public the moment it is pushed |
 | `progressVersion` goes up | Readers start again. Ask for this one by name, every time |
 | License, visibility, limits, exceptions | Never part of content work |
 
@@ -134,9 +134,12 @@ The gate reads commits only. It must list your IDs and end with "every changed t
 
 The commit may hold only `content-release/`, `release.json` and `reviews.json` in `packages/content-pipeline/`, and Markdown in
 `docs/delivery/` with its folders `phases`, `reports` and `tasks`. Leave the version in `package.json` alone: the release takes
-the next number by itself. If a test or a tool must change, that is another pull request, merged first.
+the next number by itself. If a test or a tool must change, that is another change, published first and in its own push: CI judges a push as one change.
 
 ## 6. Publish
+
+Usual way: after `pnpm check` and the gate above pass on the commit, `git push origin HEAD:main`. Say in the commit message
+who wrote and who reviewed, also when it was an assistant. Then continue with point 3. With a pull request:
 
 1. With authorization, push the branch and open a pull request with the template's section for content. Say who wrote and who reviewed, also when it was an assistant.
 2. Before the merge, judge it once more with the tools of `main`, because a pull request can change its own checks:

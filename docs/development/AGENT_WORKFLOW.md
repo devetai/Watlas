@@ -13,6 +13,9 @@ branch protection. Delegated merge is not authorization for the next phase.
 One completion report includes diff, criteria/evidence, actual test commands/outcomes,
 limitations and scope deviations. Store handoff in repo, not chat memory.
 
+Finished work goes to `main` without a pull request, under the conditions of "Publishing to main" in AGENTS.md.
+Required verdicts and gates then apply before the push instead of before the merge.
+
 After merge, verify merged status and remove the same-repository feature branch
 as instructed in AGENTS.md. Verify that it is gone. If cleanup is blocked or the
 branch advanced, report the outstanding branch and reason.

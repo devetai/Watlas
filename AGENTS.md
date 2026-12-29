@@ -20,7 +20,8 @@ To add, change or translate a workflow, follow [ADDING_WORKFLOWS](docs/content/A
 - Preserve stable IDs and existing saved data; use explicit migration or incompatibility handling.
 - Use design tokens and accessible primitives, with responsive and light/dark states.
 - Preserve unrelated user edits. Never perform destructive Git operations, change remotes,
-  push, merge, publish public content, or expose secrets without authorization.
+  push, merge, publish public content, or expose secrets without authorization. *Publishing to main*
+  below is a standing authorization to push finished work to `main`.
 - Do not execute untrusted contributor scripts in a privileged deployment job.
 
 ## Lifecycle
@@ -36,6 +37,24 @@ Do not weaken tests, validation, strictness or accessibility to make checks pass
 Report actual commands, outcomes and limitations; label unrun checks Not run.
 See [AGENT_WORKFLOW](docs/development/AGENT_WORKFLOW.md) for handoff and review.
 
+## Publishing to main
+
+The owner decided on 29 December 2026: finished, approved work goes straight to `main`, without a pull request.
+The host puts every push to `main` online at once and does not wait for CI, so the checks come first.
+
+- Before the push, `pnpm check` passes on the exact commit. A change of only Markdown, or images under `docs/`, needs
+  `pnpm lint` and `pnpm security:secrets`. Content also needs its review records and `pnpm content:gate`.
+- A check that fails or cannot run on this computer stops the push, unless `origin/main` fails there in the same way.
+  Name it in the report. If the change touches what that check covers, ask the owner.
+- Work that needs independent review still gets it before the push.
+- `git fetch`, rebase if `main` moved, repeat the checks, then `git push origin HEAD:main`. Never force. If the host
+  refuses, stop and report; do not work around it.
+- Afterwards wait for `Quality gates` and `Production` on `main`. If one is red because of the push, repair or
+  `git revert` at once and tell the owner. Content follows the incident runbook.
+- Ask first for changes to security policy, CI, limits, license, privacy, saved data or public addresses.
+- Only work the owner ordered counts as approved. This does not start a next phase.
+- A pull request remains possible when the owner asks for one, and is required for work by other people.
+
 ## Commit identity
 
 - Commits must not carry the name Claude: not as author, committer or `Co-Authored-By`,
@@ -47,6 +66,7 @@ See [AGENT_WORKFLOW](docs/development/AGENT_WORKFLOW.md) for handoff and review.
 
 ## Merged branches
 
+A branch whose commits are all in `main` after a direct push is deleted by hand, locally and on GitHub.
 After every successful merge, verify the PR is merged and delete its source branch
 when it still points to the reviewed head. Verify deletion. Preserve the default
 branch, protected or long-lived branches, foreign forks, bases of open PRs, and
