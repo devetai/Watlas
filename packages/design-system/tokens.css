@@ -15,7 +15,8 @@
   --development: var(--accent);
   --creation: light-dark(#aa390c, #ffa279);
   --body: "Be Vietnam Pro", system-ui, sans-serif;
-  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Georgia has no stacked Vietnamese letters: a face that has them must come first. */
+  --display: "Source Serif 4", Cambria, Georgia, "Times New Roman", serif;
   --code: "IBM Plex Mono", ui-monospace, monospace;
   --space-1: 4px;
   --space-2: 8px;

@@ -49,3 +49,21 @@ test("320px mobile catalog and previews have no page overflow", async ({ page })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
 });
+
+test("Vietnamese titles keep their accents on the letters", async ({ page }) => {
+  await page.goto("/vi/workflows/debug-reproduction/");
+  // A font without these letters draws the second accent beside the letter, which then takes far more room.
+  const detached = await page.getByRole("heading", { level: 1 }).evaluate(heading => {
+    const width = (letter: string) => {
+      const probe = document.createElement("span");
+      probe.textContent = letter;
+      heading.append(probe);
+      const measured = probe.getBoundingClientRect().width;
+      probe.remove();
+      return measured;
+    };
+    return ["âầấẩẫậ", "êềếểễệ", "ôồốổỗộ", "ăằắẳẵặ", "ơờớởỡợ", "ưừứửữự"].flatMap(([base, ...marked]) =>
+      marked.filter(letter => width(letter) > width(base as string) * 1.2));
+  });
+  expect(detached).toEqual([]);
+});

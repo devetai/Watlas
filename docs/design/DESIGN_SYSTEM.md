@@ -29,4 +29,6 @@ list entries, `→` marks cards and step navigation.
 Breakpoints: 24rem (tightest phone), 40rem (phone), 56.25rem (workspace becomes two columns; below
 it the map opens in a dialog), 70rem (header in one row).
 
-The fonts named above are declared but not shipped, so readers see system fonts.
+The fonts named above are declared but not shipped, so readers see system fonts. Titles use Cambria before
+Georgia, because Georgia has no stacked Vietnamese letters. Whoever changes `--display` must keep a face with full
+Vietnamese first; a browser test measures the letters.

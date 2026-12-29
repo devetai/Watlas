@@ -59,3 +59,5 @@
 - After Phase 18 the owner approved a private GitHub repository for the content: devetai/watlas-workflows.
 - Phase 19.1 authorized: [scope](phases/phase-19.1.md), [report](reports/PHASE-19.1-REPORT.md). Documents only, pushed to `main` at 795e1c3 without a pull request, as the owner decided. Phase 19.2 needs its own authorization.
 - 29 December 2026: the owner decided that finished work goes to `main` without a pull request; conditions in [AGENTS](../../AGENTS.md).
+- 29 December 2026: the owner approved the interim repair of Vietnamese titles on Windows (W19-01 in
+  [UI issues](../design/redesign/UI_ISSUES.md)): one fallback font and a browser test. The final typeface stays open for Phase 19.2.

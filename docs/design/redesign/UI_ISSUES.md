@@ -17,7 +17,8 @@ polish. Complexity: S, M, L. Problems are observed. User impact is a hypothesis 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | W19-01 | Vietnamese page titles, Windows | Typography | [workflow](../evidence/phase-19.1/workflow-1440-light.webp), [404](../evidence/phase-19.1/notfound-1440-light.webp) | "phần mềm" is drawn "phâ\`n mê\`m". Georgia lacks the Vietnamese Unicode block (U+1EA0–1EF9): ầ ấ ề ế ồ ố ằ ắ get a detached accent on 70 of 138 pages and 60 of 100 workflows, others change to Times New Roman. Also on production, in Chrome and Edge | The largest text looks misspelled | Interim: another fallback before Georgia (one token, see below). Final: W19-02 | S interim, M final | V-01, U-01 |
 
-**Interim repair, tested, not applied.** On the same machine Constantia, Cambria and Palatino Linotype draw all Vietnamese letters from one
+**Interim repair, applied on 29 December 2026, after this audit:** Cambria now stands before Georgia. The screenshots show the state
+before it. On the same machine Constantia, Cambria and Palatino Linotype draw all Vietnamese letters from one
 font. Naming one of them before Georgia in `--display` needs no policy or budget change. It changes the look of every title,
 English included. macOS, iOS, Android and Linux still need a check.
 
