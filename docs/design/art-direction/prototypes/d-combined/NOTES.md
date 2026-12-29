@@ -1,5 +1,7 @@
 # Direction D: A, B and C combined
 
+**Chosen by the owner on 29 December 2026.**
+
 Built on 29 December 2026 because the owner asked for all three and likes the colors of C. Each direction has one job, so that
 the result is one system and not a mixture.
 

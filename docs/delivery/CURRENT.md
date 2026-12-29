@@ -61,5 +61,6 @@
 - 29 December 2026: the owner decided that finished work goes to `main` without a pull request; conditions in [AGENTS](../../AGENTS.md).
 - 29 December 2026: the owner approved the interim repair of Vietnamese titles on Windows (W19-01 in
   [UI issues](../design/redesign/UI_ISSUES.md)): one fallback font and a browser test. The final typeface stays open for Phase 19.2.
-- Phase 19.2 authorized: [scope](phases/phase-19.2.md), [report](reports/PHASE-19.2-REPORT.md). Documents and prototypes only. Ready for the
-  owner's choice of an [art direction](../design/art-direction/ART_DIRECTION.md). Phase 19.3 does not start before that choice.
+- Phase 19.2 authorized: [scope](phases/phase-19.2.md), [report](reports/PHASE-19.2-REPORT.md). Documents and prototypes only,
+  releases v1.2.9 and v1.2.10. Accepted on 29 December 2026: the owner chose [direction D](../design/art-direction/ART_DIRECTION.md), the Plate logo and
+  self-hosted fonts after a cut. Phase 19.3 needs its own authorization.

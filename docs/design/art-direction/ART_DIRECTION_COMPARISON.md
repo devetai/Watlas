@@ -87,6 +87,8 @@ Choose C if guiding newcomers along learning paths becomes the main purpose, and
 
 ## Decisions for the owner
 
+Answered on 29 December 2026: direction D, the Plate logo, and self-hosted fonts after a cut. See [ART_DIRECTION](ART_DIRECTION.md).
+
 1. The direction: A, B, C or A with the parts from B.
 2. The logo: Plate, Two Ways, Current Step, or keep the present mark for now.
 3. Self-hosted fonts: accept OFL-1.1 and `font-src 'self'`, and a limit for font bytes.

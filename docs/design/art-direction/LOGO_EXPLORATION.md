@@ -1,5 +1,7 @@
 # Logo exploration — Phase 19.2
 
+**The owner chose 1, Plate, on 29 December 2026, together with direction D.** The recommendation below was written before that.
+
 Open [prototypes/logo/index.html](prototypes/logo/index.html) first: it shows everything below in light and dark.
 Recommendation: **2, Two Ways** overall and for direction C; **1, Plate** for A; **3, Current Step** for B.
 

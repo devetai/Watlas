@@ -1,7 +1,13 @@
 # Art direction — Phase 19.2
 
-Three directions for Watlas, built as pages with real content. **The owner chooses; nothing here is decided and nothing is in
-production.** Open [prototypes/index.html](prototypes/index.html) first ([how to open](prototypes/README.md)).
+**Decided by the owner on 29 December 2026:**
+
+1. **Direction D** is the art direction of Watlas: the form of A, the colors of C, the working parts of B, in the softer form.
+2. **Plate** is the logo. A trademark search is still to be done before it is used widely.
+3. **Self-hosted fonts are allowed**, with OFL-1.1 and `font-src 'self'`, on condition that the fonts are cut first to fit the site limits.
+
+Nothing of this is in production yet, and no policy or limit has changed: that belongs to the phase that builds it. The rest of
+this document shows what the owner chose from. Open [prototypes/index.html](prototypes/index.html) first ([how to open](prototypes/README.md)).
 
 All three start from the same finding of Phase 19.1: Watlas hides its one distinctive object, the workflow map. In each
 direction the route that divides and joins again carries the identity. They differ in what they make of it.
@@ -70,7 +76,8 @@ More: [Explore](previews/d-explore-1440-light.webp), [Explore as a table](previe
 [notes](prototypes/d-combined/NOTES.md).
 
 Added after the owner asked for all three with the colors of C. **A gives the form, C the colors, B the way of working.** It has
-not been scored or reviewed independently, and it inherits the font weight of A. The owner said on 29 December 2026 that D is good and asked for a softer form, which is what the pictures show; the final word on it is still open.
+not been scored or reviewed independently, and it inherits the font weight of A. The owner asked for a softer form,
+which is what the pictures show, and chose it on 29 December 2026.
 
 ## What holds for every direction
 

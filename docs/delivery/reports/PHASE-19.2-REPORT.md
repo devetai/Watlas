@@ -10,7 +10,8 @@ Three art directions stand as clickable pages with real content, in light and da
 
 **Recommended: A, with three working parts of B.** Weighted scores of 100: A 79.5, B 76.0, C 71.5. The gap between A and B is within the
 margin of the reviewer, and more weight on usability puts B first
-([comparison](../../design/art-direction/ART_DIRECTION_COMPARISON.md)). **State: Ready for Review. The owner chooses.**
+([comparison](../../design/art-direction/ART_DIRECTION_COMPARISON.md)). **State: accepted by the owner on 29 December 2026.**
+The owner chose neither A nor B alone but **direction D**, made from all three after this comparison; see *Decision*.
 
 ## Delivered
 
@@ -55,6 +56,13 @@ Run on this Windows computer on the commit with the prototypes; afterwards only 
 
 The failures are known on this computer from the same code on `main`. CI on Linux covers all of them and runs after the push.
 
+## Decision
+
+29 December 2026, by the owner: direction D in its softer form, the Plate logo, and self-hosted fonts (OFL-1.1, `font-src 'self'`) once they are cut.
+
+To settle when it is built: the size of the fonts, CSS within 8,192 bytes a page, HTML of Explore, a color for errors beside the red marker, the map
+with or without React Flow (ADR-006), a trademark search for the logo, and an independent review of D.
+
 ## Next
 
-The owner chooses a direction, a logo and whether to allow self-hosted fonts. Phase 19.3 is **not authorized** and has not started.
+Phase 19.3 needs its own authorization and scope. It has not started.
