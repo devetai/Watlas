@@ -52,16 +52,21 @@ test("320px mobile catalog and previews have no page overflow", async ({ page })
 
 test("Vietnamese titles keep their accents on the letters", async ({ page }) => {
   await page.goto("/vi/workflows/debug-reproduction/");
-  // A font without these letters draws the second accent beside the letter, which then takes far more room.
-  const detached = await page.getByRole("heading", { level: 1 }).evaluate(heading => {
-    const width = (letter: string) => {
+  const title = page.getByRole("heading", { level: 1 });
+  // Georgia has none of the stacked letters: the browser would draw their second accent beside them.
+  expect(await title.evaluate(heading => getComputedStyle(heading).fontFamily)).toMatch(/Cambria.*Georgia/);
+  // Only a system with Cambria can show the result; elsewhere the letters depend on the fonts of that system.
+  const detached = await title.evaluate(heading => {
+    const width = (text: string, family = "") => {
       const probe = document.createElement("span");
-      probe.textContent = letter;
+      probe.textContent = text;
+      probe.style.fontFamily = family;
       heading.append(probe);
       const measured = probe.getBoundingClientRect().width;
       probe.remove();
       return measured;
     };
+    if (width("Wim", "Cambria, monospace") === width("Wim", "monospace")) return [];
     return ["âầấẩẫậ", "êềếểễệ", "ôồốổỗộ", "ăằắẳẵặ", "ơờớởỡợ", "ưừứửữự"].flatMap(([base, ...marked]) =>
       marked.filter(letter => width(letter) > width(base as string) * 1.2));
   });
