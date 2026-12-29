@@ -59,6 +59,19 @@ More: [Explore](previews/c-explore-1440-light.webp), [Home dark](previews/c-home
 map is a borrowed metaphor; Home shows 29 of 100 workflows; its maps are the tallest, and most scroll inside their column; the
 most new drawing for every page that is still missing.
 
+## D. A, B and C combined
+
+![Home](previews/d-home-1440-light.webp)
+![Workflow](previews/d-workspace-1440-light.webp)
+![Phone, light and dark](previews/d-phone.webp)
+
+More: [Explore](previews/d-explore-1440-light.webp), [Explore as a table](previews/d-compare-1440-light.webp),
+[Home dark](previews/d-home-1440-dark.webp), [workflow dark](previews/d-workspace-1440-dark.webp),
+[notes](prototypes/d-combined/NOTES.md).
+
+Added after the owner asked for all three with the colors of C. **A gives the form, C the colors, B the way of working.** It has
+not been scored or reviewed independently, and it inherits the font weight of A. The owner said on 29 December 2026 that D is good and asked for a softer form, which is what the pictures show; the final word on it is still open.
+
 ## What holds for every direction
 
 - 58 workflows have two branches, 40 have three, one has four, one has none. Every map was tested with all 100.

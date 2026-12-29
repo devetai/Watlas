@@ -39,7 +39,7 @@ margin of the reviewer, and more weight on usability puts B first
 - Step text exists for one workflow. Collections, guides, My workflows, 404, English pages, and saved or failed states are not designed.
 - The last changes to A (button labels, branch names on the map, result list) were checked by the lead only.
 - In A and B the workflow page is about 50 px too wide at 320 px with 200% text. No direction has an error color; proposals are measured.
-- The recommended mix of A and B has not been built.
+- Direction D (form of A, colors of C, working parts of B) was added at the owner's wish after the review; only the lead checked it.
 
 ## Checks
 

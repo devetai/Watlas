@@ -69,8 +69,10 @@ Take from B:
 2. **Outputs in view beside the step**, and the sticky way to the checklist on phones. A needs about 2,470 px of scrolling there.
 3. **Skip the map**, and optional keys for next, previous and tick, which can be switched off.
 
-Do not mix the fonts, the colors, the step shapes or the map forms. One set must survive, or the result is a compromise. The mix
-has not been built or tested.
+Take each kind of thing from one direction only: one set of fonts, one of colors, one of step shapes, one form of map.
+
+**Addition of 29 December 2026.** The owner likes the colors of C. They replace those of A as a whole, so the rule above holds. The mix is
+built as [direction D](prototypes/d-combined/NOTES.md) and is what the lead now recommends. It is not in the scores.
 
 **Conditions if A is chosen**
 

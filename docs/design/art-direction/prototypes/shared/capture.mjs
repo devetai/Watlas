@@ -1,10 +1,10 @@
-// Screenshots of the prototypes: node docs/design/art-direction/prototypes/shared/capture.mjs <output folder> [a|b|c ...]
+// Screenshots of the prototypes: node docs/design/art-direction/prototypes/shared/capture.mjs <output folder> [a|b|c|d ...]
 // Uses the installed Chrome without a window. Reports problems that a picture can hide.
 import { chromium } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 const [out, ...only] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const base = new URL("../", import.meta.url), folders = { a: "a-editorial", b: "b-technical", c: "c-cartography" };
+const base = new URL("../", import.meta.url), folders = { a: "a-editorial", b: "b-technical", c: "c-cartography", d: "d-combined" };
 const browser = await chromium.launch({ channel: "chrome" });
 const jobs = Object.keys(folders).filter(k => !only.length || only.includes(k)).flatMap(k => ["home", "explore", "workspace", "board"].flatMap(page =>
   existsSync(new URL(`${folders[k]}/${page}.html`, base)) ? [[1440, 900, "light"], [1440, 900, "dark"], [390, 844, "light"], [390, 844, "dark"], [320, 640, "light"]].map(v => [k, page, ...v]) : []));
