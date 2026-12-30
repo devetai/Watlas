@@ -1,0 +1,47 @@
+/* Reading: guides and long text. The text stands in columns 4 to 10 and is 41rem wide at most: 65 to 70 characters in a line. */
+.reading-top {
+  padding-block: var(--s5) var(--s6);
+  row-gap: var(--s3);
+}
+.reading-page {
+  align-items: start;
+  row-gap: var(--s6);
+}
+.reading-text {
+  font: 400 var(--read) / 1.65 var(--serif);
+}
+.reading-text section + section {
+  margin-top: var(--s7);
+}
+.reading-text > section > p {
+  max-width: 41rem;
+  margin-top: var(--s4);
+}
+.reading-text > section > p + p {
+  margin-top: 1.1rem;
+}
+.reading-more {
+  display: grid;
+  gap: var(--s6);
+  padding-block: var(--s6) var(--s7);
+}
+@media (min-width: 60rem) {
+  .reading-top {
+    padding-bottom: var(--s7);
+  }
+  .reading-top > * {
+    grid-column: 4 / 11;
+  }
+  .reading-top > .crumbs {
+    grid-column: 1 / -1;
+  }
+  .reading-contents {
+    grid-column: 1 / 4;
+    position: sticky;
+    top: var(--s5);
+    padding-right: var(--s4);
+  }
+  .reading-text {
+    grid-column: 4 / 11;
+  }
+}

@@ -1,0 +1,70 @@
+/* Collection: the list of collections and the page of one. Title and cover on the ground; the ordered workflows on the sheet, with what
+   they are for beside them; long answers below. In the HTML the order is: .collection-side, .collection-order, .collection-notes. */
+.collection-top {
+  padding-block: var(--s5) var(--s7);
+}
+.collection-head {
+  margin-top: var(--s3);
+  align-items: center;
+  row-gap: var(--s5);
+}
+.collection-body {
+  align-items: start;
+  row-gap: var(--s5);
+}
+.collection-text {
+  row-gap: var(--s4);
+}
+.collection-answers {
+  columns: 24rem 2;
+  column-gap: calc(var(--gap) * 2);
+  margin-top: var(--s7);
+}
+.collection-answers > section {
+  break-inside: avoid;
+  border-top: 1px solid var(--rule);
+  padding-block: var(--s5) var(--s6);
+}
+.collection-related {
+  padding-block: var(--s7);
+  row-gap: var(--s4);
+}
+@media (min-width: 60rem) {
+  .collection-title {
+    grid-column: 1 / 8;
+  }
+  .collection-cover {
+    grid-column: 8 / -1;
+  }
+  .collection-body {
+    grid-template-rows: auto 1fr;
+  }
+  .collection-side {
+    grid-column: 1 / 5;
+  }
+  .collection-order {
+    grid-area: 1 / 5 / 3 / -1;
+  }
+  /* Fills the height beside the order, so that what is inside can stay in view */
+  .collection-notes {
+    grid-area: 2 / 1 / auto / 5;
+    align-self: stretch;
+    padding-right: var(--s5);
+  }
+  .collection-question {
+    grid-column: 1 / 6;
+  }
+  .collection-answer {
+    grid-column: 6 / -1;
+    max-width: 41rem;
+  }
+  .collection-related {
+    padding-bottom: var(--s8);
+  }
+  .collection-name {
+    grid-column: 1 / 5;
+  }
+  .collection-items {
+    grid-column: 5 / -1;
+  }
+}

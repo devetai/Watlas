@@ -1,0 +1,46 @@
+/* Detail: the page of a workflow. Seven columns say what it is, four say what it needs and gives; one column stays free between them.
+   The head stands on the ground, the body on the sheet. The drawing between them has its own CSS. */
+.detail {
+  padding-top: var(--s4);
+}
+.detail-head {
+  align-items: start;
+  row-gap: var(--s6);
+  padding-top: var(--s4);
+}
+.detail-ends {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s5) var(--gap);
+  padding-top: var(--s2);
+}
+.detail-body {
+  align-items: start;
+  row-gap: var(--s7);
+}
+/* Two sections side by side: the grid keeps them apart, not the rhythm of the sheet. */
+.detail-body > * {
+  margin-top: 0;
+}
+.detail-more {
+  display: grid;
+  gap: var(--s7);
+}
+@media (min-width: 48rem) {
+  .detail {
+    padding-top: var(--s5);
+  }
+}
+@media (min-width: 60rem) {
+  .detail-main {
+    grid-column: 1 / 8;
+  }
+  .detail-ends,
+  .detail-more {
+    grid-column: 9 / -1;
+  }
+  .detail-ends {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}

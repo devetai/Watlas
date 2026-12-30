@@ -1,0 +1,24 @@
+.skeleton {
+  display: grid;
+  gap: var(--s4);
+}
+
+.skeleton i {
+  height: .8rem;
+  background: var(--rule);
+  border-radius: var(--round);
+  opacity: .5;
+}
+
+.skeleton i:nth-child(3n + 2) {
+  width: 84%;
+}
+
+.skeleton i:nth-child(3n) {
+  width: 58%;
+}
+
+.loading > p {
+  color: var(--muted);
+  margin-bottom: var(--s4);
+}

@@ -1,0 +1,71 @@
+/* Editorial: Home and About. A large opening on the ground, a sheet with one lead and a list beside it, then rows of name and content.
+   Use with .wrap and .grid: <div class="wrap grid editorial-row"><div class="editorial-name">…</div><div class="editorial-content">…</div></div> */
+.editorial-top {
+  padding-block: clamp(1.5rem, 3.2vw, 2.875rem) var(--s7);
+}
+.editorial-display {
+  font: 400 var(--display) / 1.13 var(--serif);
+  letter-spacing: -.025em;
+}
+/* What to do first (a search) and one sentence beside it */
+.editorial-start {
+  margin-top: clamp(1.25rem, 1.6vw, 1.5rem);
+  align-items: end;
+  row-gap: var(--s4);
+}
+.editorial-aside {
+  margin-top: var(--s6);
+}
+.editorial-section {
+  padding-block: var(--s7);
+}
+.editorial-row {
+  padding-block: var(--s5);
+  align-items: start;
+  row-gap: var(--s3);
+}
+.editorial-row + .editorial-row {
+  border-top: 1px solid var(--rule);
+}
+.editorial-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s8);
+}
+@media (min-width: 60rem) {
+  .editorial-display {
+    line-height: 1.08;
+  }
+  .editorial-start {
+    row-gap: var(--s5);
+  }
+  .editorial-action {
+    grid-column: 1 / 9;
+  }
+  .editorial-sentence {
+    grid-column: 9 / -1;
+  }
+  .editorial-main {
+    grid-column: 1 / 7;
+  }
+  .editorial-aside {
+    grid-column: 8 / -1;
+    margin-top: 0;
+  }
+  .editorial-section {
+    padding-block: var(--s8);
+  }
+  .editorial-name {
+    grid-column: 1 / 5;
+  }
+  .editorial-content {
+    grid-column: 5 / -1;
+  }
+  /* Two parts of nearly the same weight: a title and its picture, a path and its line */
+  .editorial-row[data-even] > .editorial-name {
+    grid-column: 1 / 6;
+  }
+  .editorial-row[data-even] > .editorial-content {
+    grid-column: 6 / -1;
+  }
+}

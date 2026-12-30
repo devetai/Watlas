@@ -1,0 +1,151 @@
+/* The upright map. --c is the height of the sign in its row: the line runs from sign to sign, however tall a name is. */
+.wm-box {
+  min-width: 0;
+}
+/* Buttons and map are never taller than the screen. The canvas takes what is left and scrolls. 6rem: the bar of the page above it. */
+.wm-frame {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 6rem);
+}
+dialog .wm-frame {
+  max-height: calc(94dvh - 6.75rem);
+}
+.wm-tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+.wm-tools .button {
+  min-width: var(--control);
+  padding-inline: var(--s3);
+}
+/* A soft edge shows where the map goes on. It scrolls away at the end, because the plain ground above it moves with the map. */
+.wm-canvas {
+  --canvas: var(--ground);
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 9rem;
+  overflow: auto;
+  background:
+    linear-gradient(var(--canvas) 40%, transparent) top / 100% 2rem local,
+    linear-gradient(transparent, var(--canvas) 60%) bottom / 100% 2rem local,
+    linear-gradient(var(--rule), transparent) top / 100% .75rem scroll,
+    linear-gradient(transparent, var(--rule)) bottom / 100% .75rem scroll;
+  background-repeat: no-repeat;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-x pan-y;
+}
+dialog .wm-canvas {
+  --canvas: var(--surface);
+}
+.wm {
+  --c: 1.35rem;
+  width: 100%;
+  min-width: min-content;
+  transform-origin: 0 0;
+}
+.wm li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.wm-lines,
+.wm-mark {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--route);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+.wm-lines {
+  position: absolute;
+  top: var(--c);
+  left: 0;
+  height: 100%;
+}
+.wm-mark {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--c) - .875rem);
+}
+.wm-lead {
+  stroke: var(--edge);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+  stroke-linecap: butt;
+}
+.wm-pass {
+  fill: var(--route);
+  stroke: none;
+}
+.wm [data-state=skipped] .wm-pass {
+  fill: var(--muted);
+}
+.wm li > :is(button, p) {
+  flex: 1;
+  min-width: 9rem;
+  min-height: 3rem;
+  padding: .65rem .75rem .5rem;
+  border-radius: var(--r-s);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wm[data-broad] li > :is(button, p) {
+  min-width: 20rem;
+}
+.wm button:hover {
+  background: var(--tint);
+}
+.wm button[aria-pressed=true] {
+  background: var(--surface);
+}
+dialog .wm button[aria-pressed=true] {
+  background: var(--tint);
+}
+.wm button:focus-visible {
+  outline-offset: -2px;
+}
+.wm-name {
+  font: 500 1.0625rem/1.3 var(--serif);
+}
+.wm small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--tiny);
+  line-height: 1.4;
+}
+.wm em {
+  font: italic 400 1rem/1.4 var(--serif);
+}
+.wm small [data-here] {
+  color: var(--here);
+  font-weight: 600;
+}
+.wm [aria-current] .wm-name {
+  font-weight: 600;
+}
+.wm [data-state=skipped] :is(.wm-name, em) {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+.wm [aria-pressed=true] .wm-name {
+  text-decoration: underline 2px;
+  text-underline-offset: .22em;
+}
+@media (forced-colors: active) {
+  .wm-canvas {
+    border: 1px solid CanvasText;
+  }
+  .wm button[aria-pressed=true] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

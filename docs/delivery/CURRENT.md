@@ -68,3 +68,6 @@
   Documents, mockups and a map prototype only. Owner's decisions: CSS total of 28 KiB under conditions
   ([ADR-022](../decisions/ADR-022-css-budget.md)); a custom map is researched, React Flow stays
   ([ADR-023](../decisions/ADR-023-diagram-architecture.md), proposed). Phase 19.4 needs its own authorization.
+- Phase 19.4 authorized: [scope](phases/phase-19.4.md), [report](reports/PHASE-19.4-REPORT.md). Design System 2.0 and a custom map stand beside what the site uses;
+  no page has moved and the site looks as before. Ready for review by the owner. React Flow stays until all conditions of ADR-023 are met. Phase 19.5 needs its own
+  authorization.

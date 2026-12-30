@@ -1,0 +1,40 @@
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.pages ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.pages li a {
+  display: grid;
+  place-items: center;
+  min-width: var(--control);
+  height: var(--control);
+  border-radius: var(--round);
+  text-decoration-color: transparent;
+  font-variant-numeric: lining-nums;
+}
+
+.pages li a:hover {
+  background: var(--tint);
+}
+
+.pages li a[aria-current] {
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .pages li a[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

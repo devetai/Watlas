@@ -9,7 +9,7 @@ const modules = new Map([
   ["@watlas/content-pipeline", { path: "packages/content-pipeline", deps: ["@watlas/contracts", "@watlas/search"], buildOnly: true }],
   ["@watlas/design-system", { path: "packages/design-system", deps: [] }],
   ["@watlas/workflow-core", { path: "packages/workflow-core", deps: ["@watlas/contracts"], pure: true }],
-  ["@watlas/diagram", { path: "packages/diagram", deps: ["@watlas/contracts", "@watlas/workflow-core"] }],
+  ["@watlas/diagram", { path: "packages/diagram", deps: ["@watlas/contracts", "@watlas/design-system", "@watlas/workflow-core"] }],
   ["@watlas/search", { path: "packages/search", deps: ["@watlas/contracts"] }],
   ["@watlas/web", { path: "apps/web", deps: ["@watlas/contracts", "@watlas/content-pipeline", "@watlas/design-system", "@watlas/workflow-core", "@watlas/diagram", "@watlas/search"] }],
 ]);

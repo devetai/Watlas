@@ -1,0 +1,13 @@
+.chain {
+  max-width: 100%;
+  height: auto;
+}
+.chain g {
+  stroke: var(--route);
+}
+.chain :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+.chain .stop {
+  stroke: var(--ink);
+}

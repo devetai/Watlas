@@ -1,0 +1,46 @@
+.field-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+}
+
+.field-nav a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem;
+  min-height: 2.25rem;
+  padding-top: .3rem;
+  font: 500 var(--entry)/1.3 var(--serif);
+  text-decoration-color: transparent;
+}
+
+.field-nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+.field-nav a[aria-current] .field-name {
+  text-decoration: underline 2.5px var(--route);
+  text-underline-offset: .4em;
+}
+
+.field-nav .sign {
+  font-size: 1.1rem;
+}
+
+.field-nav small {
+  font: 400 var(--small)/1 var(--sans);
+  color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .field-nav ul {
+    column-gap: var(--s6);
+  }
+
+  .field-nav a {
+    min-height: var(--control);
+    padding-top: .5rem;
+    font-size: var(--sub);
+  }
+}

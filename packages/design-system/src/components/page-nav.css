@@ -1,0 +1,22 @@
+.page-nav {
+  font-size: var(--note);
+}
+
+.page-nav p {
+  font-weight: 600;
+}
+
+.page-nav li {
+  padding-block: .15rem;
+  line-height: 1.4;
+}
+
+.page-nav a {
+  display: inline-block;
+  padding-block: .2rem;
+  text-decoration-color: transparent;
+}
+
+.page-nav a:hover {
+  text-decoration-color: currentColor;
+}

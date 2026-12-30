@@ -1,0 +1,49 @@
+.switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: .25rem;
+  background: var(--surface);
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.switch button {
+  min-height: 2.25rem;
+  padding-inline: 1rem;
+  border-radius: var(--round);
+}
+
+.switch button:hover {
+  background: var(--tint);
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.switch[data-field] button[aria-pressed="true"] {
+  background: var(--route);
+  color: var(--on-field);
+}
+
+.switch[data-field] [aria-pressed="true"] .sign {
+  color: inherit;
+}
+
+@media (max-width: 29.99rem) {
+  .switch[data-field] button {
+    padding-inline: .5rem;
+    font-size: var(--small);
+  }
+}
+
+@media (forced-colors: active) {
+  .switch button[aria-pressed="true"],
+  .switch[data-field] button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

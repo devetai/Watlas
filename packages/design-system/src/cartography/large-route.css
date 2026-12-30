@@ -1,0 +1,95 @@
+/* The large map. Names of the outer branches stand outside the opening; the margins keep names off the lines. */
+/* The room for those names. Without it a frame that scrolls cuts them. */
+.wm-large {
+  margin-block: 4.5rem 6rem;
+}
+.wm-large em {
+  display: block;
+  color: var(--muted);
+  font: italic 400 .96875rem/1.25 var(--serif);
+}
+.wm-large small {
+  display: block;
+  white-space: nowrap;
+}
+.wm-large button {
+  position: relative;
+  width: 100%;
+  min-height: var(--control);
+  border-radius: var(--r-s);
+}
+.wm-large [data-state=skipped] b {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+.wm-ring {
+  position: absolute;
+  top: .075rem;
+  left: calc(50% - .8rem);
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--here);
+  border-radius: 50%;
+}
+.wm-large [data-side=over] {
+  translate: 0 calc(.875rem - 100%);
+}
+.wm-large [data-side=over] button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+}
+.wm-large [data-side=over] :is(em, b, small) {
+  order: -1;
+  padding: 0 0 .1rem;
+}
+.wm-large [data-side=inside] em {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - .1rem);
+  left: 0;
+}
+.wm-large [data-side=inside] :is(b, em) {
+  max-width: 10.5rem;
+  margin-inline: auto;
+}
+.wm-large [data-pass] em {
+  position: static;
+}
+.wm-large [data-pass]:is([data-side=over], [data-side=inside]) {
+  translate: 0 calc(-100% - .3rem);
+}
+.wm-large [data-pass][data-side=under] {
+  translate: 0 .4rem;
+}
+.wm-large [data-kind=decision] b {
+  margin-right: 1.6rem;
+}
+.wm-large [data-join] b {
+  margin-left: 1.6rem;
+}
+.wm-large [data-join=end] b {
+  margin: 0 -3rem 0 1.25rem;
+}
+.wm-large [data-side=inside][data-leave] b {
+  margin: 0 2.4rem 0 -1rem;
+}
+.wm-large [data-side=inside][data-meet] b {
+  margin: 0 -.5rem 0 2.6rem;
+}
+.wm-large button:hover b {
+  text-decoration: underline 1px;
+  text-underline-offset: .2em;
+}
+.wm-large button[aria-pressed=true] b {
+  text-decoration: underline 2px;
+  text-underline-offset: .2em;
+}
+@media (forced-colors: active) {
+  .wm-large button[aria-pressed=true] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

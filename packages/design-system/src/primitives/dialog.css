@@ -1,0 +1,48 @@
+.dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: min(44rem, calc(100dvh - 2rem));
+  margin: auto;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-l);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: var(--veil);
+}
+
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s4) var(--s3) var(--s6);
+  background: var(--surface);
+}
+
+.dialog-head h2 {
+  font-size: var(--sub);
+}
+
+/* On a phone the map needs the whole screen. */
+@media (max-width: 47.99rem) {
+  .dialog[data-screen] {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+}

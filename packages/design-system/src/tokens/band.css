@@ -1,0 +1,8 @@
+/* Written by build.ts from tokens.ts: change it there, then run `pnpm design:tokens`. */
+:root {
+  --band-soft: light-dark(#c3d0d3, #a5b7bd);
+  --band-tint: #ffffff14;
+  --band-over: #ffffff1f;
+  --band-rule: #ffffff2e;
+  --band-edge: #ffffff52;
+}

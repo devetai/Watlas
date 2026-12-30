@@ -1,0 +1,99 @@
+/* The Vietnamese file of a face loads only on a page that has such letters. It stands second, so it wins for them.
+   The files are written by scripts/design/cut-fonts.mjs. */
+@font-face {
+  font-family: Newsreader;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/newsreader-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Newsreader;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/newsreader-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/newsreader-italic-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/newsreader-italic-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/be-vietnam-pro-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/be-vietnam-pro-400-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/be-vietnam-pro-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}
+
+/* The faces a reader sees until then, fitted to the width and the baseline of ours. They keep the names of the installed fonts,
+   so the tokens need no further names. Cambria is as wide as Newsreader already. */
+@font-face {
+  font-family: Cambria;
+  src: local("Cambria");
+  ascent-override: 73.5%;
+  descent-override: 26.5%;
+}
+@font-face {
+  font-family: "Times New Roman";
+  src: local("Times New Roman");
+  size-adjust: 104.5%;
+  ascent-override: 70.3%;
+  descent-override: 25.4%;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src: local("Segoe UI");
+  size-adjust: 109%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}
+@font-face {
+  font-family: Arial;
+  src: local("Arial");
+  size-adjust: 109%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}

@@ -1,0 +1,45 @@
+/* Lines with a state, in every form of the map. They keep their weight when a drawing is stretched. */
+.wm-way {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.wm-way[data-trunk] {
+  stroke-width: 2.5;
+}
+.wm-way[data-state=next] {
+  stroke-width: 3;
+}
+.wm-way[data-state=done] {
+  stroke-width: 6;
+}
+.wm-way:is([data-state=alternative], [data-state=unavailable]) {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+  stroke-linecap: butt;
+}
+.wm-way[data-state=unavailable] {
+  stroke-width: 1.25;
+  stroke-dasharray: 1.5 4;
+}
+.wm-shade {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: .8;
+  stroke-linecap: round;
+  opacity: .45;
+  vector-effect: non-scaling-stroke;
+}
+.wm-begin {
+  fill: none;
+  stroke: var(--here);
+  stroke-width: 2;
+}
+@media (forced-colors: active) {
+  .wm-way:is([data-state=alternative], [data-state=unavailable]) {
+    stroke: GrayText;
+  }
+}

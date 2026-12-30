@@ -1,0 +1,115 @@
+@import "../tokens/panel.css";
+
+.select {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  max-width: 100%;
+}
+
+.select-box {
+  position: relative;
+  min-width: 0;
+}
+
+.select-box > .icon {
+  position: absolute;
+  top: calc(50% - .5rem);
+  right: .8rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.select select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control);
+  padding: .3rem 2.3rem .3rem 1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--edge);
+  /* Not a full round: a long choice may take two lines on a phone. */
+  border-radius: var(--r-m);
+  font-weight: 600;
+  field-sizing: content;
+  text-overflow: ellipsis;
+}
+
+.select select:hover {
+  border-color: var(--ink);
+}
+
+.select select:focus-visible {
+  border-color: var(--focus);
+  outline: 1.5px solid var(--focus);
+  outline-offset: 0;
+}
+
+.select select:disabled {
+  background: var(--tint);
+  color: var(--muted);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+/* The list looks like that of a Dropdown where the browser allows it. Others show the list of the system; keys and meaning are the same. */
+@supports (appearance: base-select) {
+  .select select,
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: part of the customizable select, newer than this Biome */
+  .select ::picker(select) {
+    appearance: base-select;
+  }
+
+  .select select {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: part of the customizable select, newer than this Biome */
+  .select ::picker-icon {
+    display: none;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: part of the customizable select, newer than this Biome */
+  .select ::picker(select) {
+    min-width: max(anchor-size(width), 11rem);
+    margin-block: .4rem;
+    padding: var(--s2);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-m);
+    box-shadow: var(--panel-shadow);
+  }
+
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: var(--control);
+    padding: 0 var(--s3);
+    border-radius: var(--r-s);
+    font-weight: 400;
+  }
+
+  .select option:is(:hover, :focus-visible) {
+    background: var(--tint);
+  }
+
+  .select option:focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: -2.5px;
+  }
+
+  .select option:checked {
+    font-weight: 600;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: part of the customizable select, newer than this Biome */
+  .select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}

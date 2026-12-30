@@ -1,0 +1,12 @@
+.link[data-quiet] {
+  text-decoration-color: transparent;
+}
+
+.link[data-quiet]:hover {
+  text-decoration-color: currentColor;
+}
+
+.link[data-alone] {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}

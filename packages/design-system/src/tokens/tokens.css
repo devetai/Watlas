@@ -1,0 +1,102 @@
+/* Written by build.ts from tokens.ts: change it there, then run `pnpm design:tokens`. */
+/* light-dark() reads the color-scheme of the element that uses the value, so a part of a page can have its own theme. */
+:root {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root {
+  --ground: light-dark(#eaf0ef, #0d1a20);
+  --surface: light-dark(#fff, #15262e);
+  --tint: light-dark(#f1f5f4, #0f1e25);
+  --ink: light-dark(#10232c, #e6eff1);
+  --muted: light-dark(#465a63, #a5b7bd);
+  --rule: light-dark(#b9c7c8, #33474f);
+  --edge: light-dark(#6d8087, #7a9098);
+  --ai: light-dark(#843c80, #dba0d5);
+  --development: light-dark(#0b6759, #5cc7b0);
+  --content-creation: light-dark(#855c00, #e3b552);
+  --on-field: light-dark(#fff, #0d1a20);
+  --here: light-dark(#c8102e, #ff5964);
+  --error: light-dark(#a3150f, #ff9b8a);
+  --act-over: light-dark(#2c4450, #fff);
+  --band: light-dark(#10232c, #071014);
+  --on-band: light-dark(#fff, #e6eff1);
+  --veil: light-dark(#10232c99, #000a);
+  --act: var(--ink);
+  --on-act: var(--on-field);
+  --route: var(--ink);
+  --focus: var(--ink);
+  --serif: Newsreader, Cambria, "Times New Roman", serif;
+  --sans: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display: clamp(2.625rem, 1.5rem + 3.9vw, 4.75rem);
+  --title: clamp(1.875rem, 1.5rem + 1.3vw, 2.5rem);
+  --head: clamp(1.5rem, 1.35rem + .5vw, 1.875rem);
+  --sub: 1.375rem;
+  --read: 1.1875rem;
+  --entry: 1.125rem;
+  --ui: 1rem;
+  --note: .9375rem;
+  --small: .875rem;
+  --tiny: .8125rem;
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: .75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --edge-x: clamp(1.25rem, 4.5vw, 4rem);
+  --gap: clamp(1rem, 2.25vw, 2rem);
+  --page: 88rem;
+  --control: 2.75rem;
+  --r-s: .625rem;
+  --r-m: 1.25rem;
+  --r-l: 1.75rem;
+  --round: 99rem;
+  --fast: 140ms;
+  --ease: cubic-bezier(.3, 0, .2, 1);
+}
+[data-field="ai"] {
+  --route: var(--ai);
+}
+[data-field="development"] {
+  --route: var(--development);
+}
+[data-field="content-creation"] {
+  --route: var(--content-creation);
+}
+/* Smaller on a computer without a touch screen. A finger keeps the full size, and iPhones enlarge the page when a field has less than 16 px. */
+@media (min-width: 60rem) and (pointer: fine) and (not (any-pointer: coarse)) {
+  :root {
+    font-size: 93.75%;
+    --control: 2.5rem;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --ground: Canvas;
+    --surface: Canvas;
+    --tint: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --rule: GrayText;
+    --edge: CanvasText;
+    --ai: CanvasText;
+    --development: CanvasText;
+    --content-creation: CanvasText;
+    --on-field: Canvas;
+    --here: Highlight;
+    --error: CanvasText;
+    --act-over: LinkText;
+    --band: Canvas;
+    --on-band: CanvasText;
+    --act: LinkText;
+  }
+}

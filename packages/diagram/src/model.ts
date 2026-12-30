@@ -1,21 +1,10 @@
 import dagre from "@dagrejs/dagre";
 import type { Workflow } from "@watlas/contracts";
-import { nodeOf, outgoing, selectedPath, type Session } from "@watlas/workflow-core";
+import { nodeOf, type Session } from "@watlas/workflow-core";
+import { graphState, texts } from "./state";
+export { texts } from "./state";
 
 export const dimensions = { width: 230, height: 84 };
-const vi = {
-  active: "Đang làm", completed: "Đã hoàn thành", available: "Có thể xem", inactive: "Nhánh không chọn", decision: "Quyết định",
-  instructions: "Nhấn Enter hoặc phím cách để xem trước bước này.", map: "Sơ đồ các bước và nhánh", steps: "Danh sách bước",
-  zoomIn: "Phóng to", zoomOut: "Thu nhỏ", fit: "Vừa khung", chosen: "Đường đi đã chọn", edge: (from = "", to = "") => `Từ ${from} đến ${to}`,
-};
-const en: typeof vi = {
-  active: "In progress", completed: "Completed", available: "Available", inactive: "Branch not taken", decision: "Decision",
-  instructions: "Press Enter or Space to preview this step.", map: "Map of steps and branches", steps: "List of steps",
-  zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit to view", chosen: "Chosen path", edge: (from = "", to = "") => `From ${from} to ${to}`,
-};
-/** What the diagram says itself, per language of the page. */
-export const texts = { vi, en };
-type State = "active" | "completed" | "available" | "inactive";
 
 export function layout(workflow: Workflow) {
   const graph = new dagre.graphlib.Graph();
@@ -38,28 +27,7 @@ export function layout(workflow: Workflow) {
 
 export function diagramModel(workflow: Workflow, session: Session | null, view: string | null,
   positions = layout(workflow), text = texts.vi) {
-  // Before a decision, all its branches remain available. A shared descendant
-  // stays available when another route still reaches it.
-  const reachable = new Set([workflow.entryNode]);
-  const visibleEdges = new Set<string>();
-  for (const id of reachable) {
-    const decision = session?.decisions[id];
-    for (const edge of outgoing(workflow, id)) {
-      if (!decision || decision === edge.option) {
-        reachable.add(edge.target);
-        visibleEdges.add(edge.id);
-      }
-    }
-  }
-  const path = session ? selectedPath(workflow, session.decisions) : [];
-  const done = new Set(session?.completedNodeIds);
-  if (session) done.add(workflow.entryNode);
-  if (session?.status === "completed") done.add(session.activeNodeId);
-  function stateOf(id: string): State {
-    if (done.has(id)) return "completed";
-    if (id === session?.activeNodeId) return "active";
-    return reachable.has(id) ? "available" : "inactive";
-  }
+  const { stateOf, visibleEdges, path } = graphState(workflow, session);
   const nodes = positions.nodes.map(({node, position}) => {
     const state = stateOf(node.id);
     return {

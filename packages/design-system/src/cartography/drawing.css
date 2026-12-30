@@ -1,0 +1,28 @@
+/* Shared by the flat drawings of one or several routes. */
+.route-art {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.route-art .hollow {
+  fill: var(--on, var(--surface));
+}
+.route-art .solid {
+  fill: var(--route);
+  stroke: none;
+}
+.route-art .stop {
+  stroke-width: 2;
+}
+.route-art .trunk {
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+@media (forced-colors: active) {
+  .route-art {
+    forced-color-adjust: none;
+  }
+}

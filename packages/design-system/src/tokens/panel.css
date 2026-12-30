@@ -1,0 +1,4 @@
+/* Written by build.ts from tokens.ts: change it there, then run `pnpm design:tokens`. */
+:root {
+  --panel-shadow: 0 .5rem 1.5rem #10232c26;
+}

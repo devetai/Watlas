@@ -1,7 +1,8 @@
 # ADR-023: Custom workflow map in place of React Flow
 
-Status: **Proposed.** The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. On 30 December 2026 the owner accepted
-how the custom map opens on a phone. React Flow (ADR-006) stays in the site until every condition below is met.
+Status: **Direction accepted, removal postponed.** The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. On
+30 December 2026 the owner accepted how it opens on a phone. Phase 19.4 built it in production code beside React Flow; React Flow (ADR-006) stays in the site
+until every condition below is met.
 
 ## Context
 
@@ -59,6 +60,21 @@ arrowheads and are not spoken one by one; a map taller than its room takes the w
 9. Every form of the map uses one layout.
 
 Removal is a change of its own, so it can be reverted alone. Then ADR-006 is marked as replaced.
+
+State after Phase 19.4, with evidence in [the diagram record](../architecture/diagram/README.md):
+
+| Condition | State |
+| --- | --- |
+| 2, 3, 9 | Met |
+| 4 | Reviewed on 30 December 2026 by an agent that built nothing: pass after repairs. Repairs made |
+| 6 | Measured in a copy of the site; again when the new page exists |
+| 7 | Met in Chrome |
+| 8 | State, geometry and walked lines run in CI. Forced colors and the phone dialog run by hand: more in CI needs the owner's consent |
+| 1 | Open: screen reader, real phone, Safari |
+| 5 | Open: the site's tests have not run against the new map; eight name classes of React Flow |
+
+Measured in real builds in Phase 19.4 (gzip bytes, workflow page): React Flow today 186,141 of script; loaded late 85,684 at the start and 188,046 in all;
+custom map 92,169. CSS 8,113, 8,520 (over the limit) and 6,640.
 
 ## Independent review of the prototype
 

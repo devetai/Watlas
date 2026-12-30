@@ -1,0 +1,6 @@
+.strand {
+  stroke-width: 1.75;
+}
+.strand path {
+  vector-effect: non-scaling-stroke;
+}

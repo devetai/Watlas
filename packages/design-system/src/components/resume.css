@@ -1,0 +1,50 @@
+.resume {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  padding: var(--s4) var(--s5);
+  background: var(--surface);
+  border-radius: var(--r-m);
+}
+
+.resume p {
+  font-size: var(--note);
+}
+
+.resume .resume-title {
+  font: 500 var(--sub)/1.3 var(--serif);
+}
+
+.resume-count,
+.resume .button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.resume a:not(.button) {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}
+
+@media (min-width: 60rem) {
+  .resume {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .resume-count,
+  .resume .button {
+    grid-column: auto;
+    justify-self: auto;
+  }
+
+  .resume-count {
+    text-align: right;
+  }
+}
+
+@media (forced-colors: active) {
+  .resume {
+    border: 1px solid CanvasText;
+  }
+}

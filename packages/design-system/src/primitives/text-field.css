@@ -1,0 +1,44 @@
+.field {
+  display: grid;
+  gap: var(--s1);
+  max-width: 30rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--control);
+  padding-inline: 1.1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--round);
+}
+
+.field input:hover {
+  border-color: var(--ink);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.field input:disabled {
+  background: var(--tint);
+  color: var(--muted);
+  border-color: var(--rule);
+}
+
+.field-help {
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.field-error {
+  display: flex;
+  gap: var(--s2);
+  color: var(--error);
+  font-weight: 600;
+}

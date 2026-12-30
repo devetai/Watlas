@@ -1,0 +1,252 @@
+import { readFileSync } from "node:fs";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Chain } from "../src/cartography/chain";
+import { Cover } from "../src/cartography/cover";
+import { Figure } from "../src/cartography/figure";
+import type { Field, Graph, GraphNode, LineState, RouteStates } from "../src/cartography/graph";
+import { LargeRoute } from "../src/cartography/large-route";
+import { layout, NEAR } from "../src/cartography/layout";
+import { LibraryMotif } from "../src/cartography/library-motif";
+import { type Connection, curve, openBands, read, readRows, statedPieces, stepRange, strandPaths, wayCount } from "../src/cartography/route";
+import { RouteKey } from "../src/cartography/route-key";
+import { StepSign } from "../src/cartography/step-sign";
+import { Strand } from "../src/cartography/strand";
+import { Strip } from "../src/cartography/strip";
+import { WideRoute } from "../src/cartography/wide-route";
+
+type Definition = Omit<Graph, "nodes"> & { id: string; domain: Field; nodes: readonly (GraphNode & { label: string })[] };
+type Part = { workflows: { definition: Definition }[] };
+
+/** Written by `pnpm content:build`, which `pnpm test` runs first. */
+const catalog = JSON.parse(readFileSync(new URL("../../../generated/catalog.json", import.meta.url), "utf8")) as Part & { translations: { en: Part } };
+const real = [...catalog.workflows, ...catalog.translations.en.workflows].map(workflow => workflow.definition);
+
+/** Choices one after another, each with branches of one step that meet again. */
+function inARow(choices: number, ways: number): Graph {
+  const nodes: GraphNode[] = [{ id: "start", type: "start" }];
+  const edges: { id: string; source: string; target: string; option?: string }[] = [];
+  const connect = (source: string, target: string, option?: string) => edges.push({ id: `e${edges.length}`, source, target, option });
+  let last = ["start"];
+  for (let c = 0; c < choices; c++) {
+    nodes.push({ id: `d${c}`, type: "decision" });
+    for (const source of last) connect(source, `d${c}`);
+    last = Array.from({ length: ways }, (_, k) => {
+      nodes.push({ id: `s${c}-${k}`, type: "action" });
+      connect(`d${c}`, `s${c}-${k}`, `o${k}`);
+      return `s${c}-${k}`;
+    });
+  }
+  nodes.push({ id: "end", type: "end" });
+  for (const source of last) connect(source, "end");
+  return { entryNode: "start", nodes, edges };
+}
+
+/** Steps that lead forward to other steps, from a fixed seed. */
+function anyGraph(size: number, seed: number): Graph {
+  let state = seed;
+  const random = (below: number) => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return Math.floor((state / 2 ** 32) * below);
+  };
+  const nodes: GraphNode[] = [];
+  const edges: { id: string; source: string; target: string; option?: string }[] = [];
+  for (let i = 0; i < size; i++) {
+    const last = i === size - 1;
+    const choice = i > 0 && i < size - 2 && random(3) === 0;
+    nodes.push({ id: `n${i}`, type: i === 0 ? "start" : last ? "end" : choice ? "decision" : "action" });
+    if (last) continue;
+    edges.push({ id: `e${i}`, source: `n${i}`, target: `n${i + 1}`, option: choice ? "o0" : undefined });
+    if (!choice) continue;
+    for (let k = 1; k < 2 + random(4); k++) edges.push({ id: `e${i}-${k}`, source: `n${i}`, target: `n${i + 1 + random(size - i - 1)}`, option: `o${k}` });
+  }
+  return { entryNode: "n0", nodes, edges };
+}
+/** Lane of a connection at a place on its way. */
+const laneAt = ({ start, end, from, via, to }: Connection, k: number) => (k === start ? from : k === end ? to : via);
+
+const made = [inARow(1, 2), inARow(4, 3), inARow(3, 10), ...Array.from({ length: 40 }, (_, seed) => anyGraph(8 + seed * 2, seed + 1))];
+
+/**
+ * The approved mockup drew one line for every way through the graph, evenly spread, and put a step at the mean of its ways.
+ * That is easy to believe and impossible for many choices. Here it is the measure for the layout that does not list ways.
+ */
+function approved({ entryNode, nodes, edges }: Graph, along: (place: number) => number, half: number): string[] {
+  const ways: string[][] = [];
+  const place = new Map<string, number>();
+  (function walk(id: string, seen: string[]) {
+    const way = [...seen, id];
+    place.set(id, Math.max(place.get(id) ?? 0, seen.length));
+    const next = edges.filter(edge => edge.source === id);
+    if (!next.length) ways.push(way);
+    for (const edge of next) walk(edge.target, way);
+  })(entryNode, []);
+  const spread = ways.map((_, i) => (ways.length > 1 ? -1 + (2 * i) / (ways.length - 1) : 0));
+  const lane = new Map(nodes.map(({ id }) => {
+    const on = spread.filter((_, i) => ways[i]?.includes(id));
+    return [id, on.length === ways.length ? 0 : on.reduce((a, b) => a + b, 0) / on.length];
+  }));
+  const places = Array.from({ length: Math.max(...place.values()) + 1 }, (_, k) => k);
+  return ways.map((way, i) => {
+    const across = places.map(k => {
+      const own = way.find(id => place.get(id) === k);
+      return (own ? (lane.get(own) ?? 0) : (spread[i] ?? 0)) * half;
+    });
+    return curve(places.map(along), across);
+  });
+}
+
+/** Four branches that join one after another. No workflow does it yet. */
+const joins: Graph = {
+  entryNode: "start",
+  nodes: ["start", "a", "b", "c", "d", "ab", "abc", "end"].map((id): GraphNode => ({ id, type: id === "start" ? "decision" : id === "end" ? "end" : "action" })),
+  edges: [["start", "a"], ["start", "b"], ["start", "c"], ["start", "d"], ["a", "ab"], ["b", "ab"], ["ab", "abc"], ["c", "abc"], ["abc", "end"], ["d", "end"]].map(
+    ([source = "", target = ""], i) => ({ id: `e${i}`, source, target, option: source === "start" ? target : undefined }),
+  ),
+};
+
+describe("geometry", () => {
+  it("equals the approved drawings for every real workflow", () => {
+    expect(real.length).toBeGreaterThan(0);
+    for (const graph of [...real, { ...joins, id: "joins" }]) {
+      const along = (place: number) => place * 11;
+      const reading = read(graph);
+      expect(strandPaths(reading, reading.ranks.map((_, k) => along(k)), 40), graph.id).toEqual(approved(graph, along, 40));
+    }
+  });
+
+  it("counts ways and steps", () => {
+    expect(wayCount(inARow(3, 2))).toBe(8);
+    expect(stepRange(inARow(3, 2))).toEqual([6, 6]);
+    for (const graph of real) expect(wayCount(graph)).toBe(read(graph).breadth);
+  });
+
+  it.each([["ranks", read], ["rows", readRows]] as const)("keeps everything apart in %s", (_, reader) => {
+    for (const graph of [...real, ...made]) {
+      const { ranks, lane, passes, connections } = reader(graph);
+      const { extent } = layout(graph);
+      const least = extent ? NEAR / extent - 1e-6 : 0;
+      ranks.forEach((ids, k) => {
+        // Branches that lead to the same step may gather in its column.
+        const gathered = new Map(passes.filter(pass => pass.rank === k).map(pass => [`${pass.target} ${pass.lane}`, pass.lane]));
+        const signs = [...ids.map(id => lane.get(id) ?? 0), ...gathered.values()].sort((a, b) => a - b);
+        signs.slice(1).forEach((at, i) => {
+          expect(at - (signs[i] ?? 0)).toBeGreaterThanOrEqual(least);
+        });
+        // A line on its way to a later step keeps the same distance from every step it passes.
+        for (const passing of connections.filter(({ start, end }) => start < k && k < end)) {
+          for (const id of ids) expect(Math.abs(laneAt(passing, k) - (lane.get(id) ?? 0))).toBeGreaterThanOrEqual(least);
+        }
+      });
+    }
+  });
+
+  it("shows every connection from step to step", () => {
+    for (const graph of [...real, ...made]) {
+      const reading = read(graph);
+      const { connections, strands } = reading;
+      const drawn = new Set(statedPieces(graph, reading).map(piece => `${piece.k} ${piece.from} ${piece.to}`));
+      expect(new Set(strands.flatMap(strand => strand.edges)).size).toBe(graph.edges.length);
+      for (const connection of connections) {
+        for (let k = connection.start + 1; k <= connection.end; k++) {
+          expect(drawn).toContain(`${k} ${laneAt(connection, k - 1)} ${laneAt(connection, k)}`);
+        }
+      }
+    }
+  });
+
+  it("finishes where the ways could never be listed", () => {
+    const graph = inARow(60, 3);
+    expect(read(graph).strands.length).toBeLessThanOrEqual(graph.edges.length);
+    expect(wayCount(graph)).toBe(3 ** 60);
+  }, 10_000);
+
+  it("draws a shared piece once, with the strongest state", () => {
+    const graph: Graph = {
+      entryNode: "a",
+      nodes: [{ id: "a", type: "decision" }, { id: "b", type: "action" }, { id: "c", type: "end" }],
+      edges: [{ id: "ab", source: "a", target: "b", option: "x" }, { id: "ac", source: "a", target: "c", option: "y" }, { id: "bc", source: "b", target: "c" }],
+    };
+    const states: RouteStates = { lines: { ab: "done", bc: "next", ac: "alternative" } };
+    const drawn = statedPieces(graph, read(graph), states);
+    expect(new Set(drawn.map(piece => `${piece.k} ${piece.from} ${piece.to}`)).size).toBe(drawn.length);
+    expect(drawn.map(piece => piece.state)).toEqual(["alternative", "alternative", "next", "done"] satisfies LineState[]);
+    // Shading only between branches that are both open.
+    expect(openBands(graph, read(graph), states, 40)(1)).toEqual([]);
+    expect(openBands(graph, read(graph), {}, 40)(1)).toHaveLength(2);
+  });
+});
+
+describe("drawings", () => {
+  const first = real.find(graph => read(graph).breadth > 2) as Definition;
+  const props = { graph: first, field: first.domain };
+  const routes = real.slice(0, 5).map(graph => ({ id: graph.id, field: graph.domain, graph }));
+  const names = Object.fromEntries(first.nodes.map(node => [node.id, node.label]));
+  const branches = Object.fromEntries(first.edges.filter(edge => edge.option).map(edge => [edge.id, `branch ${edge.option}`]));
+  const drawings: Record<string, (label?: string) => ReactElement> = {
+    figure: label => <Figure {...props} label={label} />,
+    chain: label => <Chain routes={routes} label={label} />,
+    cover: label => <Cover routes={routes} marks label={label} />,
+    strand: label => <Strand {...props} label={label} />,
+    strip: label => <Strip {...props} label={label} />,
+    motif: label => <LibraryMotif field="ai" graphs={real.slice(0, 9)} label={label} />,
+    sign: label => <StepSign kind="decision" label={label} />,
+  };
+
+  it.each(Object.entries(drawings))("%s is hidden without a name and an image with one", (_, drawing) => {
+    expect(renderToStaticMarkup(drawing())).toMatch(/^<svg[^>]*aria-hidden="true"/);
+    const named = renderToStaticMarkup(drawing("A name"));
+    expect(named).toMatch(/^<svg[^>]*role="img" aria-label="A name"/);
+    expect(named.slice(0, named.indexOf(">"))).not.toContain("aria-hidden");
+  });
+
+  it("needs no style attribute and writes no broken number", () => {
+    const step = Object.fromEntries(first.nodes.map(node => [node.id, { name: node.label, said: node.type }]));
+    const said = Object.fromEntries(Object.entries(branches).map(([id, name]) => [id, { name, said: "" }]));
+    const all = [
+      ...Object.values(drawings).map(drawing => drawing()),
+      <WideRoute key="choice" {...props} names="choice" label="x" steps={names} branches={branches} />,
+      <WideRoute key="here" {...props} names="here" label="x" here="here" states={{ steps: { [first.entryNode]: "active" } }} />,
+      <LargeRoute key="large" {...props} label="x" steps={step} branches={said} view={null} onOpen={() => {}} />,
+      <RouteKey key="key" field="ai" title="Key" steps={[{ kind: "action", name: "Action" }]} lines={[{ state: "done", name: "walked" }]} />,
+      // A path of one workflow without any choice, and covers without one.
+      <Cover key="plain" routes={[{ id: "plain", field: "ai", graph: anyGraph(4, 1) }]} marks />,
+    ].map(part => renderToStaticMarkup(part)).join("");
+    expect(all).not.toMatch(/\sstyle=|NaN|Infinity|undefined/);
+  });
+
+  it.each([0.8, 1])("keeps the ring of the reader clear of the branch beside it in a strip, size %s", scale => {
+    // Half of the ring and of the widest sign, with their lines.
+    const least = (12.5 + 0.75 + 8.5 + 0.7) * scale;
+    for (const graph of real) {
+      const { ranks, lane } = read(graph);
+      const active = ranks.find(ids => ids.length > 1)?.[0];
+      if (!active) continue;
+      const html = renderToStaticMarkup(<Strip graph={graph} field={graph.domain} scale={scale} states={{ steps: { [active]: "active" } }} />);
+      const places = [...html.matchAll(/class="node"[^>]*translate\((\S+) (\S+)\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+      expect(places).toHaveLength(graph.nodes.length);
+      const own = places[graph.nodes.findIndex(node => node.id === active)] ?? [];
+      const beside = places.filter(place => place !== own && place[0] === own[0]);
+      expect(beside.length, `${graph.id} ${lane.get(active)}`).toBeGreaterThan(0);
+      for (const place of beside) expect(Math.abs((place[1] ?? 0) - (own[1] ?? 0)), graph.id).toBeGreaterThan(least + 1);
+    }
+  });
+
+  it("names every branch once and every step of the large map", () => {
+    const html = renderToStaticMarkup(<WideRoute {...props} names="choice" label="x" steps={names} branches={branches} />);
+    for (const name of Object.values(branches)) expect(html.split(`>${name}<`)).toHaveLength(2);
+    const large = renderToStaticMarkup(
+      <LargeRoute {...props} label="Map" steps={Object.fromEntries(first.nodes.map(node => [node.id, { name: node.label, said: "kind" }]))} branches={{}} view={first.entryNode} onOpen={() => {}} />,
+    );
+    expect(large.match(/<button/g)).toHaveLength(first.nodes.length);
+    expect(large.match(/aria-pressed="true"/g)).toHaveLength(1);
+  });
+
+  it("tells every state of a step by shape or fill, not by color alone", () => {
+    const css = readFileSync(new URL("../src/cartography/marks.css", import.meta.url), "utf8");
+    expect(renderToStaticMarkup(<StepSign kind="action" state="active" />)).toContain("halo");
+    expect(css).toMatch(/\[data-state=skipped\] \{[^}]*stroke-dasharray/);
+    expect(css).toMatch(/\[data-state=done\] \{[^}]*fill: var\(--route\)/);
+  });
+});

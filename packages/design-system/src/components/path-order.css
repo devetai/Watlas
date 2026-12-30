@@ -1,0 +1,44 @@
+/* The workflows of a path from first to last: large numbers, joined by the route of each workflow. */
+.path-order li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding-bottom: 2.75rem;
+}
+
+.path-order li:last-child {
+  padding-bottom: 0;
+}
+
+.path-order b {
+  width: 3rem;
+  font: 400 2.5rem/1 var(--serif);
+  color: var(--route);
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+
+.path-order .strand {
+  position: absolute;
+  left: 0;
+  top: 3rem;
+  width: 3rem;
+  height: calc(100% - 3.4rem);
+}
+
+@media (max-width: 39.99rem) {
+  .path-order li {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+
+  .path-order b {
+    width: 2.25rem;
+    font-size: 2rem;
+  }
+
+  .path-order .strand {
+    top: 2.4rem;
+    width: 2.25rem;
+    height: calc(100% - 2.8rem);
+  }
+}

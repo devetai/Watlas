@@ -1,0 +1,296 @@
+/* Only the frame of the showcase. Parts look as they are. */
+.show-head {
+  padding-block: var(--s6) var(--s5);
+}
+
+.show-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s5);
+}
+
+.show-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-top: var(--s4);
+}
+
+.show-list a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}
+
+.show-section {
+  padding-block: var(--s6);
+}
+
+.show-section > h2 {
+  margin-bottom: var(--s4);
+}
+
+.show-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s7);
+  padding: var(--s6) clamp(1.25rem, 3vw, 3rem);
+  background: var(--surface);
+  border-radius: var(--r-l);
+}
+
+.show-sheet[data-ground] {
+  background: none;
+  padding-inline: 0;
+}
+
+.show-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.show-part + .show-part {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s6);
+}
+
+.show-note {
+  max-width: 44rem;
+  font-size: var(--note);
+}
+
+.show-part > details > summary {
+  width: fit-content;
+  min-height: max(1.5rem, 24px);
+  font-size: var(--small);
+}
+
+.show-part > details[open] > summary {
+  margin-bottom: var(--s3);
+}
+
+.show-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s5);
+}
+
+.show-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--s6);
+}
+
+.show-spec {
+  min-width: 0;
+}
+
+.show-spec[data-wide] {
+  flex: 1 1 18rem;
+}
+
+.show-spec > p {
+  margin-top: .35rem;
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+
+.show-spec:has(.is-hover > .tooltip, .is-focus > .tooltip) > p {
+  margin-top: 2.4rem;
+}
+
+.show-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s4);
+}
+
+.show-colors li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0 var(--s3);
+  align-items: center;
+}
+
+.show-swatch {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-s);
+  forced-color-adjust: none;
+}
+
+.show-colors small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--tiny);
+}
+
+.show-type {
+  display: grid;
+  gap: var(--s5);
+}
+
+.show-type small {
+  display: block;
+  font: 400 var(--tiny)/1.5 var(--mono);
+  color: var(--muted);
+}
+
+.show-bars {
+  display: grid;
+  gap: var(--s2);
+}
+
+.show-bars li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  font-size: var(--small);
+}
+
+.show-bars i {
+  max-width: 100%;
+  display: block;
+  height: 1rem;
+  background: var(--edge);
+}
+
+.show-corner {
+  width: 7rem;
+  height: 4.5rem;
+  border: 1.5px solid var(--edge);
+}
+
+.show-layout {
+  padding-block: var(--s4);
+  background: var(--ground);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+.show-layout .show-box {
+  min-height: 3.5rem;
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  border: 1px dashed var(--edge);
+  border-radius: var(--r-s);
+  font-size: var(--small);
+}
+
+.show-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--s4);
+}
+
+.show-icons li {
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  font-size: var(--tiny);
+  color: var(--muted);
+}
+
+.show-icons .icon {
+  color: var(--ink);
+}
+
+.show-steps {
+  font-size: var(--small);
+}
+
+.show-steps th {
+  padding: var(--s1);
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+}
+
+.show-steps td {
+  padding: .3rem .8rem;
+  text-align: center;
+}
+
+.show-scroll {
+  overflow-x: auto;
+}
+
+.show-scroll[data-wide]:not(:has(.wm-large)) {
+  padding-block: 4rem 5rem;
+}
+
+.show-scroll[data-wide] > * {
+  min-width: 64rem;
+}
+
+.show-frame {
+  box-sizing: content-box;
+  display: block;
+  height: 80vh;
+  margin: var(--s5) auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-s);
+}
+
+.show-frames {
+  overflow-x: auto;
+}
+
+.show-text {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+
+/* 3 : 1 is enough for a line, not for words. */
+.show-text i {
+  width: 1.75rem;
+  border-top: 3px solid;
+}
+
+.show-h1 {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+
+.show-h2 {
+  font-size: var(--head);
+  line-height: 1.2;
+}
+
+.show-small {
+  font-size: var(--small);
+}
+
+.show-type code {
+  font: 400 1rem/1.6 var(--mono);
+}
+
+.show-dialog {
+  padding: 0 var(--s6) var(--s6);
+}
+
+.show-confirm {
+  width: 100%;
+  max-width: 31rem;
+  background: var(--ground);
+  border-radius: var(--r-l);
+}
+
+.show-stack {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+}
+
+.show-page {
+  min-height: 4rem;
+}
+
+.show-below {
+  margin-top: var(--s2);
+}

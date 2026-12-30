@@ -1,0 +1,71 @@
+.code {
+  background: var(--tint);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+.code code {
+  font: inherit;
+}
+
+.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 var(--s4);
+  padding: .15rem 1.25rem 0;
+  font: 400 var(--small)/1.4 var(--sans);
+  color: var(--muted);
+}
+
+.code figcaption > span {
+  padding-block: var(--s2);
+}
+
+.code figcaption .button {
+  color: var(--ink);
+  font-size: var(--small);
+}
+
+.code pre {
+  padding: .15rem 1.25rem 1.1rem;
+  font: 400 .875rem/1.6 var(--mono);
+  overflow-x: auto;
+}
+
+.code pre:focus-visible {
+  outline-offset: -4px;
+  border-radius: 0 0 var(--r-m) var(--r-m);
+}
+
+.code-said {
+  display: block;
+  padding: 0 1.25rem .5rem;
+  font: 400 var(--small)/1.5 var(--sans);
+  color: var(--error);
+}
+
+.code[data-kind="prompt"] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+
+.code[data-kind="prompt"] pre {
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code[data-kind="prompt"] figcaption > span {
+  font: 500 var(--entry)/1.4 var(--serif);
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .code {
+    border: 1px solid CanvasText;
+  }
+}

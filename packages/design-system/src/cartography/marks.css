@@ -1,0 +1,40 @@
+/* Signs of steps and lines of the route. Shape is the kind; fill, dash and width are the state. Color never says it alone. */
+.node {
+  fill: var(--on, var(--surface));
+  stroke: var(--route);
+  stroke-width: 2;
+}
+.node .core {
+  fill: var(--route);
+  stroke: none;
+}
+.node[data-state=done] {
+  fill: var(--route);
+}
+.node[data-state=done] .core {
+  fill: var(--on, var(--surface));
+}
+.node[data-state=active] {
+  fill: var(--here);
+  stroke: var(--here);
+}
+.node[data-state=active] .halo {
+  fill: var(--on, var(--surface));
+  stroke-width: 1.5;
+}
+.node[data-state=active] .core {
+  fill: var(--on, var(--surface));
+}
+.node[data-state=skipped] {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 2.2;
+}
+.node[data-state=skipped] .core {
+  fill: none;
+}
+@media (forced-colors: active) {
+  :is(.wm-lines, .wm-mark, .wm-wide svg, .route-art, .step-sign) {
+    forced-color-adjust: none;
+  }
+}

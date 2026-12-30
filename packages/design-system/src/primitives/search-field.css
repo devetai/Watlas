@@ -1,0 +1,94 @@
+.search-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+
+.search-field label {
+  font-weight: 600;
+}
+
+.search-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  min-height: calc(var(--control) + .25rem);
+  padding: .2rem .2rem .2rem 1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--edge);
+  /* With large text the button goes under the words. */
+  border-radius: var(--r-l);
+  transition: border-color var(--fast) var(--ease);
+}
+
+.search-box:hover {
+  border-color: var(--ink);
+}
+
+/* One strong line in place of a line and a ring. */
+.search-box:focus-within {
+  border-color: var(--focus);
+  outline: 1.5px solid var(--focus);
+  outline-offset: 0;
+}
+
+.search-box > .icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.search-box input {
+  flex: 1 1 5rem;
+  width: 0;
+  min-width: 0;
+  min-height: calc(var(--control) - .4rem);
+  outline: 0;
+}
+
+.search-box input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search-box > .button {
+  flex: none;
+  min-height: calc(var(--control) - .4rem);
+}
+
+.search-field[data-large] .search-box {
+  min-height: calc(var(--control) + .75rem);
+  padding: .3rem .3rem .3rem 1.2rem;
+}
+
+.search-field[data-large] input {
+  min-height: var(--control);
+  font-size: var(--entry);
+}
+
+.search-field[data-large] .button {
+  min-height: var(--control);
+}
+
+/* A narrow field gives the room to the words; the button says what it does. */
+@media (max-width: 29.99rem) {
+  .search-field .search-box:has(> .button) {
+    padding-left: 1.1rem;
+  }
+
+  .search-box:has(> .button) > .icon {
+    display: none;
+  }
+
+  .search-box > .button {
+    padding-inline: 1rem;
+  }
+
+  .search-field[data-large] input {
+    font-size: var(--ui);
+  }
+}

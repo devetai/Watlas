@@ -1,0 +1,15 @@
+.workflow-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font: 600 var(--small)/1.4 var(--sans);
+}
+
+/* Under an entry with a summary, where it leads on */
+.workflow-state[data-size="medium"] {
+  display: flex;
+  gap: var(--s2);
+  margin-top: var(--s1);
+  font-size: var(--note);
+  line-height: 1.6;
+}

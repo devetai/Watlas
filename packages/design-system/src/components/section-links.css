@@ -1,0 +1,16 @@
+.section-links {
+  font: 500 var(--entry)/1.4 var(--serif);
+}
+
+.section-links li {
+  display: flex;
+  gap: var(--s2);
+}
+
+.section-links .sign {
+  flex: none;
+  width: 1.5rem;
+  padding-top: .25em;
+  font-size: 1rem;
+  line-height: 1.55rem;
+}

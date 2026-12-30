@@ -1,0 +1,15 @@
+.step-heading {
+  padding-bottom: var(--s5);
+}
+
+.step-heading h2 {
+  font-size: var(--title);
+  line-height: 1.12;
+  scroll-margin-top: var(--s5);
+}
+
+.step-heading p {
+  margin-top: var(--s2);
+  font-size: var(--note);
+  color: var(--muted);
+}

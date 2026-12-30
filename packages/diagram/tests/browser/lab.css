@@ -1,0 +1,21 @@
+/* Only the place of the map. Its look comes from the parts themselves. */
+#root {
+  padding: 1rem;
+}
+.column {
+  width: min(30rem, 100%);
+}
+.phone {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+.phone h2 {
+  margin-bottom: .5rem;
+  font-size: 1.375rem;
+}

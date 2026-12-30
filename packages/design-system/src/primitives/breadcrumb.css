@@ -1,0 +1,17 @@
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--note);
+  color: var(--muted);
+}
+
+.crumbs li:not(:last-child)::after {
+  content: "/";
+  margin-inline: .6rem;
+  color: var(--edge);
+}
+
+.crumbs a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}

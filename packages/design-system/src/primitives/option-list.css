@@ -1,0 +1,33 @@
+.options {
+  display: grid;
+}
+
+.options button {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding-inline: var(--s3);
+  border-radius: var(--r-s);
+  text-align: left;
+}
+
+.options button:hover {
+  background: var(--tint);
+}
+
+.options button:focus-visible {
+  outline-offset: -2.5px;
+}
+
+.options span {
+  flex: 1;
+}
+
+.options [aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.dropdown-panel .options {
+  min-width: 11rem;
+}

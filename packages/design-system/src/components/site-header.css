@@ -1,0 +1,320 @@
+@import "../tokens/band.css";
+
+/* The dark band. Its lower corners are covered by the page, which lies on it as a sheet. */
+.masthead {
+  --focus: var(--on-band);
+  margin-bottom: calc(var(--r-l) * -1);
+  padding-bottom: var(--r-l);
+  background: var(--band);
+  color: var(--on-band);
+}
+
+.page {
+  position: relative;
+  min-height: 70vh;
+  background: var(--ground);
+  border-radius: var(--r-l) var(--r-l) 0 0;
+}
+
+.page:focus-visible {
+  outline: 0;
+}
+
+.masthead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
+  min-height: 4rem;
+}
+
+.masthead a {
+  text-decoration-color: transparent;
+}
+
+.masthead a:hover {
+  text-decoration-color: currentColor;
+}
+
+.masthead [aria-current]:not(.brand) {
+  text-decoration: underline 2px currentColor;
+  text-underline-offset: .5em;
+}
+
+.masthead .icon-button:hover,
+.masthead .icon-button[aria-expanded="true"] {
+  background: var(--band-over);
+}
+
+.masthead .tooltip {
+  left: 100%;
+  translate: -100%;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding-block: var(--s2);
+  font: 600 1.875rem/1 var(--serif);
+  letter-spacing: -.03em;
+}
+
+.brand svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.prefs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  margin-left: auto;
+}
+
+.nav a,
+.prefs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  font-size: var(--note);
+  white-space: nowrap;
+}
+
+.search-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 2.5rem;
+  padding-inline: 1rem .6rem;
+  background: var(--band-tint);
+  border-radius: var(--round);
+  font-size: var(--note);
+}
+
+.search-open:hover {
+  background: var(--band-over);
+}
+
+.search-open .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.search-open kbd {
+  border-color: var(--band-edge);
+  color: var(--band-soft);
+}
+
+.menu-button {
+  display: none;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: var(--control);
+}
+
+/* From 1024 to 1200 px the word of the search goes: names of pages are worth more. */
+@media (max-width: 74.99rem) {
+  .search-word,
+  .search-key {
+    display: none;
+  }
+
+  .search-open {
+    padding-inline: .7rem;
+  }
+
+  .prefs {
+    gap: 0 1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .menu {
+    display: none;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .masthead .wrap {
+    gap: 0;
+    min-height: 3.75rem;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .brand {
+    font-size: 1.75rem;
+  }
+
+  .prefs {
+    gap: 0 .75rem;
+  }
+
+  .search-open {
+    order: 1;
+    justify-content: center;
+    width: var(--control);
+    min-height: var(--control);
+    background: none;
+  }
+
+  .language {
+    order: 0;
+  }
+
+  .menu-button {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-width: var(--control);
+    min-height: var(--control);
+    font-size: var(--note);
+  }
+
+  .menu:not([data-open]) {
+    display: none;
+  }
+
+  .menu {
+    flex: 0 0 100%;
+    padding-block: var(--s2) var(--s5);
+  }
+
+  .menu nav > a,
+  .menu-lead > a:first-child {
+    font: 500 1.5rem/1.3 var(--serif);
+  }
+
+  .menu nav > a:last-child {
+    font: 400 var(--ui)/1.4 var(--sans);
+  }
+
+  .menu-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    padding-bottom: var(--s3);
+    font-size: var(--note);
+  }
+
+  .menu-fields a {
+    gap: .4rem;
+  }
+
+  .menu-fields .sign {
+    color: inherit;
+  }
+
+  .menu-resume {
+    padding-bottom: var(--s2);
+    font-size: var(--note);
+    color: var(--band-soft);
+  }
+
+  .menu-theme {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2) var(--s4);
+    margin-top: var(--s2);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--band-rule);
+  }
+
+  .menu .switch {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--band-edge);
+  }
+
+  .menu .switch button {
+    min-height: 2.5rem;
+  }
+
+  .menu .switch button:hover {
+    background: var(--band-over);
+  }
+
+  .menu .switch button[aria-pressed="true"] {
+    background: var(--on-band);
+    color: var(--band);
+  }
+}
+
+@media (max-width: 25.99rem) {
+  .menu-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prefs {
+    gap: 0 .25rem;
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .brand {
+    gap: .4rem;
+    font-size: 1.5rem;
+  }
+
+  .brand svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .prefs {
+    gap: 0;
+  }
+
+  .language {
+    margin-right: .35rem;
+  }
+}
+
+/* Without scripts nothing can be opened: the names of the pages stand there, and controls that would do nothing do not. */
+@media (scripting: none) {
+  .search-open,
+  .prefs .dropdown,
+  .prefs .menu-button,
+  .menu-theme {
+    display: none;
+  }
+}
+
+@media (scripting: none) and (max-width: 63.99rem) {
+  .menu:not([data-open]) {
+    display: block;
+  }
+}
+
+@media (forced-colors: active) {
+  .masthead {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .search-open,
+  .menu .switch {
+    border: 1px solid ButtonBorder;
+  }
+}

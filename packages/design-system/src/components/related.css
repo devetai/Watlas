@@ -1,0 +1,27 @@
+.related h2 {
+  padding-bottom: var(--s3);
+  font-size: var(--sub);
+}
+
+.related .entry :is(h3, h4) a {
+  display: inline-block;
+  padding-block: .15rem;
+}
+
+@media (max-width: 59.99rem) {
+  .related ul {
+    columns: 17rem;
+    column-gap: var(--gap);
+  }
+
+  .related li {
+    break-inside: avoid;
+    margin-bottom: var(--s4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .related li + li {
+    margin-top: var(--s4);
+  }
+}

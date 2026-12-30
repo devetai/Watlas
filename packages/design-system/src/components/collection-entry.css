@@ -1,0 +1,91 @@
+.collections-item {
+  min-width: 0;
+}
+
+.collections-item .collections-cover {
+  margin-bottom: var(--s4);
+}
+
+.collections-item .facts {
+  margin-top: var(--s1);
+}
+
+.collections-item[data-size="large"] :is(h2, h3, h4) {
+  font-size: var(--head);
+  line-height: 1.2;
+  letter-spacing: -.012em;
+}
+
+.collections-item[data-size="medium"] :is(h2, h3, h4) {
+  font-size: var(--sub);
+  line-height: 1.35;
+}
+
+.collections-group {
+  align-items: start;
+  row-gap: var(--s5);
+}
+
+/* Collections of the same weight, for a short list at the end of a page */
+.collections-group[data-form="row"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s6) var(--gap);
+  align-items: end;
+}
+
+.collections-group[data-form="row"]:has(> :only-child) {
+  max-width: 27rem;
+}
+
+@media (max-width: 59.99rem) {
+  .collections-group:not([data-form="row"]) > [data-size="text"] {
+    border-top: 1px solid var(--rule);
+    padding-top: var(--s4);
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .collections-group:not([data-form="row"]) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .collections-group:not([data-form="row"]) > [data-size="large"] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A large one takes seven columns, the next two stand beside it, the rest below. right and column vary the picture between groups. */
+@media (min-width: 60rem) {
+  .collections-group {
+    row-gap: var(--s6);
+  }
+
+  .collections-group:not([data-form="row"]) > .collections-item {
+    grid-column: span 4;
+  }
+
+  .collections-group:not([data-form="row"]) > [data-size="large"] {
+    grid-area: 1 / 1 / 3 / 8;
+  }
+
+  .collections-group:not([data-form="row"]) > [data-size="medium"] {
+    grid-column: 8 / -1;
+  }
+
+  .collections-group[data-form="right"] > [data-size="large"] {
+    grid-column: 6 / -1;
+  }
+
+  .collections-group[data-form="right"] > [data-size="medium"] {
+    grid-column: 1 / 6;
+  }
+
+  .collections-group[data-form="column"] > [data-size="large"] {
+    grid-row: 1 / 5;
+  }
+
+  .collections-group[data-form="column"] > [data-size="text"] {
+    grid-column: 8 / -1;
+  }
+}

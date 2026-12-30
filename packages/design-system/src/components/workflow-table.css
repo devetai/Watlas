@@ -1,0 +1,243 @@
+/* One line for each workflow. The box decides between table and list, so enlarged text gets the list too. */
+.explore-box {
+  container: rows / inline-size;
+}
+
+.explore-table,
+.explore-table tbody {
+  display: block;
+}
+
+.explore-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  visibility: hidden;
+}
+
+.explore-table th,
+.explore-table td {
+  text-align: left;
+  font-weight: 400;
+}
+
+.explore-table tbody tr {
+  display: grid;
+  grid-template-columns: 1.5rem auto auto auto 1fr auto;
+  column-gap: var(--s3);
+  align-items: center;
+  padding-block: .7rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--small);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.explore-table tbody th {
+  grid-column: 1 / 6;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: var(--s3);
+  padding-right: var(--s5);
+  font: 500 var(--entry)/1.35 var(--serif);
+  color: var(--ink);
+  white-space: normal;
+}
+
+.explore-table .sign {
+  padding-top: .1rem;
+  font-size: 1.05rem;
+  line-height: 1.55rem;
+}
+
+.explore-table a {
+  padding-block: .2em;
+  text-decoration-color: transparent;
+}
+
+.explore-table tr:hover a {
+  text-decoration-color: currentColor;
+}
+
+.explore-name {
+  display: grid;
+  justify-items: start;
+}
+
+.explore-table .figure {
+  display: block;
+}
+
+.explore-table [data-col="topic"] {
+  display: none;
+}
+
+.explore-table td[data-col="save"] {
+  grid-area: 1 / 6;
+  margin: -.4rem -.7rem -.4rem 0;
+}
+
+.explore-table td[data-col="steps"] {
+  grid-area: 2 / 2;
+}
+
+.explore-table td[data-col="minutes"] {
+  grid-area: 2 / 3;
+}
+
+.explore-table td[data-col="difficulty"] {
+  grid-area: 2 / 4 / 3 / 7;
+}
+
+.explore-table td[data-col="route"] {
+  grid-area: 2 / 5 / 3 / 7;
+  justify-self: end;
+}
+
+.explore-arrow {
+  width: .6rem;
+  height: .85rem;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[aria-sort] .explore-arrow {
+  stroke: var(--rule);
+}
+
+[aria-sort="ascending"] .explore-arrow path:first-child,
+[aria-sort="descending"] .explore-arrow path:last-child {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+@container rows (min-width: 46rem) {
+  .explore-table {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .explore-table thead {
+    display: table-header-group;
+    position: static;
+    clip-path: none;
+    visibility: visible;
+  }
+
+  .explore-table tbody {
+    display: table-row-group;
+  }
+
+  .explore-table tbody tr {
+    display: table-row;
+    font-size: var(--note);
+    white-space: normal;
+  }
+
+  .explore-table :is(th, td),
+  .explore-table td[data-col] {
+    height: 3rem;
+    padding: .2rem var(--s4) .2rem 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  .explore-table tbody th {
+    display: table-cell;
+    padding-block: .4rem;
+  }
+
+  .explore-table thead th {
+    border-color: var(--ink);
+    font-size: var(--small);
+    white-space: nowrap;
+  }
+
+  .explore-table thead button {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 2.25rem;
+    font-weight: 600;
+  }
+
+  .explore-table thead button:hover {
+    text-decoration: underline 1px;
+    text-underline-offset: .25em;
+  }
+
+  .explore-table thead [data-col="route"] {
+    font-weight: 600;
+  }
+
+  .explore-table th .sign {
+    display: inline-grid;
+    width: 2rem;
+    vertical-align: top;
+  }
+
+  .explore-name {
+    display: inline-grid;
+    width: calc(100% - 2.25rem);
+  }
+
+  .explore-table :is(th, td)[data-col="save"] {
+    width: 3rem;
+    padding-right: 0;
+  }
+
+  .explore-table td[data-col="save"] {
+    margin: 0;
+  }
+
+  .explore-table :is([data-col="minutes"], [data-col="steps"], [data-col="difficulty"]) {
+    white-space: nowrap;
+  }
+}
+
+@container rows (min-width: 66rem) {
+  .explore-table [data-col="topic"] {
+    display: table-cell;
+  }
+}
+
+@container rows (max-width: 21rem) {
+  .explore-table [data-col="route"] {
+    display: none;
+  }
+}
+
+@container rows (max-width: 16rem) {
+  .explore-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .explore-table tbody th {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+
+  .explore-table td[data-col="save"] {
+    grid-area: 1 / 2;
+  }
+
+  .explore-table td[data-col="steps"] {
+    grid-area: 2 / 1;
+  }
+
+  .explore-table td[data-col="minutes"] {
+    grid-area: 3 / 1;
+  }
+
+  .explore-table td[data-col="difficulty"] {
+    grid-area: 4 / 1;
+  }
+}

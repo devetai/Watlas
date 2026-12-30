@@ -1,5 +1,8 @@
 # Workflow map: results of the prototype
 
+> Phase 19.4: the map is built in production code, `packages/diagram/src/map`, with its own tests. This prototype stays as evidence and is not changed any more.
+> State today: [diagram architecture](../../architecture/diagram/README.md).
+
 29 December 2026, after the independent review. Judged against [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md), which was not changed. Nothing here is
 in the site.
 

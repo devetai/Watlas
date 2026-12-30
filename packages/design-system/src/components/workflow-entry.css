@@ -1,0 +1,94 @@
+/* A title with a link, a text and facts. No box and no ground. Used for workflows and for collections. */
+.entry :is(h2, h3, h4) {
+  font: 500 var(--entry)/1.35 var(--serif);
+  letter-spacing: 0;
+}
+
+.entry a {
+  text-decoration-color: transparent;
+}
+
+.entry a:hover {
+  text-decoration-color: currentColor;
+}
+
+.entry > p {
+  max-width: 38rem;
+  margin-top: var(--s1);
+  font-size: var(--note);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.entry-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  margin-top: var(--s2);
+}
+
+.entry-foot .icon-button {
+  margin: -.5rem -.7rem -.5rem auto;
+}
+
+.entry[data-size="medium"] :is(h2, h3, h4) {
+  font-size: var(--sub);
+  line-height: 1.3;
+}
+
+.entry:is([data-size="lead"], [data-size="title"]) :is(h2, h3, h4) {
+  font-size: var(--head);
+  line-height: 1.2;
+  letter-spacing: -.012em;
+}
+
+.entry[data-size="title"] :is(h2, h3, h4) {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+
+.entry:is([data-size="lead"], [data-size="title"]) > p {
+  margin-top: var(--s2);
+  font: 400 var(--read)/1.55 var(--serif);
+}
+
+.entry:is([data-size="lead"], [data-size="title"]) .entry-foot {
+  margin-top: var(--s4);
+}
+
+/* On a phone the save button stands at the title, where every row has the same place for it. */
+@media (max-width: 39.99rem) {
+  .entry[data-save] {
+    position: relative;
+  }
+
+  .entry[data-save] > :first-child {
+    padding-right: 2.5rem;
+  }
+
+  .entry[data-save] .entry-foot .icon-button {
+    position: absolute;
+    top: -.45rem;
+    right: -.7rem;
+    margin: 0;
+  }
+}
+
+@media (min-width: 60rem) {
+  .entry[data-split] {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0 var(--gap);
+    align-items: center;
+  }
+
+  .entry[data-split] > p {
+    grid-column: 1;
+  }
+
+  .entry[data-split] .entry-foot {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+}

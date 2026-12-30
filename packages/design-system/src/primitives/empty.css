@@ -1,0 +1,23 @@
+.empty {
+  max-width: 34rem;
+}
+
+.empty-title {
+  font: italic 400 var(--sub)/1.35 var(--serif);
+}
+
+.empty[data-large] .empty-title {
+  font-size: var(--title);
+}
+
+.empty > p {
+  color: var(--muted);
+  margin-top: var(--s2);
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s4);
+}

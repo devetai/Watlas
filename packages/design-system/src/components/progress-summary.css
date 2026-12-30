@@ -1,0 +1,77 @@
+/* A workflow under way as one row: name and place, the route so far, and what to do with it. */
+.progress-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3) var(--gap);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+
+.progress-row h3 {
+  font-size: var(--sub);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.progress-row h3 a {
+  display: inline-block;
+  text-decoration-color: transparent;
+}
+
+.progress-row h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.progress-row p {
+  font-size: var(--note);
+  color: var(--muted);
+}
+
+.progress-row em {
+  font-family: var(--serif);
+  font-size: 1.08em;
+}
+
+.progress-way p {
+  font-size: var(--small);
+}
+
+.progress-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+}
+
+.progress-acts .button.text {
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .progress-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .progress-way {
+    grid-area: 2 / 1 / auto / -1;
+    max-width: 30rem;
+  }
+
+  .progress-acts {
+    justify-content: start;
+  }
+}
+
+@media (min-width: 60rem) {
+  .progress-row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto;
+  }
+
+  .progress-way {
+    grid-area: auto;
+    max-width: none;
+  }
+}

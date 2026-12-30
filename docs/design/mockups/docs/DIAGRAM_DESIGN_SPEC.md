@@ -99,11 +99,42 @@ the themes of Windows.
 - Tab, Enter and Space. No arrow keys. "Bỏ qua sơ đồ" comes first. Zoom and pan: see [below](#zoom-and-pan).
 - A map higher than the window scrolls inside its column and brings the step on screen into view, without moving the page.
 
-## One model in production
+## In production
 
-`mapModel()` repeats the rules of `diagramModel()` in `packages/diagram/src/model.ts` and adds what was missing there: checkpoint, start and end apart,
-lines walked and next, branches without a step, "begin here". All forms must use one layout: `route.ts` lists every way through a graph, which grows out of
-hand with many choices, so production takes the layout of the prototype. Production must have **one** model: extend `diagramModel` and its tests, do not keep two.
+Built in Phase 19.4: the drawings in `packages/design-system/src/cartography`, the map in `packages/diagram/src/map`. The site does not use them yet.
+Structure, tests and the open conditions: [diagram architecture](../../../architecture/diagram/README.md). There is one model of the state and one
+layout for every form. `mapModel()` and `route.ts` of this mockup are history.
+
+### Names of the states
+
+The same state had several names. The engine decides which states exist; the drawings add none.
+
+| Asked for | `diagramModel` | Drawings | What it is |
+| --- | --- | --- | --- |
+| Step: default, available | `available` | `open` | One state. Every step may be read, so "available" is the default |
+| Step: active | `active` | `active` | Where the reader is |
+| Step: completed | `completed` | `done` | |
+| Step: inactive, unavailable | `inactive` | `skipped` | One state: not reachable with the choices made. There is no locked step |
+| Step: selected | – | `aria-pressed` | Not of the engine: the step in the panel. Joins any state |
+| Step: focused | – | `:focus-visible` | Of the browser |
+| Before a session | `session === null` | `begin` | A ring at the entry step. Never saved |
+| Line: default | neither selected nor inactive | `ahead` | Can be reached, further on |
+| Line: active | follows from the step before it | `next` | Leaves the active step |
+| Line: completed | `selected`, both ends done or active | `done` | |
+| Line: alternative | `inactive`, its choice is made | `alternative` | First piece of a branch not chosen |
+| Line: unavailable | `inactive` | `unavailable` | What lies behind it |
+
+No state has a color token of its own: `--route`, `--here`, `--muted`, `--edge`, `--surface` and `--on` cover them.
+
+### Differences from this mockup
+
+- Buttons for zoom above the map. The map scrolls inside its room, and a soft edge shows where it goes on.
+- Large map: on the upper branch "bạn đang ở đây" stands above the sign. In the mockup it covered the line and pushed the sign off it.
+- Names and places have no `style` attribute: columns share the width by class, heights are SVG attributes. Signs may sit 1 px higher.
+- A step also says its question ("từ “…”"), and its next step when that is not the next row.
+- Strip: branches stand 25 units apart at full size, not 18, because the ring of the active step lay on the sign beside it.
+- On a computer everything is a little smaller: root 15 px, targets 37.5 px. With a finger 16 px and 44 px.
+- Several choices one after another work. With more than 8 branches side by side the fine shading is left out.
 
 ## React Flow (ADR-006)
 
@@ -125,18 +156,9 @@ for version 13.1.0. It was not tried again for this document.
 evidence and open points: [prototype](../../diagram-prototype/RESULTS.md) and [ADR-023](../../../decisions/ADR-023-diagram-architecture.md). Until those conditions
 are met in production code, React Flow stays.
 
-**What speaks against it.** Several choices one after another, or many more steps, would strain this layout. The library has none today: 99 workflows
-with one choice and one with none. The schema allows more, so the build should warn when a graph passes these numbers.
+**What speaks against it.** Many more steps are correct but not pleasant to read. The library has 99 workflows with one choice and one with none.
 
 ## Zoom and pan
 
-The site can enlarge, reduce, fit and drag its map today, and the owner keeps that. **The mockup does not show it.** Where it belongs:
-
-- The upright map and the large map get the three buttons "Phóng to", "Thu nhỏ" and "Vừa khung", always in view.
-- The map is never higher than the room it has, and scrolls inside. No step may be cut without a sign.
-- The CSS for it must fit into the 144 bytes that the workflow page has left, or space is freed first. An estimate of the review is about 150 bytes.
-
-## Only in the mockup
-
-Places in `WideMap` are `style` attributes (`left`, `top`, `width`, `height`). React may set them after loading, but static HTML may not hold them. For the static
-preview use positions as SVG attributes, or classes for columns and lanes. `RouteMap` and `Strip` need no `style`.
+The mockup does not show it. The map in production has "Phóng to", "Thu nhỏ" and "Vừa khung", always in view. It is never higher than its room and scrolls
+inside. On a phone it opens at a readable size and zooming out ends in the whole map.

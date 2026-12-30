@@ -1,0 +1,10 @@
+.step-action {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+}
+
+.step-action > p {
+  font-size: var(--small);
+  color: var(--muted);
+}

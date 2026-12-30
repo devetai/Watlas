@@ -1,0 +1,24 @@
+.colophon {
+  padding-block: var(--s6) var(--s7);
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.colophon .wrap {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s4) var(--gap);
+}
+
+.colophon a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}
+
+@media (min-width: 64rem) {
+  .colophon .wrap {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 26rem);
+    justify-content: space-between;
+  }
+}

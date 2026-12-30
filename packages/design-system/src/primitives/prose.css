@@ -1,0 +1,84 @@
+.prose {
+  font: 400 var(--read)/1.6 var(--serif);
+  container-type: inline-size;
+}
+
+.prose > * + * {
+  margin-top: var(--s4);
+}
+
+.prose :is(h2, h3, h4) {
+  font: italic 400 1.5rem/1.3 var(--serif);
+  letter-spacing: -.005em;
+}
+
+.prose > * + :is(h2, h3) {
+  margin-top: var(--s6);
+}
+
+.prose h4 {
+  font: 600 var(--read)/1.4 var(--serif);
+  letter-spacing: 0;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose a {
+  overflow-wrap: anywhere;
+}
+
+.prose hr {
+  margin-block: var(--s6);
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.prose li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: .15rem;
+  top: .78em;
+  width: .6rem;
+  height: 1.5px;
+  background: var(--edge);
+}
+
+.prose li + li,
+.prose li > * + * {
+  margin-top: var(--s2);
+}
+
+.prose ol {
+  counter-reset: n;
+}
+
+.prose ol > li {
+  counter-increment: n;
+  padding-left: 2.25rem;
+}
+
+.prose ol > li::before {
+  content: counter(n);
+  position: absolute;
+  left: 0;
+  top: -.1rem;
+  font-size: 1.5rem;
+  line-height: 1.9rem;
+  font-variant-numeric: lining-nums;
+}
+
+.prose :not(pre) > code {
+  padding: .1em .3em;
+  background: var(--tint);
+  border-radius: .35rem;
+  font: 400 .84em/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}

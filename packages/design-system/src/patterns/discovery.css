@@ -1,0 +1,84 @@
+/* Discovery: Explore and its fields. The ground holds the way in (title, search, fields), the sheet the tools and the results.
+   The table brings its own container. .discovery-results is one for the tools above it: a list needs a control to sort, a table has its heads. */
+.discovery-top {
+  padding-block: clamp(1rem, 2.4vw, 2rem) var(--s3);
+}
+.discovery-head {
+  align-items: end;
+  row-gap: var(--s3);
+}
+.discovery-fields {
+  margin-top: var(--s2);
+}
+.discovery-sheet {
+  padding-top: var(--s4);
+}
+.discovery-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.discovery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+/* Stands at the end of its bar: the switch between table and topics */
+.discovery-end {
+  margin-left: auto;
+}
+.discovery-results {
+  container: results / inline-size;
+}
+/* A topic: its name stays in view beside its workflows */
+.discovery-topic {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--s6) var(--s7);
+  row-gap: var(--s4);
+}
+.discovery-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s5) var(--gap);
+}
+@media (min-width: 48rem) {
+  .discovery-top {
+    padding-bottom: var(--s4);
+  }
+  .discovery-fields {
+    margin-top: var(--s4);
+  }
+  .discovery-sheet {
+    padding-top: var(--s5);
+  }
+  .discovery-tools {
+    gap: var(--s2) var(--s5);
+  }
+  .discovery-bar {
+    column-gap: var(--s4);
+    margin-top: var(--s5);
+  }
+}
+@media (min-width: 60rem) {
+  .discovery-title {
+    grid-column: 1 / 7;
+  }
+  .discovery-search {
+    grid-column: 7 / -1;
+  }
+  .discovery-tools {
+    gap: var(--s4);
+  }
+  .discovery-name {
+    grid-column: 1 / 5;
+    position: sticky;
+    top: var(--s5);
+    align-self: start;
+  }
+  .discovery-topic > .discovery-items {
+    grid-column: 5 / -1;
+  }
+}

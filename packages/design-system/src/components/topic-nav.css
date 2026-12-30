@@ -1,0 +1,45 @@
+.topic-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  font: 400 var(--ui)/1.35 var(--serif);
+}
+
+.topic-nav[data-large] {
+  font-size: var(--read);
+  line-height: 1.5;
+}
+
+.topic-nav a {
+  display: inline-block;
+  text-decoration-color: transparent;
+}
+
+.topic-nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+.topic-nav small {
+  margin-left: .35rem;
+  font: 400 var(--tiny)/1 var(--sans);
+  color: var(--muted);
+}
+
+.topic-nav .topic-all {
+  display: none;
+}
+
+.topic-nav .topic-all a {
+  text-decoration-color: var(--edge);
+}
+
+/* A phone shows the eight largest topics and a way to the rest. */
+@media (max-width: 47.99rem) {
+  .topic-nav li:nth-child(n + 9) {
+    display: none;
+  }
+
+  .topic-nav .topic-all:nth-child(n + 9) {
+    display: list-item;
+  }
+}

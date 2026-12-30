@@ -1,0 +1,30 @@
+.cover-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cover-art path {
+  vector-effect: non-scaling-stroke;
+}
+.cover-art .shade {
+  opacity: .5;
+  stroke-width: .8;
+}
+.cover-art g[data-field] {
+  stroke: var(--route);
+}
+/* On the full color of a field: light lines. The part around it paints that color and sets --on to it. */
+.cover-art[data-on=field] g[data-field] {
+  stroke: var(--on-field);
+}
+.cover-art[data-on=field] .node {
+  --route: var(--on-field);
+}
+@media (forced-colors: active) {
+  .cover-art[data-on=field] g[data-field] {
+    stroke: CanvasText;
+  }
+  .cover-art[data-on=field] .node {
+    --route: CanvasText;
+  }
+}

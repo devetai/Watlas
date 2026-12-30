@@ -1,0 +1,92 @@
+/* Workspace: map | step | what to do. One column on a phone, two from 48rem (step and what to do), three from 75rem.
+   data-view="map" gives the map eight parts and what to do four. The HTML holds only the columns that are shown. */
+.workspace-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s5) var(--gap);
+  margin-top: var(--s3);
+}
+/* The step is a white ground: from edge to edge on a phone, a panel beside the others */
+.workspace-step {
+  min-width: 0;
+  margin-inline: calc(var(--edge-x) * -1);
+  padding: var(--s5) var(--edge-x) var(--s2);
+  background: var(--surface);
+  border-radius: var(--r-l);
+}
+.workspace-side {
+  display: grid;
+  gap: var(--s6);
+  min-width: 0;
+  padding-block: var(--s2) var(--s5);
+}
+/* The next action stays at hand while the text is read */
+.workspace-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: var(--s3) var(--edge-x);
+  background: var(--ground);
+  border-top: 1px solid var(--rule);
+}
+/* The action itself is in view: twice would be once too often */
+.workspace-dock[data-near] {
+  visibility: hidden;
+}
+@media (max-width: 47.99rem) {
+  html:has(.workspace-dock:not([data-near])) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+@media (min-width: 48rem) {
+  .workspace {
+    padding-bottom: var(--s8);
+  }
+  .workspace-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem);
+    margin-top: var(--s5);
+  }
+  .workspace-step {
+    margin-inline: 0;
+    padding: var(--s5) var(--s5) var(--s2);
+  }
+  .workspace-side {
+    position: sticky;
+    top: var(--s4);
+    padding-block: var(--s5) 0;
+  }
+  .workspace-dock {
+    display: none;
+  }
+}
+@media (min-width: 75rem) {
+  .workspace-body[data-view="guide"] {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5.2fr) minmax(0, 3fr);
+  }
+  .workspace-body[data-view="map"] {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+  /* Each scrolls by itself. The room at the edges keeps the focus ring whole. */
+  .workspace-map,
+  .workspace-side {
+    position: sticky;
+    top: var(--s4);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    margin-inline: -.25rem;
+    padding: var(--s3) .25rem .25rem;
+  }
+  .workspace-step {
+    padding: var(--s6) var(--s6) var(--s3);
+  }
+  .workspace-side {
+    padding-top: var(--s6);
+  }
+}
+@media (forced-colors: active) {
+  .workspace-step {
+    border: 1px solid CanvasText;
+  }
+}

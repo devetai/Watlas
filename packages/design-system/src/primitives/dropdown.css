@@ -1,0 +1,43 @@
+@import "../tokens/panel.css";
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown-panel {
+  --focus: var(--ink);
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + .4rem);
+  left: 0;
+  min-width: 13rem;
+  padding: var(--s4) var(--s5);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-m);
+  box-shadow: 0 0 0 1px var(--rule), var(--panel-shadow);
+}
+
+.dropdown-panel[data-end] {
+  left: auto;
+  right: 0;
+}
+
+.dropdown-panel:has(> .options) {
+  min-width: 0;
+  padding: var(--s2);
+}
+
+.dropdown .button[aria-expanded] .icon:last-child {
+  width: 1rem;
+}
+
+.dropdown .button[aria-expanded="true"] .icon:last-child {
+  rotate: 180deg;
+}
+
+@media (forced-colors: active) {
+  .dropdown-panel {
+    border: 1px solid CanvasText;
+  }
+}

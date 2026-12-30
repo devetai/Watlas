@@ -30,7 +30,8 @@ Later axe found two faults that all three rounds had missed; both are fixed.
 | CSS for the build phase (`css-split.mjs`) | Pages 4,718 to 8,048 of 8,192 bytes; all files 23,673 of 28,672 |
 | Types (`tsc -p docs/design/mockups`) | Pass |
 
-CHECKSREPO
+Repository, on Windows: quick checks, site build and budgets passed on `4d6479f`; lint and secret scan on `42f618f`, which changed only documents. Some
+browser and unit tests fail on this computer in the same way on `main`. CI was green for both commits. (This paragraph was missing until Phase 19.4.)
 
 ## Not tested
 

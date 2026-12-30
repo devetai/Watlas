@@ -1,0 +1,50 @@
+/* Desk: My workflows. One thing to go on with on the ground, then lists on the sheet: rows across the width (ProgressSummary
+   owns their columns), two lists side by side, and last the data of the reader. */
+.desk-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  padding-block: var(--s5) var(--s6);
+}
+.desk-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4) var(--s7);
+  align-items: end;
+}
+.desk-two {
+  align-items: start;
+  row-gap: var(--s7);
+}
+/* Two sections side by side: the grid keeps them apart, not the rhythm of the sheet. */
+.desk-two > * {
+  margin-top: 0;
+}
+.desk-data {
+  align-items: start;
+  row-gap: var(--s4);
+  padding-block: var(--s7);
+}
+@media (min-width: 48rem) {
+  .desk-top {
+    gap: var(--s6);
+    padding-block: var(--s6) var(--s7);
+  }
+}
+@media (min-width: 60rem) {
+  .desk-lead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .desk-main {
+    grid-column: 1 / 8;
+  }
+  .desk-aside {
+    grid-column: 9 / -1;
+  }
+  .desk-name {
+    grid-column: 1 / 5;
+  }
+  .desk-content {
+    grid-column: 5 / 11;
+  }
+}

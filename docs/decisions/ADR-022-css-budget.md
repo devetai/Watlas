@@ -36,6 +36,10 @@ Conditions before `cssGzipTotal` in `scripts/quality/scale-budgets.mjs` is chang
 3. Each page type loads only its own file and the shared one. Search, dialogs and the large map load when they are needed.
 4. The results are added to this record.
 
+State after Phase 19.4: **not met, so the number in the check stays 12 KiB.** No page has moved. All CSS of version 2 is 21,347 bytes, measured by the independent
+reviewer. Real builds of test pages show that Astro writes small files into the HTML, where the check does not count them; counted in full, the workflow page
+has 9,313 bytes without grouping and 7,838 in one file. The [migration plan](../design/DESIGN_SYSTEM_MIGRATION.md) names what must be decided first.
+
 ## Alternatives
 
 - **Keep 12 KiB:** remove page types or states from the design. The reader gains nothing.

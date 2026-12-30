@@ -1,0 +1,25 @@
+.sign {
+  font: 500 1.2em/1 var(--serif);
+  white-space: nowrap;
+  color: var(--route);
+}
+
+.near {
+  display: inline-grid;
+}
+
+.near b {
+  grid-area: 1 / 1;
+  font-weight: inherit;
+  transform: translateY(-.11em);
+}
+
+.near b + b {
+  transform: translateY(.11em);
+}
+
+@media (forced-colors: active) {
+  .sign {
+    forced-color-adjust: none;
+  }
+}

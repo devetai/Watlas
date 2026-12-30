@@ -1,0 +1,37 @@
+.collections-cover {
+  height: 7rem;
+  background: var(--surface);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+.collections-cover[data-size="large"] {
+  height: clamp(13rem, 21vw, 19rem);
+}
+
+.collections-cover[data-size="auto"] {
+  height: auto;
+}
+
+/* Filled: the deep color with white lines in both themes. The light color of the dark theme would glare on so large an area. */
+.collections-cover[data-fill] {
+  --on: var(--route);
+  color-scheme: light;
+  background: var(--route);
+}
+
+@media (min-width: 60rem) {
+  .collections-cover[data-size="band"] {
+    height: 10rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .collections-cover {
+    border: 1px solid CanvasText;
+  }
+
+  .collections-cover[data-fill] {
+    background: Canvas;
+  }
+}
