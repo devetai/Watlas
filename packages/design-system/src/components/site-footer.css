@@ -19,12 +19,11 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  min-width: 24px;
   min-height: var(--control);
   color: var(--ink);
 }
 
-.colophon :is(.brand, li a):not(:hover, [aria-current]) {
+a:where(.colophon :is(.brand, li a):not([aria-current])) {
   text-decoration-color: transparent;
 }
 

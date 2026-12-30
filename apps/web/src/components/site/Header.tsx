@@ -1,22 +1,13 @@
 import { SiteHeader, type SiteHeaderProps } from "@watlas/design-system/components/site-header";
-import { createThemeStore, type ThemeChoice } from "@watlas/design-system/theme/theme";
-import { type ComponentType, useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../i18n/locale";
-import { languageNames } from "../../i18n/site";
+import { createThemeStore } from "@watlas/design-system/theme/theme";
+import { type ComponentType, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { controlTexts } from "../../i18n/controls";
+import { headerTexts } from "../../i18n/site";
 import { followLanguage } from "../../lib/language-link";
 import { isApple, isSearchKey, isWriting } from "../../lib/search-shortcut";
-import type { PanelField, SearchPanelProps } from "./SearchPanel";
+import { readFrame } from "./frame";
+import type { SearchPanelProps } from "./SearchPanel";
 import { useHistoryPanel } from "./useHistoryPanel";
-
-export type HeaderProps = Pick<SiteHeaderProps, "skip" | "home" | "navLabel" | "pages" | "saved" | "menuLabel"> & {
-  locale: Locale;
-  fields: readonly (PanelField & { current?: boolean })[];
-  /** The page in the other language; not `exact`: the library there. Its name comes from here, so no foreign words stand in the properties. */
-  language?: { locale: Locale; href: string; exact: boolean };
-  theme: { label: string; names: Readonly<Record<ThemeChoice, string>> };
-  /** Word on the button of the search. */
-  search: string;
-};
 
 const theme = createThemeStore("watlas:theme");
 const never = () => () => {};
@@ -39,8 +30,10 @@ const tellFailure = () => {
   notice.querySelector("a")?.focus({ preventScroll: true });
 };
 
-/** Header of every page. All its links are in the HTML; without script the menu of a phone stands open and no dead control is shown. */
-export default function Header({ locale, fields, language, search, theme: themeTexts, ...header }: HeaderProps) {
+/** Header of every page. `frame` comes from packFrame. All its links are in the HTML; without script the menu of a phone stands open and no dead control is shown. */
+export default function Header({ frame }: { frame: string }) {
+  const { locale, ...links } = useMemo(() => readFrame(frame), [frame]);
+  const [text, controls] = [headerTexts[locale], controlTexts[locale]];
   const choice = useSyncExternalStore(theme.subscribe, theme.get, theme.getServer);
   const apple = useSyncExternalStore(never, onApple, () => false);
   const { open, words, show, close, type, follow } = useHistoryPanel();
@@ -102,20 +95,16 @@ export default function Header({ locale, fields, language, search, theme: themeT
   return (
     <>
       <SiteHeader
-        {...header}
-        fields={fields}
-        language={language && {
-          href: language.href,
-          lang: language.locale,
-          name: languageNames[language.locale].name,
-          label: language.exact ? undefined : languageNames[language.locale].library,
-        }}
+        {...links}
+        skip={{ href: "#main", label: text.skip }}
+        navLabel={text.navigation}
+        menuLabel={text.menu}
         resume={resume}
         onMenu={readResume}
-        search={{ label: search, keys: apple ? "Meta+K" : "Control+K", shortcut: false, busy: open && !Panel, onOpen: show, onIntent: prepare }}
-        theme={{ ...themeTexts, value: choice, onChange: theme.set }}
+        search={{ label: text.search, keys: apple ? "Meta+K" : "Control+K", busy: open && !Panel, onOpen: show, onIntent: prepare }}
+        theme={{ label: controls.theme, names: controls, value: choice, onChange: theme.set }}
       />
-      {Panel && <Panel locale={locale} fields={fields} open={open} words={words} onClose={close} onType={type} onFollow={follow} />}
+      {Panel && <Panel locale={locale} fields={links.fields} open={open} words={words} onClose={close} onType={type} onFollow={follow} />}
     </>
   );
 }

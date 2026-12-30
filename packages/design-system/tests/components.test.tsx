@@ -14,6 +14,7 @@ import { Facts } from "../src/components/facts";
 import { FieldNav } from "../src/components/field-nav";
 import { PageNav } from "../src/components/page-nav";
 import { PathOrder } from "../src/components/path-order";
+import { PathBrief } from "../src/components/path-brief";
 import { PathEntry } from "../src/components/path-entry";
 import { PathRow } from "../src/components/path-row";
 import { ProgressSummary } from "../src/components/progress-summary";
@@ -28,6 +29,7 @@ import { StepHeading } from "../src/components/step-heading";
 import { StepTurn } from "../src/components/step-turn";
 import { TopicNav } from "../src/components/topic-nav";
 import { WorkflowEntry } from "../src/components/workflow-entry";
+import { WorkflowLead } from "../src/components/workflow-lead";
 import { WorkflowState } from "../src/components/workflow-state";
 import { WorkflowRow, WorkflowTable } from "../src/components/workflow-table";
 
@@ -37,8 +39,8 @@ const drawing = <svg aria-hidden="true" />;
 const turn = { label: "Previous", title: "First step", onSelect: nothing };
 const options = [{ id: "a", label: "Stable", leadsTo: "Reduce" }, { id: "b", label: "Sometimes", leadsTo: "Collect" }];
 const items = [{ id: "one", label: "Case saved", note: "Required", checked: true }, { id: "two", label: "Signals noted", note: "Required, missing", checked: false, missing: true }];
-const heads = { title: "Workflow", topic: "Topic", difficulty: "Level", minutes: "Time", steps: "Steps", route: "Route", save: "Save" };
-const row = <WorkflowRow title="Debug" href="/debug" lang="en" field={{ id: "development", name: "Development" }} topic="Bugs" difficulty="Beginner" minutes="5 min" steps="4 steps" figure={drawing} />;
+const heads = { title: "Workflow", topic: "Topic", difficulty: "Level", minutes: "Time", save: "Save" };
+const row = <WorkflowRow title="Debug" href="/debug" lang="en" field={{ id: "development", name: "Development" }} topic="Bugs" difficulty="Beginner" minutes="5 min" />;
 const header: SiteHeaderProps = {
   skip: { href: "#main", label: "Skip" },
   home: { href: "/", label: "Watlas" },
@@ -46,7 +48,7 @@ const header: SiteHeaderProps = {
   pages: [{ href: "/explore", label: "Explore", current: "location" }, { href: "/collections", label: "Collections" }, { href: "/about", label: "About" }],
   fields: [{ id: "ai", href: "/explore/ai", label: "AI", current: true }],
   saved: { href: "/my", label: "Mine" },
-  search: { label: "Search", shortcut: true, onOpen: nothing },
+  search: { label: "Search", onOpen: nothing },
   language: { href: "/en", lang: "en", name: "English" },
   theme: { label: "Theme", value: "system", names: { system: "System", light: "Light", dark: "Dark" }, onChange: nothing },
   menuLabel: "Menu"
@@ -78,7 +80,8 @@ const every: Record<string, ReactNode> = {
   FieldNav: <FieldNav label="Fields" items={[{ href: "/ai", name: "AI", count: "3", field: "ai", current: true }, { href: "/", name: "All", count: "9" }]} />,
   PageNav: <PageNav title="Here" items={[{ href: "#a", label: "First" }]} />,
   PathOrder: <PathOrder steps={["a", "b"].map(id => ({ id, field: "ai", strand: drawing, entry: <p>{id}</p> }))} />,
-  PathEntry: <ul><PathEntry look="large" title="Path" href="/p" chain={drawing} workflows={[{ href: "/a", title: "A" }]} /></ul>,
+  PathBrief: <ul><PathBrief title="Path" href="/p" chain={drawing} /></ul>,
+  PathEntry: <ul><PathEntry title="Path" href="/p" chain={drawing} workflows={[{ href: "/a", title: "A" }]} /></ul>,
   PathRow: <ul><PathRow title="Path" href="/p" chain={drawing} /></ul>,
   ProgressSummary: <ul><ProgressSummary title="Debug" href="/debug" field="ai" at="You are at A" strip={drawing} count="1 of 3" actions={null} /></ul>,
   Related: <Related title="Related">{[<WorkflowEntry key="a" title="A" href="/a" />]}</Related>,
@@ -91,6 +94,7 @@ const every: Record<string, ReactNode> = {
   StepHeading: <StepHeading title="Reduce" note="Step 2" />,
   StepTurn: <StepTurn label="Steps" previous={turn} wait="Depends on your choice" />,
   TopicNav: <TopicNav unit="workflows" topics={[{ href: "/t", name: "Bugs", count: "3" }]} all={{ href: "/all", label: "All" }} />,
+  WorkflowLead: <WorkflowLead title="Debug" href="/debug" summary="Text" />,
   WorkflowEntry: <WorkflowEntry title="Debug" href="/debug" summary="Text" lang="en" figure={drawing} facts={<Facts>5 steps</Facts>} />,
   WorkflowState: <WorkflowState sign={drawing} href="/work">Under way</WorkflowState>,
   WorkflowTable: <WorkflowTable labelledBy="h" heads={heads} onSort={nothing}>{row}</WorkflowTable>
@@ -118,12 +122,12 @@ describe("lists of workflows", () => {
   it("keeps the meaning of the table and says how it is sorted", () => {
     const text = html(<WorkflowTable labelledBy="h" heads={heads} sorted={{ column: "minutes", direction: "descending" }} onSort={nothing}>{row}</WorkflowTable>);
     expect(text).toContain('role="table" aria-labelledby="h"');
-    expect(text.match(/role="columnheader"/g)).toHaveLength(7);
-    expect(text.match(/role="cell"/g)).toHaveLength(6);
+    expect(text.match(/role="columnheader"/g)).toHaveLength(5);
+    expect(text.match(/role="cell"/g)).toHaveLength(4);
     expect(text).toMatch(/data-col="minutes" aria-sort="descending"/);
     expect(text.match(/aria-sort/g)).toHaveLength(1);
-    // A drawing and a button have no order.
-    expect(text.match(/<button/g)).toHaveLength(5);
+    // The column of the save buttons has no order.
+    expect(text.match(/<button/g)).toHaveLength(4);
     expect(text).toContain('<span class="said">Development: </span>');
   });
   it("counts as a list and hides the drawn numbers", () => {
@@ -187,8 +191,8 @@ describe("SiteHeader", () => {
     expect(text).toContain('href="/explore/ai" aria-current="page"');
   });
   it("opens search and menu with what they need", () => {
-    expect(text).toContain('aria-haspopup="dialog" aria-keyshortcuts="/ Control+K"');
-    expect(html(<SiteHeader {...header} search={{ label: "Search", shortcut: false, onOpen: nothing }} />)).toContain('aria-keyshortcuts="Control+K"');
+    expect(text).toContain('aria-haspopup="dialog" aria-keyshortcuts="Control+K"');
+    expect(html(<SiteHeader {...header} search={{ label: "Search", keys: "Meta+K", onOpen: nothing }} />)).toContain('aria-keyshortcuts="Meta+K"');
     const menu = /class="menu-button" aria-expanded="false" aria-controls="([^"]+)"/.exec(text)?.[1];
     expect(text).toContain(`<div id="${menu}" class="menu">`);
   });

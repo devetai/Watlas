@@ -1,0 +1,180 @@
+/* What only the pages of collections have. Places come from patterns/collection.css. */
+.collections-head {
+  align-items: end;
+  row-gap: var(--s3);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.collections-head:has(+ .sheet) {
+  padding-bottom: var(--s6);
+}
+.collections-sets {
+  padding-block: var(--s7);
+}
+.collections-sets > div {
+  margin-top: var(--s6);
+}
+.collections-sets > div + div {
+  margin-top: var(--s7);
+}
+.collections-sets h3[data-field] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: baseline;
+  margin-bottom: var(--s4);
+  color: var(--route);
+}
+
+.collection-title .lead {
+  margin-top: var(--s4);
+}
+.collection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s5);
+}
+.collection-actions > [aria-hidden] {
+  margin-right: var(--s4);
+  font: 400 var(--entry) / 1.4 var(--serif);
+}
+.collection-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s3);
+}
+.collection-tools output:first-of-type {
+  font-size: var(--note);
+  color: var(--muted);
+}
+.collection-tools :is(.field, .notice) {
+  margin-top: var(--s3);
+}
+.collection-tools .field,
+#collection-saved {
+  flex-basis: 100%;
+}
+.collection-top > .chain {
+  display: block;
+  width: 100%;
+  margin-top: var(--s6);
+}
+span[data-save] {
+  display: contents;
+}
+/* The save button comes with the script: its place keeps the height. On a phone the button stands at the title and needs none. */
+@media (min-width: 40rem) {
+  span[data-save]:empty {
+    display: block;
+    height: calc(var(--control) - 1rem);
+  }
+}
+
+:is(.collection-side, .collection-bar) p {
+  max-width: 26rem;
+  margin-top: var(--s2);
+  color: var(--muted);
+}
+:is(.collection-side, .collection-bar) dt {
+  font-size: var(--small);
+  color: var(--muted);
+}
+:is(.collection-side, .collection-bar) dd {
+  font: 400 var(--head) / 1.2 var(--serif);
+}
+.collection-side dl {
+  margin-top: var(--s4);
+}
+.collection-notes > section {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+  font: 400 var(--ui) / 1.6 var(--serif);
+}
+.collection-notes h3 {
+  margin-bottom: var(--s3);
+  line-height: 1.25;
+}
+.collection-notes .page-nav {
+  display: none;
+}
+:is(.collection-notes, .collection-questions) p + p {
+  margin-top: var(--s3);
+}
+.collection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--s3) var(--s6);
+  margin-bottom: var(--s5);
+}
+.collection-open {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0 var(--gap);
+}
+.collection-open li {
+  padding-block: var(--s4) var(--s5);
+  border-top: 1px solid var(--rule);
+}
+
+.collection-questions {
+  padding-top: var(--s7);
+  font: 400 var(--entry) / 1.6 var(--serif);
+}
+.collection-questions > :first-child {
+  margin-top: 0;
+}
+.collection-questions h2 {
+  max-width: 30rem;
+}
+.collection-question {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+.collection-answer {
+  font: 400 var(--read) / 1.6 var(--serif);
+}
+.collection-answers h2 {
+  margin-bottom: var(--s3);
+  font-size: 1.625rem;
+  line-height: 1.25;
+}
+.section-links {
+  margin-top: var(--s4);
+}
+@media (min-width: 60rem) {
+  .collections-head > h1 {
+    grid-column: 1 / 7;
+  }
+  .collections-head > .lead {
+    grid-column: 7 / -1;
+  }
+  .collections-head:has(+ .sheet) {
+    padding-bottom: var(--s7);
+  }
+  .collections-sets {
+    padding-block: var(--s8);
+  }
+  .collections-sets > div + div,
+  .collection-questions {
+    margin-top: 0;
+    padding-top: var(--s8);
+  }
+  .collection-top > .chain {
+    margin-top: var(--s7);
+  }
+  .collection-notes .page-nav {
+    display: block;
+    position: sticky;
+    top: var(--s5);
+    margin-top: var(--s5);
+  }
+}
+@media (scripting: none) {
+  .collection-tools {
+    display: none;
+  }
+}

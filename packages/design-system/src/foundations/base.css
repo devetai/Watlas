@@ -43,8 +43,8 @@ h4 {
   font-size: var(--entry);
   line-height: 1.35;
 }
-/* A title takes the focus after a page or step has changed; it is no control and shows no ring. */
-:is(h1, h2, h3):focus {
+/* A title takes the focus after a page or step has changed, the page itself after the skip link; they are no controls and show no ring. */
+:is(h1, h2, h3, main):focus {
   outline: 0;
 }
 .lead {
@@ -56,17 +56,15 @@ h4 {
 }
 
 ul,
-ol {
+ol,
+fieldset,
+legend {
   padding: 0;
   list-style: none;
 }
 fieldset {
   border: 0;
-  padding: 0;
   min-width: 0;
-}
-legend {
-  padding: 0;
 }
 a {
   color: inherit;
@@ -92,6 +90,10 @@ select {
   border: 0;
   background: none;
   padding: 0;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 button,
 select,

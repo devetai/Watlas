@@ -24,17 +24,19 @@
 
 .search-group a > .icon {
   grid-area: 1 / 2 / span 2;
-  visibility: hidden;
   color: var(--muted);
 }
 
 .search-group a[aria-selected="true"] {
   background: var(--ground);
   box-shadow: inset 0 0 0 1.5px var(--edge);
+  /* Seen only where the system sets the colors. */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
 }
 
-.search-group a[aria-selected="true"] > .icon {
-  visibility: visible;
+.search-group a[aria-selected="false"] > .icon {
+  visibility: hidden;
 }
 
 .search-name {
@@ -55,11 +57,4 @@
 
 .search-group a[data-field] .search-more {
   padding-left: 1.9rem;
-}
-
-@media (forced-colors: active) {
-  .search-group a[aria-selected="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
 }

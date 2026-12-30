@@ -129,7 +129,7 @@ async function rehearse(size, scratch, translated = false) {
   const catalogPath = join(platform, "generated/catalog.json");
   mkdirSync(dirname(catalogPath));
   writeFileSync(catalogPath, JSON.stringify(catalog));
-  for (const name of ["src", "public", "package.json", "astro.config.mjs", "preload-islands.mjs", "third-party-notices.mjs", "tsconfig.json"]) cpSync(join(web, name), join(app, name), { recursive: true });
+  for (const name of ["src", "public", "package.json", "astro.config.mjs", "preload-islands.mjs", "pack-styles.mjs", "third-party-notices.mjs", "tsconfig.json"]) cpSync(join(web, name), join(app, name), { recursive: true });
   // The licenses of the fonts, which the notices read from the design system.
   cpSync(join(root, "packages/design-system/src/foundations/fonts"), join(platform, "packages/design-system/src/foundations/fonts"), { recursive: true });
   symlinkSync(join(web, "node_modules"), join(app, "node_modules"), process.platform === "win32" ? "junction" : "dir");

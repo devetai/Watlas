@@ -32,8 +32,10 @@ test("all collections contain their reviewed, unique and reachable workflow link
   test.setTimeout(90_000);
   for (const collection of metadata.collections) {
     await page.goto(`/vi/collections/${collection.id}/`);
-    await expect(page.locator(".entry")).toHaveCount(collection.workflowIds.length);
-    const hrefs = await page.locator(".entry").evaluateAll(links => links.map(link => link.getAttribute("href")));
+    // The head of the page and its questions link to some of them again, so the list is asked alone.
+    const links = page.locator(".sheet :is(.path-order, .collection-open) > li").getByRole("heading").getByRole("link");
+    await expect(links).toHaveCount(collection.workflowIds.length);
+    const hrefs = await links.evaluateAll(links => links.map(link => link.getAttribute("href")));
     expect(hrefs).toEqual(collection.workflowIds.map(id => `/vi/workflows/${id}/`));
     expect(new Set(hrefs).size).toBe(hrefs.length);
     for (const href of hrefs) {

@@ -7,8 +7,8 @@ export type CollectionCoverProps = {
   field?: FieldId;
   /** The full color of the field. The drawing inside then needs `on="field"`. */
   fill?: boolean;
-  /** small and large in lists, band across the introduction of a field, auto on the page of a collection. */
-  size?: "small" | "large" | "band" | "auto";
+  /** Least height: small and large in lists, band across the introduction of a field. A wide place makes the cover higher. */
+  size?: "small" | "large" | "band";
   /** Cover drawing. */
   children: ReactNode;
 };

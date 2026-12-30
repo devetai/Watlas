@@ -1,20 +1,6 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import home from "../src/content/home.json" with { type: "json" };
-import { homeSearch, homeSubmit, library, metadata, titleOf } from "./library";
-
-const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-type Violation = { id: string; nodes: { target: string[]; failureSummary: string }[] };
-/** WCAG 2.2 AA and best practice. Evaluated, not added as a script: the security policy of the site refuses that. */
-async function violations(page: Page) {
-  await page.evaluate(axe);
-  return page.evaluate(async () => {
-    const { run } = Reflect.get(window, "axe") as { run: (options: object) => Promise<{ violations: Violation[] }> };
-    const { violations: found } = await run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] });
-    return found.flatMap(({ id, nodes }) => nodes.map(node => `${id} ${node.target.join(" ")}: ${node.failureSummary}`));
-  });
-}
+import { exploreCount, homeSearch, homeSubmit, library, metadata, titleOf, violations } from "./library";
 
 const results = (page: Page) => page.getByRole("region", { name: "Kết quả tìm kiếm" });
 const samples = (page: Page) => page.getByRole("group", { name: "Workflow mẫu theo lĩnh vực" });
@@ -77,7 +63,7 @@ test("topics count what their filter shows", async ({ page }) => {
   const link = page.getByRole("region", { name: "Duyệt theo lĩnh vực" }).locator(`a[href$="?topic=${topic}"]`);
   const count = Number((await link.locator("small").innerText()).replace(/\D/g, ""));
   await link.click();
-  await expect(page.locator(".result-count")).toHaveText(`${count} workflow`);
+  await expect(exploreCount(page)).toHaveText(`${count} workflow`);
 });
 
 test("results take the place of the samples and can be saved", async ({ page }) => {

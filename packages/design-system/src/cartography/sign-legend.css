@@ -1,0 +1,72 @@
+.sign-legend {
+  container-type: inline-size;
+}
+.sign-legend > svg {
+  display: block;
+  width: 100%;
+}
+.sign-legend > svg > path {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.sign-legend > svg > .trunk {
+  stroke-width: 3.5;
+}
+.sign-legend > svg > .shade {
+  stroke-width: 1;
+  opacity: .45;
+}
+.sign-legend ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  font-size: var(--note);
+  line-height: 1.4;
+}
+.sign-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.sign-legend figcaption {
+  margin-top: var(--s3);
+  font-size: var(--small);
+  color: var(--muted);
+}
+/* Each name under its sign: as many equal columns as places, up to that of the last sign. */
+@container (min-width: 38rem) {
+  .sign-legend ol {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sign-legend li {
+    display: block;
+    grid-row: 1;
+    text-align: center;
+  }
+  .sign-legend li > svg {
+    display: none;
+  }
+  .sign-legend [data-place="2"] {
+    grid-column: 2;
+  }
+  .sign-legend [data-place="3"] {
+    grid-column: 3;
+  }
+  .sign-legend [data-place="4"] {
+    grid-column: 4;
+  }
+  .sign-legend [data-place="5"] {
+    grid-column: 5;
+  }
+  .sign-legend [data-place="6"] {
+    grid-column: 6;
+  }
+  .sign-legend [data-place="7"] {
+    grid-column: 7;
+  }
+  .sign-legend [data-place="8"] {
+    grid-column: 8;
+  }
+}

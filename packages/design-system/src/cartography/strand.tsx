@@ -2,7 +2,7 @@
 import { classNames } from "../primitives/class-names";
 import { Drawing, type DrawingProps } from "./drawing";
 import type { Field, Graph } from "./graph";
-import { read, strandPaths, trunkPath } from "./route";
+import { isTrunk, read, spread, track } from "./route";
 import "./strand.css";
 
 export type StrandProps = Omit<DrawingProps, "children"> & { graph: Graph; field: Field };
@@ -15,11 +15,8 @@ export function Strand({ graph, field, label, className, ...rest }: StrandProps)
   const along = reading.ranks.map((_, i) => i * STEP);
   return (
     <Drawing label={label} className={classNames("strand", className)} data-field={field} viewBox={`-24 0 48 ${along.at(-1)}`} preserveAspectRatio="none" {...rest}>
-      {strandPaths(reading, along, HALF, true).map((d, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: strands have no ID and never change their order
-        <path key={i} d={d} />
-      ))}
-      <path className="trunk" d={trunkPath(reading, along, true)} />
+      <path d={track(along, reading.strands.map(({ lanes }) => spread(lanes, HALF)), { upright: true })} />
+      <path className="trunk" d={track(along, [along.map(() => 0)], { upright: true, shown: k => isTrunk(reading, k) })} />
     </Drawing>
   );
 }

@@ -10,8 +10,9 @@ import { HeroRoute } from "../src/cartography/hero-route";
 import { LargeRoute } from "../src/cartography/large-route";
 import { layout, NEAR } from "../src/cartography/layout";
 import { LibraryMotif } from "../src/cartography/library-motif";
-import { type Connection, curve, openBands, read, readRows, statedPieces, stepRange, strandPaths, wayCount } from "../src/cartography/route";
+import { type Connection, curve, openBands, read, readRows, statedPieces, spread, stepRange, strandPaths, track, wayCount } from "../src/cartography/route";
 import { RouteKey } from "../src/cartography/route-key";
+import { SignLegend } from "../src/cartography/sign-legend";
 import { StepSign } from "../src/cartography/step-sign";
 import { Strand } from "../src/cartography/strand";
 import { Strip } from "../src/cartography/strip";
@@ -194,6 +195,72 @@ describe("drawings", () => {
     motif: label => <LibraryMotif field="ai" graphs={real.slice(0, 9)} label={label} />,
     sign: label => <StepSign kind="decision" label={label} />,
   };
+
+  it("draws a short path with the same places as the long one, and no piece twice", () => {
+    const spots = (d: string) => {
+      const found: string[] = [];
+      let [x, y] = [0, 0];
+      let last = [0, 0];
+      const pieces: string[] = [];
+      for (const [, command = "", rest = ""] of d.matchAll(/([MLCchvs])([^MLCchvs]*)/g)) {
+        const n = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+        const from = [x, y];
+        const go = (a: number, b: number) => {
+          [x, y] = [Math.round(a * 10) / 10, Math.round(b * 10) / 10];
+        };
+        const near = (a = 0, b = 0) => `${Math.round(a)},${Math.round(b)}`;
+        if (command === "M") {
+          go(n[0] ?? 0, n[1] ?? 0);
+          continue;
+        }
+        let bend: number[] | undefined;
+        if (command === "L") go(n[0] ?? 0, n[1] ?? 0);
+        if (command === "h") go(x + (n[0] ?? 0), y);
+        if (command === "v") go(x, y + (n[0] ?? 0));
+        if (command === "C") bend = n;
+        if (command === "c") bend = n.map((value, i) => value + (from[i % 2] ?? 0));
+        if (command === "s") bend = [2 * (from[0] ?? 0) - (last[0] ?? 0), 2 * (from[1] ?? 0) - (last[1] ?? 0), ...n.map((value, i) => value + (from[i % 2] ?? 0))];
+        if (bend) {
+          last = [bend[2] ?? 0, bend[3] ?? 0];
+          go(bend[4] ?? 0, bend[5] ?? 0);
+          found.push(`${near(...from)} ${near(bend[0], bend[1])} ${near(bend[2], bend[3])} ${near(x, y)}`);
+        } else {
+          // A straight piece may be one command for several places: compare it unit by unit of the steps.
+          const [dx, dy] = [x - (from[0] ?? 0), y - (from[1] ?? 0)];
+          const parts = Math.max(1, Math.round((Math.abs(dx) + Math.abs(dy)) / 20));
+          for (let i = 0; i < parts; i++) pieces.push(`${near((from[0] ?? 0) + (dx * i) / parts, (from[1] ?? 0) + (dy * i) / parts)}`);
+        }
+      }
+      return { bends: found, straight: pieces };
+    };
+    for (const graph of real) for (const upright of [false, true]) {
+      const reading = read(graph);
+      const along = reading.ranks.map((_, i) => i * 20);
+      const lines = reading.strands.map(({ lanes }) => spread(lanes, 12));
+      const long = spots(lines.map(line => curve(along, line, upright)).join(""));
+      const short = spots(track(along, lines, { upright }));
+      expect(new Set(short.bends), graph.id).toEqual(new Set(long.bends));
+      expect(new Set(short.straight), graph.id).toEqual(new Set(long.straight));
+      expect(new Set(short.bends).size, graph.id).toBe(short.bends.length);
+      expect(new Set(short.straight).size, graph.id).toBe(short.straight.length);
+    }
+  });
+
+  it("names each sign once, under the place where it comes first", () => {
+    const names = { start: "Begin", action: "Do", decision: "Choose", checkpoint: "Check", end: "Finish" };
+    const graph = real.find(({ id }) => id === "debug-reproduction") as Definition;
+    const html = renderToStaticMarkup(<SignLegend graph={graph} field={graph.domain} names={names} caption="One route" />);
+    const { rank } = read(graph);
+    for (const [kind, name] of Object.entries(names)) {
+      const first = Math.min(...graph.nodes.filter(node => node.type === kind).map(node => rank.get(node.id) ?? 0)) + 1;
+      expect(html).toMatch(new RegExp(`<li data-place="${first}"><svg[^>]*aria-hidden="true".*?</svg>${name}</li>`));
+      expect(html.split(`>${name}<`)).toHaveLength(2);
+    }
+    expect(html).toMatch(/^<figure[^>]*><svg[^>]*aria-hidden="true"/);
+    expect(html).not.toMatch(/\sstyle=|NaN|undefined/);
+    const long = real.find(other => read(other).ranks.length > 8) as Definition;
+    expect(() => renderToStaticMarkup(<SignLegend graph={long} field={long.domain} names={names} caption="" />)).toThrow("eight places");
+  });
 
   it.each(Object.entries(drawings))("%s is hidden without a name and an image with one", (_, drawing) => {
     expect(renderToStaticMarkup(drawing())).toMatch(/^<svg[^>]*aria-hidden="true"/);

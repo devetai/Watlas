@@ -34,7 +34,7 @@
   fill: none;
 }
 @media (forced-colors: active) {
-  :is(.wm-lines, .wm-mark, .wm-wide svg, .route-art, .step-sign) {
+  .step-sign {
     forced-color-adjust: none;
   }
 }

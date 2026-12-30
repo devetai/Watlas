@@ -1,19 +1,20 @@
 import type { Collection, DiscoveryWorkflow, Guide } from "@watlas/search";
 import { Chain } from "@watlas/design-system/cartography/chain";
-import { Cover } from "@watlas/design-system/cartography/cover";
 import { Figure } from "@watlas/design-system/cartography/figure";
-import { CollectionCover } from "@watlas/design-system/components/collection-cover";
-import { CollectionEntry, CollectionGroup } from "@watlas/design-system/components/collection-entry";
+import { CollectionGroup } from "@watlas/design-system/components/collection-entry";
 import { DashList } from "@watlas/design-system/components/dash-list";
 import { PathRow } from "@watlas/design-system/components/path-row";
 import { TopicNav } from "@watlas/design-system/components/topic-nav";
 import { WorkflowEntry } from "@watlas/design-system/components/workflow-entry";
+import { WorkflowLead } from "@watlas/design-system/components/workflow-lead";
 import { Sign } from "@watlas/design-system/primitives/sign";
 import { taxonomyFor } from "@watlas/search";
 import { readDiscovery } from "../../catalog";
 import { type Locale, formatNumber, localePath } from "../../i18n/locale";
 import { pageTexts } from "../../i18n/pages";
-import { CollectionFacts, WorkflowFacts, definitionOf, fieldOf, routeOf, topicsOf } from "./library";
+import { CollectionLink } from "../collections/card";
+import { pathName } from "../collections/links";
+import { CollectionFacts, WorkflowFacts, definitionOf, routeOf, topicsOf } from "./library";
 
 // The parts of the home page that nobody has to wait for: plain HTML, no script.
 
@@ -21,28 +22,25 @@ export function Featured({ locale, workflows, total }: { locale: Locale; workflo
   const text = pageTexts[locale].home;
   const [lead, ...others] = workflows;
   if (!lead) return null;
-  const entry = (workflow: DiscoveryWorkflow, size: "small" | "title") => (
-    <WorkflowEntry
-      title={workflow.title}
-      href={localePath(locale, `workflows/${workflow.id}/`)}
-      summary={size === "title" ? workflow.summary : undefined}
-      size={size}
-      field={workflow.domain}
-      figure={<Figure graph={definitionOf(workflow.id)} field={workflow.domain} step={size === "title" ? 20 : undefined} />}
-      facts={<WorkflowFacts locale={locale} workflow={workflow} />}
-    />
-  );
+  const entry = (workflow: DiscoveryWorkflow, first = false) => {
+    const look = {
+      title: workflow.title, href: localePath(locale, `workflows/${workflow.id}/`), field: workflow.domain,
+      figure: <Figure graph={definitionOf(workflow.id)} field={workflow.domain} step={first ? 20 : undefined} />,
+      facts: <WorkflowFacts locale={locale} workflow={workflow} />,
+    };
+    return first ? <WorkflowLead {...look} summary={workflow.summary} size="title" /> : <WorkflowEntry {...look} />;
+  };
   return (
     <div className="sheet">
       <section className="wrap" aria-labelledby="home-featured">
         <div className="section-head"><h2 id="home-featured">{text.featured}</h2><a href={localePath(locale, "explore/")}>{text.all(total)}</a></div>
         <div className="grid">
           <div className="editorial-main home-lead">
-            {entry(lead, "title")}
+            {entry(lead, true)}
             <h4>{pageTexts[locale].workflow.outputs}</h4>
             <DashList items={lead.outputs} />
           </div>
-          <ul className="editorial-aside home-more">{others.map(workflow => <li key={workflow.id}>{entry(workflow, "small")}</li>)}</ul>
+          <ul className="editorial-aside home-more">{others.map(workflow => <li key={workflow.id}>{entry(workflow)}</li>)}</ul>
         </div>
       </section>
     </div>
@@ -86,11 +84,6 @@ export function Fields({ locale }: { locale: Locale }) {
 export function Paths({ locale, paths, choose }: { locale: Locale; paths: readonly Collection[]; choose: boolean }) {
   const text = pageTexts[locale].home;
   const { workflows } = readDiscovery(locale);
-  /** The heading says that these are paths; the name does not repeat it. */
-  const short = (title: string) => {
-    const rest = title.startsWith(text.pathPrefix) ? title.slice(text.pathPrefix.length) : title;
-    return rest.charAt(0).toLocaleUpperCase(locale) + rest.slice(1);
-  };
   const link = (id: string | undefined) => {
     const workflow = workflows.find(entry => entry.id === id);
     return workflow && <a href={localePath(locale, `workflows/${workflow.id}/`)}>{workflow.title}</a>;
@@ -107,7 +100,7 @@ export function Paths({ locale, paths, choose }: { locale: Locale; paths: readon
           {paths.map(path => (
             <PathRow
               key={path.id}
-              title={short(path.title)}
+              title={pathName(locale, path)}
               href={localePath(locale, `collections/${path.id}/`)}
               facts={<CollectionFacts locale={locale} collection={path} />}
               chain={<Chain routes={path.workflowIds.map(routeOf)} step={9} />}
@@ -126,30 +119,7 @@ export function Collections({ locale, collections, total }: { locale: Locale; co
     <section aria-labelledby="home-collections">
       <div className="section-head"><h2 id="home-collections">{text.collections}</h2><a href={localePath(locale, "collections/")}>{text.allCollections(total)}</a></div>
       <CollectionGroup>
-        {collections.map((collection, place) => {
-          const size = place === 0 ? "large" : place < 3 ? "medium" : "text";
-          const large = size === "large";
-          const field = fieldOf(collection);
-          const routes = collection.workflowIds.map(routeOf);
-          return (
-            <CollectionEntry
-              key={collection.id}
-              title={collection.title}
-              href={localePath(locale, `collections/${collection.id}/`)}
-              summary={size === "medium" ? undefined : collection.summary}
-              field={field}
-              size={size}
-              facts={<CollectionFacts locale={locale} collection={collection} />}
-              cover={size !== "text" && (
-                <CollectionCover field={field} fill={large} size={large ? "large" : "small"}>
-                  {large
-                    ? <Cover routes={routes} rows={routes.length > 6 ? 4 : 3} width={740} height={300} marks on="field" />
-                    : <Cover routes={routes} rows={2} width={530} height={112} />}
-                </CollectionCover>
-              )}
-            />
-          );
-        })}
+        {collections.map((collection, place) => <CollectionLink key={collection.id} locale={locale} collection={collection} size={place === 0 ? "large" : place < 3 ? "medium" : "text"} />)}
       </CollectionGroup>
     </section>
   );

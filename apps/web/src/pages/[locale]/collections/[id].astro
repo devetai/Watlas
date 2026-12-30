@@ -1,13 +1,21 @@
 ---
-import Shell from "../../../layouts/Shell.astro";
-import DiscoveryList from "../../../components/DiscoveryList";
-import CollectionList from "../../../components/CollectionList.astro";
-import CopyLink from "../../../components/CopyLink";
-import EditorialSections from "../../../components/EditorialSections.astro";
+import { Chain } from "@watlas/design-system/cartography/chain";
+import { Strand } from "@watlas/design-system/cartography/strand";
+import { PageNav } from "@watlas/design-system/components/page-nav";
+import { Breadcrumb } from "@watlas/design-system/primitives/breadcrumb";
 import { isLearningPath, publishedLocales, readDiscovery, relatedCollections } from "../../../catalog-discovery";
+import CollectionTools from "../../../components/collections/CollectionTools";
+import { Answer } from "../../../components/collections/links";
+import { CollectionPicture, CollectionWorkflow, RelatedCollections, StartLink, TotalTime } from "../../../components/collections/parts";
+import { definitionOf, fieldOf, routeOf } from "../../../components/home/library";
+import { editorialTexts } from "../../../i18n/editorial";
 import { localePath } from "../../../i18n/locale";
 import { pageTexts } from "../../../i18n/pages";
+import Page from "../../../layouts/Page.astro";
 import { breadcrumbs, collectionPage } from "../../../lib/structured-data";
+import "@watlas/design-system/components/path-order";
+import "@watlas/design-system/patterns/collection.css";
+import "../../../components/collections/collections.css";
 
 export function getStaticPaths() {
   return publishedLocales().flatMap(locale => {
@@ -24,34 +32,101 @@ export function getStaticPaths() {
 }
 const { locale, collection, related, workflows } = Astro.props;
 const text = pageTexts[locale].collections;
+const own = editorialTexts[locale].collection;
 const to = (path: string) => localePath(locale, path);
 const path = isLearningPath(collection);
 const domains = new Set(workflows.map(({ domain }) => domain));
 const image = domains.size === 1 ? workflows[0]?.domain : undefined;
+const field = fieldOf(collection);
+const routes = workflows.map(({ id }) => routeOf(id));
+const [first] = workflows;
+// The sections are questions with an answer. The first one says where to begin.
+const questions = (collection.sections ?? []).map((section, i) => ({ section, id: `section-${i + 1}` }));
+const [entry, ...others] = questions;
 ---
-<Shell locale={locale} title={collection.title} summary={collection.summary} image={image}
+<Page bold={false} locale={locale} title={collection.title} summary={collection.summary} image={image}
   structured={canonical => [collectionPage(canonical, collection, workflows, path, locale), breadcrumbs(canonical, [
     { name: text.title, path: to("collections/") }, { name: collection.title, path: to(`collections/${collection.id}/`) }
   ])]}>
-  <a class="back" href={to("collections/")}>← {text.title}</a>
-  <section class="page-intro compact-intro">
-    <h1>{collection.title}</h1>
-    <p>{collection.summary}</p>
-    <div class="bookmark-slot"><CopyLink client:load locale={locale} /></div>
-  </section>
-  <section aria-labelledby="collection-workflows">
-    <div class="section-heading">
-      <h2 id="collection-workflows">{path ? text.order : text.list}</h2>
-      <span class="document-meta">{text.size(workflows.length)}</span>
+  <div class="wrap collection-top">
+    <Breadcrumb label={pageTexts[locale].workflow.position} items={[{ href: to("collections/"), label: text.title }]} />
+    <div class="grid collection-head">
+      <div class="collection-title">
+        <h1>{collection.title}</h1>
+        <p class="lead">{collection.summary}</p>
+        <div class="collection-actions">
+          {path && first && <StartLink locale={locale} workflow={first} />}
+          <CollectionTools client:load locale={locale} />
+        </div>
+      </div>
+      {!path && <div class="collection-cover"><CollectionPicture collection={collection} /></div>}
     </div>
-    {path && <p class="discovery-note">{text.orderNote}</p>}
-    <DiscoveryList locale={locale} workflows={workflows} ordered={path} />
-  </section>
-  {collection.sections && <article class="guide-article discovery-section"><EditorialSections locale={locale} sections={collection.sections} /></article>}
+    {path && <Chain routes={routes} step={9} />}
+  </div>
+  <div class="sheet">
+    {path ? (
+      <section class="wrap grid collection-body" aria-labelledby="collection-workflows">
+        <div class="collection-side">
+          <h2 id="collection-workflows">{text.order}</h2>
+          <p>{text.orderNote}</p>
+          <TotalTime locale={locale} collection={collection} />
+        </div>
+        <ol class="path-order collection-order">
+          {workflows.map((workflow, i) => (
+            <li data-field={workflow.domain}>
+              <b aria-hidden="true">{i + 1}</b>
+              {i < workflows.length - 1 && <Strand graph={definitionOf(workflow.id)} field={workflow.domain} />}
+              <div><CollectionWorkflow locale={locale} workflow={workflow} field={false} /></div>
+            </li>
+          ))}
+        </ol>
+        {entry && (
+          <div class="collection-notes">
+            <section aria-labelledby={entry.id}>
+              <h3 id={entry.id} tabindex="-1">{entry.section.title}</h3>
+              <Answer locale={locale} section={entry.section} />
+            </section>
+            {others.length > 0 && <PageNav title={own.inside} items={others.map(({ section, id }) => ({ href: `#${id}`, label: section.title }))} />}
+          </div>
+        )}
+      </section>
+    ) : (
+      <section class="wrap" aria-labelledby="collection-workflows">
+        <div class="collection-bar">
+          <div>
+            <h2 id="collection-workflows">{text.list}</h2>
+            <p>{own.free}</p>
+          </div>
+          <TotalTime locale={locale} collection={collection} />
+        </div>
+        <ul class="collection-open">
+          {workflows.map(workflow => <li><CollectionWorkflow locale={locale} workflow={workflow} field={workflow.domain !== field} /></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
+  {entry && (
+    <div class="wrap collection-questions">
+      {!path && (
+        <section class="grid collection-text" aria-labelledby={entry.id}>
+          <h2 class="collection-question" id={entry.id} tabindex="-1">{entry.section.title}</h2>
+          <Answer className="collection-answer" locale={locale} section={entry.section} />
+        </section>
+      )}
+      <div class="collection-answers">
+        {others.map(({ section, id }) => (
+          <section aria-labelledby={id}>
+            <h2 id={id} tabindex="-1">{section.title}</h2>
+            <Answer locale={locale} section={section} />
+          </section>
+        ))}
+      </div>
+    </div>
+  )}
   {related.length > 0 && (
-    <section class="discovery-section" aria-labelledby="related-collections">
-      <div class="section-heading"><h2 id="related-collections">{text.related}</h2></div>
-      <CollectionList locale={locale} collections={related} />
+    <section class="wrap grid collection-related" aria-labelledby="related-collections">
+      <h2 class="collection-name" id="related-collections">{text.related}</h2>
+      <div class="collection-items"><RelatedCollections locale={locale} collections={related} /></div>
     </section>
   )}
-</Shell>
+</Page>

@@ -34,6 +34,12 @@ Measured before Phase 19.5: moving the rules of the old Home out of the shared f
 
 **Build setting:** `build.inlineStylesheets` is `"never"`. Astro then writes no style sheet into the HTML, and the parts of a page are packed in one file.
 
+**Two sheets for a page (Phase 19.6).** The bundler makes one sheet for each group of parts that the same pages share: 14 files, and pages load parts of others. A build step
+(`apps/web/pack-styles.mjs`) packs them into the frame, which many pages share, and one sheet for each area; Home is one whole sheet. No rule is lost or added, and each page keeps the order of its sheets. Where the bundler gives two pages of an area opposite orders, the first decides: parts must not depend on the order of files. One whole sheet for every
+area would need less per page but about 39 KB for the site.
+
+The same step gives custom properties short names, the same in every sheet, except those that a script or a page names. The source keeps the long names; about 4% of the packed size.
+
 - *First view:* the style sheet is in the head and blocks the first paint as before. A page has one or two such files.
 - *Security policy:* fewer style hashes. The only block left is the one Astro writes for its islands.
 - *Cache:* a style sheet is kept for a year under a name that holds its content. In the HTML it was sent again with each page.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Locale } from "../../i18n/locale";
-import { bookmarksChanged, bookmarksKey, type BookmarkRead, readBookmarks, setBookmark, unavailableBookmarks } from "../../lib/bookmark-list";
+import type { Locale } from "../i18n/locale";
+import { bookmarksChanged, bookmarksKey, type BookmarkRead, readBookmarks, setBookmark, unavailableBookmarks } from "../lib/bookmark-list";
 
 /** The saved list for several save buttons at once. It follows other tabs and other buttons of the page. */
 export function useBookmarks(locale: Locale) {

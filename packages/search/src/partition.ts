@@ -1,6 +1,7 @@
 import MiniSearch, { type Options } from "minisearch";
-import { matchOptions, searchIndexOptions, searchIndexOptionsFor, tidyQuery, type SearchDocumentResult } from "./engine";
+import { matchOptions, searchIndexOptions, searchIndexOptionsFor, type SearchDocumentResult } from "./engine";
 import type { DiscoveryDocument } from "./metadata";
+import { tidyQuery } from "./query";
 
 // Client side of the term-partitioned search data (ADR-013). Relevance uses
 // corpus-wide statistics (document count, field lengths, per-term document

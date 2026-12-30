@@ -8,52 +8,43 @@
   display: block;
 }
 
+/* A list is sorted with a control beside it. */
 .explore-table thead {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  visibility: hidden;
+  display: none;
 }
 
-.explore-table th,
-.explore-table td {
+.explore-table :is(th, td) {
   text-align: left;
   font-weight: 400;
 }
 
 .explore-table tbody tr {
-  display: grid;
-  grid-template-columns: 1.5rem auto auto auto 1fr auto;
-  column-gap: var(--s3);
-  align-items: center;
-  padding-block: .7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  padding: .7rem 0 .7rem 2.25rem;
   border-top: 1px solid var(--rule);
   font-size: var(--small);
   color: var(--muted);
-  white-space: nowrap;
 }
 
+/* The title and the save button fill the first line, the facts follow. */
 .explore-table tbody th {
-  grid-column: 1 / 6;
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  column-gap: var(--s3);
-  padding-right: var(--s5);
-  font: 500 var(--entry)/1.35 var(--serif);
+  flex: 1 calc(100% - 5rem);
+  min-width: 0;
+  font: 600 var(--entry)/1.35 var(--serif);
   color: var(--ink);
-  white-space: normal;
 }
 
 .explore-table .sign {
-  padding-top: .1rem;
+  float: left;
+  margin-left: -2.25rem;
   font-size: 1.05rem;
   line-height: 1.55rem;
 }
 
 .explore-table a {
-  padding-block: .2em;
+  padding-block: .35em;
   text-decoration-color: transparent;
 }
 
@@ -61,53 +52,38 @@
   text-decoration-color: currentColor;
 }
 
-.explore-name {
-  display: grid;
-  justify-items: start;
-}
-
-.explore-table .figure {
-  display: block;
+.explore-table small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 400 var(--small)/1.5 var(--sans);
+  color: var(--muted);
 }
 
 .explore-table [data-col="topic"] {
   display: none;
 }
 
+.explore-table :is([data-col="minutes"], [data-col="difficulty"]) {
+  order: 1;
+}
+
 .explore-table td[data-col="save"] {
-  grid-area: 1 / 6;
-  margin: -.4rem -.7rem -.4rem 0;
-}
-
-.explore-table td[data-col="steps"] {
-  grid-area: 2 / 2;
-}
-
-.explore-table td[data-col="minutes"] {
-  grid-area: 2 / 3;
-}
-
-.explore-table td[data-col="difficulty"] {
-  grid-area: 2 / 4 / 3 / 7;
-}
-
-.explore-table td[data-col="route"] {
-  grid-area: 2 / 5 / 3 / 7;
-  justify-self: end;
+  /* The button comes with the script. Its place is kept. */
+  min-width: var(--control);
+  min-height: var(--control);
+  margin: -.4rem -.7rem -.4rem auto;
 }
 
 .explore-arrow {
   width: .6rem;
   height: .85rem;
-  fill: none;
-  stroke: var(--edge);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  color: var(--edge);
 }
 
 [aria-sort] .explore-arrow {
-  stroke: var(--rule);
+  color: var(--rule);
 }
 
 [aria-sort="ascending"] .explore-arrow path:first-child,
@@ -120,15 +96,11 @@
   .explore-table {
     display: table;
     width: 100%;
-    border-collapse: separate;
     border-spacing: 0;
   }
 
   .explore-table thead {
     display: table-header-group;
-    position: static;
-    clip-path: none;
-    visibility: visible;
   }
 
   .explore-table tbody {
@@ -138,26 +110,23 @@
   .explore-table tbody tr {
     display: table-row;
     font-size: var(--note);
-    white-space: normal;
   }
 
-  .explore-table :is(th, td),
-  .explore-table td[data-col] {
+  .explore-table :is(th, td) {
     height: 3rem;
-    padding: .2rem var(--s4) .2rem 0;
+    padding: .4rem var(--s4) .4rem 0;
     border-bottom: 1px solid var(--rule);
-    vertical-align: middle;
+    white-space: nowrap;
   }
 
   .explore-table tbody th {
-    display: table-cell;
-    padding-block: .4rem;
+    padding-left: 2.25rem;
+    white-space: normal;
   }
 
   .explore-table thead th {
     border-color: var(--ink);
     font-size: var(--small);
-    white-space: nowrap;
   }
 
   .explore-table thead button {
@@ -173,71 +142,14 @@
     text-underline-offset: .25em;
   }
 
-  .explore-table thead [data-col="route"] {
-    font-weight: 600;
-  }
-
-  .explore-table th .sign {
-    display: inline-grid;
-    width: 2rem;
-    vertical-align: top;
-  }
-
-  .explore-name {
-    display: inline-grid;
-    width: calc(100% - 2.25rem);
-  }
-
-  .explore-table :is(th, td)[data-col="save"] {
+  .explore-table [data-col="save"] {
     width: 3rem;
     padding-right: 0;
-  }
-
-  .explore-table td[data-col="save"] {
-    margin: 0;
-  }
-
-  .explore-table :is([data-col="minutes"], [data-col="steps"], [data-col="difficulty"]) {
-    white-space: nowrap;
   }
 }
 
 @container rows (min-width: 66rem) {
   .explore-table [data-col="topic"] {
     display: table-cell;
-  }
-}
-
-@container rows (max-width: 21rem) {
-  .explore-table [data-col="route"] {
-    display: none;
-  }
-}
-
-@container rows (max-width: 16rem) {
-  .explore-table tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .explore-table tbody th {
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-    padding-right: 0;
-  }
-
-  .explore-table td[data-col="save"] {
-    grid-area: 1 / 2;
-  }
-
-  .explore-table td[data-col="steps"] {
-    grid-area: 2 / 1;
-  }
-
-  .explore-table td[data-col="minutes"] {
-    grid-area: 3 / 1;
-  }
-
-  .explore-table td[data-col="difficulty"] {
-    grid-area: 4 / 1;
   }
 }

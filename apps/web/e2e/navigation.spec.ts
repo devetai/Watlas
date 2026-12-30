@@ -176,7 +176,7 @@ test.describe("theme", () => {
 
   test("follows another tab, whichever frame that tab has", async ({ context }) => {
     const [first, second] = [await context.newPage(), await context.newPage()];
-    await first.goto("/vi/explore/");
+    await first.goto("/vi/about/");
     await open(second);
     await first.getByRole("combobox", { name: "Giao diện" }).selectOption("dark");
     await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -273,18 +273,19 @@ test.describe("search panel", () => {
     await expect(page).toHaveURL(VI);
   });
 
-  test("the last results stay until the next ones are there", async ({ page }) => {
+  test("results of other words never stand under new ones", async ({ page }) => {
     await open(page);
     await openPanel(page);
     await page.keyboard.type("api");
     const rows = panel(page).getByRole("option");
     await expect(panel(page).getByRole("status")).toHaveText(/kết quả cho “api”/);
-    const before = await rows.allTextContents();
+    await expect(rows).toHaveCount(10);
     const release = await hold(page, "**/data/search/terms-*.json");
     await page.keyboard.type(" tai hien");
     await expect(panel(page).getByRole("status")).toHaveText("Đang tìm kiếm");
-    expect(await rows.allTextContents()).toEqual(before);
-    await expect(panel(page).locator(".search-message")).toHaveCount(0);
+    await expect(rows).toHaveCount(0);
+    await expect(panel(page).getByRole("button", { name: /^Xem cả/ })).toHaveCount(0);
+    await expect(panel(page).getByRole("link", { name: "Lọc workflow theo từ khóa này" })).toHaveCount(0);
     release();
     await expect(panel(page).getByRole("status")).toHaveText(/“api tai hien”/);
   });
@@ -596,6 +597,21 @@ test("without script every link works and no dead control is shown", async ({ br
   await context.close();
 });
 
+// A face that only the style sheet names comes before the scripts of the page and holds up its controls; one too many costs for nothing.
+test("each page names the faces it uses, and no other", async ({ page }) => {
+  for (const path of [VI, EN, "/vi/explore/", "/en/explore/", "/vi/explore/ai/", "/vi/collections/", "/en/collections/", "/vi/collections/agent-building/", "/vi/guides/", "/en/guides/", "/vi/guides/choose-learning-path/"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const { named, loaded } = await page.evaluate(() => ({
+      named: [...document.querySelectorAll<HTMLLinkElement>("link[rel=preload][as=font][fetchpriority=low]")].map(link => link.href).sort(),
+      // Not the letters of the system that stand in until then. A face that is only named stays "unloaded".
+      loaded: [...document.fonts].filter(({ family, status }) => /Newsreader|Be Vietnam Pro/.test(family) && status === "loaded").length,
+    }));
+    const asked = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name).filter(name => name.endsWith(".woff2")).sort());
+    expect(asked, path).toEqual(named);
+    expect(loaded, path).toBe(named.length);
+  }
+});
+
 test("nothing moves when the header begins to answer", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("watlas:theme", "dark");
@@ -618,8 +634,13 @@ test("nothing moves when the header begins to answer", async ({ page }) => {
       await page.route("**/_astro/*.js", async route => { await held; await route.continue(); });
       await page.goto(path, { waitUntil: "commit" });
       await page.locator("footer").waitFor();
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(150);
+      // A face is asked for only when its letters are laid out, so "ready" can come too early: nothing may have moved for a while either.
+      await expect.poll(() => page.evaluate(async () => {
+        const { moved } = window as unknown as { moved: string[] };
+        const before = moved.length;
+        await new Promise(done => setTimeout(done, 300));
+        return document.fonts.status === "loaded" && moved.length === before;
+      }), { message: name }).toBe(true);
       const height = () => header(page).evaluate(element => element.getBoundingClientRect().height);
       const before = await height();
       await page.evaluate(() => { (window as unknown as { moved: string[] }).moved.length = 0; });

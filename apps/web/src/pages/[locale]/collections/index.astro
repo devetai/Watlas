@@ -1,32 +1,50 @@
 ---
-import CollectionList from "../../../components/CollectionList.astro";
-import Shell from "../../../layouts/Shell.astro";
+import { Sign } from "@watlas/design-system/primitives/sign";
 import { isLearningPath, publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { CollectionSet, PathLink } from "../../../components/collections/parts";
+import { domainName, fieldOf } from "../../../components/home/library";
 import { localePath } from "../../../i18n/locale";
 import { pageTexts } from "../../../i18n/pages";
+import Page from "../../../layouts/Page.astro";
+import "../../../components/collections/collections.css";
 
 export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
 const { locale } = Astro.props;
 const text = pageTexts[locale].collections;
 const { collections, guides } = readDiscovery(locale);
 const paths = collections.filter(isLearningPath);
+// The largest first. The order of the library decides between equals.
+const sets = collections.filter(collection => !isLearningPath(collection)).toSorted((a, b) => b.workflowIds.length - a.workflowIds.length);
+// With few collections, a group for each field would only be a heading for one or two of them.
+const groups = sets.length < 8 ? [{ field: undefined, list: sets }]
+  : (["ai", "development", "content-creation"] as const).map(field => ({ field, list: sets.filter(collection => fieldOf(collection) === field) })).filter(({ list }) => list.length > 0);
+const forms = [undefined, "right", "column"] as const;
 ---
-<Shell locale={locale} title={text.title} summary={text.summary}>
-  <section class="page-intro">
+<Page bold={false} locale={locale} title={text.title} summary={text.summary}>
+  <header class="wrap grid collections-head">
     <h1>{text.title}</h1>
-    <p>{text.summary}</p>
-  </section>
+    <p class="lead">{text.summary}</p>
+  </header>
   {paths.length > 0 && (
-    <section aria-labelledby="collection-paths">
-      <div class="section-heading">
-        <h2 id="collection-paths">{text.paths}</h2>
-        {guides.some(({ id }) => id === "choose-learning-path") && <a href={localePath(locale, "guides/choose-learning-path/")}>{text.choosePath}</a>}
-      </div>
-      <CollectionList locale={locale} collections={paths} />
-    </section>
+    <div class="sheet">
+      <section class="wrap" aria-labelledby="collection-paths">
+        <div class="section-head">
+          <h2 id="collection-paths">{text.paths}</h2>
+          {guides.some(({ id }) => id === "choose-learning-path") && <a href={localePath(locale, "guides/choose-learning-path/")}>{text.choosePath}</a>}
+        </div>
+        <ul>
+          {paths.map(path => <PathLink locale={locale} path={path} />)}
+        </ul>
+      </section>
+    </div>
   )}
-  <section class="discovery-section" aria-labelledby="collection-goals">
-    <div class="section-heading"><h2 id="collection-goals">{text.goals}</h2></div>
-    <CollectionList locale={locale} collections={collections.filter(collection => !isLearningPath(collection))} />
+  <section class="wrap collections-sets" aria-labelledby="collection-goals">
+    <h2 id="collection-goals">{text.goals}</h2>
+    {groups.map(({ field, list }, place) => (
+      <div>
+        {field && <h3 data-field={field}><Sign field={field} />{domainName(locale, field)}</h3>}
+        <CollectionSet locale={locale} collections={list} form={forms[place]} level={field ? "h4" : "h3"} />
+      </div>
+    ))}
   </section>
-</Shell>
+</Page>

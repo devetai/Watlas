@@ -8,7 +8,9 @@ const pageSize = 30;
 // Loopback only: catches a broken client, not a slow network or device.
 const latencyCeilingMs = 1500;
 const href = ({ id }: { id: string }) => `/vi/workflows/${id}/`;
-const entries = (page: Page) => page.locator(".entry").evaluateAll(links => links.map(link => link.getAttribute("href")));
+const list = (page: Page) => page.getByRole("region", { name: "Workflow phù hợp" });
+const links = (page: Page) => list(page).getByRole("rowheader").getByRole("link");
+const entries = (page: Page) => links(page).evaluateAll(links => links.map(link => link.getAttribute("href")));
 const pagination = (page: Page) => page.getByRole("navigation", { name: "Trang kết quả" });
 
 /** Names of the static data files requested so far, e.g. "search/core". */
@@ -75,7 +77,7 @@ test("browsing Explore transfers no catalog or search data", async ({ page }) =>
   await page.goto(explore);
   await expect(page.getByRole("searchbox", { name: "Từ khóa" })).toBeEnabled();
   await page.waitForLoadState("networkidle");
-  await expect(page.locator(".entry")).toHaveCount(pageSize);
+  await expect(links(page)).toHaveCount(pageSize);
   expect(data).toEqual([]);
 });
 
@@ -183,16 +185,14 @@ test("filters, pagination, reload and history agree at 300 workflows", async ({ 
   expect(expected.length).toBeGreaterThan(2 * pageSize);
   const pages = Math.ceil(expected.length / pageSize);
   const expectPage = async (number: number) => {
-    await expect(pagination(page)).toContainText(`Trang ${number}/${pages}`);
+    await expect(pagination(page).locator("[aria-current=page]")).toHaveAccessibleName(`Trang ${number}/${pages}`);
     expect(await entries(page)).toEqual(expected.slice((number - 1) * pageSize, number * pageSize));
   };
-  const next = pagination(page).getByRole("button", { name: "Trang sau" }).or(pagination(page).getByRole("link", { name: "Trang sau" }));
+  const next = pagination(page).getByRole("link", { name: "Trang sau" });
 
   await page.goto(explore);
-  await page.locator(".advanced-filters summary").click();
   await page.getByRole("combobox", { name: "Độ khó" }).selectOption(difficulty.id);
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
-  await expect(page.locator(".result-count")).toHaveText(`${expected.length} workflow`);
+  await expect(list(page).getByRole("heading", { level: 2 })).toHaveText(`${expected.length} workflow`);
   await expectPage(1);
   await next.click();
   await expect(page).toHaveURL(new RegExp(`difficulty=${difficulty.id}&page=2$`));
@@ -205,13 +205,13 @@ test("filters, pagination, reload and history agree at 300 workflows", async ({ 
   await expectPage(2);
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
   await expect(page).toHaveURL(new RegExp(`${explore}$`));
-  await expect(pagination(page)).toContainText(`Trang 1/${workflows.length / pageSize}`);
+  await expect(pagination(page).locator("[aria-current=page]")).toHaveAccessibleName(`Trang 1/${workflows.length / pageSize}`);
   expect(await entries(page)).toEqual(workflows.slice(0, pageSize).map(href));
 
   // A keyword deep link keeps relevance order.
   const ranked = baseline("kiem thu").filter(result => result.kind === "workflow").map(result => result.href);
   await page.goto(`${explore}?q=kiem+thu`);
-  await expect(page.locator(".result-count")).toHaveText(`${ranked.length} workflow`);
+  await expect(list(page).getByRole("heading", { level: 2 })).toHaveText(`${ranked.length} workflow`);
   expect(await entries(page)).toEqual(ranked.slice(0, pageSize));
   expect(errors).toEqual([]);
 });

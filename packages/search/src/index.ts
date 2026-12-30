@@ -1,4 +1,4 @@
-import { tidyQuery } from "./engine";
+import { tidyQuery } from "./query";
 import { TAXONOMY, type DiscoveryWorkflow } from "./metadata";
 export { localizeDiscovery, taxonomyFor } from "./locale";
 export { TAXONOMY, buildDiscovery, type DiscoveryWorkflow, type DiscoveryDocument, type Collection, type EditorialSection, type Guide, type DiscoveryData, type Taxonomy } from "./metadata";

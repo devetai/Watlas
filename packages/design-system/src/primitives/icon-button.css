@@ -36,6 +36,8 @@
   color: var(--ground);
   font: 400 var(--tiny)/1.4 var(--sans);
   white-space: nowrap;
+  /* Seen only where the system sets the colors. */
+  outline: 1px solid transparent;
 }
 
 /* The gap under the button belongs to the tooltip, so the pointer can move onto it. */
@@ -55,10 +57,4 @@
 [data-tips="off"] .tooltip,
 [aria-expanded="true"] > .tooltip {
   visibility: hidden;
-}
-
-@media (forced-colors: active) {
-  .tooltip {
-    border: 1px solid CanvasText;
-  }
 }

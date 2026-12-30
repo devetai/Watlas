@@ -1,8 +1,8 @@
 /** Small figure beside a title. The step length is the same everywhere, so a longer line has more steps. It says nothing about time. */
 import { classNames } from "../primitives/class-names";
 import { Drawing, type DrawingProps } from "./drawing";
-import type { Field, Graph, GraphNode } from "./graph";
-import { read, round, strandPaths } from "./route";
+import type { Field, Graph, StepKind } from "./graph";
+import { packed, read, spread, track } from "./route";
 
 export type FigureProps = Omit<DrawingProps, "children"> & {
   graph: Graph;
@@ -11,6 +11,16 @@ export type FigureProps = Omit<DrawingProps, "children"> & {
   step?: number;
 };
 
+/** Steps so small that only choices and checks keep a shape of their own. All of one kind are one path. */
+const TICKS: Record<StepKind, (x: number, y: number) => string> = {
+  start: (x, y) => `M${packed(x - 3, y)}a3 3 0 1 0 6 0 3 3 0 1 0-6 0`,
+  action: (x, y) => `M${packed(x, y - 2)}v4`,
+  decision: (x, y) => `M${packed(x, y - 4.5)}l4.5 4.5-4.5 4.5-4.5-4.5z`,
+  checkpoint: (x, y) => `M${packed(x, y - 5)}l4.8 8.5h-9.6z`,
+  end: (x, y) => `M${packed(x, y - 5.5)}v11`,
+};
+const PARTS = [["start", "hollow"], ["decision", "solid"], ["checkpoint", "hollow"], ["end", "stop"]] as const;
+
 export function Figure({ graph, field, step = 11, label, className, ...rest }: FigureProps) {
   const reading = read(graph);
   const { ranks, rank, lane, breadth } = reading;
@@ -18,24 +28,15 @@ export function Figure({ graph, field, step = 11, label, className, ...rest }: F
   const xs = ranks.map((_, i) => 4 + i * step);
   const high = Math.max(half + 3, 9);
   const width = 8 + (ranks.length - 1) * step;
+  const ticks = (kind: StepKind) =>
+    graph.nodes.filter(node => node.type === kind).map(({ id }) => TICKS[kind](xs[rank.get(id) ?? 0] ?? 0, (lane.get(id) ?? 0) * half)).join("");
   return (
     <Drawing label={label} className={classNames("figure", className)} data-field={field} width={width} height={high * 2} viewBox={`0 ${-high} ${width} ${high * 2}`} {...rest}>
-      {strandPaths(reading, xs, half).map((d, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: strands have no ID and never change their order
-        <path key={i} d={d} />
-      ))}
-      {graph.nodes.map(node => (
-        <Tick key={node.id} kind={node.type} x={xs[rank.get(node.id) ?? 0] ?? 0} y={round((lane.get(node.id) ?? 0) * half)} />
-      ))}
+      <path d={track(xs, reading.strands.map(({ lanes }) => spread(lanes, half))) + ticks("action")} />
+      {PARTS.map(([kind, className]) => {
+        const d = ticks(kind);
+        return d && <path key={kind} className={className} d={d} />;
+      })}
     </Drawing>
   );
-}
-
-/** Steps so small that only choices and checks keep a shape of their own. */
-function Tick({ kind, x, y }: { kind: GraphNode["type"]; x: number; y: number }) {
-  if (kind === "decision") return <path className="solid" d={`M${x} ${round(y - 4.5)}l4.5 4.5-4.5 4.5-4.5-4.5z`} />;
-  if (kind === "checkpoint") return <path className="hollow" d={`M${x} ${round(y - 5)}l4.8 8.5h-9.6z`} />;
-  if (kind === "end") return <path className="stop" d={`M${x} ${round(y - 5.5)}v11`} />;
-  if (kind === "start") return <circle className="hollow" cx={x} cy={y} r="3" />;
-  return <path d={`M${x} ${round(y - 2)}v4`} />;
 }

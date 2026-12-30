@@ -1,19 +1,13 @@
-import type { ReactNode } from "react";
 import { type ExploreWorkflow, taxonomyFor } from "@watlas/search";
-import { exploreTexts } from "../i18n/explore";
 import { type Locale, formatMinutes, localePath } from "../i18n/locale";
 
-export default function DiscoveryList({ locale, workflows, empty, ordered = false }: {
+export default function DiscoveryList({ locale, workflows }: {
   locale: Locale;
   workflows: readonly Pick<ExploreWorkflow, "id" | "title" | "summary" | "domain" | "estimatedMinutes" | "difficulty">[];
-  empty?: ReactNode;
-  /** The order is part of the meaning, as in a learning path. */
-  ordered?: boolean;
 }) {
   const taxonomy = taxonomyFor(locale);
-  const List = ordered ? "ol" : "ul";
-  return workflows.length ? (
-    <List className={ordered ? "catalog numbered" : "catalog"}>
+  return (
+    <ul className="catalog">
       {workflows.map(workflow => (
         <li key={workflow.id}>
           <a href={localePath(locale, `workflows/${workflow.id}/`)} className="entry">
@@ -31,6 +25,6 @@ export default function DiscoveryList({ locale, workflows, empty, ordered = fals
           </a>
         </li>
       ))}
-    </List>
-  ) : <div className="discovery-empty">{empty ?? exploreTexts[locale].empty}</div>;
+    </ul>
+  );
 }

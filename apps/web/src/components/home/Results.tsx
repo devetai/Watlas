@@ -12,7 +12,7 @@ import { controlTexts } from "../../i18n/controls";
 import { type Locale, formatMinutes, localePath } from "../../i18n/locale";
 import { searchTexts } from "../../i18n/search";
 import { dataClient } from "../../lib/data-client";
-import { useBookmarks } from "./useBookmarks";
+import { useBookmarks } from "../useBookmarks";
 
 type Props = {
   locale: Locale;
