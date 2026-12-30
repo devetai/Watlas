@@ -9,6 +9,7 @@ type Texts = {
   names: Record<string, string>;
   workflows: Record<string, { title: string; summary?: string; minutes: number; difficulty: string; topic?: string; first?: string; lang?: string }>;
   collections: Collection[];
+  samples: { id: string; steps: Record<string, string>; options: Record<string, string> }[];
   steps: {
     nodes: { id: string; label: string; checklist?: { id: string; label: string; required: boolean }[]; options?: { id: string; label: string }[] }[];
     outputs: string[];
@@ -34,6 +35,8 @@ export const collection = (locale: Locale, place: number): Collection => {
   return found;
 };
 export const nameOf = (locale: Locale, id: string) => texts[locale].names[id] ?? id;
+/** Workflows for the head of Home that this language has. */
+export const samplesOf = (locale: Locale) => texts[locale].samples;
 export const stepsOf = (locale: Locale) => texts[locale].steps;
 export const stepOf = (locale: Locale, id: string) => {
   const found = stepsOf(locale).nodes.find(node => node.id === id);

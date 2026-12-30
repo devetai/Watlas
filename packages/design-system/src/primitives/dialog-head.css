@@ -1,0 +1,15 @@
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s4) var(--s3) var(--s6);
+  background: var(--surface);
+}
+
+.dialog-head h2 {
+  font-size: var(--sub);
+}

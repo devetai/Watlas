@@ -6,7 +6,7 @@ import { latin, vietnamese } from "../fonts/letters";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const folder = fileURLToPath(new URL("../src/foundations/fonts/", import.meta.url));
-const css = readFileSync(join(folder, "../fonts.css"), "utf8");
+const css = ["fonts.css", "font-mono.css"].map(name => readFileSync(join(folder, "..", name), "utf8")).join("\n");
 const fonts = readdirSync(folder).filter(name => name.endsWith(".woff2"));
 
 const texts = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

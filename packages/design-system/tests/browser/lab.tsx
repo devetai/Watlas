@@ -6,6 +6,7 @@ import { Button } from "../../src/primitives/button";
 import { ChoiceGroup } from "../../src/primitives/choice";
 import { ConfirmDialog } from "../../src/primitives/confirm-dialog";
 import { Dialog } from "../../src/primitives/dialog";
+import { DialogHead } from "../../src/primitives/dialog-head";
 import { IconButton } from "../../src/primitives/icon-button";
 import { Toasts, toast } from "../../src/primitives/toast";
 import "../../src/tokens/tokens.css";
@@ -47,7 +48,7 @@ function Dialogs() {
       <Button onClick={() => setOpen("text")}>Open text</Button>
       <Button onClick={() => setOpen("question")}>Open question</Button>
       <Button onClick={() => setOpen("kept")}>Open kept</Button>
-      <Dialog open={open === "text"} onClose={close} label="Text" closeLabel="Close"><p>Some words that a reader selects.</p></Dialog>
+      <Dialog open={open === "text"} onClose={close} label="Text"><DialogHead title="Text" closeLabel="Close" onClose={close} /><p>Some words that a reader selects.</p></Dialog>
       <ConfirmDialog open={open === "question"} onClose={close} onConfirm={() => log("done")} title="Delete?" action="Delete" cancel="Keep">Gone for good.</ConfirmDialog>
       <Dialog open={open === "kept"} onClose={() => { log("asked"); if (!refusing) setOpen(undefined); }} label="Kept">
         <Button onClick={() => setRefusing(false)}>Allow</Button>

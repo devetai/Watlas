@@ -23,4 +23,7 @@
 - [ADR-020: Contributions pass gates that the contribution cannot change](ADR-020-contribution-gates.md)
 - [ADR-021: One graph, many languages, and only reviewed ones](ADR-021-languages.md)
 - [ADR-022: CSS total of 28 KiB, page limit unchanged](ADR-022-css-budget.md)
-- [ADR-023: Custom workflow map in place of React Flow (proposed)](ADR-023-diagram-architecture.md)
+- [ADR-023: Custom workflow map in place of React Flow (direction accepted, not in use)](ADR-023-diagram-architecture.md)
+- [ADR-024: The new look is published once, from an integration branch](ADR-024-watlas-v2-branch.md)
+- [ADR-025: CSS inside HTML counts](ADR-025-css-accounting.md)
+- [ADR-026: Browser tests of the design system and the map in CI](ADR-026-browser-tests.md)

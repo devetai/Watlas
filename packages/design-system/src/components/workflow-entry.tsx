@@ -18,8 +18,8 @@ export type WorkflowEntryProps = {
   /** WorkflowState, under the entry. */
   state?: ReactNode;
   level?: "h2" | "h3" | "h4";
-  /** medium: in an order of large numbers. lead: the first of a group. title: the one a page begins with. lead and title once in a view. */
-  size?: "small" | "medium" | "lead" | "title";
+  /** lead: the first of a group. title: the one a page begins with. lead and title once in a view. */
+  size?: "small" | "lead" | "title";
   /** Words on the left and facts on the right, for a list as wide as the page. */
   split?: boolean;
 };

@@ -72,6 +72,7 @@ function assertPolicy(result, html) {
   const csp = result.headers["content-security-policy"];
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-(?:inline|eval)'/);
   assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /(?:^|; )font-src 'self'(?:;|$)/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /script-src-attr 'none'/);
   assert.equal(result.headers["x-content-type-options"], "nosniff");

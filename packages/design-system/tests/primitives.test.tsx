@@ -10,6 +10,7 @@ import { ChoiceGroup } from "../src/primitives/choice";
 import { Code } from "../src/primitives/code";
 import { ConfirmDialog, ConfirmQuestion } from "../src/primitives/confirm-dialog";
 import { Dialog } from "../src/primitives/dialog";
+import { DialogHead } from "../src/primitives/dialog-head";
 import { Dropdown } from "../src/primitives/dropdown";
 import { Empty } from "../src/primitives/empty";
 import { Icon, iconNames } from "../src/primitives/icon";
@@ -24,6 +25,7 @@ import { Progress } from "../src/primitives/progress";
 import { Prose } from "../src/primitives/prose";
 import { SearchField } from "../src/primitives/search-field";
 import { Segmented } from "../src/primitives/segmented";
+import { SegmentedPanels } from "../src/primitives/segmented-panels";
 import { Select } from "../src/primitives/select";
 import { Sign } from "../src/primitives/sign";
 import { TextField } from "../src/primitives/text-field";
@@ -47,7 +49,8 @@ const every: Record<string, ReactNode> = {
   Code: <Code title="Bash" value="ls" labels={{ copy: "Copy", copied: "Copied", failed: "Press Ctrl+C" }} />,
   ConfirmDialog: <ConfirmDialog open={false} title="Delete?" action="Delete" cancel="Keep" onConfirm={nothing} onClose={nothing} />,
   ConfirmQuestion: <ConfirmQuestion title="Delete?" action="Delete" cancel="Keep" onConfirm={nothing} onClose={nothing} />,
-  Dialog: <Dialog open label="Map" closeLabel="Close" onClose={nothing}>Text</Dialog>,
+  Dialog: <Dialog open label="Map" onClose={nothing}>Text</Dialog>,
+  DialogHead: <DialogHead title="Map" closeLabel="Close" onClose={nothing} />,
   Dropdown: <Dropdown label="View">Text</Dropdown>,
   Empty: <Empty title="Nothing" />,
   Icon: <Icon name="map" />,
@@ -62,6 +65,7 @@ const every: Record<string, ReactNode> = {
   Prose: <Prose lang="en"><p>Text</p></Prose>,
   SearchField: <SearchField label="Search" />,
   Segmented: <Segmented label="View" value="a" options={choices} onChange={nothing} />,
+  SegmentedPanels: <SegmentedPanels label="Sample" name="sample" options={choices.map(choice => ({ ...choice, panel: choice.value }))} />,
   Select: <Select label="Field" options={choices} />,
   Sign: <Sign field="ai" />,
   TextField: <TextField label="Name" />,
@@ -124,6 +128,13 @@ describe("names", () => {
 });
 
 describe("states", () => {
+  it("has every panel in the page and one chosen radio, so the choice needs no script", () => {
+    const text = html(every.SegmentedPanels);
+    expect(text).toContain('<legend class="said">Sample</legend>');
+    expect(text.match(/type="radio"/g)).toHaveLength(2);
+    expect(text.match(/checked=""/g)).toHaveLength(1);
+    expect(text).toContain('<div class="panel">a</div><div class="panel">b</div>');
+  });
   it("reads hint and error with the field", () => {
     const text = html(<TextField label="Name" hint="Only .json" error="Wrong file" />);
     const help = attribute(text, "input", "aria-describedby");
@@ -168,7 +179,7 @@ describe("states", () => {
 
 describe("dialogs and messages", () => {
   it("keeps a closed dialog empty and named", () => {
-    const text = html(<Dialog open={false} label="Map" closeLabel="Close" onClose={nothing}>Text</Dialog>);
+    const text = html(<Dialog open={false} label="Map" onClose={nothing}>Text</Dialog>);
     expect(text).toBe('<dialog class="dialog" aria-label="Map"></dialog>');
   });
   it("starts a question on the safe answer and describes it", () => {

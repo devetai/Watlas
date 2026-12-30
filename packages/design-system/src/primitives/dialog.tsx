@@ -1,16 +1,13 @@
 import { type ComponentPropsWithoutRef, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { classNames } from "./class-names";
-import { IconButton } from "./icon-button";
 import "./dialog.css";
 
 export type DialogProps = Omit<ComponentPropsWithoutRef<"dialog">, "open" | "onClose" | "onCancel" | "onClick" | "onPointerDownCapture" | "children"> & {
   open: boolean;
   /** Escape, a press beside the dialog, or its close button. The dialog stays when the caller keeps `open`. */
   onClose: () => void;
-  /** Name of the dialog. */
+  /** Name of the dialog. DialogHead shows it. */
   label: string;
-  /** Shows the name as a title with a close button. The value is the name of that button. */
-  closeLabel?: string;
   /** Fills the screen of a phone. */
   screen?: boolean;
   children: ReactNode;
@@ -27,7 +24,7 @@ const isBeside = (event: MouseEvent<HTMLDialogElement>) => {
  * The native modal dialog: the browser holds the focus inside, closes with Escape and gives the focus back.
  * The focus starts on the first control, or on the element with `data-first`.
  */
-export function Dialog({ open, onClose, label, closeLabel, screen, className, children, ...rest }: DialogProps) {
+export function Dialog({ open, onClose, label, screen, className, children, ...rest }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const beganBeside = useRef(false);
   const [closes, setCloses] = useState(0);
@@ -70,12 +67,6 @@ export function Dialog({ open, onClose, label, closeLabel, screen, className, ch
         if (beganBeside.current && isBeside(event)) onClose();
       }}
     >
-      {open && closeLabel && (
-        <header className="dialog-head">
-          <h2>{label}</h2>
-          <IconButton icon="close" label={closeLabel} onClick={onClose} />
-        </header>
-      )}
       {open && children}
     </dialog>
   );

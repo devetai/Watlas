@@ -94,8 +94,8 @@ async function openSearch(page: Page) {
       const query = (event.target as HTMLFormElement).querySelector("input")?.value.trim();
       lab.searchLatency = new Promise(resolve => {
         const observer = new MutationObserver(() => {
-          const region = document.querySelector('.global-search-results[aria-busy="false"]');
-          if (!region?.querySelector(".result-count")?.textContent?.includes(`“${query}”`)) return;
+          const region = document.querySelector('.home-results[aria-busy="false"]');
+          if (!region?.querySelector("h2")?.textContent?.includes(`“${query}”`)) return;
           observer.disconnect();
           requestAnimationFrame(() => resolve(performance.now() - started));
         });
@@ -104,7 +104,7 @@ async function openSearch(page: Page) {
     }, true);
   });
   await page.goto("/");
-  const input = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+  const input = page.getByRole("searchbox", { name: `Tìm trong ${workflows.length} workflow` });
   await expect(input).toBeVisible();
   return async (query: string) => {
     await input.fill(query);
@@ -116,7 +116,7 @@ async function found(page: Page) {
   const region = page.getByRole("region", { name: "Kết quả tìm kiếm" });
   const all = region.getByRole("button", { name: /^Xem cả/ });
   if (await all.count()) await all.click();
-  return region.locator(".document-list a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+  return region.locator("li h3 a").evaluateAll(links => links.map(link => link.getAttribute("href")));
 }
 
 test("global search equals the Phase 11 index and loads only the shards it needs", async ({ browser, baseURL }) => {
@@ -161,16 +161,16 @@ test("a blocked shard is an error without results, and retry recovers", async ({
   let blocked = true;
   await page.route(`**/vi/data/${needed[needed.length - 1]}.json`, route => blocked ? route.abort() : route.continue());
   await page.goto("/");
-  const input = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+  const input = page.getByRole("searchbox", { name: `Tìm trong ${workflows.length} workflow` });
   await input.fill(query);
   await input.press("Enter");
   const region = page.getByRole("region", { name: "Kết quả tìm kiếm" });
   await expect(region.getByRole("alert")).toBeVisible();
-  await expect(region.locator(".document-list")).toHaveCount(0);
-  await expect(region.locator(".result-count")).toHaveCount(0);
+  await expect(region.locator("ol")).toHaveCount(0);
+  await expect(region.getByRole("heading", { level: 2 })).toHaveText("Kết quả tìm kiếm");
   blocked = false;
   await region.getByRole("button", { name: "Thử lại" }).click();
-  await expect(region.locator(".document-list")).toBeVisible();
+  await expect(region.locator("ol")).toBeVisible();
   expect(await found(page)).toEqual(baselineHrefs(query));
 });
 

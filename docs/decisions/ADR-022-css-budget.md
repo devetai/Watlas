@@ -1,6 +1,7 @@
 # ADR-022: CSS total of 28 KiB, page limit unchanged
 
-Status: Accepted by the project owner on 29 December 2026, with conditions. In force in the release check only when they are met.
+Status: Accepted by the project owner on 29 December 2026. In force on `release/watlas-v2` since Phase 19.5, by a decision of 30 December 2026; how CSS is counted is in
+[ADR-025](ADR-025-css-accounting.md).
 
 ## Context
 

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Chain } from "../src/cartography/chain";
 import { Cover } from "../src/cartography/cover";
 import { Figure } from "../src/cartography/figure";
+import { HeroRoute } from "../src/cartography/hero-route";
 import { LargeRoute } from "../src/cartography/large-route";
 import { stepRange, wayCount } from "../src/cartography/route";
 import { RouteKey } from "../src/cartography/route-key";
@@ -14,6 +15,7 @@ import { Checklist } from "../src/components/checklist";
 import { Checkpoint } from "../src/components/checkpoint";
 import { CollectionCover } from "../src/components/collection-cover";
 import { CollectionEntry, CollectionGroup } from "../src/components/collection-entry";
+import { CollectionForm } from "../src/components/collection-forms";
 import { DashList } from "../src/components/dash-list";
 import { DecisionOptions } from "../src/components/decision-options";
 import { ErrorState } from "../src/components/error-state";
@@ -21,6 +23,7 @@ import { Facts } from "../src/components/facts";
 import { FieldNav } from "../src/components/field-nav";
 import { PageNav } from "../src/components/page-nav";
 import { PathOrder } from "../src/components/path-order";
+import { PathEntry } from "../src/components/path-entry";
 import { PathRow } from "../src/components/path-row";
 import { ProgressSummary } from "../src/components/progress-summary";
 import { Related } from "../src/components/related";
@@ -44,7 +47,7 @@ import { Loading } from "../src/primitives/loading";
 import type { FieldId } from "../src/primitives/sign";
 import type { ThemeChoice } from "../src/theme/theme";
 import type { SectionInfo } from "./app";
-import { type Collection, collection, type Locale, MIDWAY, nameOf, routeOf, statesAt, stepOf, stepsOf, type Workflow, workflow } from "./data";
+import { type Collection, collection, type Locale, MIDWAY, nameOf, routeOf, samplesOf, statesAt, stepOf, stepsOf, type Workflow, workflow } from "./data";
 import { Part, Row, Scroll, Spec, Two } from "./spec";
 import { STATE, texts } from "./texts";
 
@@ -70,7 +73,7 @@ function Save({ locale, item, words }: P & { item: Workflow; words?: boolean }) 
 const doing = (locale: Locale, size?: "medium") => <WorkflowState size={size} sign={<StepSign kind="action" state="active" size={size ? 22 : 20} />}>{texts[locale].inProgress}</WorkflowState>;
 const finished = (locale: Locale) => <WorkflowState sign={<StepSign kind="end" state="done" size={20} />}>{texts[locale].done}</WorkflowState>;
 
-type EntryLook = { size?: "medium" | "lead" | "title"; summary?: boolean; field?: boolean; save?: boolean; split?: boolean; level?: "h3" | "h4" };
+type EntryLook = { size?: "lead" | "title"; summary?: boolean; field?: boolean; save?: boolean; split?: boolean; level?: "h3" | "h4" };
 function Entry({ locale, id, size, summary, field, save, split, level }: P & EntryLook & { id: string }) {
   const item = workflow(locale, id);
   return (
@@ -193,17 +196,17 @@ function Collections({ locale }: P) {
   const [first, last] = [workflow(locale, path.workflowIds[0] ?? ""), workflow(locale, path.workflowIds.at(-1) ?? "")];
   return (
     <>
-      <Part name="CollectionEntry, CollectionGroup" path="components/collection-entry" note="Một bộ lớn, hai bộ vừa, rồi các dòng chữ. Bìa vẽ từ chính các workflow bên trong." code={`<CollectionGroup>\n  <CollectionEntry\n    title={set.title}\n    href={address}\n    size="large"\n    cover={<CollectionCover field="development" fill size="large"><Cover routes={routes} marks on="field" /></CollectionCover>}\n    facts={<Facts>{"4 workflow"}</Facts>}\n  />\n</CollectionGroup>`}>
+      <Part name="CollectionEntry, CollectionGroup, CollectionForm" path="components/collection-entry" note="Một bộ lớn, hai bộ vừa, rồi các dòng chữ. Bìa vẽ từ chính các workflow bên trong." code={`<CollectionGroup>\n  <CollectionEntry\n    title={set.title}\n    href={address}\n    size="large"\n    cover={<CollectionCover field="development" fill size="large"><Cover routes={routes} marks on="field" /></CollectionCover>}\n    facts={<Facts>{"4 workflow"}</Facts>}\n  />\n</CollectionGroup>`}>
         <CollectionGroup><CollectionSample locale={locale} place={0} size="large" /><CollectionSample locale={locale} place={1} size="medium" /><CollectionSample locale={locale} place={2} size="medium" /><CollectionSample locale={locale} place={3} size="text" /></CollectionGroup>
-        <CollectionGroup form="row"><CollectionSample locale={locale} place={1} size="medium" /><CollectionSample locale={locale} place={2} size="medium" /></CollectionGroup>
+        <CollectionForm form="row"><CollectionSample locale={locale} place={1} size="medium" /><CollectionSample locale={locale} place={2} size="medium" /></CollectionForm>
       </Part>
-      <Part name="PathRow" path="components/path-row" note="Một lộ trình trong danh sách: row ở Home, large ở Bộ sưu tập, stacked trong bài đọc." code={`<ul>\n  <PathRow title={path.title} href={address} chain={<Chain routes={routes} step={9} />} facts={<Facts>{"7 workflow"}</Facts>} />\n</ul>`}>
+      <Part name="PathRow, PathEntry" path="components/path-row" note="Một lộ trình trong danh sách ở Home. PathEntry: large ở Bộ sưu tập, stacked trong bài đọc." code={`<ul>\n  <PathRow title={path.title} href={address} chain={<Chain routes={routes} step={9} />} facts={<Facts>{"7 workflow"}</Facts>} />\n</ul>`}>
         <ul><PathRow {...row} chain={<Chain routes={routes} step={9} />} note={<>{t.from} <a href={href(first.id)}>{first.title}</a> {t.until} <a href={href(last.id)}>{last.title}</a></>} /></ul>
-        <ul><PathRow {...row} look="large" summary={path.summary} chain={<Chain routes={routes} step={9} />} workflows={path.workflowIds.map(id => { const item = workflow(locale, id); return { href: href(id), title: item.title, lang: item.lang }; })} /></ul>
-        <ul><PathRow {...row} look="stacked" chain={<Chain routes={routes} step={6} />} /></ul>
+        <ul><PathEntry {...row} look="large" summary={path.summary} chain={<Chain routes={routes} step={9} />} workflows={path.workflowIds.map(id => { const item = workflow(locale, id); return { href: href(id), title: item.title, lang: item.lang }; })} /></ul>
+        <ul><PathEntry {...row} look="stacked" chain={<Chain routes={routes} step={6} />} /></ul>
       </Part>
-      <Part name="PathOrder" path="components/path-order" note="Các workflow của một lộ trình, từ đầu đến cuối." code={`<PathOrder steps={workflows.map(w => ({ id: w.id, field: w.domain, strand: <Strand graph={w} field={w.domain} />, entry: <WorkflowEntry … size="medium" /> }))} />`}>
-        <PathOrder steps={["debug-reproduction", "prompt-improvement", "technical-blog"].map(id => ({ id, field: routeOf(id).field, strand: <Strand graph={routeOf(id).graph} field={routeOf(id).field} />, entry: <Entry locale={locale} id={id} size="medium" summary save /> }))} />
+      <Part name="PathOrder" path="components/path-order" note="Các workflow của một lộ trình, từ đầu đến cuối." code={`<PathOrder steps={workflows.map(w => ({ id: w.id, field: w.domain, strand: <Strand graph={w} field={w.domain} />, entry: <WorkflowEntry … /> }))} />`}>
+        <PathOrder steps={["debug-reproduction", "prompt-improvement", "technical-blog"].map(id => ({ id, field: routeOf(id).field, strand: <Strand graph={routeOf(id).graph} field={routeOf(id).field} />, entry: <Entry locale={locale} id={id} summary save /> }))} />
       </Part>
       <Part name="SectionLinks" path="components/section-links" note="Lời dẫn ở cuối một câu trả lời hoặc một chương." code={`<SectionLinks links={[{ href, title, field: "ai" }]} />`}>
         <SectionLinks links={[...LIBRARY.slice(0, 2).map(id => { const item = workflow(locale, id); return { href: href(id), title: item.title, field: item.field }; }), { href: href("set"), title: collection(locale, 0).title }]} />
@@ -348,7 +351,7 @@ function Header({ locale }: P) {
             fields={FIELDS.map(id => ({ id, href: href(id), label: nameOf(locale, id), current: id === "ai" }))}
             saved={{ href: "#mine", label: t.mine }}
             resume={{ href: "#work", label: `${t.resume}: ${workflow(locale, "debug-reproduction").title}` }}
-            search={{ label: t.search, shortcut: true, onOpen: nothing }}
+            search={{ label: t.search, shortcut: false, onOpen: nothing }}
             language={locale === "vi" ? { href: "#en", lang: "en", name: "English" } : { href: "#vi", lang: "vi", name: "Tiếng Việt" }}
             theme={{ label: t.theme, value: theme, names: t.themes, onChange: setTheme }}
             menuLabel="Menu"
@@ -356,8 +359,15 @@ function Header({ locale }: P) {
           <div className="page show-page" />
         </div>
       </Part>
-      <Part name="SiteFooter" path="components/site-footer" code={`<SiteFooter note={note} links={guides} legal={<>Nội dung theo CC BY-SA 4.0. <a href={terms}>Điều khoản</a></>} />`}>
-        <SiteFooter note={t.footNote} links={t.sections.map((label, i) => ({ href: `#guide-${i}`, label }))} legal={<>{t.rights} <a href="#terms">{t.terms}</a></>} />
+      <Part name="SiteFooter" path="components/site-footer" code={`<SiteFooter home={home} navLabel="Cuối trang" pages={pages} language={language} note={note} legal={<>Nội dung theo CC BY-SA 4.0. <a href={terms}>Điều khoản</a></>} />`}>
+        <SiteFooter
+          home={{ href: "#home", label: t.brand }}
+          navLabel={t.footNav}
+          pages={[{ href: "#explore", label: t.explore }, { href: "#collections", label: t.collections }, { href: "#guides", label: t.guides }, { href: "#about", label: t.about }]}
+          language={locale === "vi" ? { href: "#en", lang: "en", name: "English" } : { href: "#vi", lang: "vi", name: "Tiếng Việt" }}
+          note={t.footNote}
+          legal={<>{t.rights} <a href="#terms">{t.terms}</a></>}
+        />
       </Part>
     </>
   );
@@ -370,6 +380,7 @@ function MapSection({ locale }: P) {
   const names = Object.fromEntries(stepsOf(locale).nodes.map(node => [node.id, node.label]));
   const branches = Object.fromEntries(graph.edges.filter(edge => edge.option).map(edge => [edge.id, stepOf(locale, edge.source).options?.find(option => option.id === edge.option)?.label ?? ""]));
   const [view, setView] = useState<string>(MIDWAY.active);
+  const sample = samplesOf(locale).find(({ id }) => id === "automation-design");
   const title = workflow(locale, "debug-reproduction").title;
   return (
     <>
@@ -390,6 +401,9 @@ function MapSection({ locale }: P) {
             onOpen={setView}
           />
         </Scroll>
+      </Part>
+      <Part name="HeroRoute" path="cartography/hero-route" note="Đầu trang Home: nằm ngang khi đủ rộng, đứng khi hẹp. Một đến ba nhánh, mỗi nhánh có bước riêng." code={`<HeroRoute graph={workflow} field={workflow.domain} titleId="sample" title={title} label="Các bước" steps={names} options={options} facts={facts} marks={{ decision: "Hình thoi: chỗ phải chọn", checkpoint: "Tam giác: điểm kiểm tra" }} />`}>
+        {sample && <HeroRoute graph={routeOf(sample.id).graph} field={routeOf(sample.id).field} titleId="hero-sample" title={workflow(locale, sample.id).title} label={t.mapTitle} steps={sample.steps} options={sample.options} facts={<ButtonLink href="#work" iconEnd="next">{t.resume}</ButtonLink>} marks={{ decision: t.kinds.decision, checkpoint: t.kinds.checkpoint }} />}
       </Part>
       <Part name="Strip, RouteKey" note="cartography/strip và cartography/route-key: toàn cảnh trên màn hình hẹp, và chú giải.">
         <Strip graph={graph} field={field} states={states} width={700} scale={1} />

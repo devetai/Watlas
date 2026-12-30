@@ -1,0 +1,15 @@
+/* The name of the site with its mark. Header and footer give it a size. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  font-weight: 600;
+  font-family: var(--serif);
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+
+.brand svg {
+  width: .93em;
+  height: .93em;
+}

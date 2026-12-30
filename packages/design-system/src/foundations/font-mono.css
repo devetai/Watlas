@@ -1,0 +1,14 @@
+/* Letters for code: only a page that shows code imports this. The sign of a key uses the system's own until then. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-vietnamese.woff2") format("woff2");
+  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
+}

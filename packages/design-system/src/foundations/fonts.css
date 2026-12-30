@@ -54,20 +54,6 @@
   src: url("./fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2");
   unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
 }
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/ibm-plex-mono-400-vietnamese.woff2") format("woff2");
-  unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
-}
-
 /* The faces a reader sees until then, fitted to the width and the baseline of ours. They keep the names of the installed fonts,
    so the tokens need no further names. Cambria is as wide as Newsreader already. */
 @font-face {

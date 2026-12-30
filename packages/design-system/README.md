@@ -33,8 +33,10 @@ pnpm design:showcase    builds showcase/dist; then open showcase/index.html
 pnpm design:test        browser tests: accessibility, widths, pictures
 ```
 
-Options: `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names the browser, `DESIGN_AXE` the file `axe.min.js` of axe-core (without it those tests are skipped).
+Options: `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names the browser; without it the Chromium of Playwright runs. `DESIGN_TAKE` names a folder: pictures are then only
+taken and written there, not compared. CI does that. The tests of the map run in the same command (`--project=map`). axe must find nothing against WCAG 2.2 AA; what goes
+beyond, such as contrast of 7 : 1, stands in the report.
 
-**Pictures** in `tests/browser/pictures` were made with Chrome 159 on Windows. Another browser or system draws letters a little differently, and a computer with a touch screen gets larger parts, so compare only there. They do
-not run in CI. If a picture differs, first run the test on the commit before your change: when it differs there too, the browser has changed. New pictures are made with
+**Pictures** in `tests/browser/pictures` were made with Chrome 159 on Windows. Another browser or system draws letters a little differently, and a computer with a touch screen gets larger parts, so compare only there. CI takes
+the same pictures for people to look at and compares nothing. If a picture differs, first run the test on the commit before your change: when it differs there too, the browser has changed. New pictures are made with
 `--update-snapshots` only after somebody has looked at the difference and wants it.

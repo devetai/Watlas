@@ -8,13 +8,9 @@ header { border-bottom: 1px solid var(--line); }
 .theme { font-size: .875rem; color: var(--muted); }
 .theme select { padding-inline: var(--space-2); border: 1px solid var(--control-line); border-radius: var(--radius-md); color: var(--ink); background: var(--surface); }
 main { padding-bottom: var(--space-8); }
-.intro { padding-block: clamp(3rem, 8vw, 6rem); }
-.intro em { color: var(--accent); }
-.intro > p, article > p:not(.metadata) { max-width: 55ch; margin-top: var(--space-5); color: var(--muted); font-size: 1.125rem; }
 .catalog, .steps { margin: 0; list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .catalog > li, .steps > li { border-bottom: 1px solid var(--line); }
 .entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-3); padding-block: var(--space-5); color: inherit; text-decoration: none; }
-.entry div p { max-width: 62ch; margin-top: var(--space-2); color: var(--muted); }
 .metadata { color: var(--muted); font-size: .875rem; flex-wrap: wrap; }
 .metadata strong { color: var(--ai); }
 .metadata [data-domain="development"] { color: var(--development); }
@@ -49,14 +45,8 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .main-nav a[aria-current], .main-nav a:hover { color: var(--accent); }
 .main-nav a[aria-current] { text-decoration: underline; text-underline-offset: .4em; font-weight: 600; }
 
-.home-intro { padding-block: clamp(var(--space-6), 5vw, var(--space-8)) var(--space-6); max-width: 52rem; }
-.intro > .home-how { margin-top: var(--space-3); font-size: 1rem; }
-.home-search { scroll-margin-top: var(--space-5); }
-.global-search { margin-top: var(--space-5); }
-.discovery-filters > label, .global-search form > label { font-size: .875rem; font-weight: 650; display: block; margin-bottom: var(--space-2); }
-.search-row { display: flex; gap: var(--space-2); align-items: stretch; }
-.search-row input { min-width: 0; flex: 1; }
-.global-search input, .discovery-filters input, .discovery-filters select {
+.discovery-filters > label { font-size: .875rem; font-weight: 650; display: block; margin-bottom: var(--space-2); }
+.discovery-filters input, .discovery-filters select {
   color: var(--ink);
   width: 100%;
   min-height: 44px;
@@ -65,7 +55,7 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
   border: 1px solid var(--control-line);
   border-radius: var(--radius-md);
 }
-.global-search input::placeholder, .discovery-filters input::placeholder { color: var(--muted); }
+.discovery-filters input::placeholder { color: var(--muted); }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .section-heading a { font-size: .9375rem; }
 .domain-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
@@ -86,10 +76,6 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .domain-links a:hover { border-color: var(--accent); text-decoration: underline; }
 .entry h3 { margin: 0; font: 600 clamp(1.125rem, 3vw, 1.55rem)/1.35 var(--body); letter-spacing: -.03em; }
 .entry:hover h3, .entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .18em; color: var(--accent); }
-.topic-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-bottom: var(--space-6); font-size: .9375rem; }
-.topic-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
-.resume .button { display: block; max-width: 100%; overflow: hidden; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
 .discovery-section { margin-block: var(--space-7); }
 .editorial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 /* Four cards read better as two pairs than as three and an orphan. */
@@ -120,9 +106,9 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .document-list p { margin-top: var(--space-1); }
 .document-list a:hover :is(strong, h2), .document-list a:focus-visible :is(strong, h2) { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .document-meta, .result-count { color: var(--muted); font-size: .875rem; }
-.search-results, .discovery-filters { margin-block: var(--space-4); }
-.search-results h2, .explore-results h2 { font-size: 1.25rem; margin-bottom: var(--space-2); }
-.search-results [role="alert"], .explore-results [role="alert"] { color: var(--warning); margin-block: var(--space-2); }
+.discovery-filters { margin-block: var(--space-4); }
+.explore-results h2 { font-size: 1.25rem; margin-bottom: var(--space-2); }
+.explore-results [role="alert"] { color: var(--warning); margin-block: var(--space-2); }
 .discovery-empty, .discovery-note { color: var(--muted); }
 .discovery-empty .button { margin: var(--space-3) var(--space-2) 0 0; }
 .discovery-empty { border: 1px dashed var(--line); padding: var(--space-4); margin-block: var(--space-3); border-radius: var(--radius-md); }
@@ -133,7 +119,7 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .compact-intro { padding-top: 0; }
 .explore-intro { padding-block: var(--space-6) var(--space-5); }
 @media (scripting: none) {
-  .discovery-filters[data-pending], .global-search { display: none; }
+  .discovery-filters[data-pending] { display: none; }
 }
 .discovery-filters { padding: var(--space-4); border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-md); }
 .advanced-filters { margin-block: var(--space-2); }
@@ -144,7 +130,7 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .facet select { font-weight: 400; }
 .filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .explore-results { margin-block: var(--space-5); }
-.search-results output, .explore-results output { display: block; }
+.explore-results output { display: block; }
 .result-count { margin-bottom: var(--space-3); }
 .explore-pagination { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: center; margin-top: var(--space-5); }
 .explore-pagination output, .explore-pagination [aria-current] { font-size: .875rem; color: var(--muted); }
@@ -159,12 +145,6 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 @media (min-width: 70rem) {
   .main-nav { flex: 1; justify-content: end; }
 }
-@media (max-width: 24rem) {
-  .search-row { flex-wrap: wrap; }
-  .search-row input { flex-basis: 100%; }
-  .search-row button { width: 100%; }
-}
-
 @media (max-width: 40rem) {
   .main-nav { gap: 0 var(--space-4); }
   .main-nav a { font-size: .875rem; }
@@ -189,6 +169,6 @@ article h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-top: var(--space-3); }
 .overview-facts h2 { font-size: 1.125rem; margin-bottom: var(--space-2); }
 .overview-facts ul { padding-inline-start: var(--space-5); margin: 0; color: var(--muted); }
 .overview-facts li + li { margin-top: var(--space-1); }
-/* Results replace the browsing sections; after a failure those are the way on. */
-main:has(.search-results:not([data-failed])) > .home-intro ~ section { display: none; }
 #load-error { padding-block-start: var(--space-4); }
+article > p:not(.metadata) { max-width: 55ch; margin-top: var(--space-5); color: var(--muted); font-size: 1.125rem; }
+.entry div p { max-width: 62ch; margin-top: var(--space-2); color: var(--muted); }

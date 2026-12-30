@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { titleOf } from "./library";
+import { chooseTheme, homeSearch, homeSubmit, titleOf } from "./library";
 
 const blogTitle = titleOf("technical-blog");
 
@@ -12,10 +12,10 @@ for (const mode of [
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto("/");
-    await page.getByRole("combobox", { name: "Giao diện" }).selectOption(mode.theme);
-    const search = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+    await chooseTheme(page, mode.theme);
+    const search = homeSearch(page);
     await search.fill("tech creator toolkit");
-    await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+    await homeSubmit(page).click();
     await page.getByRole("region", { name: "Kết quả tìm kiếm" }).getByRole("link", { name: /Làm nội dung kỹ thuật từ ý tưởng/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Làm nội dung kỹ thuật từ ý tưởng");
     await page.getByRole("link", { name: blogTitle }).click();

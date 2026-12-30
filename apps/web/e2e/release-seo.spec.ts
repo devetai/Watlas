@@ -32,7 +32,7 @@ test("unknown routes return a real 404 and offer a path back to browsing", async
   await expect(page.getByRole("heading", { level: 1, name: "Không tìm thấy trang" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", pageMetadata(settings, "/404/").robots);
   await page.getByRole("link", { name: "Về thư viện workflow" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Thư viện workflow" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Biết việc nào làm trước, chỗ nào phải chọn." })).toBeVisible();
 });
 
 test("the address of a workflow can be copied, also without clipboard access", async ({ page, context, browserName }) => {

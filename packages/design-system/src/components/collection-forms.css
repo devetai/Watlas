@@ -1,0 +1,29 @@
+/* Other places for the large one, so that the picture varies between groups, and a row of equals. The plain group stands in collection-entry.css. */
+.collections-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s6) var(--gap);
+  align-items: end;
+}
+
+.collections-row:has(> :only-child) {
+  max-width: 27rem;
+}
+
+@media (min-width: 60rem) {
+  .collections-group[data-form="right"] > [data-size="large"] {
+    grid-column: 6 / -1;
+  }
+
+  .collections-group[data-form="right"] > [data-size="medium"] {
+    grid-column: 1 / 6;
+  }
+
+  .collections-group[data-form="column"] > [data-size="large"] {
+    grid-row: 1 / 5;
+  }
+
+  .collections-group[data-form="column"] > [data-size="text"] {
+    grid-column: 8 / -1;
+  }
+}

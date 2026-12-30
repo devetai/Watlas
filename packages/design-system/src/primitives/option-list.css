@@ -28,6 +28,7 @@
   font-weight: 600;
 }
 
+/* So that nothing moves when the tick does. */
 .dropdown-panel .options {
   min-width: 11rem;
 }

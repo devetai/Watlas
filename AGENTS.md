@@ -55,6 +55,12 @@ The host puts every push to `main` online at once and does not wait for CI, so t
 - Only work the owner ordered counts as approved. This does not start a next phase.
 - A pull request remains possible when the owner asks for one, and is required for work by other people.
 
+### Exception: the redesign (Phases 19.5 to 19.10)
+
+The owner decided on 30 December 2026: the new look is published once, in Phase 19.10 ([ADR-024](docs/decisions/ADR-024-watlas-v2-branch.md)). Until then this work never goes to `main`. Its feature branches start from
+`release/watlas-v2` and return there by pull request after review, green CI and a working preview; then
+`node scripts/release/delete-merged-branch.mjs <branch>` removes them. No preview is promoted to production. Repairs of today's site still follow the rules above.
+
 ## Commit identity
 
 - Commits must not carry the name Claude: not as author, committer or `Co-Authored-By`,

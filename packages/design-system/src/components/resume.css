@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--s3) var(--s5);
+  gap: var(--s2) var(--s4);
   padding: var(--s4) var(--s5);
   background: var(--surface);
   border-radius: var(--r-m);
@@ -13,13 +13,20 @@
 }
 
 .resume .resume-title {
-  font: 500 var(--sub)/1.3 var(--serif);
+  font: 500 var(--entry)/1.3 var(--serif);
 }
 
+/* Low on a phone, because it comes after the page and pushes the rest down. */
 .resume-count,
 .resume .button {
   grid-column: 2;
   justify-self: start;
+}
+
+.resume-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
 }
 
 .resume a:not(.button) {
@@ -30,6 +37,11 @@
 @media (min-width: 60rem) {
   .resume {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: var(--s5);
+  }
+
+  .resume .resume-title {
+    font-size: var(--sub);
   }
 
   .resume-count,
@@ -39,7 +51,8 @@
   }
 
   .resume-count {
-    text-align: right;
+    display: grid;
+    justify-items: end;
   }
 }
 

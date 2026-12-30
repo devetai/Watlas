@@ -1,0 +1,200 @@
+/*
+ * The large route turns by the width of its own box, so that enlarged text also gets the upright one.
+ * --lane: -1 to 1, from the middle to a branch. --x and --y: the place of a sign in its step.
+ */
+.hero-route {
+  --on: var(--ground);
+  container-type: inline-size;
+}
+.hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+.hero-facts {
+  font-size: var(--note);
+}
+.hero-facts dl {
+  margin-bottom: var(--s4);
+}
+.hero-way {
+  position: relative;
+}
+.hero-way svg {
+  position: absolute;
+}
+.hero-way li {
+  --lane: 0;
+  position: relative;
+}
+.hero-way [data-lane="-1"] {
+  --lane: -1;
+}
+.hero-way [data-lane="1"] {
+  --lane: 1;
+}
+.hero-way .step-sign {
+  top: calc(var(--y) - .875rem);
+  left: calc(var(--x) - .875rem);
+}
+.hero-way p {
+  font: 500 var(--entry)/1.3 var(--serif);
+  overflow-wrap: anywhere;
+}
+.hero-way i {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.hero-way [data-kind=decision] p {
+  font-size: min(1.5rem, 13cqi);
+  font-style: italic;
+  line-height: 1.2;
+}
+.hero-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  font-size: var(--small);
+  color: var(--muted);
+}
+.hero-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+@container (width < 68rem) {
+  .hero-across {
+    display: none;
+  }
+  /* Narrower only beside enlarged text, so that the names keep their words whole. */
+  .hero-way {
+    --wide: min(6rem, 35cqi);
+  }
+  .hero-down {
+    width: var(--wide);
+  }
+  .hero-way ol {
+    display: grid;
+    grid-auto-rows: minmax(3.75rem, 1fr);
+  }
+  .hero-way li > div {
+    --x: calc(var(--wide) * (.5 + var(--lane) * .354));
+    --y: 50%;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-left: calc(var(--wide) + .5rem);
+  }
+}
+@container (38rem <= width < 68rem) {
+  .hero-in {
+    grid-template: auto auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--s6);
+  }
+  .hero-way {
+    grid-area: 1 / 2 / 4;
+  }
+  .hero-key {
+    align-self: end;
+  }
+}
+@container (width >= 68rem) {
+  /* All in one place: the words stand in the corners that the route leaves free. */
+  .hero-in > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+  .hero-in h2 {
+    width: 32%;
+    z-index: 1;
+  }
+  .hero-facts {
+    justify-self: end;
+    width: 23%;
+    z-index: 1;
+  }
+  .hero-key {
+    display: grid;
+    place-self: end start;
+    z-index: 1;
+  }
+  /* Twice 9.25rem for the route, and room above and below for the names of the outer branches. */
+  .hero-in > .hero-way {
+    padding: 3.5rem 0 2.5rem;
+    isolation: isolate;
+  }
+  .hero-down {
+    display: none;
+  }
+  .hero-way ol {
+    display: flex;
+    height: 18.5rem;
+  }
+  /* The room of a step, as in the component. The branches share theirs side by side, and each one spreads over all of it, so that they stand in its middle. */
+  .hero-way li {
+    --beside: 0%;
+    flex: var(--room, 1) 1 0;
+  }
+  .hero-way li:first-child {
+    --room: .75;
+  }
+  .hero-way li:last-child {
+    --room: .85;
+  }
+  .hero-way :is([data-kind=decision], [data-lane] + li:not([data-lane])) {
+    --room: 1.3;
+  }
+  .hero-way [data-lane] {
+    --beside: -50%;
+    --room: 1.1;
+  }
+  .hero-way [data-of="3"] {
+    --beside: -100%;
+    --room: .9;
+  }
+  .hero-way li > div {
+    --x: 50%;
+    --y: calc(50% + var(--lane) * 7.75rem);
+    position: absolute;
+    inset: 0 calc((1 - var(--lane)) * var(--beside)) 0 calc((1 + var(--lane)) * var(--beside));
+    text-align: center;
+  }
+  /* Above the boxes of the other branches, so that every name can be marked with the pointer. */
+  .hero-way p {
+    position: absolute;
+    inset: calc(var(--y) + 1.4rem) .3rem auto;
+    z-index: 1;
+    text-wrap: balance;
+  }
+  .hero-way li:is(:first-child, :last-child) p {
+    inset-inline: -2rem;
+  }
+  .hero-way [data-lane] + li:not([data-lane]) p {
+    inset-inline: 1.1rem -.4rem;
+  }
+  .hero-way [data-kind=decision] p {
+    inset: auto 50% calc(50% + 1.3rem) -9.5rem;
+    font-size: 1.625rem;
+    text-align: right;
+  }
+  .hero-way [data-lane] p {
+    inset: calc(var(--y) + 1.1rem) -2rem auto;
+  }
+  .hero-way [data-lane="-1"] p {
+    inset-block: auto calc(100% - .4rem);
+  }
+  .hero-way [data-lane="0"] p {
+    max-width: 15rem;
+  }
+  .hero-way [data-lane] :is(p, i) {
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .hero-way [data-lane] :is(i, span) {
+    padding-inline: .4rem;
+    background: var(--ground);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}

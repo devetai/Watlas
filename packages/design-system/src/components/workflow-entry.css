@@ -32,11 +32,6 @@
   margin: -.5rem -.7rem -.5rem auto;
 }
 
-.entry[data-size="medium"] :is(h2, h3, h4) {
-  font-size: var(--sub);
-  line-height: 1.3;
-}
-
 .entry:is([data-size="lead"], [data-size="title"]) :is(h2, h3, h4) {
   font-size: var(--head);
   line-height: 1.2;

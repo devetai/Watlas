@@ -1,0 +1,125 @@
+/* What only the home page has. Its grid comes from patterns/editorial.css. */
+.home-hero em {
+  display: block;
+}
+.home-samples,
+.home-resume,
+.home-hero noscript p {
+  margin-top: 1.25rem;
+}
+/* What was found takes the place of the samples. */
+.home-hero:has(.home-results) .home-samples {
+  display: none;
+}
+/* The way back comes after the page has been drawn. In one column it takes the place of the introduction, so that little moves. */
+@media (max-width: 59.99rem) {
+  .home-hero:has(.home-resume) .editorial-sentence {
+    display: none;
+  }
+}
+.home-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s3);
+  padding-block: .1rem;
+}
+.home-facts dt {
+  width: 8rem;
+  color: var(--muted);
+}
+
+.home-results {
+  margin-top: var(--s6);
+  padding: var(--s6) clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--surface);
+  border-radius: var(--r-l);
+}
+/* The list will fill the window. Until then nothing below may come into view, only to be pushed away again. */
+.home-results[aria-busy="true"] {
+  min-height: 100vh;
+}
+.home-hero:has(.home-results[aria-busy="true"]) ~ * {
+  visibility: hidden;
+}
+.home-results .section-head {
+  margin-bottom: var(--s2);
+}
+.home-refine {
+  font-size: var(--note);
+}
+.home-refine a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+}
+.home-results :is(.empty, .loading, .notice) {
+  margin-top: var(--s5);
+}
+.home-results ol {
+  margin-block: var(--s4);
+}
+.home-results li {
+  padding-block: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+.home-lead h4 {
+  margin-top: var(--s6);
+  font: 600 var(--note) / 1.5 var(--sans);
+  letter-spacing: 0;
+}
+.home-more li {
+  padding-block: 1.1rem;
+}
+.home-more li:first-child {
+  padding-top: .35rem;
+}
+.home-more li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.home-field {
+  overflow-wrap: anywhere;
+}
+.home-field h3 {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+.home-field a {
+  display: grid;
+  grid-template-columns: min(4.25rem, 24%) minmax(0, 1fr);
+  align-items: baseline;
+  color: var(--route);
+  text-decoration-color: transparent;
+}
+.home-field a:hover {
+  text-decoration-color: currentColor;
+}
+.home-field .sign {
+  font-size: 1em;
+}
+.home-field small {
+  display: block;
+  padding-left: min(4.25rem, 24%);
+  font-size: var(--note);
+  color: var(--muted);
+}
+
+.home-note {
+  flex-basis: 100%;
+  font-size: var(--note);
+}
+.home-guides {
+  row-gap: var(--s4);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+.home-guides ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s5) var(--gap);
+}
+@media (forced-colors: active) {
+  .home-results {
+    border: 1px solid CanvasText;
+  }
+}

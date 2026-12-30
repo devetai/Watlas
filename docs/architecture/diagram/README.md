@@ -60,19 +60,17 @@ Branches stand in the order of `edges`, as in the mockup. In one workflow, `arch
 | | No overlap, no line through a foreign step, a free way for each connection; real and generated graphs up to 100 steps and 1,000 lines | `map-layout.test.ts` |
 | | Scale, limits, zooming out ends in the whole map | `map-zoom.test.ts` |
 | | One layout, equal to the approved drawings; names of drawings; no `style` | `design-system/tests/cartography.test.tsx` |
-| By hand | Real touches in a dialog of 390 × 664, wheel, keys, forced colors, contrast, 200% text, 320 to 1,440 px | `tests/browser/map.browser.ts` |
-| By hand, with `DESIGN_AXE` | axe, every rule: page and phone dialog, light and dark, both languages | `tests/browser/axe.browser.ts` |
+| In CI, own job | Real touches in a dialog of 390 × 664, wheel, keys, forced colors, contrast, 200% text, 320 to 1,440 px | `tests/browser/map.browser.ts` |
+| In CI, own job | axe, WCAG 2.2 AA: page and phone dialog, light and dark, both languages | `tests/browser/axe.browser.ts` |
 | By hand | Deliberate errors that the tests in CI must find | `tests/can-fail.mjs` |
 
-From the repository root, after `pnpm content:build`, with Google Chrome installed:
+From the repository root, after `pnpm content:build`. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names an installed Chrome; without it the Chromium of Playwright runs:
 
 ```
 node packages/diagram/tests/browser/build.mjs
-pnpm exec playwright test -c packages/diagram/tests/browser/playwright.config.ts
+pnpm exec playwright test -c packages/design-system/playwright.design.config.ts --project=map
 node packages/diagram/tests/can-fail.mjs
 ```
-
-axe-core is no dependency: set `DESIGN_AXE` to the path of an `axe.min.js`, or its tests are skipped.
 
 On a screen from 60rem with a mouse the root size is 15 px and a target 37.5 px. With a finger it stays 16 px and 44 px on every screen. The first view never makes
 the map smaller, because the smallest words have 12.2 px there.
@@ -120,18 +118,18 @@ The first drawing of the new map is faster in every median of both passes. So ar
 
 ## Conditions of ADR-023
 
-React Flow stays. Conditions 1 and 5 are open, 6 and 8 in part.
+React Flow stays. Conditions 1 and 5 are open, 6 is met in part, 8 waits for the first green run.
 
 | # | Condition | State | Evidence or what is missing |
 | --- | --- | --- | --- |
-| 1 | Screen reader, real phone, Safari | **Open** | None of them was available. The spoken names are tested as text only. axe with all its rules finds no violation on the new code, except contrast of 7 : 1 (AAA), which is not the aim |
+| 1 | Screen reader, real phone, Safari | **Open** | None of them was available. The spoken names are tested as text only. axe finds nothing against WCAG 2.2 AA on the new code; contrast of 7 : 1 (AAA) is only reported |
 | 2 | Production code beside React Flow, properties of the prototype, approved look | Met | `src/map`; compared with the mockup picture by picture, differences in the [specification](../../design/mockups/docs/DIAGRAM_DESIGN_SPEC.md#differences-from-this-mockup) |
 | 3 | State parity in CI | Met | `map-state.test.ts` runs with `pnpm test` |
 | 4 | Independent review of the code | Met | Reviewed on 30 December 2026: pass after repairs. The repairs are made: a space between name and state for voice control, sizes tested for mouse and finger, distance of the branches in the strip, readable first view |
 | 5 | All browser tests of the site pass with it | **Open** | The site does not use it. Eight tests name classes of React Flow and must be changed to test the same behavior |
 | 6 | Built site inside every budget | In part | Table above, in a copy. To repeat when the page of the second version exists |
 | 7 | No cut without a sign, never held | Met in Chrome | Dialog of 390 × 664 with real touches; every finished workflow at 1280 × 720 and with 200% text. Not on a real phone |
-| 8 | Checks that can fail run in CI | In part | State, geometry, walked lines and the three hidden errors: in CI, proven by `can-fail.mjs` with 16 deliberate errors. Forced colors and the phone dialog: by hand, because CI does not run the browser tests of this package |
+| 8 | Checks that can fail run in CI | Met when that job is green for the first time | State, geometry, walked lines and the three hidden errors, proven by `can-fail.mjs` with 16 deliberate errors. Forced colors and the phone dialog run in the browser job of ADR-026 |
 | 9 | One layout for every form | Met | `layout.ts`; the upright map takes its rows, flat drawings its ranks |
 
 ## Limits

@@ -6,10 +6,11 @@ import { LOCALES } from "./locale";
 import { pageTexts } from "./pages";
 import { savedTexts } from "./saved";
 import { searchTexts } from "./search";
+import { panelTexts, siteTexts } from "./site";
 import { storageTexts } from "./storage";
 import { workspaceTexts } from "./workspace";
 
-const dictionaries: Record<string, Record<string, unknown>> = { backupErrors, backupTexts, controlTexts, exploreTexts, pageTexts, savedTexts, searchTexts, storageTexts, workspaceTexts };
+const dictionaries: Record<string, Record<string, unknown>> = { backupErrors, backupTexts, controlTexts, exploreTexts, pageTexts, panelTexts, savedTexts, searchTexts, siteTexts, storageTexts, workspaceTexts };
 const vietnamese = /[\u0103\u0111\u01A1\u01B0\u1EA0-\u1EF9]/i;
 
 /** Every text with its path; a function counts with its source, which holds its literals. */

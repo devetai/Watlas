@@ -14,3 +14,5 @@ generated/
 release-output/
 
 .vercel/
+design-pictures/
+design-results/

@@ -1,0 +1,19 @@
+/* The width of a page, and the list of facts as Home writes it. */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4rem;
+  width: min(var(--page), 100%);
+  margin-inline: auto;
+  padding: 2rem var(--edge-x);
+}
+.lab-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s3);
+  padding-block: .1rem;
+}
+.lab-facts dt {
+  width: 8rem;
+  color: var(--muted);
+}

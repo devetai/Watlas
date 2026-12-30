@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { classNames } from "../primitives/class-names";
 import type { FieldId } from "../primitives/sign";
 import "./workflow-entry.css";
 import "./collection-entry.css";
@@ -29,13 +28,7 @@ export function CollectionEntry({ title, href, summary, lang, facts, field, cove
   );
 }
 
-export type CollectionGroupProps = {
-  /** Where the large one stands. row: all have the same weight. */
-  form?: "left" | "right" | "column" | "row";
-  /** One large entry, two of medium size, then entries of text. */
-  children: ReactNode;
-};
-
-export function CollectionGroup({ form = "left", children }: CollectionGroupProps) {
-  return <div className={classNames(form !== "row" && "grid", "collections-group")} data-form={form}>{children}</div>;
+/** One large entry, two of medium size, then entries of text. CollectionForm has other forms. */
+export function CollectionGroup({ children }: { children: ReactNode }) {
+  return <div className="grid collections-group">{children}</div>;
 }

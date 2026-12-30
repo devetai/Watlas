@@ -1,10 +1,10 @@
 import { readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { firstPage, library } from "./library";
+import { expectTheme, firstPage, homeSearch, homeSubmit, library } from "./library";
 
 const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" })
   .filter(path => path.endsWith("index.html"))
-  .map(path => `/${path.replace(/index\.html$/, "")}`)
+  .map(path => `/${path.replaceAll("\\", "/").replace(/index\.html$/, "")}`)
   .sort();
 
 // Every generated page is checked, in the language it is written in.
@@ -16,8 +16,12 @@ const names = {
 const parts = Array.from({ length: Math.ceil(routes.length / 45) }, (_, index) => ({ part: index + 1, pages: routes.slice(index * 45, index * 45 + 45) }));
 const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"];
 
-async function contrastFindings(page: Page) {
-  return page.evaluate(() => {
+// Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
+// "Sizes on a computer and on a phone". What stands outside of a sentence and is no control has 24 px at least (WCAG 2.2, 2.5.8). Every other page: 44 px always.
+const versionTwo = ["/", "/en/"];
+
+async function contrastFindings(page: Page, least = 44, others = 0) {
+  return page.evaluate(({ least, others }) => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -55,7 +59,7 @@ async function contrastFindings(page: Page) {
     // Restrict this check to resolved solid colors used by the current UI. A manual
     // review is still needed for gradients, imagery, opacity, and external content.
     const controls = [
-      ".theme select", ".global-search input", ".discovery-filters input", ".discovery-filters select",
+      ".theme select", ".search-box", ".discovery-filters input", ".discovery-filters select",
       ".button", ".domain-links a",
     ].join(",");
     for (const control of document.querySelectorAll(controls)) {
@@ -64,7 +68,13 @@ async function contrastFindings(page: Page) {
       const parent = background(control.parentElement);
       const outlineRatio = Math.max(contrast(color(style.borderTopColor), parent), contrast(background(control), parent));
       if (outlineRatio < 3 && !control.matches(".quiet")) findings.push(`control ${control.tagName} ${control.textContent?.slice(0, 45)}: ${outlineRatio.toFixed(2)}`);
-      if (control.getBoundingClientRect().height < 44) findings.push(`short control ${control.tagName} ${control.textContent?.slice(0, 45)}`);
+      if (control.getBoundingClientRect().height < least) findings.push(`short control ${control.tagName} ${control.textContent?.slice(0, 45)}`);
+    }
+    if (others) for (const target of document.querySelectorAll("a, button, input, select, summary, label:has(input)")) {
+      // The radio button of a sample is as large as its label, which is measured.
+      if (!visible(target) || target.matches(":disabled, label > input") || getComputedStyle(target).display === "inline") continue;
+      const { width, height } = target.getBoundingClientRect();
+      if (Math.min(width, height) < others) findings.push(`small target ${target.tagName} ${target.textContent?.slice(0, 45)}: ${width.toFixed(1)} x ${height.toFixed(1)}`);
     }
     for (const element of document.querySelectorAll("body *")) {
       if (element.closest("svg") || !visible(element) || element.closest(":disabled")) continue;
@@ -79,7 +89,7 @@ async function contrastFindings(page: Page) {
       if (ratio < required) findings.push(`text ${element.tagName} ${text[0].textContent?.trim().slice(0, 45)}: ${ratio.toFixed(2)} < ${required}`);
     }
     return findings;
-  });
+  }, { least, others });
 }
 
 test("the page list is the built site", () => {
@@ -93,7 +103,7 @@ for (const { part, pages } of parts) test(`all generated pages have semantic lan
   for (const route of pages) {
     const text = namesOf(route);
     await page.goto(route);
-    await expect(page.getByRole("combobox", { name: text.theme })).toBeVisible();
+    await test.step(route, () => expectTheme(page, text.theme));
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", route.startsWith("/en/") ? "en" : "vi");
@@ -120,18 +130,20 @@ for (const { part, pages } of parts) test(`all generated pages have semantic lan
   await cdp.detach();
 });
 
-for (const theme of ["light", "dark"] as const) for (const { part, pages } of parts) {
-  test(`resolved text/control contrast and touch targets in ${theme} mode (part ${part})`, async ({ page }) => {
+const contrastTest = (name: string, theme: "light" | "dark", pages: string[], finger: boolean) => {
+  test(name, async ({ page }) => {
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    // On a phone the diagram lies behind a button, which is measured with the page.
+    const diagram = (page.viewportSize()?.width ?? 0) >= 900;
     for (const route of pages) {
       const text = namesOf(route);
       await page.goto(route);
-      await expect(page.getByRole("combobox", { name: text.theme })).toBeVisible();
+      await test.step(route, () => expectTheme(page, text.theme));
       if (route === "/") {
-        await page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" }).fill("AI");
-        await page.locator(".global-search form").getByRole("button", { name: "Tìm kiếm" }).click();
-        await expect(page.locator(".search-results .result-count")).toContainText("kết quả");
+        await homeSearch(page).fill("AI");
+        await homeSubmit(page).click();
+        await expect(page.locator(".home-results h2")).toContainText("kết quả");
       }
       if (route.includes("/explore/")) {
         await expect(page.getByRole("button", { name: text.apply })).toBeEnabled();
@@ -140,41 +152,57 @@ for (const theme of ["light", "dark"] as const) for (const { part, pages } of pa
       if (route.endsWith("/my-workflows/")) await expect(page.getByRole("heading", { name: text.active })).toBeVisible();
       if (route.includes("/workflows/")) {
         await page.getByRole("button", { name: text.start }).click();
-        await expect(page.locator(".diagram-steps button").first()).toBeVisible();
+        if (diagram) await expect(page.locator(".diagram-steps button").first()).toBeVisible();
         await expect(page.locator(".workspace-guide")).toBeVisible();
         if (route.includes("ai-assisted-development")) {
           await expect(page.locator(".workspace-guide")).toContainText(text.required);
           await expect(page.getByRole("note").first()).toBeVisible();
-          await page.locator('.diagram-steps button[data-id="start"]').click();
-          await expect(page.locator(".workspace-guide")).toContainText(text.preview);
+          if (diagram) {
+            await page.locator('.diagram-steps button[data-id="start"]').click();
+            await expect(page.locator(".workspace-guide")).toContainText(text.preview);
+          }
         }
       }
-      expect(await contrastFindings(page), route).toEqual([]);
+      const home = versionTwo.includes(route);
+      expect(await contrastFindings(page, home && !finger ? 37.5 : 44, home ? 24 : 0), route).toEqual([]);
     }
   });
+};
+for (const theme of ["light", "dark"] as const) for (const { part, pages } of parts) {
+  contrastTest(`resolved text/control contrast and touch targets in ${theme} mode (part ${part})`, theme, pages, false);
 }
+for (const width of [390, 1280]) test.describe(`with a finger at ${width}px`, () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width, height: 844 } });
+  for (const { part, pages } of parts) contrastTest(`touch targets (part ${part})`, "light", pages, true);
+});
 
 test("desktop header visual order follows keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Giao diện" })).toBeVisible();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
-  const stops = [
-    page.getByRole("link", { name: "Watlas – Trang chủ" }),
-    ...await page.locator("header a[hreflang]").all(),
-    page.getByRole("combobox", { name: "Giao diện" }),
-    page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Tìm kiếm" }),
-  ];
-  let prior = -1;
-  for (const stop of stops) {
+  const navigation = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const home = page.getByRole("banner").getByRole("link", { name: "Watlas – Trang chủ" });
+  const language = page.getByRole("banner").getByRole("link", { name: "English" });
+  const link = (name: string) => navigation.getByRole("link", { name });
+  const frames = {
+    "/": [home, link("Khám phá"), link("Bộ sưu tập"), link("Hướng dẫn"), link("Giới thiệu"), page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }),
+      page.getByRole("banner").getByRole("link", { name: "Workflow của tôi" }), language, page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })],
+    "/vi/explore/": [home, language, page.getByRole("combobox", { name: "Giao diện" }), link("Tìm kiếm")],
+  };
+  for (const [path, stops] of Object.entries(frames)) {
+    await page.goto(path);
+    await expectTheme(page);
     await page.keyboard.press("Tab");
-    await expect(stop).toBeFocused();
-    const rect = await stop.boundingBox();
-    expect(rect).not.toBeNull();
-    expect(rect?.x).toBeGreaterThan(prior);
-    prior = rect?.x ?? prior;
-    expect(await stop.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe("none");
+    await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
+    let prior = -1;
+    for (const stop of stops) {
+      if (stop === language && await stop.count() === 0) continue;
+      await page.keyboard.press("Tab");
+      await expect(stop).toBeFocused();
+      const rect = await stop.boundingBox();
+      expect(rect, path).not.toBeNull();
+      expect(rect?.x, path).toBeGreaterThan(prior);
+      prior = rect?.x ?? prior;
+      expect(await stop.evaluate(element => getComputedStyle(element).outlineStyle), path).not.toBe("none");
+    }
   }
 });
 

@@ -1,0 +1,48 @@
+.switch label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+}
+
+@media (max-width: 29.99rem) {
+  .switch label[data-field] > span {
+    padding-inline: .5rem;
+    font-size: var(--small);
+  }
+}
+
+.switch [data-field] > :checked + span {
+  background: var(--route);
+  color: var(--on-field);
+}
+
+.switch :checked + span .sign {
+  color: inherit;
+}
+
+.switch :focus-visible + span {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The group is the first child, so panel one is the second. */
+.panel {
+  margin-top: 1.25rem;
+}
+
+.panel:nth-child(n + 3),
+.panels:has(label:nth-of-type(n + 2) > :checked) > .panel:nth-child(2) {
+  display: none;
+}
+
+.panels:has(label:nth-of-type(2) > :checked) > .panel:nth-child(3),
+.panels:has(label:nth-of-type(3) > :checked) > .panel:nth-child(4) {
+  display: block;
+  animation: panel-in var(--fast);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}

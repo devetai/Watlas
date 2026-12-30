@@ -31,6 +31,13 @@ for (const [locale, { discovery }] of libraries) {
     console.log(`${locale} ${group}.${metric}: ${value} / ${limit}`);
     if (!passed) failed.push(`${locale} ${metric}`);
   }
+  // One line for each kind of page: the heaviest page of that kind.
+  const kinds = new Map();
+  for (const page of actual.cssOfPages) {
+    const kind = page.path.replace(/^(?:vi|en)\//, "").replace(/^([a-z-]+)\/.+\/index\.html$/, "$1/*");
+    if (!kinds.has(kind)) kinds.set(kind, page);
+  }
+  for (const [kind, { files: linked, later, inHtml, all }] of kinds) console.log(`${locale} css ${kind}: ${all} (files ${linked}, after an act ${later}, inside HTML ${inHtml})`);
   console.log(`${locale}: ${discovery.workflows.length} workflows, tier ${tier.workflows}; on-demand JS by page type: ${JSON.stringify(actual.lazyJs)}`);
 }
 if (routes.length >= 2048) failed.push("host routes per deployment");

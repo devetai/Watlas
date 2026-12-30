@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { open, SECTIONS } from "./showcase";
 
-/** axe-core is no dependency of the repository: DESIGN_AXE is the path of an axe.min.js. */
-const script = process.env.DESIGN_AXE;
-type Found = { id: string; impact: string | null; nodes: { target: string[]; failureSummary?: string }[] };
+const script = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+/** The goal, WCAG 2.2 AA. Every other rule runs as well, AAA contrast among them, and what it finds stands in the report. */
+const GOAL = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+type Found = { id: string; tags: string[]; impact: string | null; nodes: { target: string[]; failureSummary?: string }[] };
 const OPEN = [
   { button: "Mở sơ đồ", at: "dialog[open]", section: "dialogs" },
   { button: "Xóa tiến độ", at: "dialog[open]", section: "dialogs" },
@@ -15,30 +16,24 @@ const OPEN = [
 type Axe = { getRules: () => { ruleId: string }[]; run: (context: string, options: object) => Promise<{ violations: Found[]; incomplete: Found[]; passes: unknown[] }> };
 
 test.describe("axe, all rules", () => {
-  test.skip(!script, "DESIGN_AXE is not set to the path of axe.min.js");
-  test.beforeAll(() => {
-    if (script && !existsSync(script)) throw new Error(`DESIGN_AXE: no file at ${script}`);
-  });
   for (const width of [390, 1440]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${width} px, ${theme}`, async ({ page }) => {
         test.setTimeout(240_000);
         await page.setViewportSize({ width, height: 900 });
         await open(page, { theme });
-        await page.addScriptTag({ path: script as string });
+        await page.addScriptTag({ path: script });
         const look = async (at: string, name: string) => {
-          const result = await page.evaluate(async context => {
+          const result = await page.evaluate(async ([context, goal]) => {
             const { axe } = window as unknown as { axe: Axe };
             const rules = Object.fromEntries(axe.getRules().map(rule => [rule.ruleId, { enabled: true }]));
             const { violations: found, incomplete, passes } = await axe.run(context, { rules });
             const short = (all: Found[]) => all.map(found => `${found.id}: ${found.nodes.length}x ${found.nodes[0]?.target.join(" ")} | ${found.nodes[0]?.failureSummary?.replace(/\s+/g, " ").slice(0, 200)}`);
-            // The approved colors aim at AA, 4.5 : 1. The rule of AAA, 7 : 1, runs as well, and its findings stand in the report.
-            const violations = found.filter(({ id }) => id !== "color-contrast-enhanced");
-            const enhanced = found.filter(({ id }) => id === "color-contrast-enhanced");
-            return { enhanced: short(enhanced), violations: short(violations), incomplete: short(incomplete), passes: passes.length };
-          }, at);
+            const aimed = ({ tags }: Found) => tags.some(tag => goal.includes(tag));
+            return { beyond: short(found.filter(one => !aimed(one))), violations: short(found.filter(aimed)), incomplete: short(incomplete), passes: passes.length };
+          }, [at, GOAL] as const);
           test.info().annotations.push({ type: "incomplete", description: `${name}: ${result.incomplete.join("; ")}` });
-          test.info().annotations.push({ type: "AAA contrast", description: `${name}: ${result.enhanced.join("; ")}` });
+          test.info().annotations.push({ type: "beyond AA", description: `${name}: ${result.beyond.join("; ")}` });
           expect.soft(result.passes, name).toBeGreaterThan(3);
           expect.soft(result.violations, name).toEqual([]);
         };
