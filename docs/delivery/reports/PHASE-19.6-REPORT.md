@@ -64,6 +64,7 @@ On Windows with Chrome.
 
 | Check | Result |
 | --- | --- |
+| CI on Linux, first run | One test ran out of its 60 seconds: it scanned 45 pages in one go. It scans 16 now, still every page |
 | Limits, release files, notices | Pass |
 | Unit tests of packages and site | 883 of 883 pass |
 | Browser tests of the site | 264 of 265 in the full run. The other test stopped its clock before the list stood; it waits now and passed with its three neighbors in 32 of 32 repeated runs |

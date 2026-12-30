@@ -13,7 +13,9 @@ const names = {
   en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", filters: /^Filters/, active: /In progress/, start: "Start workflow", required: "Required", preview: "Preview" },
 };
 // Parts of the page list, so that workers share it. Together they are every page.
-const parts = Array.from({ length: Math.ceil(routes.length / 45) }, (_, index) => ({ part: index + 1, pages: routes.slice(index * 45, index * 45 + 45) }));
+// Small parts: each has to end in its time on a slow computer as well.
+const size = 16;
+const parts = Array.from({ length: Math.ceil(routes.length / size) }, (_, index) => ({ part: index + 1, pages: routes.slice(index * size, index * size + size) }));
 const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"];
 
 // Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
