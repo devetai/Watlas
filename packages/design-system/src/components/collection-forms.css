@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--s6) var(--gap);
-  align-items: end;
+  align-items: start;
 }
 
 .collections-row:has(> :only-child) {

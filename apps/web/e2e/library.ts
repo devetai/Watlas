@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import type { Workflow } from "@watlas/contracts";
@@ -28,6 +29,12 @@ export const homeSearch = (page: Page) => page.getByRole("searchbox", { name: `T
 /** The header has a button of the same name. */
 export const homeSubmit = (page: Page) => page.getByRole("main").getByRole("button", { name: "Tìm kiếm", exact: true });
 
+/** The rows of Explore, in the built page and under a filter. */
+export const rows = (page: Page) => page.getByRole("region", { name: "Workflow phù hợp" }).getByRole("row").filter({ has: page.getByRole("rowheader") });
+export const rowLinks = (page: Page) => rows(page).getByRole("rowheader").getByRole("link");
+export const exploreCount = (page: Page) => page.getByRole("region", { name: "Workflow phù hợp" }).getByRole("heading", { level: 2 });
+export const conditions = (page: Page) => page.getByRole("button", { name: /^Bỏ lọc / });
+
 /** The choice of the theme: a list in the frame of today, a button with a panel or the menu of a phone in the new one (layouts/Page.astro). */
 const themes = { light: "Sáng", dark: "Tối", system: "Hệ thống" };
 const oldTheme = (page: Page, name: string) => page.getByRole("banner").getByRole("combobox", { name });
@@ -53,3 +60,15 @@ export async function expectChosenTheme(page: Page, value: keyof typeof themes) 
 }
 /** Links of the header, not those that the footer repeats. */
 export const mainNavigation = (page: Page) => page.getByRole("navigation", { name: "Điều hướng chính" });
+
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+type Violation = { id: string; nodes: { target: string[]; failureSummary: string }[] };
+/** WCAG 2.2 AA and best practice. Evaluated, not added as a script: the security policy of the site refuses that. */
+export async function violations(page: Page) {
+  await page.evaluate(axe);
+  return page.evaluate(async () => {
+    const { run } = Reflect.get(window, "axe") as { run: (options: object) => Promise<{ violations: Violation[] }> };
+    const { violations: found } = await run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] });
+    return found.flatMap(({ id, nodes }) => nodes.map(node => `${id} ${node.target.join(" ")}: ${node.failureSummary}`));
+  });
+}

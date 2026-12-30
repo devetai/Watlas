@@ -33,14 +33,13 @@ export function rejectSynthetic(files, catalog) {
   if (file) throw new Error(`Synthetic lab workflow in release artifact: ${file.path}`);
 }
 
-// The only inline scripts a page may hold: the script of Shell.astro (theme, load error) and two
-// parts of Astro's island loader. The CSP allows whatever hash the build contains,
+// The only inline scripts a page may hold: the script of Head.astro (theme, load error) and the
+// start signal of Astro's islands; their loader is a file. The CSP allows whatever hash the build contains,
 // so a new inline script must fail here and be reviewed, for example after an
 // Astro upgrade, before its hash is listed.
 const reviewedScripts = new Set([
   "'sha256-Zzl2Ai6OsYJgJWMXNRkyW0hPoYYnHBU7k0Gh2zHo6Os='",
-  "'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I='",
-  "'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y='"
+  "'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I='"
 ]);
 
 /** No script beyond the reviewed ones, in any form a browser would run. */

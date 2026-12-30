@@ -41,8 +41,6 @@ export function normalizeEnglish(term: string): string | false {
   return !stopWords.has(root) && root;
 }
 
-export const tidyQuery = (query: string | null) => (query ?? "").trim().slice(0, 200);
-
 // Result cards come from the shared static catalog, not from the index.
 export type SearchDocumentResult = Pick<DiscoveryDocument, "id" | "kind" | "slug" | "title" | "summary" | "href">;
 

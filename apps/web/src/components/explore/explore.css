@@ -1,0 +1,118 @@
+/* What only Explore and its fields have. The places come from patterns/discovery.css. */
+.discovery-title .sign {
+  margin-right: .4em;
+}
+.discovery-results :is(.empty, .loading, .notice, .pages) {
+  margin-top: var(--s6);
+}
+/* The length of the list is not known yet: the footer waits below the window, so that it does not jump. */
+.discovery-results[aria-busy="true"] {
+  min-height: 100vh;
+}
+.page:has(.discovery-results[aria-busy="true"]) ~ footer {
+  visibility: hidden;
+}
+.discovery-results > h2,
+.explore-intro h2 {
+  font-size: var(--sub);
+  line-height: 1.3;
+}
+.explore-facets {
+  display: contents;
+}
+.discovery-tools .select {
+  gap: var(--s2);
+}
+.discovery-tools :is(.explore-toggle, .explore-show) {
+  display: none;
+}
+.explore-chips {
+  margin-top: var(--s4);
+}
+
+.explore-intro,
+.explore-meet {
+  gap: var(--s5) var(--gap);
+}
+.explore-intro {
+  display: grid;
+  padding-bottom: var(--s6);
+}
+.explore-part {
+  row-gap: var(--s5);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+}
+.explore-name-of p {
+  font-size: var(--small);
+}
+.explore-part .entry {
+  margin-top: var(--s3);
+}
+.explore-part .entry + .entry {
+  margin-top: var(--s5);
+}
+.explore-sets .section-head {
+  margin: 0;
+}
+
+@container results (min-width: 46rem) {
+  .explore-sort {
+    display: none;
+  }
+}
+@media (max-width: 47.99rem) {
+  .discovery-tools .explore-toggle {
+    display: inline-flex;
+  }
+  .explore-facets {
+    display: none;
+  }
+  /* Wide enough for its words in one line, else below the button. */
+  .explore-sort {
+    flex: 1 11rem;
+  }
+  .discovery-tools :is(.select-box, select) {
+    flex: 1;
+    width: 100%;
+  }
+  .explore-facets label {
+    width: 6rem;
+  }
+  [data-open] .explore-facets {
+    display: grid;
+    gap: var(--s2);
+    order: 1;
+    width: 100%;
+  }
+  [data-open] .explore-show {
+    display: inline-flex;
+  }
+}
+@media (min-width: 60rem) {
+  .explore-say {
+    grid-area: 1 / 1 / 2 / 6;
+    align-self: center;
+  }
+  .explore-meet > :first-child {
+    grid-column: 6 / -1;
+  }
+  .explore-name-of {
+    grid-column: 1 / 4;
+  }
+  .explore-topics {
+    grid-column: 4 / -1;
+  }
+  .explore-first {
+    grid-column: 1 / 7;
+  }
+  .explore-sets {
+    grid-column: 8 / -1;
+  }
+}
+/* Without its script nothing here would answer. */
+@media (scripting: none) {
+  :is(.discovery-search, .discovery-tools) {
+    display: none;
+  }
+}

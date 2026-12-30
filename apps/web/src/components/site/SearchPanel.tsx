@@ -6,19 +6,18 @@ import { SearchDialog, type SearchDialogGroup } from "@watlas/design-system/comp
 import { Button } from "@watlas/design-system/primitives/button";
 import { Key } from "@watlas/design-system/primitives/key";
 import { Loading } from "@watlas/design-system/primitives/loading";
-import type { FieldId } from "@watlas/design-system/primitives/sign";
 import { useEffect, useRef, useState } from "react";
 import { type Locale, formatMinutes, formatNumber, localePath } from "../../i18n/locale";
 import { searchTexts } from "../../i18n/search";
 import { panelTexts } from "../../i18n/site";
 import { dataClient } from "../../lib/data-client";
 import { useDiscoverySearch } from "../useDiscoverySearch";
+import type { Frame } from "./frame";
 import { type Unfinished, readUnfinished } from "./unfinished";
 
-export type PanelField = { id: FieldId; href: string; label: string; /** "26 workflow". */ count: string };
 export type SearchPanelProps = {
   locale: Locale;
-  fields: readonly PanelField[];
+  fields: Frame["fields"];
   open: boolean;
   words: string;
   onClose: () => void;
@@ -42,8 +41,6 @@ export default function SearchPanel({ locale, fields, open, words, onClose, onTy
   const [unfinished, setUnfinished] = useState<readonly Unfinished[]>([]);
   /** The words for which all results are shown. */
   const [all, setAll] = useState("");
-  // What was found last stays while the next words are looked up, so the list does not blink at every key.
-  const [last, setLast] = useState<readonly SearchDocumentResult[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,11 +52,9 @@ export default function SearchPanel({ locale, fields, open, words, onClose, onTy
     };
   }, [open, locale]);
   useEffect(() => {
-    if (status === "loading") return;
-    setLast(results);
     // The facts are extra: without them a result still has its title.
     if (results.length) dataClient(locale).catalog().then(data => setWorkflows(new Map(data.workflows.map(workflow => [workflow.id, workflow]))), () => {});
-  }, [status, results, locale]);
+  }, [results, locale]);
 
   const row = (found: SearchDocumentResult): SearchDialogGroup["results"][number] => {
     const workflow = found.kind === "workflow" ? workflows.get(found.slug) : undefined;
@@ -83,9 +78,9 @@ export default function SearchPanel({ locale, fields, open, words, onClose, onTy
 
   const loading = status === "loading";
   const none = query !== "" && status === "ready" && !results.length;
-  const list = loading ? last : results;
-  const found = query && list.length ? group(list) : [];
-  const browse: SearchDialogGroup = { name: panel.fields, results: fields.map(({ id, href, label, count }) => ({ id, href, title: label, field: id, more: count })) };
+  // While words are looked up the list is empty: results of other words must not stand under them.
+  const found = results.length ? group(results) : [];
+  const browse: SearchDialogGroup = { name: panel.fields, results: fields.map(({ id, href, label, count }) => ({ id, href, title: label, field: id, more: panel.size(count) })) };
   const begun: SearchDialogGroup[] = !query && unfinished.length ? [{ name: panel.unfinished, results: unfinished }] : [];
   const count = query && results.length ? text.count(results.length, query) : "";
 
@@ -95,7 +90,7 @@ export default function SearchPanel({ locale, fields, open, words, onClose, onTy
     input.current?.focus();
   };
   let message = null;
-  if (loading && !last.length) message = <Loading lines={5}>{text.loading}</Loading>;
+  if (loading) message = <Loading lines={5}>{text.loading}</Loading>;
   else if (none) message = <><p><strong>{panel.none(query)}</strong></p><p>{panel.tip}</p></>;
   else if (status === "error") {
     message = (
@@ -114,13 +109,13 @@ export default function SearchPanel({ locale, fields, open, words, onClose, onTy
       onChange={onType}
       onFollow={onFollow}
       groups={found.length || loading ? found : [...begun, browse]}
-      stale={loading}
+      searching={loading}
       labels={{
         region: text.region, field: text.label, placeholder: panel.placeholder, hint: panel.hint, clear: panel.clear, close: panel.close, results: text.results,
       }}
       status={loading ? text.searching : none ? panel.none(query) : count}
       message={message}
-      more={!loading && found.reduce((sum, { results: rows }) => sum + rows.length, 0) < results.length
+      more={found.reduce((sum, { results: rows }) => sum + rows.length, 0) < results.length
         && <Button look="plain" onClick={thenWrite(() => setAll(query))}>{text.showAll(results.length)}</Button>}
       foot={count && <><span aria-hidden="true">{count}</span><a href={`${localePath(locale, "explore/")}?${new URLSearchParams({ q: query })}`}>{text.filter}</a></>}
       keys={<><span><Key>↑</Key> <Key>↓</Key> {panel.move}</span><span><Key>Enter</Key> {panel.open}</span></>}

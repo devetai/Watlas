@@ -3,8 +3,7 @@
   display: block;
 }
 .home-samples,
-.home-resume,
-.home-hero noscript p {
+.home-resume {
   margin-top: 1.25rem;
 }
 /* What was found takes the place of the samples. */
@@ -25,7 +24,6 @@
 }
 .home-facts dt {
   width: 8rem;
-  color: var(--muted);
 }
 
 .home-results {

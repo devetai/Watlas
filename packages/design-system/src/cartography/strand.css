@@ -1,4 +1,5 @@
-.strand {
+/* Two classes: the frame of all drawings sets a width as well, and the order of the sheets must not decide. */
+.route-art.strand {
   stroke-width: 1.75;
 }
 .strand path {

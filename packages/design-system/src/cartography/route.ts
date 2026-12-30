@@ -159,6 +159,54 @@ export function curve(along: readonly number[], across: readonly number[], uprig
   return d;
 }
 
+/** Numbers of path data without what a reader of SVG does not need: "0.5 -4" becomes ".5-4". */
+export const packed = (...numbers: readonly number[]) =>
+  numbers.map(n => String(round(n)).replace(/^(-?)0\./, "$1.")).reduce((all, n) => all + (all && !n.startsWith("-") ? " " : "") + n, "");
+
+/**
+ * Several lines through points as one short path, for drawings that stand in the HTML of many pages. The same bends as `curve`. A piece that
+ * lines share is drawn once. `shown` leaves out pieces between the places `k - 1` and `k`.
+ */
+export function track(along: readonly number[], lines: readonly (readonly number[])[], { upright = false, shown = () => true }: { upright?: boolean; shown?: (k: number) => boolean } = {}): string {
+  const point = (a: number, b: number) => (upright ? [b, a] : [a, b]);
+  const drawn = new Set<string>();
+  let d = "";
+  let pen: readonly [number, number] | undefined;
+  let straight = 0;
+  // Length of the bend just drawn. The next one of that length begins as its mirror, which `s` leaves unsaid.
+  let bend = 0;
+  const finish = () => {
+    if (straight) d += (upright ? "v" : "h") + packed(straight);
+    straight = 0;
+  };
+  for (const line of lines) {
+    for (let k = 1; k < along.length; k++) {
+      const [a, b, x, y] = [round(along[k - 1] ?? 0), round(line[k - 1] ?? 0), round(along[k] ?? 0), round(line[k] ?? 0)];
+      const key = `${k} ${b} ${y}`;
+      if (!shown(k) || drawn.has(key)) continue;
+      drawn.add(key);
+      if (pen?.[0] !== a || pen[1] !== b) {
+        finish();
+        d += `M${packed(...point(a, b))}`;
+        bend = 0;
+      }
+      if (b === y) {
+        straight = round(straight + x - a);
+        bend = 0;
+      } else {
+        finish();
+        const [long, wide] = [x - a, y - b];
+        const end = [...point(long / 2, wide), ...point(long, wide)];
+        d += round(long) === bend ? `s${packed(...end)}` : `c${packed(...point(long / 2, 0), ...end)}`;
+        bend = round(long);
+      }
+      pen = [x, y];
+    }
+  }
+  finish();
+  return d;
+}
+
 /** Lanes times the half width of the opening. */
 export const spread = (lanes: readonly number[], half: number) => lanes.map(lane => lane * half);
 
@@ -173,13 +221,19 @@ export const trunkPath = ({ ranks, shared }: Reading, along: readonly number[], 
     .map((ids, k) => (ids.some(shared) && ranks[k]?.some(shared) ? curve([along[k] ?? 0, along[k + 1] ?? 0], [0, 0], upright) : ""))
     .join("");
 
+/** Whether all ways share the piece before the place `k`. */
+export const isTrunk = ({ ranks, shared }: Reading, k: number) => !!ranks[k]?.some(shared) && !!ranks[k - 1]?.some(shared);
+
 /** Fine lines between neighbors. Shading only: they carry no data. */
-export function shade(along: readonly number[], across: readonly (readonly number[])[], count: number, upright = false): string[] {
+export const shade = (along: readonly number[], across: readonly (readonly number[])[], count: number, upright = false): string[] =>
+  shadeLanes(across, count).map(line => curve(along, line, upright));
+
+export function shadeLanes(across: readonly (readonly number[])[], count: number): number[][] {
   const each = Math.max(1, Math.round(count / (across.length - 1)));
   return across.slice(1).flatMap((low, k) =>
     Array.from({ length: each }, (_, j) => {
       const part = (j + 1) / (each + 1);
-      return curve(along, low.map((y, i) => (across[k]?.[i] ?? 0) * (1 - part) + y * part), upright);
+      return low.map((y, i) => (across[k]?.[i] ?? 0) * (1 - part) + y * part);
     }),
   );
 }

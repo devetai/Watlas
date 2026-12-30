@@ -4,7 +4,7 @@ import { filterWorkflows, parseFilters, TAXONOMY } from "@watlas/search";
 import { readDiscovery } from "../catalog-discovery";
 import {
   exploreDestination, EXPLORE_PAGE_SIZE, explorePages, explorePaths, exploreRedirect, hasActiveFilters, paginateExplore,
-  parseExplorePage, projectExploreWorkflow
+  parseExplorePage, parseExploreSort, projectExploreWorkflow, sortExplore
 } from "./explore";
 
 const workflows = readDiscovery().workflows;
@@ -87,6 +87,23 @@ describe("static and filtered URL states", () => {
     expect(exploreRedirect(filtersOf(""), 1, { ...generic, page: 3 })).toBeUndefined();
     expect(exploreRedirect(filtersOf("domain=ai&tool=llm"), 2, { ...generic, page: 3 })).toBe("/vi/explore/?domain=ai&tool=llm&page=2");
     expect(exploreRedirect(filtersOf("domain=ai&tool=llm"), 1, { ...ai, page: 2 })).toBe("/vi/explore/ai/?tool=llm");
+  });
+});
+
+describe("order of the list", () => {
+  const rows = [["b", 60, "advanced"], ["a", 30, "beginner"], ["c", 60, "beginner"]].map(([id, estimatedMinutes, difficulty]) =>
+    ({ ...projectExploreWorkflow(workflows[0]), id, title: `Đ${id}`, estimatedMinutes, difficulty } as ReturnType<typeof projectExploreWorkflow>));
+  const ids = (sort: string) => sortExplore(rows, sort, "vi").map(({ id }) => id).join("");
+  it("sorts by each column both ways, keeps equal ones in place and never touches its source", () => {
+    expect([ids(""), ids("title"), ids("-title"), ids("minutes"), ids("-minutes"), ids("difficulty"), ids("topic")]).toEqual(["bac", "abc", "cba", "abc", "bca", "acb", "bac"]);
+    expect(rows.map(({ id }) => id).join("")).toBe("bac");
+  });
+  it("reads only known columns and stands beside the filters in the address", () => {
+    expect(["minutes", "-title", "steps", "--title", "", null].map(parseExploreSort)).toEqual(["minutes", "-title", "", "", "", ""]);
+    expect(exploreDestination(filtersOf(""), 1, false, "vi", "minutes")).toBe("/vi/explore/?sort=minutes");
+    expect(exploreDestination(filtersOf("domain=ai&tool=llm"), 2, false, "vi", "-title")).toBe("/vi/explore/ai/?tool=llm&sort=-title&page=2");
+    expect(exploreRedirect(filtersOf(""), 1, { domain: "", page: 2, total: 100 }, "vi", "minutes")).toBe("/vi/explore/?sort=minutes");
+    expect(exploreRedirect(filtersOf(""), 2, { domain: "", page: 1, total: 100 }, "vi", "minutes")).toBeUndefined();
   });
 });
 

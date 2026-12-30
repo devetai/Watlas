@@ -1,7 +1,6 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Dropdown } from "../primitives/dropdown";
 import { Icon } from "../primitives/icon";
-import { Key } from "../primitives/key";
 import { OptionList } from "../primitives/option-list";
 import { Segmented } from "../primitives/segmented";
 import { type FieldId, Sign } from "../primitives/sign";
@@ -29,8 +28,6 @@ export type SiteHeaderProps = {
   resume?: { href: string; label: string };
   search: {
     label: string;
-    /** The page also listens to "/". A key without Control needs a way to turn it off (WCAG 2.1.4), so the site leaves it false. */
-    shortcut: boolean;
     /** The key with Control or Command that the page listens to, as `aria-keyshortcuts` writes it. */
     keys?: string;
     /** Pressed, but the panel is still on its way. */
@@ -87,14 +84,13 @@ export function SiteHeader({ skip, home, navLabel, pages, fields, saved, resume,
               aria-label={search.label}
               aria-haspopup="dialog"
               aria-busy={search.busy || undefined}
-              aria-keyshortcuts={`${search.shortcut ? "/ " : ""}${search.keys ?? "Control+K"}`}
+              aria-keyshortcuts={search.keys ?? "Control+K"}
               onClick={search.onOpen}
               onPointerEnter={search.onIntent}
               onFocus={search.onIntent}
             >
               <Icon name="search" />
               <span className="search-word">{search.label}</span>
-              {search.shortcut && <span className="search-key" aria-hidden="true"><Key>/</Key></span>}
             </button>
             <span className="wide"><PageLink {...saved} /></span>
             {language && <a className="language" href={language.href} hrefLang={language.lang} lang={language.lang} aria-label={language.label}>{language.name}</a>}

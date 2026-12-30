@@ -1,5 +1,6 @@
 // One source of truth for release and scale-lab budgets (ADR-016). Measured
 // values, headroom and rationale: docs/development/SCALE_READINESS.md.
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -49,10 +50,14 @@ export function readArtifact(dist, prefix = "") {
   });
 }
 
+/** Astro's island loader, as reviewed. It imports what the attributes of an island name, and pageAssets counts those from the page itself. */
+const islandLoader = "xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=";
+
 /** Module specifiers of one built chunk. Static imports load with the page;
  * dynamic imports load on demand. */
 export function moduleImports(source, name = "chunk.js") {
   const result = { static: [], dynamic: [] };
+  if (createHash("sha256").update(source).digest("base64") === islandLoader) return result;
   const literal = node => {
     if (!node || !ts.isStringLiteralLike(node)) throw new Error(`Non-literal module import in ${name}`);
     return node.text;

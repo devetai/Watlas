@@ -23,9 +23,9 @@ export const stepsOf = (id: string) => progressSummary(definitionOf(id), start(d
 export const domainName = (locale: Locale, id: string) => taxonomyFor(locale).domains.find(domain => domain.id === id)?.label ?? id;
 export const difficultyName = (locale: Locale, id: string) => taxonomyFor(locale).difficulties.find(difficulty => difficulty.id === id)?.label ?? id;
 
-export function WorkflowFacts({ locale, workflow }: { locale: Locale; workflow: DiscoveryWorkflow }) {
+export function WorkflowFacts({ locale, workflow, field = true }: { locale: Locale; workflow: DiscoveryWorkflow; field?: boolean }) {
   return (
-    <Facts field={{ id: workflow.domain, name: domainName(locale, workflow.domain) }}>
+    <Facts field={field ? { id: workflow.domain, name: domainName(locale, workflow.domain) } : undefined}>
       {pageTexts[locale].home.steps(...stepsOf(workflow.id))}
       {formatMinutes(locale, workflow.estimatedMinutes)}
       {difficultyName(locale, workflow.difficulty)}
@@ -33,14 +33,18 @@ export function WorkflowFacts({ locale, workflow }: { locale: Locale; workflow: 
   );
 }
 
-/** Number of workflows in a collection and their time together. */
-export function CollectionFacts({ locale, collection }: { locale: Locale; collection: Collection }) {
+/** The workflows of a collection one after another: how large it is, not how long a day is. */
+export function totalTime(locale: Locale, { workflowIds }: Collection) {
   const { workflows } = readDiscovery(locale);
-  const total = collection.workflowIds.reduce((sum, id) => sum + (workflows.find(workflow => workflow.id === id)?.estimatedMinutes ?? 0), 0);
+  const total = workflowIds.reduce((sum, id) => sum + (workflows.find(workflow => workflow.id === id)?.estimatedMinutes ?? 0), 0);
+  return total < 60 ? formatMinutes(locale, total) : pageTexts[locale].home.hours(Math.floor(total / 60), total % 60);
+}
+
+export function CollectionFacts({ locale, collection }: { locale: Locale; collection: Collection }) {
   return (
     <Facts>
       {pageTexts[locale].collections.size(collection.workflowIds.length)}
-      {total < 60 ? formatMinutes(locale, total) : pageTexts[locale].home.hours(Math.floor(total / 60), total % 60)}
+      {totalTime(locale, collection)}
     </Facts>
   );
 }

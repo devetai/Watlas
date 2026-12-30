@@ -1,0 +1,111 @@
+/* What only the guide pages have. The columns of the text come from patterns/reading.css. */
+.guides-head {
+  align-items: end;
+  row-gap: var(--s3);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--s6);
+}
+.guides-item {
+  row-gap: var(--s4);
+  padding-block: var(--s6);
+}
+.guides-item:not(:first-child) {
+  border-top: 1px solid var(--rule);
+}
+.guides-item:last-child {
+  padding-bottom: 0;
+}
+.sign-legend + .guides-item {
+  margin-top: var(--s6);
+}
+.guides-item h2 {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+.guides-item .lead {
+  margin-top: var(--s3);
+}
+.guides-item a,
+.guides-turn a {
+  text-decoration-color: transparent;
+}
+.guides-item a:hover,
+.guides-turn a:hover {
+  text-decoration-color: currentColor;
+}
+.guides-item ol {
+  font: 400 var(--entry) / 1.45 var(--serif);
+}
+.guides-item li a {
+  display: block;
+  padding-block: .55rem;
+}
+.guides-item li + li {
+  border-top: 1px solid var(--rule);
+}
+.guides-chains {
+  display: grid;
+  gap: .3rem;
+  margin-top: var(--s5);
+}
+
+.reading-top h1 {
+  font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+}
+.guides-paths {
+  margin-top: var(--s5);
+}
+.reading-text .section-links {
+  margin-top: var(--s4);
+}
+.guides-turn {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--s5) var(--gap);
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+.guides-turn a {
+  padding-block: var(--s2);
+  font: 500 var(--sub) / 1.3 var(--serif);
+}
+.guides-turn small {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font: 400 var(--note) / 1.6 var(--sans);
+  color: var(--muted);
+}
+.guides-turn [rel="next"] {
+  text-align: right;
+}
+.guides-turn [rel="next"] small {
+  justify-content: end;
+}
+.reading-more h2 {
+  font: 600 var(--ui) / 1.5 var(--sans);
+  letter-spacing: 0;
+}
+.reading-more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+}
+.reading-more li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+@media (min-width: 60rem) {
+  .guides-head {
+    padding-bottom: var(--s7);
+  }
+  .guides-head > h1,
+  .guides-item > div {
+    grid-column: 1 / 7;
+  }
+  .guides-head > .lead,
+  .guides-item > nav {
+    grid-column: 7 / -1;
+  }
+}

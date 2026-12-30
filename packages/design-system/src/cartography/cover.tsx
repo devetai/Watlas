@@ -4,9 +4,9 @@
  */
 import { classNames } from "../primitives/class-names";
 import { Drawing, type DrawingProps } from "./drawing";
-import type { Route } from "./graph";
-import { Mark } from "./marks";
-import { curve, type Reading, read, round, shade, spread, trunkPath } from "./route";
+import type { Route, StepKind } from "./graph";
+import { isTrunk, packed, type Reading, read, shadeLanes, spread, track } from "./route";
+import "./marks.css";
 import "./cover.css";
 
 export type CoverProps = Omit<DrawingProps, "children" | "width" | "height"> & {
@@ -46,6 +46,16 @@ function choose(routes: readonly Route[], count: number): Row[] {
   return [...fresh, ...again].slice(0, count).sort((a, b) => a.place - b.place);
 }
 
+/** The signs of marks.tsx, a little larger, as path data from their middle: all steps of a route are one path. */
+const SIGNS: Record<StepKind, string> = {
+  start: "m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0",
+  action: "m-3-6.5h6q3.5 0 3.5 3.5v6q0 3.5-3.5 3.5h-6q-3.5 0-3.5-3.5v-6q0-3.5 3.5-3.5z",
+  decision: "m0-10 10 10-10 10-10-10z",
+  checkpoint: "m0-9 10 16.5h-20z",
+  end: "m-8.5 0a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0",
+};
+const CORE = "m-3.5 0a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0";
+
 export function Cover({ routes, rows = 3, width = 740, height = 300, marks = false, on = "surface", label, className, ...rest }: CoverProps) {
   const chosen = choose(routes, rows);
   const parted = chosen.filter(row => row.split >= 0);
@@ -59,24 +69,23 @@ export function Cover({ routes, rows = 3, width = 740, height = 300, marks = fal
   return (
     <Drawing label={label} className={classNames("cover-art", className)} data-on={on === "field" ? on : undefined} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" {...rest}>
       {chosen.map(({ route: { id, field, graph }, reading, room }) => {
-        const xs = reading.ranks.map((_, k) => (k - from) * step);
-        const half = (unit * room) / 2 - (marks ? 13 : 5);
-        const middle = top + (unit * room) / 2;
+        // Whole numbers: nobody sees the rest, and a cover is the longest text of its page.
+        const xs = reading.ranks.map((_, k) => Math.round((k - from) * step));
+        const half = Math.round((unit * room) / 2) - (marks ? 13 : 5);
+        const middle = Math.round(top + (unit * room) / 2);
         top += unit * room;
         const across = reading.strands.map(({ lanes }) => spread(lanes, half));
+        // Nothing for the parts that the edges cut off.
+        const seen = (k: number) => (xs[k] ?? 0) > 0 && (xs[k - 1] ?? 0) < width;
+        const placed = marks ? graph.nodes.map(({ id, type }) => ({ type, x: xs[reading.rank.get(id) ?? 0] ?? 0, y: (reading.lane.get(id) ?? 0) * half })).filter(({ x }) => x > 0 && x < width) : [];
+        const signs = placed.map(({ type, x, y }) => `M${packed(x, y)}${SIGNS[type]}`).join("");
+        const core = placed.filter(({ type }) => type === "end").map(({ x, y }) => `M${packed(x, y)}${CORE}`).join("");
         return (
-          <g key={id} data-field={field} transform={`translate(0 ${round(middle)})`}>
-            <g className="shade">{across.length > 1 && <path d={shade(xs, across, Math.round(half / 6)).join("")} />}</g>
-            {across.map((ys, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: strands have no ID and never change their order
-              <path key={i} d={curve(xs, ys)} />
-            ))}
-            <path className="trunk" d={trunkPath(reading, xs)} />
-            {marks &&
-              graph.nodes.map(node => {
-                const x = xs[reading.rank.get(node.id) ?? 0] ?? 0;
-                return x > 0 && x < width && <Mark key={node.id} kind={node.type} at={[x, (reading.lane.get(node.id) ?? 0) * half]} scale={1.15} />;
-              })}
+          <g key={id} data-field={field} transform={`translate(0 ${middle})`}>
+            {across.length > 1 && <path className="shade" d={track(xs, shadeLanes(across, Math.round(half / 6)).map(line => line.map(Math.round)), { shown: k => seen(k) && !isTrunk(reading, k) })} />}
+            <path d={track(xs, across, { shown: seen })} />
+            <path className="trunk" d={track(xs, [xs.map(() => 0)], { shown: k => seen(k) && isTrunk(reading, k) })} />
+            {signs && <g className="node"><path d={signs} />{core && <path className="core" d={core} />}</g>}
           </g>
         );
       })}

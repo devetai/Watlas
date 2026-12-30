@@ -1,28 +1,45 @@
 ---
-import Shell from "../../../layouts/Shell.astro";
-import { publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { isLearningPath, publishedLocales, readDiscovery } from "../../../catalog-discovery";
+import { More, PathPictures, SignSample } from "../../../components/guides/parts";
+import { editorialTexts } from "../../../i18n/editorial";
 import { localePath } from "../../../i18n/locale";
 import { pageTexts } from "../../../i18n/pages";
+import Page from "../../../layouts/Page.astro";
+import "@watlas/design-system/patterns/reading.css";
+import "../../../components/guides/guides.css";
 
 export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
 const { locale } = Astro.props;
-const { guides } = readDiscovery(locale);
+const { guides, collections } = readDiscovery(locale);
 const { title, summary } = pageTexts[locale].guides;
+const { contents } = editorialTexts[locale].guide;
+/** Learning paths that a guide names. */
+const pathsOf = (guide: typeof guides[number]) => {
+  const named = guide.sections.flatMap(({ collectionIds = [] }) => collectionIds);
+  return collections.filter(collection => isLearningPath(collection) && named.includes(collection.id));
+};
 ---
-<Shell locale={locale} title={title} summary={summary}>
-  <section class="page-intro">
+<Page locale={locale} title={title} summary={summary}>
+  <header class="wrap grid guides-head">
     <h1>{title}</h1>
-    <p>{summary}</p>
-  </section>
-  <ul class="document-list">
-    {guides.map(guide => (
-      <li><a href={localePath(locale, `guides/${guide.id}/`)}>
-        <h2>{guide.title}</h2>
-        <p>{guide.summary}</p>
-      </a></li>
-    ))}
-  </ul>
-</Shell>
-<style>
-  .document-list a h2 { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
-</style>
+    <p class="lead">{summary}</p>
+  </header>
+  <div class="sheet">
+    <div class="wrap">
+      <SignSample locale={locale} />
+      {guides.map(guide => (
+        <article class="grid guides-item">
+          <div>
+            <h2><a href={localePath(locale, `guides/${guide.id}/`)}>{guide.title}</a></h2>
+            <p class="lead">{guide.summary}</p>
+            {pathsOf(guide).length > 0 && <PathPictures paths={pathsOf(guide)} />}
+          </div>
+          <nav aria-label={`${contents}: ${guide.title}`}>
+            <ol>{guide.sections.map((section, i) => <li><a href={localePath(locale, `guides/${guide.id}/#section-${i + 1}`)}>{section.title}</a></li>)}</ol>
+          </nav>
+        </article>
+      ))}
+    </div>
+  </div>
+  <div class="wrap reading-more"><More locale={locale} /></div>
+</Page>

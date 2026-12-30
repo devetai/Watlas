@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { packCatalog, parseCatalog } from "@watlas/search/catalog";
-import { expectTheme, firstPage, homeSearch, homeSubmit, inDomain, library, mainNavigation, pageCount, pageSize, titleOf, withTopic } from "./library";
+import { conditions, expectTheme, exploreCount, firstPage, homeSearch, homeSubmit, inDomain, library, mainNavigation, metadata, pageCount, pageSize, rowLinks, rows, titleOf, withTopic, violations } from "./library";
 
 const blogTitle = titleOf("technical-blog");
 
@@ -58,33 +58,27 @@ test("global search lazy-loads index, matches VI without accents and navigates",
 
 test("Explore keyword and domain filters intersect and preserve URL across reload and history", async ({ page }) => {
   await page.goto(explore);
-  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
-  await page.locator(".advanced-filters summary").click();
+  await expect(rows(page)).toHaveCount(firstPage(total));
   const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
-  const domain = page.getByRole("combobox", { name: "Lĩnh vực" });
-  const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
-  await domain.selectOption("development");
+  await page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^Development/ }).click();
   await page.getByRole("combobox", { name: "Mục đích" }).selectOption("implement");
   await page.getByRole("combobox", { name: "Công cụ" }).selectOption("ai-coding-agent");
   await keyword.fill("kiem thu");
-  await apply.click();
-  await expect(page).toHaveURL(/\/vi\/explore\/development\//);
-  await expect(page.locator(".entry")).toHaveCount(1);
-  await expect(page.locator(".entry").first()).toHaveAttribute("href", ai);
+  await expect(page).toHaveURL("/vi/explore/development/?q=kiem+thu&intent=implement&tool=ai-coding-agent");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rowLinks(page).first()).toHaveAttribute("href", ai);
   await page.reload();
   await expect(keyword).toHaveValue("kiem thu");
-  await expect(page.locator(".applied-filters")).toContainText("Lĩnh vực: Development");
-  await page.locator(".advanced-filters summary").click();
-  await expect(domain).toHaveValue("development");
-  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(conditions(page)).toHaveText(["Từ khóa: “kiem thu”", "Mục đích: Triển khai", "Công cụ: AI Coding Agent"]);
+  await expect(page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).locator("[aria-current]")).toContainText("Development");
+  await expect(rows(page)).toHaveCount(1);
   await keyword.fill("technical blog");
-  await apply.click();
-  await expect(page.locator(".entry")).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
   await page.goBack();
   await expect(keyword).toHaveValue("kiem thu");
-  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(1);
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
+  await expect(rows(page)).toHaveCount(firstPage(total));
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
 });
 
@@ -103,11 +97,11 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".entry")).toHaveCount(firstPage(inDevelopment));
-  await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
+  await expect(rows(page)).toHaveCount(firstPage(inDevelopment));
+  await expect(page.getByRole("rowheader").locator(`a[href="${ai}"]`)).toBeVisible();
   await page.goto("/vi/explore/content-creation/");
-  await expect(page.locator(".entry")).toHaveCount(firstPage(inDomain("content-creation").length));
-  await expect(page.locator(`.entry[href="${blog}"]`)).toBeVisible();
+  await expect(rows(page)).toHaveCount(firstPage(inDomain("content-creation").length));
+  await expect(page.getByRole("rowheader").locator(`a[href="${blog}"]`)).toBeVisible();
   await page.close();
 });
 
@@ -117,6 +111,33 @@ test("all discovery routes fit 320px and theme stays available", async ({ page }
     await page.goto(path);
     await expectTheme(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`Explore has no accessibility violations in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of [explore, "/en/explore/ai/", `${explore}?q=api&difficulty=intermediate`, `${explore}?difficulty=advanced&duration=up-to-30&topic=rag`]) {
+        await page.goto(path);
+        await expect(page.getByRole("search").getByRole("searchbox")).toBeEnabled();
+        await expect(page.locator(".discovery-results")).not.toHaveAttribute("aria-busy", "true");
+        if (width === 390) await page.getByRole("button", { name: /^(Bộ lọc|Filters)/ }).click();
+        expect(await violations(page), `${path} ${width}`).toEqual([]);
+      }
+    }
+  });
+}
+
+test("Explore holds text at 200% on a phone", async ({ page }) => {
+  for (const [path, width] of [[explore, 320], ["/en/explore/", 320], ["/vi/explore/content-creation/", 390], [`${explore}?difficulty=advanced&q=api`, 390]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path);
+    await expect(page.getByRole("rowheader").first()).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
   }
 });
 
@@ -143,9 +164,7 @@ test("global search returns collection and guide, recovers from index failure", 
 
 test("Explore combines all supported facets and path domain overrides conflicting query", async ({ page }) => {
   await page.goto("/vi/explore/development/?domain=ai&topic=technical-writing");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Khám phá Development");
-  await page.locator(".advanced-filters summary").click();
-  await expect(page.getByRole("combobox", { name: "Lĩnh vực" })).toHaveValue("development");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Khám phá Development");
   await expect(page.getByRole("combobox", { name: "Chủ đề" })).toHaveValue("");
   const fields = [
     ["Chủ đề", "feature-development"],
@@ -156,46 +175,46 @@ test("Explore combines all supported facets and path domain overrides conflictin
   ];
   for (const [name, value] of fields) await page.getByRole("combobox", { name }).selectOption(value);
   await page.getByRole("searchbox", { name: "Từ khóa" }).fill("kiem thu");
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(1);
-  await expect(page.locator(".entry")).toHaveAttribute("href", ai);
-  await expect.poll(() => new URL(page.url()).searchParams.get("tool")).toBe("ai-coding-agent");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rowLinks(page)).toHaveAttribute("href", ai);
+  await expect(page).toHaveURL(url => url.searchParams.get("q") === "kiem thu" && url.searchParams.get("tool") === "ai-coding-agent");
   await page.reload();
-  await page.locator(".advanced-filters summary").click();
   for (const [name, value] of fields) await expect(page.getByRole("combobox", { name })).toHaveValue(value);
   await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
-  await expect(page.locator(".entry")).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText(/Không có workflow phù hợp/)).toBeVisible();
 });
 
 test("mobile Explore shows results before optional facets and keeps applied constraints visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(explore);
-  const advanced = page.locator(".advanced-filters");
-  const summary = advanced.locator("summary");
-  await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
-  await expect(advanced).not.toHaveAttribute("open", "");
-  await expect(page.getByRole("heading", { name: "Workflow phù hợp" })).toBeInViewport();
-  await expect(page.locator(".entry h3").first()).toBeInViewport();
-  expect((await summary.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  await summary.focus();
+  const toggle = page.getByRole("button", { name: /^Bộ lọc/ });
+  const difficulty = page.getByRole("combobox", { name: "Độ khó" });
+  await expect(page.getByRole("searchbox", { name: "Từ khóa" })).toBeEnabled();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(difficulty).toBeHidden();
+  await expect(exploreCount(page)).toBeInViewport();
+  await expect(rowLinks(page).first()).toBeInViewport();
+  expect((await toggle.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await toggle.focus();
   await page.keyboard.press("Enter");
-  await expect(advanced).toHaveAttribute("open", "");
-  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("intermediate");
-  const apply = page.getByRole("button", { name: "Áp dụng bộ lọc" });
-  await apply.focus();
-  await page.keyboard.press("Enter");
-  await expect(advanced).not.toHaveAttribute("open", "");
-  await expect(apply).toBeFocused();
-  await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await difficulty.selectOption("intermediate");
+  await expect(exploreCount(page)).toHaveText(/^\d+ workflow$/);
+  await expect(toggle).toHaveText("Bộ lọc (1)");
+  // The way on says what waits there, closes the filters and leads to it.
+  await page.getByRole("button", { name: `Xem ${await exploreCount(page).innerText()}`, exact: true }).press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(difficulty).toBeHidden();
+  await expect(exploreCount(page)).toBeFocused();
+  await expect(conditions(page)).toHaveText("Độ khó: Trung cấp");
   await page.reload();
-  await expect(summary).toContainText("1 đã chọn");
-  await expect(advanced).not.toHaveAttribute("open", "");
-  await expect(page.locator(".applied-filters")).toContainText("Độ khó: Trung cấp");
+  await expect(toggle).toHaveText("Bộ lọc (1)");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(conditions(page)).toHaveText("Độ khó: Trung cấp");
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
-  await expect(page.locator(".applied-filters")).toHaveCount(0);
-  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
+  await expect(conditions(page)).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(firstPage(total));
 });
 
 test("expanded taxonomy routes and URL filters help find new topics", async ({ page }) => {
@@ -205,16 +224,14 @@ test("expanded taxonomy routes and URL filters help find new topics", async ({ p
   await expect(fields).toContainText(`${inAI} workflow`);
   await expect(fields).toContainText(`${inDevelopment} workflow`);
   await fields.getByRole("heading", { name: "Development", exact: true }).getByRole("link").click();
-  await expect(page.locator(".entry")).toHaveCount(firstPage(inDevelopment));
-  await page.locator(".advanced-filters summary").click();
+  await expect(rows(page)).toHaveCount(firstPage(inDevelopment));
   await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("debugging");
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
   await expect(page).toHaveURL(/topic=debugging/);
-  await expect(page.locator(".entry")).toHaveCount(withTopic("debugging").length);
-  await expect(page.locator('.entry[href="/vi/workflows/debug-reproduction/"]')).toBeVisible();
+  await expect(rows(page)).toHaveCount(withTopic("debugging").length);
+  await expect(page.getByRole("rowheader").locator('a[href="/vi/workflows/debug-reproduction/"]')).toBeVisible();
   await page.reload();
-  await expect(page.locator(".applied-filters")).toContainText("Chủ đề: Debug và tái hiện lỗi");
-  await expect(page.locator(".entry")).toHaveCount(withTopic("debugging").length);
+  await expect(conditions(page)).toContainText("Chủ đề: Debug và tái hiện lỗi");
+  await expect(rows(page)).toHaveCount(withTopic("debugging").length);
 });
 
 
@@ -242,56 +259,56 @@ test("filtered Explore paginates 50 of 100 results, keeps history and recovers d
   await enlargeCatalog(page, 100);
   await page.goto(explore);
   const pagination = page.getByRole("navigation", { name: "Trang kết quả" });
-  const next = pagination.getByRole("button", { name: "Trang sau" });
-  const previous = pagination.getByRole("button", { name: "Trang trước" });
-  const heading = page.getByRole("heading", { name: "Workflow phù hợp" });
-  await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
-  await expect(page.locator('.entry[href*="synthetic"]')).toHaveCount(0);
-  await page.locator(".advanced-filters summary").click();
-  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
-  await expect(pagination).toContainText("Trang 1/2");
+  const next = pagination.getByRole("link", { name: "Trang sau" });
+  const previous = pagination.getByRole("link", { name: "Trang trước" });
+  const at = (number: number, of: number) => expect(pagination.locator("[aria-current=page]")).toHaveAccessibleName(`Trang ${number}/${of}`);
+  const filter = async (value: string) => {
+    if (await page.getByRole("combobox", { name: "Độ khó" }).isHidden()) await page.getByRole("button", { name: /^Bộ lọc/ }).click();
+    await page.getByRole("combobox", { name: "Độ khó" }).selectOption(value);
+  };
+  await expect(exploreCount(page)).toHaveText(`${total} workflow`);
+  await expect(page.getByRole("rowheader").locator('a[href*="synthetic"]')).toHaveCount(0);
+  await filter("advanced");
+  await at(1, 2);
   await expect(page).toHaveURL(/\/vi\/explore\/\?difficulty=advanced$/);
-  await expect(page.locator(".result-count")).toHaveText("50 workflow");
-  await expect(page.locator(".entry")).toHaveCount(30);
-  await expect(previous).toBeDisabled();
+  await expect(exploreCount(page)).toHaveText("50 workflow");
+  await expect(rows(page)).toHaveCount(30);
+  await expect(previous).toHaveCount(0);
   await next.click();
   await expect(page).toHaveURL(/difficulty=advanced&page=2$/);
-  await expect(page.locator(".entry")).toHaveCount(20);
-  await expect(page.locator(".entry").first()).toHaveAttribute("href", "/vi/workflows/synthetic-62/");
-  await expect(heading).toBeFocused();
-  await expect(next).toBeDisabled();
+  await expect(rows(page)).toHaveCount(20);
+  await expect(rowLinks(page).first()).toHaveAttribute("href", "/vi/workflows/synthetic-62/");
+  await expect(exploreCount(page)).toBeFocused();
+  await expect(next).toHaveCount(0);
   expect((await previous.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.reload();
-  await expect(pagination).toContainText("Trang 2/2");
+  await at(2, 2);
   await page.goBack();
-  await expect(pagination).toContainText("Trang 1/2");
+  await at(1, 2);
   await page.goForward();
-  await expect(pagination).toContainText("Trang 2/2");
+  await at(2, 2);
 
   // Changing a filter starts again on page one; history returns to page two,
   // and further back to the untouched static list.
-  await page.locator(".advanced-filters summary").click();
-  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("beginner");
-  await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await filter("beginner");
   await expect(page).toHaveURL(/\?difficulty=beginner$/);
-  await expect(pagination).toContainText("Trang 1/2");
+  await at(1, 2);
   await page.goBack();
-  await expect(pagination).toContainText("Trang 2/2");
-  await expect(page.locator(".applied-filters")).toContainText("Độ khó: Nâng cao");
+  await at(2, 2);
+  await expect(conditions(page)).toContainText("Độ khó: Nâng cao");
   await page.goBack();
   await page.goBack();
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
-  await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
-  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
-  await expect(page.locator('.entry[href*="synthetic"]')).toHaveCount(0);
+  await expect(exploreCount(page)).toHaveText(`${total} workflow`);
+  await expect(rows(page)).toHaveCount(firstPage(total));
+  await expect(page.getByRole("rowheader").locator('a[href*="synthetic"]')).toHaveCount(0);
 
   await page.goto(`${explore}?difficulty=advanced&page=999`);
-  await expect(pagination).toContainText("Trang 2/2");
-  await expect(page.locator(".entry")).toHaveCount(20);
+  await at(2, 2);
+  await expect(rows(page)).toHaveCount(20);
   await page.goto(`${explore}?difficulty=advanced&page=0`);
-  await expect(pagination).toContainText("Trang 1/2");
+  await at(1, 2);
   expect(errors).toEqual([]);
 });
 
@@ -305,53 +322,54 @@ test("a generic domain filter pages a third of 300 results without leaving its s
   // Paging must not rewrite history to another static pathname.
   await page.goto(`${explore}?domain=ai`);
   const pagination = page.getByRole("navigation", { name: "Trang kết quả" });
-  await expect(pagination).toContainText(`Trang 1/${pages}`);
-  await expect(page.locator(".result-count")).toHaveText(`${matching} workflow`);
+  const at = (number: number) => expect(pagination.locator("[aria-current=page]")).toHaveAccessibleName(`Trang ${number}/${pages}`);
+  await at(1);
+  await expect(exploreCount(page)).toHaveText(`${matching} workflow`);
   const heading = await page.getByRole("heading", { level: 1 }).innerText();
   const title = await page.title();
-  await pagination.getByRole("button", { name: "Trang sau" }).click();
+  await pagination.getByRole("link", { name: "Trang sau" }).click();
   await expect(page).toHaveURL(/\/vi\/explore\/\?domain=ai&page=2$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   await expect(page).toHaveTitle(title);
   await page.reload();
-  await expect(pagination).toContainText(`Trang 2/${pages}`);
+  await at(2);
   await page.goto(`${explore}?domain=ai&page=${pages}`);
-  await expect(pagination).toContainText(`Trang ${pages}/${pages}`);
-  await expect(page.locator(".entry")).toHaveCount(matching - (pages - 1) * pageSize);
+  await at(pages);
+  await expect(rows(page)).toHaveCount(matching - (pages - 1) * pageSize);
 });
 
 test("static browsing needs no data, pages the library and rejects unknown pages", async ({ page, browser, baseURL }) => {
   const requests = watchData(page);
   for (const query of ["", "?page=2", "?page=0", "?page=abc"]) {
     await page.goto(explore + query);
-    await expect(page.getByRole("button", { name: "Áp dụng bộ lọc" })).toBeEnabled();
+    await expect(page.getByRole("searchbox", { name: "Từ khóa" })).toBeEnabled();
     // A page link from Phase 11 moves to the static page, if the library has it.
     const moved = query === "?page=2" && pageCount(total) > 1;
     await expect(page).toHaveURL(url => url.pathname + url.search === (moved ? `${explore}page/2/` : explore + query));
-    await expect(page.locator(".entry")).toHaveCount(moved ? firstPage(total - pageSize) : firstPage(total));
-    await expect(page.locator(".result-count")).toHaveText(`${total} workflow`);
+    await expect(rows(page)).toHaveCount(moved ? firstPage(total - pageSize) : firstPage(total));
+    await expect(exploreCount(page)).toHaveText(`${total} workflow`);
   }
   await page.goto("/vi/explore/development/");
-  await expect(page.locator(".result-count")).toHaveText(`${inDevelopment} workflow`);
+  await expect(exploreCount(page)).toHaveText(`${inDevelopment} workflow`);
   expect(requests).toEqual([]);
   await page.getByRole("searchbox", { name: "Từ khóa" }).focus();
   await expect.poll(() => requests).toEqual(["/vi/data/catalog.json"]);
   await page.getByRole("searchbox", { name: "Từ khóa" }).fill("kiem thu");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/q=kiem\+thu$/);
-  await expect(page.locator(`.entry[href="${ai}"]`)).toBeVisible();
+  await expect(page.getByRole("rowheader").locator(`a[href="${ai}"]`)).toBeVisible();
   await expectSearchData(page, requests);
 
   expect((await page.goto("/vi/explore/page/99/"))?.status()).toBe(404);
   expect((await page.goto(`${explore}page/${pageCount(total) + 1}/`))?.status()).toBe(404);
   const fallback = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await fallback.goto(explore);
-  await expect(fallback.locator(".entry")).toHaveCount(firstPage(total));
+  await expect(rows(fallback)).toHaveCount(firstPage(total));
   await expect(fallback.getByRole("navigation", { name: "Trang kết quả" })).toHaveCount(pageCount(total) > 1 ? 1 : 0);
   if (pageCount(total) > 1) {
     const last = pageCount(total);
     await fallback.goto(`${explore}page/${last}/`);
-    await expect(fallback.locator(".entry")).toHaveCount(total - (last - 1) * pageSize);
+    await expect(rows(fallback)).toHaveCount(total - (last - 1) * pageSize);
   }
   await fallback.close();
 });
@@ -367,24 +385,27 @@ test("filters show loading, then an error with retry; clearing them returns to s
     return route.fulfill({ status: 503, body: "unavailable" });
   });
   await page.goto(`${explore}?difficulty=advanced`);
-  const alert = page.locator(".explore-results").getByRole("alert");
+  const region = page.getByRole("region", { name: "Workflow phù hợp" });
+  const alert = region.getByRole("alert");
   const retry = page.getByRole("button", { name: "Thử lại" });
-  await expect(page.locator(".result-count")).toHaveText("Đang tải kết quả…");
-  await expect(page.locator(".explore-results")).toHaveAttribute("aria-busy", "true");
-  await expect(page.locator(".entry")).toHaveCount(0);
+  await expect(region.getByText("Đang tải kết quả…").first()).toBeVisible();
+  await expect(region).toHaveAttribute("aria-busy", "true");
+  await expect(exploreCount(page)).toHaveText("Workflow phù hợp");
+  await expect(rows(page)).toHaveCount(0);
   release();
   await expect(alert).toContainText("xóa bộ lọc để tiếp tục duyệt");
-  await expect(page.locator(".result-count")).toHaveCount(0);
-  await expect(page.locator(".entry")).toHaveCount(0);
+  // No number stands where nothing could be counted.
+  await expect(exploreCount(page)).toHaveText("Workflow phù hợp");
+  await expect(rows(page)).toHaveCount(0);
   await retry.click();
-  await expect(page.getByRole("heading", { name: "Workflow phù hợp" })).toBeFocused();
+  await expect(exploreCount(page)).toBeFocused();
   await expect.poll(() => requests).toBe(2);
   await expect(alert).toBeVisible();
   // Keyboard activation fires no pointer intent and focus stays outside the
   // form, so exactly one further request belongs to this retry.
   await retry.press("Enter");
-  await expect(page.locator(".result-count")).toHaveText(/^[1-9]\d* workflow$/);
-  await expect(page.locator(".entry").first()).toBeVisible();
+  await expect(exploreCount(page)).toHaveText(/^[1-9]\d* workflow$/);
+  await expect(rowLinks(page).first()).toBeVisible();
   expect(requests).toBe(3);
 
   await page.unroute("**/vi/data/catalog.json");
@@ -394,24 +415,24 @@ test("filters show loading, then an error with retry; clearing them returns to s
   await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
   await expect(alert).toHaveCount(0);
   await expect(page).toHaveURL(/\/vi\/explore\/$/);
-  await expect(page.locator(".entry")).toHaveCount(firstPage(total));
+  await expect(rows(page)).toHaveCount(firstPage(total));
 });
 
 test("Explore island receives no workflow entries", async ({ page }) => {
-  for (const [path, domain, count] of [[explore, "", total], ["/vi/explore/ai/", "ai", inAI]] as const) {
+  for (const [path, domain] of [[explore, ""], ["/vi/explore/ai/", "ai"]] as const) {
     await page.goto(path);
     const island = page.locator('astro-island[component-url*="Explore"]');
     const props = JSON.parse((await island.getAttribute("props")) ?? "{}");
-    expect(props).toEqual({ locale: [0, "vi"], initialDomain: [0, domain], page: [0, 1], total: [0, count] });
+    expect(props).toEqual({ locale: [0, "vi"], initialDomain: [0, domain], page: [0, 1], counts: [1, [total, inAI, inDevelopment, inDomain("content-creation").length].map(size => [0, size])] });
   }
 });
 
 test("a filtered page restored from the back/forward cache keeps focus on the visited entry", async ({ page }) => {
   await page.goto("/vi/explore/?difficulty=intermediate");
   // The static list is replaced once the filter applies.
-  await expect(page.locator(".applied-filters")).toHaveText("Độ khó: Trung cấp");
-  await expect(page.locator(".result-count")).toHaveText(/^\d+ workflow$/);
-  const entry = page.locator(".entry").nth(2);
+  await expect(conditions(page)).toHaveText("Độ khó: Trung cấp");
+  await expect(exploreCount(page)).toHaveText(/^\d+ workflow$/);
+  const entry = rowLinks(page).nth(2);
   await entry.focus();
   await expect(entry).toBeFocused();
   // Chromium disables the cache while automated; send the event it would send.
@@ -420,4 +441,272 @@ test("a filtered page restored from the back/forward cache keeps focus on the vi
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
   await expect(entry).toBeFocused();
+});
+
+test("words are searched while they are typed, as one step of the history", async ({ page }) => {
+  await page.goto(explore);
+  const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+  await expect(keyword).toBeEnabled();
+  const before = await page.evaluate(() => history.length);
+  await keyword.pressSequentially("kiem", { delay: 20 });
+  await expect(page).toHaveURL(/\?q=kiem$/);
+  await keyword.pressSequentially(" thu", { delay: 20 });
+  await expect(page).toHaveURL(/\?q=kiem\+thu$/);
+  await expect(conditions(page)).toHaveText("Từ khóa: “kiem thu”");
+  await expect(keyword).toBeFocused();
+  expect(await page.evaluate(() => history.length)).toBe(before + 1);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
+  await expect(keyword).toHaveValue("");
+  await expect(exploreCount(page)).toHaveText(`${total} workflow`);
+});
+
+test("a word under composition is not searched before it is complete", async ({ page }) => {
+  await page.goto(explore);
+  const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+  await expect(keyword).toBeEnabled();
+  await keyword.focus();
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.imeSetComposition", { text: "kieem", selectionStart: 5, selectionEnd: 5 });
+  await page.waitForTimeout(600);
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
+  await session.send("Input.imeSetComposition", { text: "kiểm", selectionStart: 4, selectionEnd: 4 });
+  await session.send("Input.insertText", { text: "kiểm" });
+  await expect(page).toHaveURL(url => url.searchParams.get("q") === "kiểm");
+});
+
+test("a second page keeps the words until Enter, and then leaves its address", async ({ page }) => {
+  await page.goto(`${explore}page/2/`);
+  const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+  await keyword.fill("kiem thu");
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/page\/2\/$/);
+  await expect(keyword).toBeFocused();
+  await keyword.press("Enter");
+  await expect(page).toHaveURL(/\/vi\/explore\/\?q=kiem\+thu$/);
+  await expect(conditions(page)).toHaveText("Từ khóa: “kiem thu”");
+});
+
+test("columns sort the whole library, keep the focus and stand in the address", async ({ page }) => {
+  await page.goto(explore);
+  const head = page.getByRole("columnheader", { name: "Thời lượng" });
+  const press = head.getByRole("button");
+  const minutes = library.map(workflow => workflow.estimatedMinutes).sort((a, b) => a - b);
+  const shown = async () => (await rows(page).locator('[data-col="minutes"]').allInnerTexts()).map(text => Number.parseInt(text, 10));
+  await press.focus();
+  await page.keyboard.press("Enter");
+  await expect(head).toHaveAttribute("aria-sort", "ascending");
+  await expect(press).toBeFocused();
+  await expect(page).toHaveURL(/\?sort=minutes$/);
+  expect(await shown()).toEqual(minutes.slice(0, pageSize));
+  await page.keyboard.press("Enter");
+  await expect(head).toHaveAttribute("aria-sort", "descending");
+  expect(await shown()).toEqual(minutes.toReversed().slice(0, pageSize));
+  // Page and filter keep the order, and a filter starts again on page one.
+  await page.getByRole("navigation", { name: "Trang kết quả" }).getByRole("link", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/\?sort=-minutes&page=2$/);
+  expect(await shown()).toEqual(minutes.toReversed().slice(pageSize, pageSize * 2));
+  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
+  await expect(page).toHaveURL(/\?difficulty=advanced&sort=-minutes$/);
+  await page.reload();
+  await expect(head).toHaveAttribute("aria-sort", "descending");
+  await page.getByRole("button", { name: "Bỏ lọc Độ khó: Nâng cao" }).click();
+  await press.click();
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
+  await expect(rowLinks(page).first()).toHaveText(library[0]?.title ?? "");
+  // The third press brings the built table back, whose heads are new. The focus stays on the column.
+  await page.reload();
+  await press.focus();
+  for (const order of ["ascending", "descending", null]) {
+    await page.keyboard.press("Enter");
+    if (order) await expect(head).toHaveAttribute("aria-sort", order);
+    else await expect(head).not.toHaveAttribute("aria-sort");
+    await expect(press).toBeFocused();
+  }
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
+});
+
+const news = (page: Page) => page.getByRole("region", { name: "Workflow phù hợp" }).getByRole("status").first();
+
+test("another order and a filter with the same number are said", async ({ page }) => {
+  await page.goto(explore);
+  await expect(page.getByRole("combobox", { name: "Độ khó" })).toBeEnabled();
+  await expect(news(page)).toHaveText("");
+  await page.getByRole("columnheader", { name: "Thời lượng" }).getByRole("button").click();
+  await expect(news(page)).toHaveText(`${total} workflow, Thời lượng, tăng dần`);
+  await page.getByRole("columnheader", { name: "Thời lượng" }).getByRole("button").click();
+  await expect(news(page)).toHaveText(`${total} workflow, Thời lượng, giảm dần`);
+  await page.getByRole("columnheader", { name: "Thời lượng" }).getByRole("button").click();
+  await expect(news(page)).toHaveText(`${total} workflow`);
+  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
+  await expect(news(page)).toHaveText(/^\d+ workflow, Độ khó: Nâng cao$/);
+});
+
+test("clearing the filters empties the search field", async ({ page }) => {
+  await page.goto(`${explore}?q=api&difficulty=intermediate`);
+  const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+  await expect(keyword).toHaveValue("api");
+  await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
+  await expect(keyword).toHaveValue("");
+});
+
+test.describe("words that are not searched yet", () => {
+  // The pause after a letter never ends here.
+  test.beforeEach(async ({ page }) => { await page.clock.install(); });
+  const write = async (page: Page, path: string) => {
+    await page.goto(path);
+    const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+    await expect(keyword).toBeEnabled();
+    // The list is drawn by timers as well: it has to stand before they stop.
+    await expect(page.getByRole("link", { name: "Trang sau" })).toBeVisible();
+    await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
+    await keyword.fill("api");
+    expect(new URL(page.url()).searchParams.get("q")).toBeNull();
+  };
+
+  test("go along with a filter", async ({ page }) => {
+    await write(page, explore);
+    await page.getByRole("combobox", { name: "Độ khó" }).selectOption("intermediate");
+    await expect(page).toHaveURL(/\?q=api&difficulty=intermediate$/);
+  });
+  test("go along to another field", async ({ page }) => {
+    await write(page, explore);
+    await page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^Development/ }).click();
+    await expect(page).toHaveURL(/\/vi\/explore\/development\/\?q=api$/);
+  });
+  for (const [list, path] of [["built", explore], ["filtered", `${explore}?difficulty=intermediate`]] as const) {
+    test(`come before another page of the ${list} list`, async ({ page }) => {
+      await write(page, path);
+      const next = page.getByRole("navigation", { name: "Trang kết quả" }).getByRole("link", { name: "Trang sau" });
+      await expect(next).toBeVisible();
+      await next.click();
+      await expect(page).toHaveURL(url => url.pathname === explore && url.searchParams.get("q") === "api" && !url.searchParams.has("page"));
+      await expect(page.getByRole("region", { name: "Workflow phù hợp" }).getByRole("heading", { level: 2 })).toBeFocused();
+    });
+  }
+});
+
+test("a page restored by the browser shows what its address says", async ({ page }) => {
+  await page.goto(`${explore}?difficulty=advanced`);
+  await expect(conditions(page)).toHaveText("Độ khó: Nâng cao");
+  const keyword = page.getByRole("searchbox", { name: "Từ khóa" });
+  // Words that led away from the page before they were searched.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
+  await keyword.fill("api");
+  await page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+  await expect(keyword).toHaveValue("");
+  await expect(conditions(page)).toHaveText("Độ khó: Nâng cao");
+});
+
+test("Escape closes the filters of a phone and returns to their button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(explore);
+  const button = page.getByRole("button", { name: "Bộ lọc", exact: true });
+  await button.click();
+  const level = page.getByRole("combobox", { name: "Độ khó" });
+  // Escape in an open list closes only that list.
+  await level.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("option", { name: "Nâng cao" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(level).toBeVisible();
+  await expect(level).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(level).toBeHidden();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(button).toBeFocused();
+});
+
+test("a narrow list sorts with a list of choices", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(explore);
+  await expect(page.getByRole("columnheader")).toHaveCount(0);
+  const order = page.getByRole("combobox", { name: "Sắp xếp" });
+  // Its words stay in one line on the smallest phone.
+  await page.setViewportSize({ width: 320, height: 844 });
+  expect((await order.boundingBox())?.height).toBeLessThan(46);
+  await order.selectOption({ label: "Workflow, giảm dần" });
+  await expect(page).toHaveURL(/\?sort=-title$/);
+  const last = library.map(({ title }) => title).sort((a, b) => b.localeCompare(a, "vi"))[0] ?? "";
+  await expect(rowLinks(page).first()).toHaveText(last);
+});
+
+test("the fields count what their link shows under the filters", async ({ page }) => {
+  await page.goto(`${explore}?difficulty=advanced`);
+  const link = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^AI/ });
+  await expect(link).toHaveAttribute("href", "/vi/explore/ai/?difficulty=advanced");
+  await expect(link).toHaveText(/\d$/);
+  const count = (await link.innerText()).match(/\d+$/)?.[0];
+  expect(Number(count)).toBeLessThan(inAI);
+  await link.click();
+  await expect(exploreCount(page)).toHaveText(`${count} workflow`);
+  // Another field drops the topic: a number there would be larger than the one of all fields.
+  await page.goto(`${explore}?topic=rag&difficulty=advanced`);
+  const fields = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link");
+  const all = withTopic("rag").filter(({ id }) => metadata.workflows[id]?.difficulty === "advanced").length;
+  await expect(fields).toHaveText([`Tất cả${all}`, /AI\d+$/, /Development$/, /Content Creation$/]);
+  await expect(fields.nth(2)).toHaveAttribute("href", "/vi/explore/development/?difficulty=advanced");
+});
+
+test("when nothing fits, the page names the condition that is in the way", async ({ page }) => {
+  await page.goto(`${explore}?difficulty=advanced&duration=up-to-30&topic=rag`);
+  await expect(page.getByText("Không có workflow phù hợp với bộ lọc.")).toBeVisible();
+  const way = page.getByRole("button", { name: "Thời lượng: Tối đa 30 phút", exact: true });
+  const promised = (await way.locator("..").innerText()).match(/(\d+) workflow nếu bỏ:\s*Thời lượng/)?.[1];
+  await way.click();
+  await expect(exploreCount(page)).toHaveText(`${promised} workflow`);
+  await expect(exploreCount(page)).toBeFocused();
+  await expect(rows(page)).toHaveCount(Number(promised));
+});
+
+test("the condition whose loss brings most comes first", async ({ page }) => {
+  // The order of the filters is another one: topic, difficulty, duration.
+  const fits = { topic: (id: string) => withTopic("ai-data-work").some(workflow => workflow.id === id), difficulty: (id: string) => metadata.workflows[id]?.difficulty === "beginner", duration: (id: string) => (library.find(workflow => workflow.id === id)?.estimatedMinutes ?? 0) > 60 };
+  const without = (name: keyof typeof fits) => library.filter(({ id }) => Object.entries(fits).every(([other, fit]) => other === name || fit(id))).length;
+  const counts = (["topic", "difficulty", "duration"] as const).map(without).filter(count => count > 0);
+  const best = counts.toSorted((a, b) => b - a);
+  expect(counts).not.toEqual(best);
+  await page.goto(`${explore}?difficulty=beginner&duration=over-60&topic=ai-data-work`);
+  const said = await page.getByText("workflow nếu bỏ:").first().innerText();
+  expect([...said.matchAll(/(\d+) workflow nếu bỏ/g)].map(match => Number(match[1]))).toEqual(best);
+});
+
+test("workflows are saved in the built list and under a filter, in step with other tabs", async ({ page, context }) => {
+  const requests = watchData(page);
+  await page.goto(explore);
+  const save = (at: Page) => at.getByRole("button", { name: `Lưu: ${titleOf("ai-assisted-development")}`, exact: true });
+  await expect(rows(page).getByRole("button")).toHaveCount(firstPage(total));
+  await save(page).click();
+  await expect(save(page)).toHaveAttribute("aria-pressed", "true");
+  expect(requests).toEqual([]);
+  const other = await context.newPage();
+  await other.goto(`${explore}?q=ai+coding+agent`);
+  await expect(save(other)).toHaveAttribute("aria-pressed", "true");
+  await save(other).click();
+  await expect(save(page)).toHaveAttribute("aria-pressed", "false");
+  await page.evaluate(() => localStorage.setItem("watlas:bookmarks:v1", "{broken"));
+  await page.reload();
+  await expect(save(page)).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("link", { name: "Quản lý danh sách đã lưu" })).toHaveAttribute("href", "/vi/my-workflows/");
+});
+
+test("a field introduces itself with facts of the library until a filter asks for results", async ({ page }) => {
+  await page.goto("/vi/explore/ai/");
+  const minutes = inDomain("ai").map(workflow => workflow.estimatedMinutes);
+  await expect(page.getByText(`${inAI} workflow, mỗi workflow từ ${Math.min(...minutes)} phút đến ${Math.max(...minutes)} phút.`)).toBeVisible();
+  const topics = page.getByRole("navigation", { name: "Chủ đề" }).getByRole("link");
+  const topic = topics.first();
+  const count = (await topic.locator("small").innerText()).replace(/\D/g, "");
+  await expect(page.getByRole("region", { name: "Nên xem trước" }).getByRole("link")).not.toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Bộ sưu tập về lĩnh vực này" })).toBeVisible();
+  await topic.click();
+  await expect(page).toHaveURL(/\/vi\/explore\/ai\/\?topic=/);
+  await expect(exploreCount(page)).toHaveText(`${count} workflow`);
+  await expect(exploreCount(page)).toBeInViewport();
+  await page.getByRole("combobox", { name: "Độ khó" }).selectOption("advanced");
+  await expect(topics).toHaveCount(0);
+  await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
+  await expect(page).toHaveURL(/\/vi\/explore\/$/);
 });

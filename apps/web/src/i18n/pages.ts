@@ -1,12 +1,12 @@
 import { type Locale, type Texts, counted, formatNumber } from "./locale";
+import { headerTexts } from "./site";
 
 // Texts of the static pages. Texts of interactive parts stand in the other files here: only those reach the browser.
 const count = (value: number) => formatNumber("vi", value);
 
 const vi = {
   shell: {
-    skip: "Đến nội dung chính", brand: "Watlas – Trang chủ", navigation: "Điều hướng chính", search: "Tìm kiếm",
-    explore: "Khám phá", collections: "Bộ sưu tập", guides: "Hướng dẫn", saved: "Workflow của tôi", about: "Giới thiệu",
+    ...headerTexts.vi, brand: headerTexts.vi.home,
     loadError: "Một phần trang chưa tải được. Dữ liệu của bạn vẫn còn.", reload: "Tải lại trang",
     /** Leads here from a page that has no translation. */
     library: "Thư viện tiếng Việt",
@@ -36,8 +36,10 @@ const vi = {
     summary: (label?: string) => label ? `Tìm workflow ${label} theo mục tiêu, công cụ và thời lượng phù hợp.` : "Tìm workflow theo lĩnh vực, mục tiêu, công cụ và thời lượng phù hợp.",
     pageTitle: (title: string, page: number) => `${title} – Trang ${page}`, pageSummary: (summary: string, page: number, total: number) => `${summary} Trang ${page}/${total}.`,
     noScript: "Bạn có thể duyệt theo lĩnh vực và mở workflow mà không cần JavaScript. Bật JavaScript để tìm kiếm và kết hợp bộ lọc.",
-    pages: "Trang kết quả", first: "Trang đầu", previous: "Trang trước", next: "Trang sau", last: "Trang cuối", position: (page: number, total: number) => `Trang ${page}/${total}`,
-    domains: "Duyệt theo lĩnh vực", all: "Tất cả",
+    intro: (n: number, from: string, to: string) => `${count(n)} workflow, mỗi workflow từ ${from} đến ${to}.`,
+    largest: (topic: string, n: number) => `Chủ đề có nhiều nhất là ${topic}, với ${count(n)} workflow.`,
+    jump: (n: number) => `Đến danh sách ${count(n)} workflow`, topics: "Chủ đề", topicNote: "Số đếm gồm cả chủ đề phụ.",
+    first: "Nên xem trước", sets: "Bộ sưu tập về lĩnh vực này",
   },
   collections: {
     title: "Bộ sưu tập", summary: "Các workflow được chọn theo nhóm mục tiêu để bạn dễ tìm tài liệu phù hợp.",
@@ -68,8 +70,7 @@ const vi = {
 
 const en: typeof vi = {
   shell: {
-    skip: "Skip to main content", brand: "Watlas – Home", navigation: "Main navigation", search: "Search",
-    explore: "Explore", collections: "Collections", guides: "Guides", saved: "My workflows", about: "About",
+    ...headerTexts.en, brand: headerTexts.en.home,
     loadError: "Part of this page did not load. Your data is safe.", reload: "Reload the page",
     library: "English library",
   },
@@ -96,8 +97,10 @@ const en: typeof vi = {
     summary: label => label ? `Find workflows in ${label} that match your goal, your tools, and the time you have.` : "Find workflows by area, goal, tool, and duration.",
     pageTitle: (title, page) => `${title} – Page ${page}`, pageSummary: (summary, page, total) => `${summary} Page ${page} of ${total}.`,
     noScript: "You can browse by area and open workflows without JavaScript. Turn it on to search and combine filters.",
-    pages: "Result pages", first: "First page", previous: "Previous page", next: "Next page", last: "Last page", position: (page, total) => `Page ${page} of ${total}`,
-    domains: "Browse by area", all: "All",
+    intro: (n, from, to) => `${counted(n, "workflow")}, from ${from} to ${to} each.`,
+    largest: (topic, n) => `The largest topic is ${topic}, with ${n}.`,
+    jump: n => `Go to the list of ${counted(n, "workflow")}`, topics: "Topics", topicNote: "Numbers include second topics.",
+    first: "Good to see first", sets: "Collections in this area",
   },
   collections: {
     title: "Collections", summary: "Workflows grouped by goal, so you can easily find the ones you need.",

@@ -21,7 +21,7 @@ const paths = collections.filter(isLearningPath);
 const translated = new Set(workflows.map(({ id }) => id));
 const untranslated = readDiscovery(SOURCE_LOCALE).workflows.flatMap(({ id }) => translated.has(id) ? [] : [id]);
 ---
-<Page locale={locale} title={title} summary={summary} structured={canonical => [website(canonical, summary, locale)]}>
+<Page italic locale={locale} title={title} summary={summary} structured={canonical => [website(canonical, summary, locale)]}>
   <div class="wrap editorial-top home-hero">
     <h1 class="editorial-display">{text.heading[0]} <em>{text.heading[1]}</em></h1>
     <HomeSearch client:load locale={locale} total={workflows.length} {...(untranslated.length > 0 && { untranslated })}>

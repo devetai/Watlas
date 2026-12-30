@@ -46,11 +46,6 @@
   outline: 0;
 }
 
-.search-box input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
 .search-box input::-webkit-search-cancel-button {
   appearance: none;
 }

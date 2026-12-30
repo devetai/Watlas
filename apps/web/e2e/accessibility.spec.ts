@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { expectTheme, firstPage, homeSearch, homeSubmit, library } from "./library";
+import { conditions, expectTheme, firstPage, homeSearch, homeSubmit, library, rows } from "./library";
 
 const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" })
   .filter(path => path.endsWith("index.html"))
@@ -9,8 +9,8 @@ const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" 
 
 // Every generated page is checked, in the language it is written in.
 const names = {
-  vi: { theme: "Giao diện", nav: "Điều hướng chính", keywords: "Từ khóa", apply: "Áp dụng bộ lọc", active: /Đang thực hiện/, start: "Bắt đầu workflow", required: "Bắt buộc", preview: "Đang xem trước" },
-  en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", apply: "Apply filters", active: /In progress/, start: "Start workflow", required: "Required", preview: "Preview" },
+  vi: { theme: "Giao diện", nav: "Điều hướng chính", keywords: "Từ khóa", filters: /^Bộ lọc/, active: /Đang thực hiện/, start: "Bắt đầu workflow", required: "Bắt buộc", preview: "Đang xem trước" },
+  en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", filters: /^Filters/, active: /In progress/, start: "Start workflow", required: "Required", preview: "Preview" },
 };
 // Parts of the page list, so that workers share it. Together they are every page.
 const parts = Array.from({ length: Math.ceil(routes.length / 45) }, (_, index) => ({ part: index + 1, pages: routes.slice(index * 45, index * 45 + 45) }));
@@ -18,7 +18,7 @@ const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"]
 
 // Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
 // "Sizes on a computer and on a phone". What stands outside of a sentence and is no control has 24 px at least (WCAG 2.2, 2.5.8). Every other page: 44 px always.
-const versionTwo = ["/", "/en/"];
+const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides)\//.test(route);
 
 async function contrastFindings(page: Page, least = 44, others = 0) {
   return page.evaluate(({ least, others }) => {
@@ -146,8 +146,10 @@ const contrastTest = (name: string, theme: "light" | "dark", pages: string[], fi
         await expect(page.locator(".home-results h2")).toContainText("kết quả");
       }
       if (route.includes("/explore/")) {
-        await expect(page.getByRole("button", { name: text.apply })).toBeEnabled();
-        await page.locator(".advanced-filters summary").click();
+        await expect(page.getByRole("searchbox", { name: text.keywords })).toBeEnabled();
+        const filters = page.getByRole("button", { name: text.filters });
+        if (await filters.isVisible()) await filters.click();
+        await expect(page.getByRole("combobox").first()).toBeVisible();
       }
       if (route.endsWith("/my-workflows/")) await expect(page.getByRole("heading", { name: text.active })).toBeVisible();
       if (route.includes("/workflows/")) {
@@ -163,7 +165,7 @@ const contrastTest = (name: string, theme: "light" | "dark", pages: string[], fi
           }
         }
       }
-      const home = versionTwo.includes(route);
+      const home = versionTwo(route);
       expect(await contrastFindings(page, home && !finger ? 37.5 : 44, home ? 24 : 0), route).toEqual([]);
     }
   });
@@ -174,6 +176,14 @@ for (const theme of ["light", "dark"] as const) for (const { part, pages } of pa
 for (const width of [390, 1280]) test.describe(`with a finger at ${width}px`, () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width, height: 844 } });
   for (const { part, pages } of parts) contrastTest(`touch targets (part ${part})`, "light", pages, true);
+  test("touch targets of a filtered list", async ({ page }) => {
+    await page.goto("/vi/explore/?q=api&difficulty=intermediate");
+    await expect(conditions(page)).toHaveCount(2);
+    await expect(rows(page).first()).toBeVisible();
+    expect(await contrastFindings(page, 44, 24)).toEqual([]);
+    const targets = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link").or(conditions(page)).or(rows(page).getByRole("button"));
+    expect(Math.min(...await targets.evaluateAll(list => list.map(target => target.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(44);
+  });
 });
 
 test("desktop header visual order follows keyboard focus", async ({ page }) => {
@@ -185,7 +195,7 @@ test("desktop header visual order follows keyboard focus", async ({ page }) => {
   const frames = {
     "/": [home, link("Khám phá"), link("Bộ sưu tập"), link("Hướng dẫn"), link("Giới thiệu"), page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }),
       page.getByRole("banner").getByRole("link", { name: "Workflow của tôi" }), language, page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })],
-    "/vi/explore/": [home, language, page.getByRole("combobox", { name: "Giao diện" }), link("Tìm kiếm")],
+    "/vi/about/": [home, language, page.getByRole("combobox", { name: "Giao diện" }), link("Tìm kiếm")],
   };
   for (const [path, stops] of Object.entries(frames)) {
     await page.goto(path);
@@ -231,8 +241,9 @@ test("mobile dialog traps Tab, labels branches in Vietnamese, and restores focus
 test("static browsing stays usable without JavaScript; hydration placeholders do not block content", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await page.goto("/vi/explore/");
-  await expect(page.locator(".discovery-filters")).toBeHidden();
-  await expect(page.locator(".entry")).toHaveCount(firstPage(library.length));
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(firstPage(library.length));
   await page.goto("/vi/workflows/ai-assisted-development/");
   await expect(page.locator(".workspace-loading")).toBeHidden();
   await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();

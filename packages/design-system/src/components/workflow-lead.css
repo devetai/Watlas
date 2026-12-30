@@ -1,0 +1,19 @@
+.entry:is([data-size="lead"], [data-size="title"]) :is(h2, h3, h4) {
+  font-size: var(--head);
+  line-height: 1.2;
+  letter-spacing: -.012em;
+}
+
+.entry[data-size="title"] :is(h2, h3, h4) {
+  font-size: var(--title);
+  line-height: 1.15;
+}
+
+.entry:is([data-size="lead"], [data-size="title"]) > p {
+  margin-top: var(--s2);
+  font: 400 var(--read)/1.55 var(--serif);
+}
+
+.entry:is([data-size="lead"], [data-size="title"]) .entry-foot {
+  margin-top: var(--s4);
+}

@@ -57,22 +57,23 @@ both. **Deprecate:** goes with version 1.
 | `Theme` | Replace | `createThemeStore("watlas:theme")` with `dropdown` and `option-list`. The rewriting of `header a[hreflang]` stays in the app |
 | `GlobalSearch` | Replaced in Phase 19.5 | `components/home/HomeSearch`, `Results` and `Latest` with `search-field`, `workflow-entry`, `resume`; the header has `search-dialog`; `useDiscoverySearch` stays |
 | `Explore`, `ExplorePage` | Refactor | `search-field`, `select`, `chip`, `workflow-table`, `pagination`, `empty`, `error-state`; pattern `discovery` |
-| `DiscoveryList` | Replace | `workflow-table` in Explore, `workflow-entry` elsewhere, `path-row` in order |
-| `DomainLinks` | Replace | `field-nav`, `topic-nav` |
-| `CollectionList` | Replace | `collection-entry` with `collection-cover` |
+| `DiscoveryList` | Kept for old pages (19.6) | Explore uses `workflow-table`: title with at most two lines of summary, topic, difficulty, time, bookmark. Its columns for steps and drawing are gone, as the catalog of a filtered list has neither |
+| `DomainLinks` | Removed (19.6) | `field-nav`, `topic-nav`. `field-nav` leaves a count out where it would mislead |
+| `CollectionList` | Replaced in Phase 19.6 | `components/collections/parts` with `collection-entry`, `collection-forms`, `collection-cover`, `path-entry`; Home uses the same |
 | `Metadata` | Replace | `facts` |
-| `EditorialSections`, `AboutVi`, `AboutEn` | Retain | `prose`; patterns `reading`, `editorial`. Anchors `giay-phep` and `license` stay |
+| `EditorialSections` | Replaced in Phase 19.6 | Collections: `Answer` in `components/collections/parts`; guides: pattern `reading` with `page-nav`, `section-links` and `sign-legend` |
+| `AboutVi`, `AboutEn` | Retain | `prose`; patterns `reading`, `editorial`. Anchors `giay-phep` and `license` stay |
 | `Workspace` | Refactor | `step-heading`, `decision-options`, `checklist`, `checkpoint`, `step-action`, `step-turn`, `strip`; pattern `workspace`. `useSession` stays |
 | `Content` | Refactor | `prose`, `code`, `callout` |
 | `MyWorkflows` | Refactor | `resume`, `dash-list`, `progress-summary`, `confirm-dialog`, `toast`, `empty`; pattern `desk` |
 | `BackupPanel` | Refactor | `button`, `checkbox`, `notice` |
 | `Bookmark` | Refactor | `bookmark-button`; messages and storage stay |
-| `CopyLink` | Retain | `button`, `text-field` for the fallback |
+| `CopyLink` | Refactor | Collections since Phase 19.6: `components/collections/CollectionTools`, with `button`, `text-field` and all save buttons of the page. The old one serves the workflow page |
 | `WorkflowDiagram` | Retain, later replace | `@watlas/diagram/map`, see below |
 | `site.css`, `workspace.css`, `my-workflows.css`, `bookmark.css`, scoped styles | Deprecate | Removed with the last page that uses them |
 | `tokens.css`, `primitives.css` of version 1 | Deprecate | Removed in group 6 |
 
-Two parts were split in Phase 19.5, so that Home does not carry looks that it does not show: `path-entry` holds the large and the stacked look of `path-row` (Collections, guides), `collection-forms` the three
+Two parts were split in Phase 19.5, so that Home does not carry looks that it does not show: `path-entry` is the large look of `path-row` (Collections; the one inside running text is `path-brief` since Phase 19.6), `collection-forms` the three
 other arrangements of a group of collections (Collections page). A dialog has its title bar as a part of its own since Phase 19.5: `<DialogHead title closeLabel onClose />` is the first child of `Dialog` (workspace map, questions).
 
 Used once, so built with their page and not in the package: Home opening, topic groups of Explore, saved and completed rows, bars of the workspace, step list of

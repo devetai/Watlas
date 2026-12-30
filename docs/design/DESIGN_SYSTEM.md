@@ -157,7 +157,7 @@ Columns inside a part belong to the part: the rows of My workflows, the numbered
 | File | Pages | Columns from 60rem |
 | --- | --- | --- |
 | `editorial.css` | Home, About | Action 1 to 8, sentence 9 to 12; name 1 to 4, content 5 to 12 |
-| `discovery.css` | Explore, fields | Title 1 to 6, search 7 to 12; topic 1 to 4 stays in view, items 5 to 12 |
+| `discovery.css` | Explore, fields | Title 1 to 6, search 7 to 12; then fields, tools and results in full width |
 | `collection.css` | Collections | Title 1 to 7, cover 8 to 12; purpose 1 to 4, order 5 to 12 |
 | `reading.css` | Guides | Contents 1 to 3 stays in view, text 4 to 10, at most 41rem |
 | `detail.css` | One workflow | Main 1 to 7, what it needs 9 to 12 |

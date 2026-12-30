@@ -19,8 +19,8 @@ export type SearchDialogProps = {
   /** Called instead of the link. Presses for a new tab stay with the browser. */
   onFollow: (href: string) => void;
   groups: readonly SearchDialogGroup[];
-  /** The groups still belong to earlier words. Enter waits for the new ones and then opens the first; with a `message` it opens nothing. */
-  stale?: boolean;
+  /** What the words find is on its way. Enter waits for it and then opens the first result; with a `message` it opens nothing. */
+  searching?: boolean;
   labels: {
     /** Name of the dialog. */
     region: string;
@@ -41,8 +41,6 @@ export type SearchDialogProps = {
   more?: ReactNode;
   /** Last line: number of results and a way to the filters. */
   foot?: ReactNode;
-  /** The key that opens the search, and the way to turn it off: in that line while there are no words. */
-  shortcut?: ReactNode;
   /** Hints about keys, at the end of that line. */
   keys?: ReactNode;
 };
@@ -56,7 +54,7 @@ export function SearchDialog({ open, onClose, labels, ...rest }: SearchDialogPro
   );
 }
 
-function Panel({ onClose, value, onChange, onFollow, groups, stale, labels, status, message, more, foot, shortcut, keys, input: given }: Omit<SearchDialogProps, "open">) {
+function Panel({ onClose, value, onChange, onFollow, groups, searching, labels, status, message, more, foot, keys, input: given }: Omit<SearchDialogProps, "open">) {
   const id = useId();
   const [chosen, setChosen] = useState(0);
   const own = useRef<HTMLInputElement>(null);
@@ -80,11 +78,11 @@ function Panel({ onClose, value, onChange, onFollow, groups, stale, labels, stat
   const first = results[0]?.href;
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the arrival of the results matters
   useEffect(() => {
-    if (stale || !waits.current) return;
+    if (searching || !waits.current) return;
     waits.current = false;
     // Beside a message stand other ways on, not what the words asked for.
     if (first && !message) onFollow(first);
-  }, [stale, first]);
+  }, [searching, first]);
 
   const type = (next: string) => {
     waits.current = false;
@@ -100,7 +98,7 @@ function Panel({ onClose, value, onChange, onFollow, groups, stale, labels, stat
     // While Vietnamese is being composed, Enter and the arrows belong to the input method.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (stale && event.key === "Enter") {
+    if (searching && event.key === "Enter") {
       event.preventDefault();
       waits.current = true;
       return;
@@ -183,11 +181,10 @@ function Panel({ onClose, value, onChange, onFollow, groups, stale, labels, stat
         </div>
         {more}
       </div>
-      {(foot || shortcut || keys) && (
+      {(foot || keys) && (
         <footer className="search-foot">
           {foot}
-          {shortcut && <span className="search-keys">{shortcut}</span>}
-          {keys && <span className="search-keys end" aria-hidden="true">{keys}</span>}
+          {keys && <span className="search-keys" aria-hidden="true">{keys}</span>}
         </footer>
       )}
     </>

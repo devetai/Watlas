@@ -21,6 +21,8 @@ of the excess was JSON punctuation and repeated property names, not information.
 - **Execution**: nodes are `[id, type, items?]`; edges refer to nodes by position.
 - **Workflow page**: the workspace island receives one string, with quotation marks and
   backticks exchanged, instead of nested properties escaped for an HTML attribute.
+- **Island loader** (Phase 19.6): Astro writes the same script of 4.9 KB into every page. A build step (`apps/web/preload-islands.mjs`) makes it one file: 0.67 MB less for the site, about
+  1.9 KB less gzip for each page, one inline script less in the security policy. If the file does not arrive, controls stay dead without the notice about failed loading; the page itself and its links work.
 - Every format is decoded to the same in-memory shape as before and then validated by the
   existing boundary checks. Catalog and search format numbers become 2.
 

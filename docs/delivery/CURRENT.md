@@ -71,4 +71,6 @@
 - Phase 19.4 authorized: [scope](phases/phase-19.4.md), [report](reports/PHASE-19.4-REPORT.md). Design System 2.0 and a custom map stand beside what the site uses;
   no page had moved. Accepted with the order for Phase 19.5. React Flow stays until all conditions of ADR-023 are met.
 - Phase 19.5 authorized on 30 December 2026: [scope](phases/phase-19.5.md), [report](reports/PHASE-19.5-REPORT.md). New homepage and navigation on `release/watlas-v2`
-  ([ADR-024](../decisions/ADR-024-watlas-v2-branch.md)); production keeps the old look until Phase 19.10. Ready for review by the owner. Phase 19.6 needs its own authorization.
+  ([ADR-024](../decisions/ADR-024-watlas-v2-branch.md)); production keeps the old look until Phase 19.10. CI green at 58a8492.
+- Phase 19.6 authorized on 30 December 2026: [scope](phases/phase-19.6.md), [report](reports/PHASE-19.6-REPORT.md). Explore, search, collections and guides in the new look on `release/watlas-v2`,
+  merged without a pull request as the owner decided. Ready for review by the owner. Phase 19.7 needs its own authorization.

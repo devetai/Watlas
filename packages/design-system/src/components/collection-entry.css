@@ -26,11 +26,10 @@
   row-gap: var(--s5);
 }
 
-@media (max-width: 59.99rem) {
-  .collections-group > [data-size="text"] {
-    border-top: 1px solid var(--rule);
-    padding-top: var(--s4);
-  }
+/* Many texts of one size: the line makes rows of them, below the pictures. */
+.collections-group > [data-size="text"] {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
 }
 
 @media (min-width: 40rem) and (max-width: 59.99rem) {

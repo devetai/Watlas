@@ -18,17 +18,17 @@ export type WorkflowEntryProps = {
   /** WorkflowState, under the entry. */
   state?: ReactNode;
   level?: "h2" | "h3" | "h4";
-  /** lead: the first of a group. title: the one a page begins with. lead and title once in a view. */
-  size?: "small" | "lead" | "title";
+  /** Set by WorkflowLead, which has the styles. */
+  size?: "lead" | "title";
   /** Words on the left and facts on the right, for a list as wide as the page. */
   split?: boolean;
 };
 
 /** A workflow in a list. No box: the title is the link, the rest helps to choose. */
-export function WorkflowEntry({ title, href, summary, lang, field, figure, facts, save, state, level: Title = "h3", size = "small", split }: WorkflowEntryProps) {
+export function WorkflowEntry({ title, href, summary, lang, field, figure, facts, save, state, level: Title = "h3", size, split }: WorkflowEntryProps) {
   return (
     <>
-      <article className="entry" data-field={field} data-size={size === "small" ? undefined : size} data-split={split || undefined} data-save={save ? true : undefined}>
+      <article className="entry" data-field={field} data-size={size} data-split={split || undefined} data-save={save ? true : undefined}>
         <Title lang={lang}><a href={href}>{title}</a></Title>
         {summary && <p lang={lang}>{summary}</p>}
         {(figure || facts || save) && <div className="entry-foot">{figure}{facts}{save}</div>}

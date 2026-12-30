@@ -30,7 +30,7 @@ function Sample({ locale, workflow }: { locale: Locale; workflow: DiscoveryWorkf
       steps={Object.fromEntries(definition.nodes.map(({ id, label }) => [id, label]))}
       options={Object.fromEntries(definition.edges.flatMap(({ id, option }) => option ? [[id, nameOf(option)]] : []))}
       facts={<>
-        <dl className="home-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <dl className="home-facts">{facts.map(([name, value]) => <div key={name}><dt className="muted">{name}</dt><dd>{value}</dd></div>)}</dl>
         <ButtonLink href={localePath(locale, `workflows/${workflow.id}/`)} iconEnd="next">{text.open}</ButtonLink>
       </>}
       marks={text.marks}

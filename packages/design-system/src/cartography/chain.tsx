@@ -2,7 +2,7 @@
 import { classNames } from "../primitives/class-names";
 import { Drawing, type DrawingProps } from "./drawing";
 import type { Route } from "./graph";
-import { read, strandPaths } from "./route";
+import { read, spread, track } from "./route";
 import "./chain.css";
 
 export type ChainProps = Omit<DrawingProps, "children"> & {
@@ -22,10 +22,7 @@ export function Chain({ routes, step = 6.5, label, className, ...rest }: ChainPr
     end = (xs.at(-1) ?? from) + step;
     return (
       <g key={id} data-field={field}>
-        {strandPaths(reading, xs, HALF).map((d, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: strands have no ID and never change their order
-          <path key={i} d={d} />
-        ))}
+        <path d={track(xs, reading.strands.map(({ lanes }) => spread(lanes, HALF)))} />
         <circle className="hollow" cx={from} cy="0" r="3" />
       </g>
     );

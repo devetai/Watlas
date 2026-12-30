@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseTheme, expectChosenTheme, homeSearch, metadata, titleOf } from "./library";
+import { chooseTheme, conditions, expectChosenTheme, exploreCount, homeSearch, metadata, rowLinks, titleOf } from "./library";
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
@@ -8,7 +8,7 @@ const begin = (page: Page) => page.getByRole("button", { name: "Bắt đầu wor
 const search = (page: Page) => homeSearch(page);
 
 test("home search lives in the address, focuses from the header and offers a way on", async ({ page }) => {
-  await page.goto("/vi/explore/");
+  await page.goto("/vi/about/");
   await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.type("kiem thu");
@@ -36,17 +36,16 @@ test("home search lives in the address, focuses from the header and offers a way
 
 test("filters can be removed one at a time and survive a change of domain", async ({ page }) => {
   await page.goto("/vi/explore/?q=api&difficulty=beginner");
-  const chips = page.locator(".applied-filters");
-  await expect(chips.getByRole("button")).toHaveCount(2);
+  await expect(conditions(page)).toHaveCount(2);
   await page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: /^Development/ }).click();
   await expect(page).toHaveURL("/vi/explore/development/?q=api&difficulty=beginner");
-  await chips.getByRole("button", { name: "Bỏ lọc Độ khó: Cơ bản" }).click();
+  await page.getByRole("button", { name: "Bỏ lọc Độ khó: Cơ bản" }).click();
   await expect(page).toHaveURL("/vi/explore/development/?q=api");
-  await expect(page.getByRole("heading", { name: "Workflow phù hợp" })).toBeFocused();
+  await expect(exploreCount(page)).toBeFocused();
   await page.goto("/vi/explore/?q=xyzxyz");
   await page.getByRole("button", { name: "Xem tất cả workflow" }).click();
   await expect(page).toHaveURL("/vi/explore/");
-  await expect(page.locator(".entry").first()).toBeVisible();
+  await expect(rowLinks(page).first()).toBeVisible();
 });
 
 test("a returning reader resumes the latest workflow from the home page", async ({ page }) => {
@@ -68,8 +67,9 @@ test("a learning path keeps its order and leads from one workflow to the next", 
   if (!path) throw new Error("Missing learning path");
   const [first = "", second = ""] = path.workflowIds;
   await page.goto(`/vi/collections/${path.id}/`);
-  await expect(page.locator("ol.catalog > li")).toHaveCount(path.workflowIds.length);
-  await page.locator("ol.catalog").getByRole("link", { name: titleOf(first) }).click();
+  const order = page.getByRole("region", { name: "Thứ tự nên làm" }).locator("ol.path-order");
+  await expect(order.locator("> li")).toHaveCount(path.workflowIds.length);
+  await order.getByRole("link", { name: titleOf(first) }).click();
   const places = page.locator(".path-places");
   await expect(places).toContainText(`Bước 1/${path.workflowIds.length}`);
   await expect(places.getByRole("link", { name: titleOf(second) })).toHaveAttribute("href", `/vi/workflows/${second}/`);

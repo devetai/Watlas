@@ -6,11 +6,13 @@ import thirdPartyNotices from './third-party-notices.mjs';
 const src = files => new RegExp(String.raw`[\\/]apps[\\/]web[\\/]src[\\/](?:${files.replaceAll('/', String.raw`[\\/]`)})\.tsx?$`);
 const groups = [
   // Every page.
-  { name: 'shared', priority: 4, test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]|[\\/]@astrojs[\\/]react[\\/]dist[\\/]client|[\\/]src[\\/]i18n[\\/](?:locale|controls)\.ts$|[\\/]src[\\/]lib[\\/]language-link\.ts$/ },
+  { name: 'shared', priority: 4, test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]|[\\/]@astrojs[\\/]react[\\/]dist[\\/]client|[\\/]src[\\/]i18n[\\/](?:locale|controls)\.ts$|[\\/]src[\\/]lib[\\/]language-link\.ts$|vite[\\/]preload-helper/ },
   // What this browser keeps, as far as pages without the engine read it. A group takes along what its files import, so nothing here may import the engine.
-  { name: 'reader', priority: 2, test: src('lib/(?:stored-progress|bookmark-list|recent)|i18n/storage|components/site/(?:unfinished|resume)') },
+  { name: 'reader', priority: 2, test: src('lib/(?:stored-progress|bookmark-list|recent)|i18n/storage|components/(?:useBookmarks|site/unfinished|site/resume)') },
   // The search and its data.
-  { name: 'find', priority: 3, test: src('lib/data-client|components/useDiscoverySearch') },
+  { name: 'find', priority: 3, test: /[\\/]apps[\\/]web[\\/]src[\\/](?:lib[\\/]data-client|components[\\/]useDiscoverySearch)\.ts$|[\\/]packages[\\/]search[\\/]src[\\/](?:query|locale|metadata|taxonomy)\b/ },
+  // The engine with the saved session: only pages that show or change progress.
+  { name: 'session', priority: 1, test: /[\\/]packages[\\/]workflow-core[\\/]src[\\/]|[\\/]apps[\\/]web[\\/]src[\\/](?:lib[\\/]progress|components[\\/]home[\\/]find-latest)\.ts$/ },
   // Parts of the design system and words that more than one interactive part uses.
   { name: 'parts', priority: 1, minShareCount: 2, test: /[\\/]packages[\\/]design-system[\\/]src[\\/]|[\\/]src[\\/]i18n[\\/](?:search|site)\.ts$/ }
 ];

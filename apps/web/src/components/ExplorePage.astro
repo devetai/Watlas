@@ -1,45 +1,51 @@
 ---
-import Shell from "../layouts/Shell.astro";
-import DomainLinks from "./DomainLinks.astro";
-import DiscoveryList from "./DiscoveryList";
-import Explore from "./Explore";
-import { readDiscovery } from "../catalog-discovery";
-import { explorePagePath, paginateExplore } from "../lib/explore";
+import { Pagination } from "@watlas/design-system/primitives/pagination";
+import { type FieldId, Sign } from "@watlas/design-system/primitives/sign";
+import "@watlas/design-system/patterns/discovery.css";
 import { taxonomyFor } from "@watlas/search";
+import { readDiscovery } from "../catalog-discovery";
+import { exploreTexts } from "../i18n/explore";
 import type { Locale } from "../i18n/locale";
 import { pageTexts } from "../i18n/pages";
+import Page from "../layouts/Page.astro";
+import { explorePagePath, paginateExplore } from "../lib/explore";
+import Explore from "./Explore";
+import { ExploreList } from "./explore/ExploreList";
+import { FieldIntro } from "./explore/FieldIntro";
+import "./explore/explore.css";
 
 interface Props { locale: Locale; domain?: string; page?: number }
 const { locale, domain = "", page = 1 } = Astro.props;
 const text = pageTexts[locale].explore;
+const list = exploreTexts[locale];
 const { domains } = taxonomyFor(locale);
-const label = domains.find(item => item.id === domain)?.label;
-const title = text.title(label);
-const summary = text.summary(label);
+const field = domains.find(item => item.id === domain) as { id: FieldId; label: string } | undefined;
+const title = text.title(field?.label);
+const summary = text.summary(field?.label);
 const { workflows } = readDiscovery(locale);
 const all = domain ? workflows.filter(workflow => workflow.domain === domain) : workflows;
 const { totalPages, workflows: entries } = paginateExplore(all, page);
 const pageTitle = page > 1 ? text.pageTitle(title, page) : title;
 const pageSummary = page > 1 ? text.pageSummary(summary, page, totalPages) : summary;
-const href = (target: number) => explorePagePath(domain, target, locale);
+const step = (target: number, label: string) => target >= 1 && target <= totalPages ? { href: explorePagePath(domain, target, locale), label } : undefined;
+const counts = [workflows.length, ...domains.map(({ id }) => workflows.filter(workflow => workflow.domain === id).length)];
 ---
-<Shell locale={locale} title={pageTitle} summary={pageSummary} image={domains.find(item => item.id === domain)?.id}>
-  <section class="page-intro explore-intro">
-    <h1>{title}</h1>
-    <p>{summary}</p>
-  </section>
-  <DomainLinks locale={locale} current={domain} page={page} />
-  <noscript><p class="discovery-note">{text.noScript}</p></noscript>
-  <Explore client:load locale={locale} initialDomain={domain} page={page} total={all.length}>
-    <DiscoveryList locale={locale} workflows={entries} />
+<Page locale={locale} title={pageTitle} summary={pageSummary} image={field?.id}>
+  <Explore client:load locale={locale} initialDomain={domain} page={page} counts={counts}>
+    <Fragment slot="head">
+      <h1>{field && <Sign field={field.id} />}{title}</h1>
+      {!field && <p class="muted">{summary}</p>}
+    </Fragment>
+    {field && page === 1 && <Fragment slot="intro"><FieldIntro locale={locale} field={field.id} /></Fragment>}
+    <noscript><p class="muted">{text.noScript}</p></noscript>
+    {entries.length ? <ExploreList locale={locale} workflows={entries} /> : <p>{list.empty}</p>}
     {totalPages > 1 && (
-      <nav aria-label={text.pages} class="explore-pagination">
-        {page > 2 && <a class="button" href={href(1)}>{text.first}</a>}
-        {page > 1 && <a class="button" rel="prev" href={href(page - 1)}>{text.previous}</a>}
-        <span aria-current="page">{text.position(page, totalPages)}</span>
-        {page < totalPages && <a class="button" rel="next" href={href(page + 1)}>{text.next}</a>}
-        {page < totalPages - 1 && <a class="button" href={href(totalPages)}>{text.last}</a>}
-      </nav>
+      <Pagination
+        label={list.pages}
+        pages={Array.from({ length: totalPages }, (_, index) => index + 1).map(number => ({ href: explorePagePath(domain, number, locale), number: String(number), label: list.position(number, totalPages), ...(number === page && { current: true }) }))}
+        previous={step(page - 1, list.previous)}
+        next={step(page + 1, list.next)}
+      />
     )}
   </Explore>
-</Shell>
+</Page>

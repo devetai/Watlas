@@ -27,14 +27,8 @@
   outline: 0;
 }
 
-.search-top input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
 .search-list {
   flex: 1;
-  min-height: 0;
   padding: var(--s3);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -60,8 +54,7 @@
   color: var(--muted);
 }
 
-.search-foot a,
-.search-foot .button {
+.search-foot a {
   min-height: max(1.5rem, 24px);
   font-size: var(--small);
   color: var(--ink);
@@ -72,18 +65,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2) var(--s3);
-}
-
-.search-keys.end {
   margin-left: auto;
 }
 
 /* Phones: the whole screen, because the keyboard takes half of it. No hints about keys without a keyboard. */
 @media (max-width: 47.99rem) {
-  .search {
-    margin: 0;
-  }
-
   /* The page behind cannot be seen, so it must not move either. */
   html:has(.search[open]) {
     overflow: hidden;

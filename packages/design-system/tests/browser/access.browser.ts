@@ -121,10 +121,16 @@ test("works in forced colors", async ({ page }) => {
   await open(page);
   const lines = await page.evaluate(() => {
     const style = (selector: string) => getComputedStyle(document.querySelector(selector) as Element);
+    // A transparent outline gets a color from the system here. Its width counts only if it differs from the ground of the part.
+    const outline = (selector: string) => {
+      const { outlineStyle, outlineWidth, outlineColor, backgroundColor } = style(selector);
+      const seen = outlineStyle === "solid" && !/^(?:transparent|rgba\(.*, 0\))$/.test(outlineColor) && outlineColor !== backgroundColor;
+      return seen ? outlineWidth : `not seen: ${outlineStyle} ${outlineColor}`;
+    };
     return {
-      notice: style(".notice").borderTopWidth,
+      notice: outline(".notice"),
       code: style(".code").borderTopWidth,
-      tooltip: style(".tooltip").borderTopWidth,
+      tooltip: outline(".tooltip"),
       option: style(".decision button").borderTopWidth,
       chosen: style('.decision button[aria-pressed="true"]').borderTopWidth,
       cover: style(".collections-cover").borderTopWidth,

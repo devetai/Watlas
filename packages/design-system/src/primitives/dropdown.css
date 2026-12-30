@@ -16,6 +16,8 @@
   color: var(--ink);
   border-radius: var(--r-m);
   box-shadow: 0 0 0 1px var(--rule), var(--panel-shadow);
+  /* Seen only where the system sets the colors. */
+  outline: 1px solid transparent;
 }
 
 .dropdown-panel[data-end] {
@@ -34,10 +36,4 @@
 
 .dropdown .button[aria-expanded="true"] .icon:last-child {
   rotate: 180deg;
-}
-
-@media (forced-colors: active) {
-  .dropdown-panel {
-    border: 1px solid CanvasText;
-  }
 }

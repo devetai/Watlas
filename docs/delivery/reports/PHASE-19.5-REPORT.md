@@ -1,6 +1,6 @@
 # Phase 19.5 report: homepage and global navigation
 
-Status: **Ready for review by the owner.** The work goes to `release/watlas-v2`. Production keeps the old look until Phase 19.10. Phase 19.6 has not begun and needs its own authorization.
+Status: **On `release/watlas-v2` at 58a8492, CI green on 30 December 2026.** The owner decided to merge without a pull request. Production keeps the old look until Phase 19.10. Phase 19.6 has not begun and needs its own authorization.
 
 ## Delivered
 
@@ -62,6 +62,9 @@ On Windows with Chrome.
 | axe, WCAG 2.2 AA, both homes, light and dark | No fault |
 | First paint on a slow line, phone, Vietnamese | 1.38 s; before the repair 1.65 s |
 | Layout shift | 0.035 at most without work under way, 0.062 with it; limit 0.1 |
+
+The first two runs in CI failed: the release checks did not know font files, and the browser tests waited for fonts of Windows that Linux does not have. Both were faults of the checks, not of the
+site. Since then 212 tests of the site and 169 of the packages pass on Linux too.
 
 ## Different from the mockup
 

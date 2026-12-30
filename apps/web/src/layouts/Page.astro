@@ -9,67 +9,55 @@ import "@watlas/design-system/components/error-state";
 import "@watlas/design-system/components/facts";
 import "@watlas/design-system/primitives/key";
 import "@watlas/design-system/primitives/loading";
-import { firstFonts } from "@watlas/design-system/foundations/font-files";
+import { fontFiles } from "@watlas/design-system/foundations/font-files";
 import { Notice } from "@watlas/design-system/primitives/notice";
 import type { FieldId } from "@watlas/design-system/primitives/sign";
 import { taxonomyFor } from "@watlas/search";
 import { readDiscovery } from "../catalog-discovery";
 import Footer from "../components/site/Footer";
 import Header from "../components/site/Header";
-import { controlTexts } from "../i18n/controls";
-import { counted, formatNumber, homePath, localePath } from "../i18n/locale";
+import { packFrame, readFrame } from "../components/site/frame";
+import { localePath } from "../i18n/locale";
 import { anchors, pageTexts } from "../i18n/pages";
-import { languageNames, siteTexts } from "../i18n/site";
+import { siteTexts } from "../i18n/site";
 import { languageLinks } from "../site-pages";
 import Head, { type Props as HeadProps } from "./Head.astro";
 
 /** Frame of a page in the look of Design System 2.0. Shell.astro is the frame of the pages that have not moved yet; no page uses both. */
-type Props = HeadProps;
-const { locale, errorPage = false, ...head } = Astro.props;
-const { shell, saved, workflow } = pageTexts[locale];
-const [controls, site] = [controlTexts[locale], siteTexts[locale]];
-const path = Astro.url.pathname;
-const to = (rest: string) => localePath(locale, rest);
-const link = (rest: string, label: string) => {
-  const href = to(rest);
-  const current = path === href ? "page" as const : path.startsWith(href) ? "location" as const : undefined;
-  return { href, label, ...(current && { current }) };
+type Props = HeadProps & {
+  /** Which letters this page has besides the usual ones. navigation.spec.ts compares it with what the page really loads. */
+  bold?: boolean;
+  italic?: boolean;
 };
-const pages = [link("explore/", shell.explore), link("collections/", shell.collections), link("guides/", shell.guides), link("about/", shell.about)];
+const { locale, errorPage = false, bold = true, italic = false, ...head } = Astro.props;
+const { shell, saved, workflow } = pageTexts[locale];
+const site = siteTexts[locale];
 const { workflows } = readDiscovery(locale);
-const fields = taxonomyFor(locale).domains.flatMap(({ id, label }) => {
-  const count = workflows.filter(({ domain }) => domain === id).length;
-  if (!count) return [];
-  const { href, current } = link(`explore/${id}/`, label);
-  return [{ id: id as FieldId, href, label, count: locale === "vi" ? `${formatNumber(locale, count)} workflow` : counted(count, "workflow"), ...(current && { current: true }) }];
-});
+const path = Astro.url.pathname;
 // The error page answers for any address: it has no counterpart.
 const [other] = errorPage ? [] : languageLinks(path);
-const language = other && { href: other.href, lang: other.locale, name: other.name, ...(!other.exact && { label: languageNames[other.locale].library }) };
-const home = { href: homePath(locale), label: shell.brand };
-const fonts = [firstFonts.latin, ...(locale === "vi" ? [firstFonts.vietnamese] : [])];
+const packed = packFrame({
+  path,
+  exact: other?.exact,
+  fields: taxonomyFor(locale).domains.flatMap(({ id, label }) => {
+    const count = workflows.filter(({ domain }) => domain === id).length;
+    return count ? [{ id: id as FieldId, label, count }] : [];
+  }),
+});
+const { home, pages, language } = readFrame(packed);
+const faces = [fontFiles.serif, fontFiles.sans, ...(bold ? [fontFiles.bold] : []), ...(italic ? [fontFiles.italic] : [])];
+const fonts = faces.flatMap(face => locale === "vi" ? [face.latin, face.vietnamese] : [face.latin]);
+// The link to the Vietnamese page.
+if (locale !== "vi" && other) fonts.push(fontFiles.sans.vietnamese);
 ---
 <!doctype html>
 <html lang={locale}>
   <head>
     <Head locale={locale} errorPage={errorPage} {...head} />
-    {fonts.map(href => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {fonts.map(href => <link rel="preload" href={href} as="font" type="font/woff2" fetchpriority="low" crossorigin />)}
   </head>
   <body>
-    <Header
-      client:load
-      locale={locale}
-      skip={{ href: "#main", label: shell.skip }}
-      home={{ ...home, current: path === home.href }}
-      navLabel={shell.navigation}
-      pages={pages}
-      fields={fields}
-      saved={link("my-workflows/", shell.saved)}
-      {...(other && { language: { locale: other.locale, href: other.href, exact: other.exact } })}
-      menuLabel={site.menu}
-      theme={{ label: controls.theme, names: { system: controls.system, light: controls.light, dark: controls.dark } }}
-      search={shell.search}
-    />
+    <Header client:load frame={packed} />
     <main class="page" id="main" tabindex="-1">
       <div id="load-error" class="wrap" hidden><Notice kind="error" onGround>{shell.loadError}<a slot="actions" href="">{shell.reload}</a></Notice></div>
       <slot />
@@ -82,7 +70,7 @@ const fonts = [firstFonts.latin, ...(locale === "vi" ? [firstFonts.vietnamese] :
       source={{ href: "https://github.com/devetai/watlas", label: site.source }}
       note={saved.note}
       rights={workflow.rights}
-      terms={{ href: `${to("about/")}#${anchors[locale].license}`, label: workflow.terms }}
+      terms={{ href: `${localePath(locale, "about/")}#${anchors[locale].license}`, label: workflow.terms }}
     />
   </body>
 </html>

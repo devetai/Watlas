@@ -87,6 +87,19 @@ describe("partitioned search keeps Phase 11 results", () => {
       expect(nonEmpty).toBeGreaterThan(100);
     });
 
+  test("English words are ranked like the complete index too", () => {
+    const { documents } = scale(300);
+    const baseline = openBaseline(documents, "en");
+    const partitioned = openPartitioned(documents, layouts.sharded, "en");
+    let found = 0;
+    for (const query of [...queries, "code reviews", "writing prompts", "how do I test an API?", "debugging", "agents", "content"]) {
+      const expected = baseline.search(query);
+      found += Number(expected.length > 0);
+      expect(partitioned.search(query), query).toEqual(expected);
+    }
+    expect(found).toBeGreaterThan(15);
+  });
+
   test("each query is correct from a cold client, not only after other shards happen to be loaded", () => {
     const { documents } = scale(300);
     const baseline = openBaseline(documents);

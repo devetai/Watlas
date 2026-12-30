@@ -57,6 +57,8 @@ Monthly, and within a week for an advisory in something readers receive.
    these off to get an update through.
 4. After an Astro update the release gate may report an unreviewed inline script. Read that script in
    `apps/web/dist/index.html`; only then list its hash in `scripts/quality/release-contract.mjs`.
+   The build stops with "island loader looks different", or the budget check with "Non-literal module import", when Astro's loader changed: read it, then set
+   its hash in `scripts/quality/scale-budgets.mjs`.
 5. Update a GitHub Action by commit: `git ls-remote --tags https://github.com/<owner>/<action>`. Put
    the version behind it as a comment. A test rejects anything else.
 6. Node.js: `.node-version`, and `engines` for a new major version. Vercel chooses the newest patch of

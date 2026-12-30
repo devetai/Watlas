@@ -88,8 +88,9 @@ if (!english) {
     for (const [path, width] of [["/vi/explore/", 360], ["/en/explore/", 390]] as const) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
-      const [brand, link] = [await page.locator(".brand").boundingBox(), await page.locator("header a[hreflang]").boundingBox()];
-      expect(link?.y, path).toBe(brand?.y);
+      const [brand, link] = [await page.locator("header .brand").boundingBox(), await page.locator("header a[hreflang]").boundingBox()];
+      const middle = (box: typeof brand) => (box?.y ?? 0) + (box?.height ?? 0) / 2;
+      expect(Math.abs(middle(link) - middle(brand)), path).toBeLessThanOrEqual(1);
       expect(link?.width, path).toBeGreaterThanOrEqual(44);
     }
   });
@@ -97,7 +98,7 @@ if (!english) {
   test("the switch keeps filters and the place in the workspace", async ({ page }) => {
     await page.goto("/vi/explore/development/?difficulty=intermediate&q=api");
     await expect(page.locator("#explore-query")).toBeEnabled();
-    await page.getByRole("link", { name: "English", exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: "English", exact: true }).click();
     await expect(page).toHaveURL(/\/en\/explore\/development\/\?difficulty=intermediate$/);
     await expect(page.getByRole("button", { name: "Remove filter “Difficulty: Intermediate”" })).toBeVisible();
     await page.goto(`/en/workflows/${sample.id}/#workflow-workspace`);

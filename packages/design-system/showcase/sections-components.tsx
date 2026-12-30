@@ -6,6 +6,7 @@ import { HeroRoute } from "../src/cartography/hero-route";
 import { LargeRoute } from "../src/cartography/large-route";
 import { stepRange, wayCount } from "../src/cartography/route";
 import { RouteKey } from "../src/cartography/route-key";
+import { SignLegend } from "../src/cartography/sign-legend";
 import { StepSign } from "../src/cartography/step-sign";
 import { Strand } from "../src/cartography/strand";
 import { Strip } from "../src/cartography/strip";
@@ -23,6 +24,7 @@ import { Facts } from "../src/components/facts";
 import { FieldNav } from "../src/components/field-nav";
 import { PageNav } from "../src/components/page-nav";
 import { PathOrder } from "../src/components/path-order";
+import { PathBrief } from "../src/components/path-brief";
 import { PathEntry } from "../src/components/path-entry";
 import { PathRow } from "../src/components/path-row";
 import { ProgressSummary } from "../src/components/progress-summary";
@@ -38,6 +40,7 @@ import { StepHeading } from "../src/components/step-heading";
 import { StepTurn } from "../src/components/step-turn";
 import { TopicNav } from "../src/components/topic-nav";
 import { WorkflowEntry } from "../src/components/workflow-entry";
+import { WorkflowLead } from "../src/components/workflow-lead";
 import { WorkflowState } from "../src/components/workflow-state";
 import { WorkflowRow, WorkflowTable } from "../src/components/workflow-table";
 import { Button, ButtonLink } from "../src/primitives/button";
@@ -76,8 +79,9 @@ const finished = (locale: Locale) => <WorkflowState sign={<StepSign kind="end" s
 type EntryLook = { size?: "lead" | "title"; summary?: boolean; field?: boolean; save?: boolean; split?: boolean; level?: "h3" | "h4" };
 function Entry({ locale, id, size, summary, field, save, split, level }: P & EntryLook & { id: string }) {
   const item = workflow(locale, id);
+  const Part = size ? WorkflowLead : WorkflowEntry;
   return (
-    <WorkflowEntry
+    <Part
       title={item.title}
       href={href(id)}
       lang={item.lang}
@@ -97,11 +101,11 @@ function Workflows({ locale }: P) {
   const t = texts[locale];
   const heading = useId();
   const why = useId();
-  const [sorted, setSorted] = useState<{ column: "title" | "topic" | "difficulty" | "minutes" | "steps"; direction: "ascending" | "descending" }>({ column: "minutes", direction: "ascending" });
+  const [sorted, setSorted] = useState<{ column: "title" | "topic" | "difficulty" | "minutes"; direction: "ascending" | "descending" }>({ column: "minutes", direction: "ascending" });
   return (
     <>
       <Part
-        name="WorkflowEntry"
+        name="WorkflowEntry, WorkflowLead"
         path="components/workflow-entry"
         note="Tên là liên kết, phần còn lại giúp chọn. lead và title: mỗi khung nhìn một lần."
         code={`<WorkflowEntry\n  title={workflow.title}\n  href={address}\n  field={workflow.domain}\n  figure={<Figure graph={workflow} field={workflow.domain} />}\n  facts={<Facts>{"5 bước"}{"45 phút"}{"Trung cấp"}</Facts>}\n  save={<BookmarkButton saved={saved} label={"Lưu: " + workflow.title} onToggle={save} />}\n/>`}
@@ -129,11 +133,11 @@ function Workflows({ locale }: P) {
         name="WorkflowTable, WorkflowRow"
         path="components/workflow-table"
         note="Hộp hẹp hơn 46rem thì thành danh sách; chủ đề hiện từ 66rem."
-        code={`<WorkflowTable labelledBy="results" heads={heads} sorted={sorted} onSort={sort}>\n  <WorkflowRow title={…} href={…} field={…} topic={…} difficulty={…} minutes={…} steps={…} figure={…} save={…} />\n</WorkflowTable>`}
+        code={`<WorkflowTable labelledBy="results" heads={heads} sorted={sorted} onSort={sort}>\n  <WorkflowRow title={…} href={…} field={…} topic={…} difficulty={…} minutes={…} summary={…} save={…} />\n</WorkflowTable>`}
       >
         <div>
           <h4 id={heading} className="said">Workflow</h4>
-          <WorkflowTable labelledBy={heading} heads={t.heads} sorted={sorted} onSort={column => { if (column !== "route" && column !== "save") setSorted(now => ({ column, direction: now.column === column && now.direction === "ascending" ? "descending" : "ascending" })); }}>
+          <WorkflowTable labelledBy={heading} heads={t.heads} sorted={sorted} onSort={column => { if (column !== "save") setSorted(now => ({ column, direction: now.column === column && now.direction === "ascending" ? "descending" : "ascending" })); }}>
             {LIBRARY.map((id, i) => {
               const item = workflow(locale, id);
               return (
@@ -146,8 +150,7 @@ function Workflows({ locale }: P) {
                   topic={nameOf(locale, item.topic ?? "")}
                   difficulty={nameOf(locale, item.difficulty)}
                   minutes={t.minutes(item.minutes)}
-                  steps={lengthOf(locale, item)}
-                  figure={<Figure graph={item.graph} field={item.field} />}
+                  summary={item.summary}
                   save={<Save locale={locale} item={item} />}
                   state={i === 0 ? doing(locale) : i === 1 ? finished(locale) : undefined}
                 />
@@ -200,10 +203,10 @@ function Collections({ locale }: P) {
         <CollectionGroup><CollectionSample locale={locale} place={0} size="large" /><CollectionSample locale={locale} place={1} size="medium" /><CollectionSample locale={locale} place={2} size="medium" /><CollectionSample locale={locale} place={3} size="text" /></CollectionGroup>
         <CollectionForm form="row"><CollectionSample locale={locale} place={1} size="medium" /><CollectionSample locale={locale} place={2} size="medium" /></CollectionForm>
       </Part>
-      <Part name="PathRow, PathEntry" path="components/path-row" note="Một lộ trình trong danh sách ở Home. PathEntry: large ở Bộ sưu tập, stacked trong bài đọc." code={`<ul>\n  <PathRow title={path.title} href={address} chain={<Chain routes={routes} step={9} />} facts={<Facts>{"7 workflow"}</Facts>} />\n</ul>`}>
+      <Part name="PathRow, PathEntry, PathBrief" path="components/path-row" note="Một lộ trình trong danh sách ở Home. PathEntry ở trang Bộ sưu tập, PathBrief trong bài đọc." code={`<ul>\n  <PathRow title={path.title} href={address} chain={<Chain routes={routes} step={9} />} facts={<Facts>{"7 workflow"}</Facts>} />\n</ul>`}>
         <ul><PathRow {...row} chain={<Chain routes={routes} step={9} />} note={<>{t.from} <a href={href(first.id)}>{first.title}</a> {t.until} <a href={href(last.id)}>{last.title}</a></>} /></ul>
-        <ul><PathEntry {...row} look="large" summary={path.summary} chain={<Chain routes={routes} step={9} />} workflows={path.workflowIds.map(id => { const item = workflow(locale, id); return { href: href(id), title: item.title, lang: item.lang }; })} /></ul>
-        <ul><PathEntry {...row} look="stacked" chain={<Chain routes={routes} step={6} />} /></ul>
+        <ul><PathEntry {...row} summary={path.summary} chain={<Chain routes={routes} step={9} />} workflows={path.workflowIds.map(id => { const item = workflow(locale, id); return { href: href(id), title: item.title, lang: item.lang }; })} /></ul>
+        <ul><PathBrief {...row} chain={<Chain routes={routes} step={6} />} /></ul>
       </Part>
       <Part name="PathOrder" path="components/path-order" note="Các workflow của một lộ trình, từ đầu đến cuối." code={`<PathOrder steps={workflows.map(w => ({ id: w.id, field: w.domain, strand: <Strand graph={w} field={w.domain} />, entry: <WorkflowEntry … /> }))} />`}>
         <PathOrder steps={["debug-reproduction", "prompt-improvement", "technical-blog"].map(id => ({ id, field: routeOf(id).field, strand: <Strand graph={routeOf(id).graph} field={routeOf(id).field} />, entry: <Entry locale={locale} id={id} summary save /> }))} />
@@ -245,7 +248,6 @@ function Finding({ locale }: P) {
           status={value.trim() ? (none ? t.nothing(value) : `${found.length} workflow`) : ""}
           message={none && <Empty title={t.nothing(value)} level="p">{t.nothingTip}</Empty>}
           foot={value.trim() && !none && <a href="#explore">{t.filter}</a>}
-          shortcut={!value.trim() && <><Key>/</Key> {t.keyAgain} <Button look="text">{t.keyOff}</Button></>}
           keys={<><span><Key>↑</Key> <Key>↓</Key> {t.keyMove}</span><span><Key>Enter</Key> {t.keyOpen}</span></>}
         />
       </Part>
@@ -279,6 +281,9 @@ function Steps({ locale }: P) {
   const open = items.filter(item => !item.checked).length;
   return (
     <>
+      <Part name="SignLegend" path="cartography/sign-legend" note="Đầu trang Hướng dẫn: dạy cách đọc một đường đi trên một workflow thật. Hẹp thì tên thành danh sách." code={`<SignLegend graph={workflow} field={workflow.domain} names={{ start: "Bắt đầu", action: "Việc phải làm", decision: "Chỗ phải chọn", checkpoint: "Điểm kiểm tra", end: "Hoàn thành" }} caption="Đường đi của …" />`}>
+        <SignLegend graph={routeOf("debug-reproduction").graph} field={routeOf("debug-reproduction").field} names={texts[locale].kinds} caption={workflow(locale, "debug-reproduction").title} />
+      </Part>
       <Part name="StepSign" path="cartography/step-sign" note="Hình nói loại bước, cách tô nói trạng thái." code={`<StepSign kind="decision" state="active" />`}>
         <Scroll label="StepSign: các trạng thái"><table className="show-steps" data-field="development">
           <thead><tr><td />{kinds.map(kind => <th key={kind} scope="col">{t.kinds[kind]}</th>)}</tr></thead>
@@ -351,7 +356,7 @@ function Header({ locale }: P) {
             fields={FIELDS.map(id => ({ id, href: href(id), label: nameOf(locale, id), current: id === "ai" }))}
             saved={{ href: "#mine", label: t.mine }}
             resume={{ href: "#work", label: `${t.resume}: ${workflow(locale, "debug-reproduction").title}` }}
-            search={{ label: t.search, shortcut: false, onOpen: nothing }}
+            search={{ label: t.search, onOpen: nothing }}
             language={locale === "vi" ? { href: "#en", lang: "en", name: "English" } : { href: "#vi", lang: "vi", name: "Tiếng Việt" }}
             theme={{ label: t.theme, value: theme, names: t.themes, onChange: setTheme }}
             menuLabel="Menu"
