@@ -24,7 +24,8 @@ const mime = {
   "third-party-notices.txt": "text/plain",
   "sitemap.xml": "application/xml",
   "_astro/demo.abc123xy.js": "application/javascript; charset=utf-8",
-  "_astro/demo.abc123xy.css": "text/css"
+  "_astro/demo.abc123xy.css": "text/css",
+  "_astro/demo.abc123xy.woff2": "font/woff2"
 };
 
 async function fixture(more = {}) {
@@ -40,7 +41,8 @@ async function fixture(more = {}) {
     ["robots.txt", "User-agent: *\nDisallow: /\n"],
     ["sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'],
     ["_astro/demo.abc123xy.js", "export const demo = true;"],
-    ["_astro/demo.abc123xy.css", "body { margin: 0; }"], ...Object.entries(more)
+    ["_astro/demo.abc123xy.css", "body { margin: 0; }"],
+    ["_astro/demo.abc123xy.woff2", "wOF2"], ...Object.entries(more)
   ]);
   const put = async (file, body) => {
     const path = join(root, "apps/web/dist", file);
@@ -97,7 +99,7 @@ test("public smoke matches exact manifest bytes, MIME, anonymous security policy
   try {
     manifest();
     const result = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual(result, { files: 12, pages: 4, requests: 35, indexing: false });
+    assert.deepEqual(result, { files: 13, pages: 4, requests: 36, indexing: false });
     assert.deepEqual(calls.filter(([, method]) => method === "HEAD"), [["/", "HEAD"], ["/vi/data/catalog.json", "HEAD"]]);
     assert.ok(calls.some(([path]) => path === "/vi/explore/index.html"));
     assert.ok(calls.some(([path]) => path === "/vi/explore/"));
@@ -112,7 +114,7 @@ test("public smoke asks for no absent language when English is published", async
     await put("en/index.html", html.replace('lang="vi"', 'lang="en"'));
     manifest();
     const { files, pages } = await runPublicSmoke(root, origin, fetch);
-    assert.deepEqual([files, pages], [13, 5]);
+    assert.deepEqual([files, pages], [14, 5]);
     assert.ok(calls.some(([path]) => path === "/en/"));
   } finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -180,7 +182,7 @@ test("public smoke scales file checks with bounded concurrency", async () => {
         return await fetch(...args);
       } finally { active--; }
     };
-    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 12, pages: 4, requests: 35, indexing: false });
+    assert.deepEqual(await runPublicSmoke(root, origin, measuredFetch), { files: 13, pages: 4, requests: 36, indexing: false });
     assert.equal(peak, 3);
     assert.equal(active, 0);
   } finally { await rm(root, { recursive: true, force: true }); }

@@ -20,7 +20,8 @@ const mimeTypes = {
   ".json": ["application/json"],
   ".xml": ["application/xml", "text/xml"],
   ".txt": ["text/plain"],
-  ".png": ["image/png"]
+  ".png": ["image/png"],
+  ".woff2": ["font/woff2"]
 };
 
 async function verifiedFiles(root, settings) {

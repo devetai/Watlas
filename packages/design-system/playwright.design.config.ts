@@ -20,7 +20,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   workers: 2,
-  reporter: "line",
+  // The names of failed tests stand beside the run on GitHub, for everybody to read.
+  reporter: process.env.CI ? [["line"], ["github"]] : "line",
   // A picture is made only when somebody asks for it: --update-snapshots.
   updateSnapshots: "none",
   // Chrome sometimes places one letter a part of a pixel further: 17 pixels were seen. The smallest change of ours that was tried moves far more.
