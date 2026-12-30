@@ -54,7 +54,7 @@ it would say that reading is forbidden.
 | --- | --- | --- | --- |
 | Walked | 3 px ink | 2 px ink, drawn on top | 8 px solid in line color, 10 px in the large drawing |
 | Ahead | 1 px ink | 1 px grey, small arrow | Two thin lines, hollow |
-| Not chosen yet, all ways open | One line for each way, run together before the choice; behind the reader a single line | Same as ahead | Hollow, one track for each way |
+| Not chosen yet, all ways open | One line before the choice, one line for each way behind it (changed by the owner on 30 December 2026; before, the ways ran side by side) | Same as ahead | Hollow, one track for each way |
 | Not taken | 1 px, dashed, grey | 1 px dashed | 2.5 px dashed, grey |
 | Direction | From position: start at the top or left | Arrowhead | From position, and the start shape points |
 | Branch name | Under the first step of the branch, after the state; on the Home plate above the step | At the wire, or above the rung | Above the first step of each way, also when that way has no step |

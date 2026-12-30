@@ -120,7 +120,9 @@ earlier numbers were taken without gzip.
 - Lines are not spoken one by one. A step says its branch, the choice it comes from, and its next step when that is not the next row.
 - The active step is marked as active and, while it is on screen, also as pressed.
 - The buttons stand above the map. The map cannot be pulled into empty space, and never starts above natural size (today up to 1.4).
-- Two to four ways run as lines side by side. With more, one line stands for all. The fine shading of the mockup is left out.
+- The part that all ways share is one line, a little heavier than a branch. It parts at the choice. Until 30 December 2026 two to four ways ran side by
+  side there; the owner found that ugly. The checks were repeated after the change; sizes and times were not, and the code became shorter. The fine
+  shading of the mockup is left out.
 - A steep movement of the finger stays on one axis, as Chrome does on every page.
 - In the largest graph the lines are about 1,400 px wide and the names begin beside them: correct, but not pleasant. No real workflow comes near it.
 

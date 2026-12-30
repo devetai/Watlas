@@ -30,7 +30,7 @@ const MapRow = memo(function MapRow({ row, width, shown, text, onPreview }: RowP
   const { step, x } = row, state = step?.state ?? (row.gone ? "inactive" : "available");
   return <li className={`${state}${step ? "" : " map-pass"}`}>
     {/* The last row has none: an empty drawing would hang out of the map. */}
-    {Object.keys(row.paths).length > 0 && <svg className="map-lines" width={width} viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
+    {Object.keys(row.paths).length > 0 && <svg className={row.trunk ? "map-lines trunk" : "map-lines"} width={width} viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
       {lineStates.map(s => row.paths[s] && <path key={s} className={s} d={row.paths[s]} />)}
     </svg>}
     <svg className="map-sign" width={width} height="28" viewBox={`0 -14 ${width} 28`} aria-hidden="true">

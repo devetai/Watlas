@@ -1,7 +1,7 @@
-/** Geometry of the route. One line for each way through a workflow: together where the ways are shared, apart where they are not. */
+/** Geometry of the route. One line where all ways run together (the trunk), one line for each way where they part. */
 import type { Workflow, WorkflowNode } from "@watlas/contracts";
 export type Way = string[];
-export type Reading = { ways: Way[]; row: Record<string, number>; rows: string[][]; lane: Record<string, number>; shared: (id: string) => boolean; offsets: (places: string[][], amp: number, gap: number) => number[][] };
+export type Reading = { ways: Way[]; row: Record<string, number>; rows: string[][]; lane: Record<string, number>; shared: (id: string) => boolean; offsets: (places: string[][], amp: number) => number[][]; trunk: (at: number[], places?: string[][], flip?: boolean) => string };
 const cache = new WeakMap<Workflow, Reading>();
 const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 export const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -20,15 +20,17 @@ export function read(w: Workflow): Reading {
   const lane = Object.fromEntries(w.nodes.map(x => [x.id, shared(x.id) ? 0 : mean(on(x.id).map(i => t[i]!))]));
   const rows = Array.from({ length: Math.max(...Object.values(row)) + 1 }, (_, r) => w.nodes.filter(x => row[x.id] === r).map(x => x.id)).filter(ids => ids.length);
   rows.forEach((ids, i) => { for (const id of ids) row[id] = i; });
-  /** Sideways offset of every way at every place. amp: half width of the opening; gap: distance of the lines where they run together. */
-  const offsets = (places: string[][], amp: number, gap: number) => ways.map((way, i) => places.map((ids, k) => {
+  /** Sideways offset of every way at every place. amp: half width of the opening. Shared steps have the offset 0. */
+  const offsets = (places: string[][], amp: number) => ways.map((way, i) => places.map((ids, k) => {
     const part = (id?: string): id is string => !!id && !shared(id), at = (list: string[][]) => list.flat().find(id => way.includes(id));
     const own = at([ids]), before = at(places.slice(0, k).reverse()), after = at(places.slice(k + 1));
     const held = own ?? (part(before) && part(after) && on(before).length > 1 ? before : undefined);
-    if (part(held)) return lane[held]! * amp + (i - mean(on(held))) * gap;
-    return ids.some(shared) ? (i - (n - 1) / 2) * gap : t[i]! * amp;
+    if (part(held)) return lane[held]! * amp;
+    return ids.some(shared) ? 0 : t[i]! * amp;
   }));
-  const reading = { ways, row, rows, lane, shared, offsets }; cache.set(w, reading); return reading;
+  /** The pieces that all ways share, drawn heavier over the ways. */
+  const trunk = (at: number[], places = rows, flip = false) => places.slice(1).map((ids, k) => ids.some(shared) && places[k]!.some(shared) ? curve([at[k]!, at[k + 1]!], [0, 0], flip) : "").join("");
+  const reading = { ways, row, rows, lane, shared, offsets, trunk }; cache.set(w, reading); return reading;
 }
 /** A line through points. It bends only where the offset changes. `flip` draws it upright. */
 export function curve(xs: number[], ys: number[], flip = false) {

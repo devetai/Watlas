@@ -9,8 +9,9 @@ dialog .watlas-map { max-height: calc(94dvh - 6.75rem); }
 .watlas-map svg { flex: none; fill: none; stroke: var(--route); stroke-linejoin: round; pointer-events: none; }
 .map-lines { position: absolute; left: 0; top: var(--c); height: 100%; }
 .map-lines path { stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.map-lines .chosen { stroke-width: 3; }
-.map-lines .walked { stroke-width: 6; }
+.map-lines.trunk path { stroke-width: 2.5; }
+.map-lines .chosen, .map-lines.trunk .chosen { stroke-width: 3; }
+.map-lines .walked, .map-lines.trunk .walked { stroke-width: 6; }
 .map-lines .inactive { stroke: var(--muted); stroke-dasharray: 6 4; stroke-linecap: butt; }
 .map-sign { position: relative; margin-top: calc(var(--c) - 14px); }
 .map-sign g { fill: var(--ground); stroke-width: 2; }

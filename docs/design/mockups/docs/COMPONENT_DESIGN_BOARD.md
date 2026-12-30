@@ -126,12 +126,12 @@ files below. Minified, gzip, 29 December 2026. Limits: 8,192 bytes a page, 28,67
 
 | Page type | Own file | With `core.css` | Left of 8,192 |
 | --- | ---: | ---: | ---: |
-| Home | 3,213 | 6,986 | 1,206 |
-| Explore and fields | 3,321 | 7,094 | 1,098 |
-| Collections | 2,680 | 6,453 | 1,739 |
-| Guides | 1,323 | 5,096 | 3,096 |
-| Workflow with map and workspace | 4,263 | 8,036 | **156** |
-| My workflows | 1,624 | 5,397 | 2,795 |
+| Home | 3,213 | 7,005 | 1,206 |
+| Explore and fields | 3,321 | 7,106 | 1,098 |
+| Collections | 2,680 | 6,465 | 1,739 |
+| Guides | 1,323 | 5,117 | 3,096 |
+| Workflow with map and workspace | 4,263 | 8,048 | **144** |
+| My workflows | 1,624 | 5,406 | 2,795 |
 | About, not found | 945 | 4,718 | 3,474 |
 
 **What fits.** Every page type fits its limit with fonts. On the workflow page this holds only when all of these come true:
@@ -141,13 +141,13 @@ files below. Minified, gzip, 29 December 2026. Limits: 8,192 bytes a page, 28,67
 - `later.css` really loads later. Search, menus and dialogs must wait for it, or they open without form for a moment.
   The large map opens only after a press and has no address in production, `?view=map` is for the mockup only.
   The page is always drawn first with `core.css` and its own file. An address with `?search=` or `?map=open` opens its dialog
-  only when `later.css` has arrived; a dialog over the page moves nothing. Such a visit loads 8,899 to 10,482 bytes in all, 8,036 or less of it at first.
+  only when `later.css` has arrived; a dialog over the page moves nothing. Such a visit loads 8,899 to 10,482 bytes in all, 8,048 or less of it at first.
 
-156 bytes are no reserve. Rules for pages without JavaScript and for the message about a failed script are not in the mockup and are not
+144 bytes are no reserve. Rules for pages without JavaScript and for the message about a failed script are not in the mockup and are not
 counted. Expect to cut the workflow page again, never to raise its limit.
 
-**The total.** All files together are **23,588 bytes**. The old total of 12,288 could not hold this design: even one single file with every
-rule is 15,839. No reader downloads the sum: a visit costs `core.css`, one page file and later 2,446 bytes. The owner decided on 29 December
+**The total.** All files together are **23,673 bytes**. The old total of 12,288 could not hold this design: even one single file with every
+rule is 15,876. No reader downloads the sum: a visit costs `core.css`, one page file and later 2,446 bytes. The owner decided on 29 December
 2026: **8 KiB a page stays, the total becomes 28 KiB**, when the conditions of [ADR-022](../../../decisions/ADR-022-css-budget.md) are met: the built
 site is measured, every repetition has a reason, unused rules are gone, and each page loads only its own file and the shared one.
 

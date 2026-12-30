@@ -15,8 +15,8 @@ const More = ({ l }: { l: Locale }) => { const t = pageTexts[l].guides; return <
 
 /** How to read a route, shown on a real one: each sign is named where it comes first. */
 function Legend({ l }: { l: Locale }) {
-  const w = definition(l, "debug-reproduction")!, g = read(w), last = g.rows.length - 1, xs = g.rows.map((_, i) => (i + .5) * 100), ys = g.offsets(g.rows, 42, 5), seen = new Set<Kind>();
-  return <figure className="guides-legend" data-field={w.domain}><svg viewBox={`0 -60 ${(last + 1) * 100} 120`} aria-hidden="true"><g className="shade">{shade(xs, ys, 8).map((d, i) => <path key={i} d={d} />)}</g>{ys.map((y, i) => <path key={i} d={curve(xs, y)} />)}{w.nodes.map(s => <Mark key={s.id} kind={s.type} at={[xs[g.row[s.id]!]!, g.lane[s.id]! * 42]} scale={1.2} />)}</svg>
+  const w = definition(l, "debug-reproduction")!, g = read(w), last = g.rows.length - 1, xs = g.rows.map((_, i) => (i + .5) * 100), ys = g.offsets(g.rows, 42), seen = new Set<Kind>();
+  return <figure className="guides-legend" data-field={w.domain}><svg viewBox={`0 -60 ${(last + 1) * 100} 120`} aria-hidden="true"><g className="shade">{shade(xs, ys, 8).map((d, i) => <path key={i} d={d} />)}</g>{ys.map((y, i) => <path key={i} d={curve(xs, y)} />)}<path className="trunk" d={g.trunk(xs)} />{w.nodes.map(s => <Mark key={s.id} kind={s.type} at={[xs[g.row[s.id]!]!, g.lane[s.id]! * 42]} scale={1.2} />)}</svg>
     <ol>{w.nodes.flatMap(s => { if (seen.has(s.type)) return []; seen.add(s.type); return [<li key={s.id} data-col={g.row[s.id]! + 1}><StepSign kind={s.type} size={22} />{T[l].kinds[s.type]}</li>]; })}</ol><figcaption>{T[l].sample(w.title)}</figcaption></figure>;
 }
 

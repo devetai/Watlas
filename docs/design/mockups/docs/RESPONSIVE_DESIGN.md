@@ -99,8 +99,8 @@ cut, nothing covered. Only code, wide tables and the large map scroll inside the
 
 ## CSS size
 
-Every page type fits the limit of 8,192 bytes with fonts, the workflow page with 156 left. All files
-together are 23,588 bytes, inside the new total of 28 KiB (ADR-022). Files, numbers and conditions are in [COMPONENT_DESIGN_BOARD](COMPONENT_DESIGN_BOARD.md#css-for-the-build-phase).
+Every page type fits the limit of 8,192 bytes with fonts, the workflow page with 144 left. All files
+together are 23,673 bytes, inside the new total of 28 KiB (ADR-022). Files, numbers and conditions are in [COMPONENT_DESIGN_BOARD](COMPONENT_DESIGN_BOARD.md#css-for-the-build-phase).
 
 ## How to check
 

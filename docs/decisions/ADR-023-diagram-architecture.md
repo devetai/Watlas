@@ -8,8 +8,8 @@ Status: **Proposed.** The owner approved the research on 29 December 2026 and pr
 The map is a read-only drawing of a small graph: at most 12 steps today, one choice or none. It is drawn by React Flow 13.1.0 and laid out by
 Dagre 3.1.5. The chunk that holds them is the largest script of the site, and a workflow page loads 186,094 of 204,800 allowed bytes.
 
-The design of Phase 19.3 needs lines side by side, names in a readable column, rows as high as their text, and a map without script. ADR-022
-leaves the workflow page 156 bytes of CSS, counted without React Flow.
+The design of Phase 19.3 needs one line that parts into branches, names in a readable column, rows as high as their text, and a map without script. ADR-022
+leaves the workflow page 144 bytes of CSS, counted without React Flow.
 
 [Criteria](../design/diagram-prototype/ACCEPTANCE_CRITERIA.md) were fixed before the prototype was built.
 [Results](../design/diagram-prototype/RESULTS.md) hold the evidence and its limits.

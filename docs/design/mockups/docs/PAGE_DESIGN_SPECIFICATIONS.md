@@ -466,7 +466,7 @@ view switch are hidden with `@media (scripting: none)`. The mockup itself needs 
 | Explore HTML, 9,728 bytes gzip | 7,299 for the body with 30 rows and figures, figures are 1,470 of them; the first page by topic 9,596 | The list fits because the summary left the row. **By topic does not leave room for the head**; it is made in the browser and is not a static page. Head, structured data and island data are not counted; measure again |
 | Other HTML, 18,432 bytes | Home 11,202, Collections 11,654, a path 6,798 | Fits. Covers are most of Collections |
 | No `style` attribute in static HTML | Home has 10: the steps and columns of the large route | Production needs classes for lanes and columns, for example `.col-3` and `.lane-0`, or CSS made at build time for three workflows |
-| CSS of a workflow page, 8,192 bytes gzip | 8,036 with fonts, when the shared file is split | See the cost section of [WORKSPACE_DESIGN](WORKSPACE_DESIGN.md#cost-and-risks) |
+| CSS of a workflow page, 8,192 bytes gzip | 8,048 with fonts, when the shared file is split | See the cost section of [WORKSPACE_DESIGN](WORKSPACE_DESIGN.md#cost-and-risks) |
 | Existing test selectors | `.entry`, `.home-search`, `.domain-links`, `.explore-results` and visible words | Names changed in the mockup; tests must change in the same commit and be reviewed |
 
 ### Simulated

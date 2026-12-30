@@ -26,7 +26,7 @@ const errors = [
   ["columns too close", "layout", L, `const NEAR = 2;`, `const NEAR = 1;`],
   ["long curves pass over the signs of the row", "layout", M, `> 40 ? [26, 74]`, `> 4e9 ? [26, 74]`],
   ["long names cut", "layout", C, `.map-name { display: block;`, `.map-name { display: block; overflow: hidden; white-space: nowrap; max-width: 7rem;`],
-  ["all lines of one width", "a11y", C, `.map-lines .walked { stroke-width: 6; }`, ``],
+  ["all lines of one width", "a11y", C, `.map-lines .walked, .map-lines.trunk .walked { stroke-width: 6; }`, `.map-lines.trunk .walked { stroke-width: 2.5; }`],
   ["a drag opens the step under it", "a11y", Z, `if (!moved) { moved = true; box.setPointerCapture(e.pointerId); }`, ``],
   ["no ring at the focus", "a11y", C, `outline: 3px solid var(--accent)`, `outline: 0 solid var(--accent)`],
   ["one press reported twice", "a11y", V, `latest.current(id), []`, `{ latest.current(id); latest.current(id); }, []`],

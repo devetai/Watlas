@@ -24,6 +24,8 @@ export type Row = {
   key: string; x: number;
   /** One path for each state, for the space between this row and the next. */
   paths: Partial<Record<LineState, string>>;
+  /** All ways run together below this row: one line, a little heavier than a branch. */
+  trunk: boolean;
   /** Name of the option that leads here, and whether it was given up. */
   option?: string; gone: boolean;
   /** Where that option is chosen. Only spoken: the eye follows the line. */
@@ -31,21 +33,7 @@ export type Row = {
 } & ({ step: NodeModel; kind: WorkflowNode["type"]; ariaLabel: string; pass?: undefined } | { step?: undefined; ariaLabel?: undefined; pass: string });
 export type MapModel = { rows: Row[]; width: number };
 
-/** Lines of ways that are still open run side by side. Beyond this number one line stands for all. */
-const SIDE_BY_SIDE = 4, GAP = 4, EDGE = 16;
-
-/** The ways as lists of line numbers, or none when there are too many. Counted first, so that nothing is ever listed at length. */
-function fewWays({ lines, rows }: Layout, alive: boolean[]): number[][] {
-  const next: number[][] = rows.map(() => []), count = new Array<number>(rows.length).fill(0);
-  lines.forEach((line, i) => { if (alive[i]) next[line.from]?.push(i); });
-  for (let r = rows.length - 1; r >= 0; r--) {
-    const list = next[r] ?? [];
-    count[r] = Math.min(SIDE_BY_SIDE + 1, list.length ? list.reduce((sum, i) => sum + (count[lines[i]?.to ?? 0] ?? 0), 0) : 1);
-  }
-  if ((count[0] ?? 0) > SIDE_BY_SIDE) return [];
-  const walk = (r: number): number[][] => next[r]?.length ? next[r].flatMap(i => walk(lines[i]?.to ?? 0).map(way => [i, ...way])) : [[]];
-  return walk(0);
-}
+const EDGE = 16;
 
 export function mapModel(workflow: Workflow, session: Session | null, place: Layout, text: Text): MapModel {
   const { rows, lines, min, max, unit } = place;
@@ -59,18 +47,12 @@ export function mapModel(workflow: Workflow, session: Session | null, place: Lay
   });
   const stateOf = (edge: number) => state[edge] ?? "available";
 
-  // Side by side only while the choice is open. All ways or none, so that a drawing keeps its form during a session.
-  const all = fewWays(place, lines.map(() => true)).length ? fewWays(place, lines.map(line => stateOf(line.edge) !== "inactive")) : [];
-  const through = new Map<number, number[]>(), at = new Map<number, number[]>();
-  const add = (map: Map<number, number[]>, key: number, way: number) => { const list = map.get(key); if (list) list.push(way); else map.set(key, [way]); };
-  all.forEach((way, k) => { add(at, 0, k); for (const i of way) { add(through, i, k); add(at, lines[i]?.to ?? 0, k); } });
-  const aside = (r: number, way: number) => { const list = at.get(r) ?? [way]; return (list.indexOf(way) - (list.length - 1) / 2) * GAP; };
-
-  const paths = rows.map((): Partial<Record<LineState, string>> => ({})), drawn = new Set<string>(), covered = new Map<number, number>();
+  const paths = rows.map((): Partial<Record<LineState, string>> => ({})), count = rows.map(() => 0), drawn = new Set<string>(), covered = new Map<number, number>();
   const draw = (band: number, s: LineState, a: number, b: number) => {
     const key = `${band} ${a} ${b}`, box = paths[band];
     if (!box || drawn.has(key)) return;
     drawn.add(key);
+    count[band] = (count[band] ?? 0) + 1;
     // A long way sideways is made in the middle of the space, away from the signs of both rows.
     const [y1, y2] = Math.abs(b - a) > 40 ? [26, 74] : [0, 100];
     box[s] = `${box[s] ?? ""}M${a} 0${a === b ? "V100" : `${y1 ? `V${y1}` : ""}C${a} 50 ${b} 50 ${b} ${y2}${y1 ? "V100" : ""}`}`;
@@ -81,18 +63,15 @@ export function mapModel(workflow: Workflow, session: Session | null, place: Lay
     const line = lines[i];
     if (!line) continue;
     const s = stateOf(line.edge), a = x(rows[line.from]?.column ?? 0), b = x(rows[line.to]?.column ?? 0);
-    for (const way of s === "available" ? through.get(i) ?? [undefined] : [undefined]) {
-      const [p, q] = way === undefined ? [a, b] : [a + aside(line.from, way), b + aside(line.to, way)];
-      if (way !== undefined || line.turn !== line.from || line.to === line.from + 1) {
-        for (let r = line.from; r < line.to; r++) draw(r, s, r <= line.turn ? p : q, r < line.turn ? p : q);
-        continue;
-      }
-      // Into a shared column: draw only what no earlier line has drawn there.
-      draw(line.from, s, p, q);
-      const until = Math.min(line.to, covered.get(line.to) ?? line.to);
-      for (let r = line.from + 1; r < until; r++) draw(r, s, q, q);
-      covered.set(line.to, Math.min(until, line.from + 1));
+    if (line.turn !== line.from || line.to === line.from + 1) {
+      for (let r = line.from; r < line.to; r++) draw(r, s, r <= line.turn ? a : b, r < line.turn ? a : b);
+      continue;
     }
+    // Into a shared column: draw only what no earlier line has drawn there.
+    draw(line.from, s, a, b);
+    const until = Math.min(line.to, covered.get(line.to) ?? line.to);
+    for (let r = line.from + 1; r < until; r++) draw(r, s, b, b);
+    covered.set(line.to, Math.min(until, line.from + 1));
   }
 
   // The name of an option stands at the step it leads to, or on its own row.
@@ -103,7 +82,7 @@ export function mapModel(workflow: Workflow, session: Session | null, place: Lay
     width: (max - min) * unit + 2 * EDGE,
     rows: rows.map((item, r): Row => {
       const lead = item.pass?.edge ?? option.get(r), from = lead === undefined ? "" : text.from(steps.get(model.edges[lead]?.source ?? "")?.label ?? "");
-      const base = { x: x(item.column), paths: paths[r] ?? {}, from };
+      const base = { x: x(item.column), paths: paths[r] ?? {}, trunk: count[r] === 1, from };
       if (item.pass) return { ...base, key: `pass ${item.pass.edge}`, option: item.pass.option, gone: stateOf(item.pass.edge) === "inactive", pass: steps.get(item.pass.target)?.label ?? "" };
       const step = steps.get(item.node.id) as NodeModel, { type } = item.node, edge = option.get(r), label = edge === undefined ? undefined : model.edges[edge]?.label;
       const target = after.get(step.id), below = rows[r + 1]?.node?.id;

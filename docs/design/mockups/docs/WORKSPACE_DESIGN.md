@@ -140,7 +140,7 @@ Measured with `css-split.mjs`, which keeps the rules that a page type uses, with
 
 | Item | Gzip, minified | Remark |
 | --- | ---: | --- |
-| Workflow page: detail, map, workspace, shared rules, fonts | 8,036 | **156 bytes under the limit of 8,192.** Rules for pages without JavaScript are not in the mockup, so the real room is smaller |
+| Workflow page: detail, map, workspace, shared rules, fonts | 8,048 | **144 bytes under the limit of 8,192.** Rules for pages without JavaScript are not in the mockup, so the real room is smaller |
 | After a press: large map, dialogs, toasts, menus, search | 2,446 | Loads with its script, never with the page |
 | `map.tsx`, one file, not bundled | about 4,500 | The script share of React Flow and Dagre was not measured |
 

@@ -53,7 +53,7 @@ export function NotFound() {
 function Library({ l }: { l: Locale }) {
   const all = DOMAINS.map(d => ({ d, ws: items(l).filter(w => w.domain === d).map(w => read(definition(l, w.id)!)).sort((a, b) => b.rows.length - a.rows.length || b.ways.length - a.ways.length) })), row = items(l).length > 40 ? 6.5 : 13, most = Math.max(...all.flatMap(f => f.ws.map(g => g.rows.length))), step = 240 / (most - 1);
   return <figure className="about-library"><div>{all.map(({ d, ws }) => <div key={d} data-field={d}><p><Sign field={d} />{label(l, "domains", d)} <span>{formatNumber(l, ws.length)}</span></p>
-    <svg viewBox={`0 0 240 ${row * ws.length}`} preserveAspectRatio="none" height={row * ws.length} aria-hidden="true"><path d={ws.map((g, i) => g.offsets(g.rows, row * .44, 0).map(y => curve(g.rows.map((_, k) => Math.round(k * step)), y.map(v => v + row * (i + .5)))).join("")).join("")} /></svg></div>)}</div><figcaption>{NOTE[l]}</figcaption></figure>;
+    <svg viewBox={`0 0 240 ${row * ws.length}`} preserveAspectRatio="none" height={row * ws.length} aria-hidden="true"><path d={ws.map((g, i) => g.offsets(g.rows, row * .44).map(y => curve(g.rows.map((_, k) => Math.round(k * step)), y.map(v => v + row * (i + .5)))).join("")).join("")} /></svg></div>)}</div><figcaption>{NOTE[l]}</figcaption></figure>;
 }
 const NOTE = { vi: "Cả thư viện trong một hình: mỗi đường là một workflow, đường càng dài càng nhiều bước, chỗ mở ra là chỗ phải chọn.", en: "The whole library in one picture: every line is a workflow, a longer line has more steps, and where it opens you choose." };
 export default function About() {

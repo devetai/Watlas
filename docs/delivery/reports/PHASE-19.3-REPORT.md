@@ -27,7 +27,7 @@ Later axe found two faults that all three rounds had missed; both are fixed.
 | Journeys in both languages at 1440 and 390 px (`flows.mjs`) | 48 of 48 pass on the final source |
 | Pictures with measurement of overflow, contrast, names, size of targets (`capture.mjs`) | No fault reported |
 | axe-core 4.14.1 on 56 pages, without its contrast rule | 54 clean; the component board repeats one navigation on purpose |
-| CSS for the build phase (`css-split.mjs`) | Pages 4,718 to 8,036 of 8,192 bytes; all files 23,588 of 28,672 |
+| CSS for the build phase (`css-split.mjs`) | Pages 4,718 to 8,048 of 8,192 bytes; all files 23,673 of 28,672 |
 | Types (`tsc -p docs/design/mockups`) | Pass |
 
 CHECKSREPO
@@ -39,7 +39,7 @@ Screen reader, real phone, Safari, Firefox, and real readers. "Clear within five
 ## Open points
 
 1. **The owner approves the design**, or names changes.
-2. The workflow page has 156 bytes of CSS left, counted without React Flow. Rules for pages without JavaScript and for zoom are not in that number.
+2. The workflow page has 144 bytes of CSS left, counted without React Flow. Rules for pages without JavaScript and for zoom are not in that number.
 3. React Flow stays until all nine conditions of ADR-023 are met in production code.
 4. Today's map in production has a naming fault that axe finds (WCAG 2.5.3): the spoken name of a step differs from its visible words.
 5. Reload with the search open loses the typed words. Minor.

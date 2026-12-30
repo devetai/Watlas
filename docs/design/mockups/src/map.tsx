@@ -37,23 +37,22 @@ export function mapModel(w: Workflow, session: Session | null, still = false) {
   return { w, g, ways, possible, state, line, alive, passes, active, session, ready: !session && !still };
 }
 
-type Piece = { k: number; state: LineState; from: number; to: number };
-/** Pieces of line between neighboring places. A shared piece is drawn once when walked or next, and as a bundle while ways are still open. */
-export function pieces(m: MapModel, places: string[][], amp: number, gap: number) {
-  const { g, ways, possible, alive } = m, open = possible.filter(Boolean).length, ys = g.offsets(places, amp, open > 1 ? gap : 0), at: Record<string, number> = {}, out: Piece[] = [], drawn = new Set<string>();
+type Piece = { k: number; state: LineState; from: number; to: number; trunk: boolean };
+/** Pieces of line between neighboring places. Ways that share a piece share its line; `trunk` marks what all ways share. */
+export function pieces(m: MapModel, places: string[][], amp: number) {
+  const { g, ways, possible, alive } = m, ys = g.offsets(places, amp), at: Record<string, number> = {}, out: Piece[] = [], drawn = new Set<string>();
   places.forEach((ids, k) => { for (const id of ids) at[id] = k; });
   ways.forEach((way, i) => { for (const e of way) {
-    const state = m.line(e), one = state === "done" || state === "next", both = g.shared(e.source) && g.shared(e.target), straight = both && one && !e.option;
-    if ((!possible[i] && alive.has(e.id)) || ((one || !possible[i]) && drawn.has(e.id))) continue;
-    drawn.add(e.id);
-    for (let k = at[e.source]! + 1; k <= at[e.target]!; k++) out.push({ k, state, from: straight ? 0 : ys[i]![k - 1]!, to: straight ? 0 : ys[i]![k]! });
+    const state = m.line(e), trunk = g.shared(e.source) && g.shared(e.target) && !e.option;
+    if (!possible[i] && alive.has(e.id)) continue;
+    for (let k = at[e.source]! + 1; k <= at[e.target]!; k++) { const from = ys[i]![k - 1]!, to = ys[i]![k]!, key = `${e.id} ${k} ${from} ${to}`; if (!drawn.has(key)) { drawn.add(key); out.push({ k, state, from, to, trunk }); } }
   } });
   const order: LineState[] = ["unavailable", "alternative", "ahead", "next", "done"];
   // Shading between ways that are both still open. It carries no data.
-  const tone = (k: number) => { const live = ys.filter((_, i) => possible[i]); return live.length > 1 && live.some((y, i) => i && Math.abs(y[k]! - live[i - 1]![k]!) + Math.abs(y[k - 1]! - live[i - 1]![k - 1]!) > gap * 3) ? live.map(y => [y[k - 1]!, y[k]!]) : []; };
+  const tone = (k: number) => { const live = ys.filter((_, i) => possible[i]); return live.length > 1 && live.some((y, i) => i && Math.abs(y[k]! - live[i - 1]![k]!) + Math.abs(y[k - 1]! - live[i - 1]![k - 1]!) > 12) ? live.map(y => [y[k - 1]!, y[k]!]) : []; };
   return { list: out.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)), tone };
 }
-const Way = ({ p, d }: { p: Piece; d: string }) => <path className="wm-way" data-state={p.state} d={d} />;
+const Way = ({ p, d }: { p: Piece; d: string }) => <path className="wm-way" data-state={p.state} data-trunk={p.trunk || undefined} d={d} />;
 
 /** Words under a name. The same words are read by a screen reader. */
 function words(m: MapModel, l: Locale, id: string) {
@@ -72,7 +71,7 @@ type Open = { view?: string; onOpen: (id: string) => void };
 /** Upright map with typeset names. Every step is a button; a row is as high as its text, and the line follows. */
 export function RouteMap({ l, w, session, view, onOpen, className = "" }: Open & { l: Locale; w: Workflow; session: Session | null; className?: string }) {
   const m = useMemo(() => mapModel(w, session), [w, session]), t = T[l], list = stops(m), places = list.map(s => s.node ? [s.node.id] : []), AMP = 34;
-  const { list: lines, tone } = pieces(m, places, AMP, 4), box = useRef<HTMLOListElement>(null), current = view ?? m.active;
+  const { list: lines, tone } = pieces(m, places, AMP), box = useRef<HTMLOListElement>(null), current = view ?? m.active;
   // A long map scrolls inside its column: bring the step on screen into view there, without moving the page.
   useEffect(() => { const el = box.current?.querySelector<HTMLElement>(`[data-id="${current}"]`), port = box.current?.closest<HTMLElement>("[data-map-port]"); if (!el || !port) return; const a = el.getBoundingClientRect(), b = port.getBoundingClientRect(); if (a.top < b.top + 40 || a.bottom > b.bottom - 40) port.scrollTop += a.top - b.top - b.height / 3; }, [current, session]);
   return <ol className={`wm ${className}`} data-field={w.domain} aria-label={t.map} ref={box}>{list.map((stop, i) => {
@@ -88,7 +87,7 @@ export function RouteMap({ l, w, session, view, onOpen, className = "" }: Open &
 
 /** The route lying down, without names: state at a glance. Hidden from screen readers, because words beside it say the same. */
 export function Strip({ w, session, width = 350, scale = .8, still }: { still?: boolean; w: Workflow; session: Session | null; width?: number; scale?: number }) {
-  const m = useMemo(() => mapModel(w, session, still), [w, session, still]), { g } = m, amp = Math.max(9 * (g.ways.length - 1), 0), h = Math.max(amp + 12, 14), xs = g.rows.map((_, i) => r1(13 + i * (width - 26) / (g.rows.length - 1))), { list, tone } = pieces(m, g.rows, amp, 3);
+  const m = useMemo(() => mapModel(w, session, still), [w, session, still]), { g } = m, amp = Math.max(9 * (g.ways.length - 1), 0), h = Math.max(amp + 12, 14), xs = g.rows.map((_, i) => r1(13 + i * (width - 26) / (g.rows.length - 1))), { list, tone } = pieces(m, g.rows, amp);
   return <svg className="strip wm-strip" data-field={w.domain} viewBox={`0 ${-h} ${width} ${h * 2}`} aria-hidden="true">
     {xs.slice(1).map((_, i) => tone(i + 1).length > 0 && <g className="wm-shade" key={i}>{shade([xs[i]!, xs[i + 1]!], tone(i + 1), 3).map((d, k) => <path key={k} d={d} />)}</g>)}
     {list.map((p, i) => <Way key={i} p={p} d={curve([xs[p.k - 1]!, xs[p.k]!], [p.from, p.to])} />)}
@@ -100,7 +99,7 @@ export function Strip({ w, session, width = 350, scale = .8, still }: { still?: 
 export function WideMap({ l, w, session, view, onOpen, names, slot, label }: Partial<Open> & { l: Locale; w: Workflow; session: Session | null; names: "all" | "choice" | "here"; slot: number; label?: string }) {
   const m = useMemo(() => mapModel(w, session, names === "choice"), [w, session, names]), { g } = m, t = T[l], n = g.ways.length, all = names === "all" || (names === "choice" && n === 1), last = g.rows.length - 1;
   const apart = g.rows.map(ids => !ids.some(g.shared)), weight = g.rows.map((_, i) => apart[i] ? (names === "here" ? 1.2 : apart[i - 1] ? 1.5 : names === "choice" ? 3.6 : 2.3) : i === 0 ? .8 : i === last ? 1.05 : apart[i + 1] || apart[i - 1] ? 1.15 : 1), sum = weight.reduce((a, b) => a + b, 0);
-  const xs = weight.map((x, i) => r1(1000 * (weight.slice(0, i).reduce((a, b) => a + b, 0) + x / 2) / sum)), amp = (n - 1) / 2 * slot * 16, high = Math.max(amp, 8) + 8, { list, tone } = pieces(m, g.rows, amp, 4);
+  const xs = weight.map((x, i) => r1(1000 * (weight.slice(0, i).reduce((a, b) => a + b, 0) + x / 2) / sum)), amp = (n - 1) / 2 * slot * 16, high = Math.max(amp, 8) + 8, { list, tone } = pieces(m, g.rows, amp);
   /** Names of the outer ways stand outside the opening; those between stand on the color of the ground. */
   const side = (lane: number, id?: string) => n < 2 || (id && g.shared(id)) ? undefined : lane <= -.99 ? "over" : lane >= .99 ? "under" : "inside";
   const place = (row: number, lane: number) => ({ left: `${xs[row]! / 10}%`, top: `calc(50% + ${r1(lane * amp / 16)}rem)`, width: `${r1(100 * weight[row]! / sum)}%` });

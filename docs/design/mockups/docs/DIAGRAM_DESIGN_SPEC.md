@@ -15,7 +15,8 @@ what the engine knows and decides nothing. The only thing that leaves it is "ope
 
 ## Reading the graph
 
-1. **One line for each way** from start to end. Ways run together where they share a step and part where they do not.
+1. **One trunk, then branches.** Where all ways share the steps there is one line. It parts at the diamond into one line for each way and closes again to
+   one. The owner refused parallel lines in the shared part on 30 December 2026: they looked heavier than the choice itself.
 2. **Rank:** the place of a step on the longest way to it. Steps after a join therefore stand below every branch.
 3. **Lane:** ways are spread evenly from −1 to 1. A step of all ways is in the middle; a step of several ways stands at their mean.
 4. **Upright order:** by rank, then lane. Branches stand one under another, so the width does not depend on their number.
@@ -40,7 +41,7 @@ keep this true, the large map is left out for four ways, names beside a join are
 | --- | --- | --- | --- | --- |
 | Drawing | 96 px wide, branches up to 34 px from the middle | Full width; 124 px between branches | Full width; 88, 70 or 62 px | 350 or 700 units, scales with the page; 18 between branches |
 | Row or column | At least 48 px, as high as its text | 0.8 to 2.3 parts, branches widest | A branch gets 3.6 parts | Even |
-| Lines that run together | 4 px apart | 4 | 4 | 3 |
+| Trunk, not walked yet | 2.5 px | 2.5 | 2.5 | 2.5 |
 | Text | Name 17 px serif 500, note 13 px | Name 15.5 px, note 13 px | Question 22 px italic, branch 16 px italic, on one line | – |
 | Target | Whole row, 48 px and more | Column, at least 44 px high | – | Whole strip |
 
@@ -78,7 +79,7 @@ There is no "locked" step: every step may be read. Do not draw a padlock.
 | --- | --- | ---: | --- |
 | Completed | Source done, target done or active | 6 px | `F`; one line, also while several ways are open ahead |
 | Active | Leaves the active step; before a session, the start. At a choice one for each branch | 3 px | `F` |
-| Default | Reachable, further ahead | 1.5 px | `F`; one line for each open way, side by side |
+| Default | Reachable, further ahead | 1.5 px, trunk 2.5 | `F`; one line for each open branch, one line for the shared part |
 | Alternative | First piece of a branch not chosen; the choice can still be changed | 1.5 px | `--muted`, dashed 6 4 |
 | Unavailable | Behind it; not reachable with this choice | 1.25 px | `--muted`, dotted 1.5 4 |
 | Shading | Between open ways; carries no data | 0.8 px, 45% | `F` |
@@ -111,7 +112,7 @@ for version 13.1.0. It was not tried again for this document.
 
 | This map needs | With React Flow |
 | --- | --- |
-| Own shapes, weights, dashes, lines side by side | Yes: custom nodes and edges |
+| Own shapes, weights, dashes, one trunk that parts | Yes: custom nodes and edges |
 | Rows as high as their text | Only if sizes are known before the layout. Today every node is 230 × 84 |
 | Labels of 13 px and more, browser zoom | Only at zoom 1; its canvas scales text |
 | One text column beside the line | Not with Dagre. Ranks and lanes must be computed, as `route.ts` does |
@@ -133,7 +134,7 @@ The site can enlarge, reduce, fit and drag its map today, and the owner keeps th
 
 - The upright map and the large map get the three buttons "Phóng to", "Thu nhỏ" and "Vừa khung", always in view.
 - The map is never higher than the room it has, and scrolls inside. No step may be cut without a sign.
-- The CSS for it must fit into the 156 bytes that the workflow page has left, or space is freed first. An estimate of the review is about 150 bytes.
+- The CSS for it must fit into the 144 bytes that the workflow page has left, or space is freed first. An estimate of the review is about 150 bytes.
 
 ## Only in the mockup
 

@@ -5,7 +5,7 @@ approval. Nothing here is in production.** Open [index.html](../index.html) firs
 
 ## The idea in four rules
 
-1. **The route is the signature.** Lines run together, part where the reader must choose, and close again. It is always drawn from the real workflow.
+1. **The route is the signature.** One line parts where the reader must choose, and closes to one again. It is always drawn from the real workflow.
 2. **Type leads.** Newsreader carries titles, names and the text of a step; Be Vietnam Pro the controls; Plex Mono the code. No box where a line
    or space is enough.
 3. **A color has one meaning.** Plum, deep green and ochre are the three fields. Ink is an action. Red is where you are.

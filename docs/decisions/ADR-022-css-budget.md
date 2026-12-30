@@ -11,16 +11,16 @@ The design of Phase 19.3 gives each page type its own composition. Measured with
 
 | Page type | Bytes |
 | --- | ---: |
-| Home | 6,986 |
-| Explore | 7,094 |
-| Collections | 6,453 |
-| Guides | 5,096 |
-| Workflow with map and workspace | 8,036 |
-| My workflows | 5,397 |
+| Home | 7,005 |
+| Explore | 7,106 |
+| Collections | 6,465 |
+| Guides | 5,117 |
+| Workflow with map and workspace | 8,048 |
+| My workflows | 5,406 |
 | About | 4,718 |
-| **All files together** | **23,588** |
+| **All files together** | **23,673** |
 
-Everything in one file would be 15,839 bytes: over the old total, and almost twice the page limit for every reader. So the old total and small
+Everything in one file would be 15,876 bytes: over the old total, and almost twice the page limit for every reader. So the old total and small
 pages exclude each other for this design. The total does not slow down a visit; the page limit does.
 
 ## Decision
@@ -45,5 +45,5 @@ Conditions before `cssGzipTotal` in `scripts/quality/scale-budgets.mjs` is chang
 ## Consequences
 
 About 5 KiB of room remains for later parts. A growing total no longer shows a growing page; the page limit alone guards that, so it must stay
-strict. The workflow page has 156 bytes left and depends on [ADR-023](ADR-023-diagram-architecture.md): its number holds only without the CSS of
+strict. The workflow page has 144 bytes left and depends on [ADR-023](ADR-023-diagram-architecture.md): its number holds only without the CSS of
 React Flow.
