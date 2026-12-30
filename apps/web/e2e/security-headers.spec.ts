@@ -56,6 +56,24 @@ test("trusted static CSP preserves hydration without allowing arbitrary scripts"
   expect(await page.evaluate(() => (window as unknown as { watlasUnsafeScriptExecuted?: boolean }).watlasUnsafeScriptExecuted)).toBeUndefined();
 });
 
+test("fonts come from the site and from nowhere else", async ({ page }) => {
+  const fonts: string[] = [];
+  page.on("request", request => { if (request.resourceType() === "font") fonts.push(request.url()); });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const { origin } = new URL(page.url());
+  expect(fonts.length).toBeGreaterThan(0);
+  expect(fonts.filter(url => new URL(url).origin !== origin)).toEqual([]);
+  // The faces that the headline and the text ask for are really there, with Vietnamese letters.
+  expect(await page.evaluate(() => ["500 20px Newsreader", "400 16px 'Be Vietnam Pro'"].map(font => document.fonts.check(font, "Aắ")))).toEqual([true, true]);
+  const outcome = await page.evaluate(() => {
+    const refused = new Promise<string>(resolve => { document.addEventListener("securitypolicyviolation", event => resolve(event.effectiveDirective), { once: true }); });
+    new FontFace("Elsewhere", "url(https://fonts.invalid/x.woff2)").load().catch(() => undefined);
+    return refused;
+  });
+  expect(outcome).toBe("font-src");
+});
+
 test("static preview rejects unsafe methods and preserves error status", async ({ request }) => {
   const post = await request.post("/");
   expect(post.status()).toBe(405);

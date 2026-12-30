@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { metadata, titleOf } from "./library";
+import { chooseTheme, expectChosenTheme, homeSearch, metadata, titleOf } from "./library";
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
 const guide = (page: Page) => page.locator(".workspace-guide");
 const begin = (page: Page) => page.getByRole("button", { name: "Bắt đầu workflow", exact: true });
-const search = (page: Page) => page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+const search = (page: Page) => homeSearch(page);
 
 test("home search lives in the address, focuses from the header and offers a way on", async ({ page }) => {
   await page.goto("/vi/explore/");
@@ -14,7 +14,7 @@ test("home search lives in the address, focuses from the header and offers a way
   await page.keyboard.type("kiem thu");
   await page.keyboard.press("Enter");
   const results = page.getByRole("region", { name: "Kết quả tìm kiếm" });
-  const entries = results.locator(".document-list > li");
+  const entries = results.locator("ol > li");
   await expect(page).toHaveURL("/?q=kiem+thu");
   await expect(entries).toHaveCount(10);
   await results.getByRole("button", { name: /^Xem cả \d+ kết quả$/ }).click();
@@ -51,7 +51,7 @@ test("filters can be removed one at a time and survive a change of domain", asyn
 
 test("a returning reader resumes the latest workflow from the home page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".resume")).toHaveCount(0);
+  await expect(page.locator(".home-resume")).toHaveCount(0);
   for (const path of [ai, blog]) {
     await page.goto(path);
     await begin(page).click();
@@ -165,7 +165,7 @@ for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1024, 768],
         // Text wider than a box that hides it. Shortened labels carry their full text elsewhere.
         clipped: [...document.querySelectorAll<HTMLElement>("main *, header *")]
           .filter(el => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" &&
-            !el.closest(".react-flow, .step-nav small, .resume, pre")).map(el => `${el.tagName}.${el.className}`),
+            !el.closest(".react-flow, .step-nav small, pre")).map(el => `${el.tagName}.${el.className}`),
       }));
       expect(result.overflow, `${label} overflow`).toBeLessThanOrEqual(0);
       expect(result.clipped, `${label} clipped`).toEqual([]);
@@ -196,10 +196,10 @@ test("the theme follows a change made in another tab", async ({ context }) => {
   const [first, second] = [await context.newPage(), await context.newPage()];
   await first.goto("/");
   await second.goto("/");
-  await expect(second.getByRole("combobox", { name: "Giao diện" })).toBeEnabled();
-  await first.getByRole("combobox", { name: "Giao diện" }).selectOption("dark");
+  await expect(second.locator("astro-island[component-url*='/Header.']:not([ssr])")).toBeAttached();
+  await chooseTheme(first, "dark");
   await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(second.getByRole("combobox", { name: "Giao diện" })).toHaveValue("dark");
+  await expectChosenTheme(second, "dark");
 });
 
 test("a locked step stays readable under the pointer and a decision is named in the map list", async ({ page }) => {
@@ -251,11 +251,12 @@ test("a map enlarged by double tap on a phone can be moved", async ({ page }) =>
 
 test("typing in the search field survives links within the page, and reload keeps the reading position", async ({ page }) => {
   await page.goto("/");
-  const field = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+  const field = homeSearch(page);
   await expect(field).toBeEnabled();
   await field.fill("viết blog");
-  await page.getByRole("navigation").getByRole("link", { name: "Tìm kiếm", exact: true }).click();
-  await expect(page).toHaveURL(/#tim-kiem$/);
+  // The address the header of the other pages leads to, reached inside the page.
+  await page.evaluate(() => { location.hash = "#tim-kiem"; });
+  await expect(field).toBeFocused();
   await expect(field).toHaveValue("viết blog");
 
   await page.goto("/vi/workflows/technical-blog/");

@@ -28,7 +28,7 @@ export function Resume({ label, field, sign, at, title, lang, count, others, act
         <p className="muted">{at}</p>
         <p className="resume-title" lang={lang}>{title}</p>
       </div>
-      <p className="resume-count">{count}{others && <><br /><a href={others.href}>{others.label}</a></>}</p>
+      <p className="resume-count">{count && <span>{count}</span>}{others && <a href={others.href}>{others.label}</a>}</p>
       {action}
     </section>
   );

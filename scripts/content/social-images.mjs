@@ -1,8 +1,8 @@
 // Draws the preview images for shared links from the design tokens. Run by hand after a brand
 // change, then look at the result and commit it: the bytes depend on the installed fonts, so the
 // build never runs this. Usage: node scripts/content/social-images.mjs
-import { mkdir, readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { chromium } from "@playwright/test";
 
 const root = new URL("../../", import.meta.url);
@@ -30,6 +30,10 @@ const page = ([title, text, color]) => `<!doctype html><html lang="vi" data-them
 </style><div class="brand"><span class="mark"><i></i><i></i></span>watlas</div>
 <div><h1>${title}</h1><p>${text}</p></div><div class="steps"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div></html>`;
 
+// A palette makes a flat drawing less than half as large, without a difference that the eye sees; the site has a limit for its size. Astro brings sharp along.
+const sharp = createRequire(createRequire(new URL("apps/web/package.json", root)).resolve("astro/package.json"))("sharp");
+const pack = png => sharp(png).png({ palette: true, colours: 256, dither: 0, effort: 10, compressionLevel: 9 }).toBuffer();
+
 await mkdir(target, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -39,6 +43,6 @@ try {
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [name, content] of Object.entries(images)) {
     await tab.setContent(page(content));
-    await tab.screenshot({ path: fileURLToPath(new URL(`${name}.png`, target)) });
+    await writeFile(new URL(`${name}.png`, target), await pack(await tab.screenshot()));
   }
 } finally { await browser.close(); }

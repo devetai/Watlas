@@ -24,6 +24,12 @@ const withoutFile = { "react-compiler-runtime": MIT("Meta Platforms, Inc. and af
 /** Added to the output by the bundler from its own copy, so no package directory names it. */
 const embedded = [{ name: "@babel/helpers", version: "(helpers inserted by the bundler)", license: "MIT", text: MIT("2014-present Sebastian McKenzie and other contributors") }];
 
+/** Fonts of the design system. The license must travel with the files; that we have cut them is noted. IBM Plex Mono joins
+ * when a page with code moves to the new design: until then no page sends it. */
+const fontFolder = new URL("../../packages/design-system/src/foundations/fonts/", import.meta.url);
+export const fonts = [["Newsreader", "newsreader", "cut to the letters of this site"], ["Be Vietnam Pro", "be-vietnam-pro", "cut to the letters of this site"]]
+  .map(([name, file, version]) => ({ name, version: `(font, ${version})`, license: "OFL-1.1", text: readFileSync(new URL(`OFL-${file}.txt`, fontFolder), "utf8").replaceAll("\r\n", "\n").trim() }));
+
 /** Packages that arrive inside the published file of another one. Check on every upgrade: the module list cannot see them. */
 const inside = { "@dagrejs/dagre": ["@dagrejs/graphlib"] };
 
@@ -43,14 +49,28 @@ export function readNotice(directory) {
   return { name, version, license, text: text.trim() };
 }
 
+const rule = "=".repeat(80);
+const oflStart = "This license is copied below, and is also available with a FAQ at:";
+
+/** Every package with its license. A text that several packages share word for word stands once, under all their names. The Open Font License
+ * follows the copyright lines of all fonts, as the license allows for one document with several notices. */
 export function writeNotices(notices) {
   const byName = [...new Map(notices.map(notice => [`${notice.name} ${notice.version}`, notice])).values()].sort((a, b) => a.name < b.name ? -1 : 1);
+  const texts = new Map();
+  let ofl = "";
+  for (const { name, version, license, text } of byName) {
+    const cut = license === "OFL-1.1" ? text.indexOf(oflStart) : -1;
+    if (license === "OFL-1.1" && cut < 0) throw new Error(`${name}: the text of the Open Font License has another form`);
+    const own = cut < 0 ? text : `${text.slice(0, cut).trim()}\nIts text stands at the end of this file.`;
+    if (cut >= 0) ofl = text.slice(cut);
+    texts.set(own, [...(texts.get(own) ?? []), `${name} ${version} (${license})`]);
+  }
   return `Third-party software in the Watlas website
 
-The scripts and styles of this website contain the software listed below, each under its own license.
+The scripts, styles and fonts of this website contain the software listed below, each under its own license.
 This file covers only that software. It grants no license for Watlas or its content.
 
-${byName.map(({ name, version, license, text }) => `${"=".repeat(80)}\n${name} ${version} (${license})\n${"=".repeat(80)}\n\n${text}\n`).join("\n")}`;
+${[...texts].map(([text, names]) => `${rule}\n${names.join("\n")}\n${rule}\n\n${text}\n`).join("\n")}${ofl && `\n${rule}\nSIL Open Font License, for the fonts above\n${rule}\n\n${ofl}\n`}`;
 }
 
 /** The installed directory of a package, as the package in `from` sees it. */
@@ -84,7 +104,7 @@ export default function thirdPartyNotices() {
       for (const directory of [...directories]) for (const [outer, names] of Object.entries(inside)) {
         if (directory.endsWith(`/node_modules/${outer}`)) for (const name of names) directories.add(find(name, directory));
       }
-      this.emitFile({ type: "asset", fileName: NOTICES, source: writeNotices([...[...directories, ...toolDirectories(root)].map(readNotice), ...embedded]) });
+      this.emitFile({ type: "asset", fileName: NOTICES, source: writeNotices([...[...directories, ...toolDirectories(root)].map(readNotice), ...embedded, ...fonts]) });
     }
   };
 }

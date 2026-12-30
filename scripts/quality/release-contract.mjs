@@ -134,7 +134,8 @@ function verifyLocales(html, head, path, expected, locales, settings) {
   const links = [...head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(match => [match[1], match[2]]);
   if (JSON.stringify(links) !== JSON.stringify(wanted)) throw new Error(`Incorrect hreflang in ${path}`);
   if (path !== "/404/") for (const locale of locales) if (locale !== own) {
-    const target = html.match(new RegExp(`<a\\b[^>]*\\shref="([^"]*)" hreflang="${locale}"`))?.[1];
+    // React writes hrefLang; HTML does not tell the two apart.
+    const target = html.match(new RegExp(`<a\\b[^>]*\\shref="([^"]*)" href[Ll]ang="${locale}"`))?.[1];
     const same = counterpart(path, locale);
     if (!target || (same && expected.has(same) && target !== same)) throw new Error(`Language switch of ${path} does not lead to ${locale}`);
   }

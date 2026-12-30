@@ -51,18 +51,9 @@
   translate: -100%;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
+.masthead .brand {
   padding-block: var(--s2);
-  font: 600 1.875rem/1 var(--serif);
-  letter-spacing: -.03em;
-}
-
-.brand svg {
-  width: 1.7rem;
-  height: 1.7rem;
+  font-size: 1.875rem;
 }
 
 .nav {
@@ -81,7 +72,9 @@
 }
 
 .nav a,
-.prefs a {
+.prefs a,
+.search-open,
+.menu-button {
   display: inline-flex;
   align-items: center;
   min-height: var(--control);
@@ -90,17 +83,14 @@
 }
 
 .search-open {
-  display: inline-flex;
-  align-items: center;
   gap: var(--s3);
   min-height: 2.5rem;
-  padding-inline: 1rem .6rem;
+  padding-inline: 1rem;
   background: var(--band-tint);
   border-radius: var(--round);
-  font-size: var(--note);
 }
 
-.search-open:hover {
+.search-open:is(:hover, [aria-busy]) {
   background: var(--band-over);
 }
 
@@ -110,10 +100,12 @@
 }
 
 .search-open kbd {
+  margin-right: -.4rem;
   border-color: var(--band-edge);
   color: var(--band-soft);
 }
 
+.menu,
 .menu-button {
   display: none;
 }
@@ -141,12 +133,6 @@
   }
 }
 
-@media (min-width: 64rem) {
-  .menu {
-    display: none;
-  }
-}
-
 @media (max-width: 63.99rem) {
   .masthead .wrap {
     gap: 0;
@@ -157,7 +143,7 @@
     display: none;
   }
 
-  .brand {
+  .masthead .brand {
     font-size: 1.75rem;
   }
 
@@ -173,23 +159,16 @@
     background: none;
   }
 
-  .language {
-    order: 0;
-  }
-
   .menu-button {
     order: 2;
     display: inline-flex;
-    align-items: center;
     justify-content: center;
     gap: var(--s2);
     min-width: var(--control);
-    min-height: var(--control);
-    font-size: var(--note);
   }
 
-  .menu:not([data-open]) {
-    display: none;
+  .menu[data-open] {
+    display: block;
   }
 
   .menu {
@@ -228,7 +207,12 @@
     color: var(--band-soft);
   }
 
+  /* Segmented in the colors of the band */
   .menu-theme {
+    --surface: var(--band);
+    --ink: var(--on-band);
+    --tint: var(--band-over);
+    --rule: var(--band-edge);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -239,32 +223,15 @@
     border-top: 1px solid var(--band-rule);
   }
 
-  .menu .switch {
-    background: none;
-    box-shadow: inset 0 0 0 1px var(--band-edge);
-  }
-
   .menu .switch button {
     min-height: 2.5rem;
-  }
-
-  .menu .switch button:hover {
-    background: var(--band-over);
-  }
-
-  .menu .switch button[aria-pressed="true"] {
-    background: var(--on-band);
-    color: var(--band);
   }
 }
 
 @media (max-width: 25.99rem) {
+  /* Screen readers still read it. */
   .menu-button span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    font-size: 0;
   }
 
   .prefs {
@@ -273,14 +240,8 @@
 }
 
 @media (max-width: 22.49rem) {
-  .brand {
-    gap: .4rem;
+  .masthead .brand {
     font-size: 1.5rem;
-  }
-
-  .brand svg {
-    width: 1.4rem;
-    height: 1.4rem;
   }
 
   .prefs {
@@ -294,16 +255,14 @@
 
 /* Without scripts nothing can be opened: the names of the pages stand there, and controls that would do nothing do not. */
 @media (scripting: none) {
-  .search-open,
-  .prefs .dropdown,
-  .prefs .menu-button,
+  .prefs :is(.search-open, .dropdown, .menu-button),
   .menu-theme {
     display: none;
   }
 }
 
 @media (scripting: none) and (max-width: 63.99rem) {
-  .menu:not([data-open]) {
+  .menu {
     display: block;
   }
 }

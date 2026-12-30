@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { packCatalog, parseCatalog } from "@watlas/search/catalog";
-import { firstPage, inDomain, library, pageCount, pageSize, titleOf, withTopic } from "./library";
+import { expectTheme, firstPage, homeSearch, homeSubmit, inDomain, library, mainNavigation, pageCount, pageSize, titleOf, withTopic } from "./library";
 
 const blogTitle = titleOf("technical-blog");
 
@@ -35,23 +35,23 @@ async function expectSearchData(page: Page, requests: string[]) {
 test("global search lazy-loads index, matches VI without accents and navigates", async ({ page }) => {
   const requests = watchData(page);
   await page.goto("/");
-  const search = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
+  const search = homeSearch(page);
   await expect(search).toBeVisible();
   expect(requests).toHaveLength(0);
   await search.fill("kiem thu");
-  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Kết quả tìm kiếm" })).toBeVisible();
+  await homeSubmit(page).click();
+  await expect(page.getByRole("region", { name: "Kết quả tìm kiếm" })).toBeVisible();
   const results = page.getByRole("region", { name: "Kết quả tìm kiếm" }).getByRole("link", { name: /Phát triển tính năng với AI Coding Agent/ });
   await expect(results.first()).toBeVisible();
   await expectSearchData(page, requests);
   const loaded = requests.length;
   await search.fill("kiểm thử");
-  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+  await homeSubmit(page).click();
   await expect(results.first()).toBeVisible();
   expect(requests).toHaveLength(loaded);
   await search.fill("zxqnone987654");
-  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Kết quả tìm kiếm" })).toBeVisible();
+  await homeSubmit(page).click();
+  await expect(page.getByRole("region", { name: "Kết quả tìm kiếm" })).toBeVisible();
   await expect(page.getByText(/Không tìm thấy/)).toBeVisible();
   await expect(results).toHaveCount(0);
 });
@@ -98,7 +98,7 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     ["Giới thiệu", "/vi/about/"],
     ["Workflow của tôi", "/vi/my-workflows/"]
   ]) {
-    await page.getByRole("navigation").getByRole("link", { name: label, exact: true }).click();
+    await mainNavigation(page).getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(path));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
@@ -115,7 +115,7 @@ test("all discovery routes fit 320px and theme stays available", async ({ page }
   await page.setViewportSize({ width: 320, height: 680 });
   for (const path of ["/", explore, "/vi/explore/development/", "/vi/collections/", "/vi/guides/", "/vi/my-workflows/", "/vi/about/"]) {
     await page.goto(path);
-    await expect(page.getByRole("combobox", { name: "Giao diện" })).toBeVisible();
+    await expectTheme(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
@@ -124,8 +124,8 @@ test("global search returns collection and guide, recovers from index failure", 
   let blocked = true;
   await page.route("**/vi/data/search/core.json", route => blocked ? route.fulfill({ status: 503, body: "unavailable" }) : route.continue());
   await page.goto("/");
-  const search = page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" });
-  const submit = page.getByRole("button", { name: "Tìm kiếm", exact: true });
+  const search = homeSearch(page);
+  const submit = homeSubmit(page);
   const results = page.getByRole("region", { name: "Kết quả tìm kiếm" });
   await search.fill("cach su dung watlas");
   await submit.click();
@@ -200,9 +200,11 @@ test("mobile Explore shows results before optional facets and keeps applied cons
 
 test("expanded taxonomy routes and URL filters help find new topics", async ({ page }) => {
   await page.goto("/");
-  const domain = page.getByRole("navigation", { name: "Duyệt theo lĩnh vực" });
-  await expect(domain.getByRole("link", { name: `AI (${inAI})`, exact: true })).toHaveAttribute("href", "/vi/explore/ai/");
-  await domain.getByRole("link", { name: `Development (${inDevelopment})`, exact: true }).click();
+  const fields = page.getByRole("region", { name: "Duyệt theo lĩnh vực" });
+  await expect(fields.getByRole("heading", { name: "AI", exact: true }).getByRole("link")).toHaveAttribute("href", "/vi/explore/ai/");
+  await expect(fields).toContainText(`${inAI} workflow`);
+  await expect(fields).toContainText(`${inDevelopment} workflow`);
+  await fields.getByRole("heading", { name: "Development", exact: true }).getByRole("link").click();
   await expect(page.locator(".entry")).toHaveCount(firstPage(inDevelopment));
   await page.locator(".advanced-filters summary").click();
   await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("debugging");

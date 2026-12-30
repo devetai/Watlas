@@ -1,0 +1,9 @@
+{
+  "featured": ["debug-reproduction", "prompt-improvement", "ai-model-evaluation", "ai-assisted-development", "technical-blog", "technical-tutorial"],
+  "collections": ["incident-response-toolkit", "ai-for-daily-work", "technical-content-toolkit", "agent-building", "codebase-maintenance", "ai-powered-developer"],
+  "samples": {
+    "ai": ["long-document-summary", "automation-design"],
+    "development": ["git-recover-commits", "safe-refactoring"],
+    "content-creation": ["stale-article-update", "technical-idea-research"]
+  }
+}

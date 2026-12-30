@@ -10,11 +10,6 @@
   flex-direction: column;
 }
 
-.search-top,
-.search-foot {
-  flex: none;
-}
-
 .search-top {
   display: flex;
   flex-wrap: wrap;
@@ -47,10 +42,6 @@
 
 .search-message {
   margin: var(--s3) var(--s3) var(--s4);
-}
-
-.search-message:empty {
-  display: none;
 }
 
 .search-list > .button {
@@ -90,20 +81,16 @@
 /* Phones: the whole screen, because the keyboard takes half of it. No hints about keys without a keyboard. */
 @media (max-width: 47.99rem) {
   .search {
-    width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
     margin: 0;
-    border-radius: 0;
+  }
+
+  /* The page behind cannot be seen, so it must not move either. */
+  html:has(.search[open]) {
+    overflow: hidden;
   }
 
   .search-top {
     padding: var(--s2) var(--s2) var(--s2) var(--s4);
-  }
-
-  .search-top input {
-    font-size: 1.25rem;
   }
 
   .search-list {

@@ -1,0 +1,90 @@
+/* Two larger looks of a path in a list. The row itself stands in path-row.css. */
+.path-row[data-look="large"] {
+  align-items: start;
+  row-gap: var(--s4);
+  padding-block: var(--s6);
+}
+
+.path-row[data-look="large"]:last-child {
+  padding-bottom: 0;
+}
+
+.path-row[data-look="large"] .path-name {
+  font-size: var(--head);
+  line-height: 1.2;
+}
+
+.path-row[data-look="large"] .path-text {
+  max-width: 32rem;
+  margin-top: var(--s2);
+  font: 400 var(--ui)/1.55 var(--serif);
+}
+
+.path-row[data-look="large"] .facts {
+  margin-top: var(--s2);
+}
+
+.path-row[data-look="large"] .chain {
+  margin-top: .4rem;
+}
+
+.path-row ol {
+  columns: 2;
+  column-gap: var(--gap);
+  counter-reset: n;
+  margin-top: var(--s4);
+}
+
+.path-row ol li {
+  position: relative;
+  break-inside: avoid;
+  counter-increment: n;
+  padding-left: 1.6rem;
+  font: 400 var(--ui)/1.45 var(--serif);
+}
+
+.path-row ol li::before {
+  content: counter(n);
+  position: absolute;
+  top: .15rem;
+  left: 0;
+  color: var(--muted);
+  font-variant-numeric: lining-nums;
+}
+
+.path-row ol a {
+  display: inline-block;
+  padding-block: .15rem;
+  text-decoration-color: transparent;
+}
+
+.path-row ol a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Inside running text: one under another, and a name that is no heading */
+.path-row[data-look="stacked"] {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s4);
+}
+
+.path-row[data-look="stacked"] .path-name {
+  font: 500 var(--sub)/1.3 var(--serif);
+}
+
+.path-row[data-look="stacked"] .path-name a {
+  display: inline-block;
+  padding-block: .25em;
+}
+
+.path-row[data-look="stacked"] .facts {
+  margin-top: 0;
+  font: 400 var(--small)/1.6 var(--sans);
+}
+
+@media (max-width: 39.99rem) {
+  .path-row ol {
+    columns: 1;
+  }
+}

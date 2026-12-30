@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { Button } from "../primitives/button";
 import { Dialog } from "../primitives/dialog";
 import { Icon } from "../primitives/icon";
@@ -19,6 +19,8 @@ export type SearchDialogProps = {
   /** Called instead of the link. Presses for a new tab stay with the browser. */
   onFollow: (href: string) => void;
   groups: readonly SearchDialogGroup[];
+  /** The groups still belong to earlier words. Enter waits for the new ones and then opens the first; with a `message` it opens nothing. */
+  stale?: boolean;
   labels: {
     /** Name of the dialog. */
     region: string;
@@ -29,6 +31,8 @@ export type SearchDialogProps = {
     close: string;
     results: string;
   };
+  /** The text field, for a caller whose `more` or `message` has a button that goes away when it is pressed: the focus belongs here then. */
+  input?: RefObject<HTMLInputElement | null>;
   /** Number of results or "searching", for screen readers. */
   status: string;
   /** Loading, an ErrorState, or one sentence that nothing was found. */
@@ -46,16 +50,17 @@ export type SearchDialogProps = {
 /** Search over the page. It moves through the results with the arrows; what is found and where a result leads is up to the caller. */
 export function SearchDialog({ open, onClose, labels, ...rest }: SearchDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} label={labels.region} className="search">
+    <Dialog open={open} onClose={onClose} label={labels.region} className="search" screen>
       <Panel {...rest} labels={labels} onClose={onClose} />
     </Dialog>
   );
 }
 
-function Panel({ onClose, value, onChange, onFollow, groups, labels, status, message, more, foot, shortcut, keys }: Omit<SearchDialogProps, "open">) {
+function Panel({ onClose, value, onChange, onFollow, groups, stale, labels, status, message, more, foot, shortcut, keys, input: given }: Omit<SearchDialogProps, "open">) {
   const id = useId();
   const [chosen, setChosen] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
+  const own = useRef<HTMLInputElement>(null);
+  const input = given ?? own;
   const list = useRef<HTMLDivElement>(null);
   const results = groups.flatMap(group => group.results);
   const active = Math.min(chosen, results.length - 1);
@@ -65,7 +70,24 @@ function Panel({ onClose, value, onChange, onFollow, groups, labels, status, mes
     if (reveal) list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
   }, [reveal]);
 
+  // Words can stand here before the first key: typed while the panel was loading, or left by the page before. The reader goes on at their end.
+  useEffect(() => {
+    const field = input.current;
+    field?.setSelectionRange(field.value.length, field.value.length);
+  }, [input]);
+
+  const waits = useRef(false);
+  const first = results[0]?.href;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the arrival of the results matters
+  useEffect(() => {
+    if (stale || !waits.current) return;
+    waits.current = false;
+    // Beside a message stand other ways on, not what the words asked for.
+    if (first && !message) onFollow(first);
+  }, [stale, first]);
+
   const type = (next: string) => {
+    waits.current = false;
     onChange(next);
     setChosen(0);
     list.current?.scrollTo(0, 0);
@@ -76,8 +98,14 @@ function Panel({ onClose, value, onChange, onFollow, groups, labels, status, mes
   };
   const press = (event: KeyboardEvent) => {
     // While Vietnamese is being composed, Enter and the arrows belong to the input method.
-    if (event.nativeEvent.isComposing || event.keyCode === 229 || !results.length) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (stale && event.key === "Enter") {
+      event.preventDefault();
+      waits.current = true;
+      return;
+    }
+    if (!results.length) return;
     const count = results.length;
     const next = { ArrowDown: (active + 1) % count, ArrowUp: (active - 1 + count) % count, Home: 0, End: count - 1 }[event.key];
     if (next !== undefined) {

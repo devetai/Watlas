@@ -2,22 +2,14 @@
 import "@watlas/design-system/tokens.css";
 import "@watlas/design-system/primitives.css";
 import "../site.css";
-import { serializeStructuredData } from "../lib/structured-data";
-import { type Locale, homePath, localeInfo, localePath } from "../i18n/locale";
+import { homePath, localePath } from "../i18n/locale";
 import { anchors, pageTexts } from "../i18n/pages";
 import { languageLinks } from "../site-pages";
 import Theme from "../components/Theme";
-import { alternatesOf, pageMetadata, readReleaseSettings, socialImage } from "../release-site";
+import Head, { type Props as HeadProps } from "./Head.astro";
 
-interface Props {
-  locale: Locale;
-  title: string; summary: string; errorPage?: boolean;
-  /** File name in public/social, without extension. */
-  image?: string;
-  /** JSON-LD for an indexed page, given its canonical address. */
-  structured?: (canonical: string) => object[];
-}
-const { locale, title, summary, errorPage = false, image = "watlas", structured } = Astro.props;
+type Props = HeadProps;
+const { locale, errorPage = false } = Astro.props;
 const text = pageTexts[locale].shell;
 const navigation = [
   { href: localePath(locale, "explore/"), label: text.explore },
@@ -27,40 +19,13 @@ const navigation = [
   { href: localePath(locale, "about/"), label: text.about }
 ];
 const path = Astro.url.pathname;
-const settings = readReleaseSettings(process.env);
-const metadata = pageMetadata(settings, errorPage ? "/404/" : path);
 // The error page answers for any address: it has no counterpart.
 const languages = errorPage ? [] : languageLinks(path);
-const alternates = metadata.canonical ? alternatesOf(path, languages.filter(({ exact }) => exact).map(({ href }) => href)) : [];
-const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
 ---
 <!doctype html>
 <html lang={locale}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content={metadata.robots} />
-    {metadata.canonical && <link rel="canonical" href={metadata.canonical} />}
-    {alternates.map(({ lang, path }) => <link rel="alternate" hreflang={lang} href={`${settings.origin}${path}`} />)}
-    <meta name="description" content={summary} />
-    <title>{title} · Watlas</title>
-    <meta property="og:title" content={`${title} · Watlas`} />
-    <meta property="og:description" content={summary} />
-    <meta property="og:locale" content={localeInfo[locale].openGraph} />
-    <meta property="og:site_name" content="Watlas" />
-    <meta property="og:image" content={socialImage(settings, image)} />
-    <meta name="twitter:card" content="summary_large_image" />
-    {metadata.canonical && <meta property="og:url" content={metadata.canonical} />}
-    {data.map(item => <script is:inline type="application/ld+json" set:html={serializeStructuredData(item)} />)}
-    {/* Theme before the first paint. A script file that stays missing, for example after a
-      * new release, leaves controls dead: say so. Comments inside the script would be sent. */}
-    <script is:inline>
-      try {
-        const theme = localStorage.getItem("watlas:theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      } catch {}
-      addEventListener("astro:hydration-error", () => { document.getElementById("load-error").hidden = false; });
-    </script>
+    <Head {...Astro.props} />
   </head>
   <body>
     <a class="skip" href="#main">{text.skip}</a>

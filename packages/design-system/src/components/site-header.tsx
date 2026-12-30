@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Dropdown } from "../primitives/dropdown";
 import { Icon } from "../primitives/icon";
 import { Key } from "../primitives/key";
@@ -6,6 +6,7 @@ import { OptionList } from "../primitives/option-list";
 import { Segmented } from "../primitives/segmented";
 import { type FieldId, Sign } from "../primitives/sign";
 import { type ThemeChoice, themeChoices } from "../theme/theme";
+import { BrandMark } from "./brand-mark";
 import "./site-header.css";
 
 export type SiteHeaderLink = {
@@ -26,32 +27,47 @@ export type SiteHeaderProps = {
   saved: SiteHeaderLink;
   /** The workflow of the last visit, in the menu. */
   resume?: { href: string; label: string };
-  /** `shortcut` is false when the reader has turned single keys off. */
-  search: { label: string; shortcut: boolean; onOpen: () => void };
-  /** `label` is set where the link does not lead to the same page. */
-  language: { href: string; lang: string; name: string; label?: string };
+  search: {
+    label: string;
+    /** The page also listens to "/". A key without Control needs a way to turn it off (WCAG 2.1.4), so the site leaves it false. */
+    shortcut: boolean;
+    /** The key with Control or Command that the page listens to, as `aria-keyshortcuts` writes it. */
+    keys?: string;
+    /** Pressed, but the panel is still on its way. */
+    busy?: boolean;
+    onOpen: () => void;
+    /** The pointer or the focus is on the button: what the search needs can load. */
+    onIntent?: () => void;
+  };
+  /** `label` is set where the link does not lead to the same page. Without another language there is no link. */
+  language?: { href: string; lang: string; name: string; label?: string };
   theme: { label: string; value: ThemeChoice; names: Readonly<Record<ThemeChoice, string>>; onChange: (value: ThemeChoice) => void };
   menuLabel: string;
+  /** The menu of a phone has opened: `resume` is needed only now. */
+  onMenu?: () => void;
 };
-
-/** The mark of Watlas. */
-export function BrandMark() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M3 1H4.1L8.05 23 12 1 15.95 23 19.9 1H21V23H3ZM6.8 1H10.85L8.83 12.3ZM14.7 1H18.75L16.73 12.3Z" />
-    </svg>
-  );
-}
 
 const PageLink = ({ href, label, current }: SiteHeaderLink) => <a href={href} aria-current={current}>{label}</a>;
 
-export function SiteHeader({ skip, home, navLabel, pages, fields, saved, resume, search, language, theme, menuLabel }: SiteHeaderProps) {
+export function SiteHeader({ skip, home, navLabel, pages, fields, saved, resume, search, language, theme, menuLabel, onMenu }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useId();
   const themes = themeChoices.map(value => ({ value, label: theme.names[value], icon: value }));
   const [first, ...others] = pages;
   const last = others.at(-1);
+  // Back shows a kept page as it was left, with the menu open over a choice already made.
+  useEffect(() => {
+    const close = (event: PageTransitionEvent) => {
+      if (event.persisted) setOpen(false);
+    };
+    addEventListener("pageshow", close);
+    return () => removeEventListener("pageshow", close);
+  }, []);
+  const turn = () => {
+    if (!open) onMenu?.();
+    setOpen(!open);
+  };
   const leave = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !open) return;
     setOpen(false);
@@ -70,21 +86,24 @@ export function SiteHeader({ skip, home, navLabel, pages, fields, saved, resume,
               className="search-open"
               aria-label={search.label}
               aria-haspopup="dialog"
-              aria-keyshortcuts={search.shortcut ? "/ Control+K" : "Control+K"}
+              aria-busy={search.busy || undefined}
+              aria-keyshortcuts={`${search.shortcut ? "/ " : ""}${search.keys ?? "Control+K"}`}
               onClick={search.onOpen}
+              onPointerEnter={search.onIntent}
+              onFocus={search.onIntent}
             >
               <Icon name="search" />
               <span className="search-word">{search.label}</span>
               {search.shortcut && <span className="search-key" aria-hidden="true"><Key>/</Key></span>}
             </button>
             <span className="wide"><PageLink {...saved} /></span>
-            <a className="language" href={language.href} lang={language.lang} hrefLang={language.lang} aria-label={language.label}>{language.name}</a>
+            {language && <a className="language" href={language.href} hrefLang={language.lang} lang={language.lang} aria-label={language.label}>{language.name}</a>}
             <span className="wide">
               <Dropdown icon={theme.value} iconOnly end label={`${theme.label}: ${theme.names[theme.value]}`}>
                 <OptionList label={theme.label} value={theme.value} options={themes} onChange={theme.onChange} />
               </Dropdown>
             </span>
-            <button type="button" ref={button} className="menu-button" aria-expanded={open} aria-controls={menu} onClick={() => setOpen(!open)} onKeyDown={leave}>
+            <button type="button" ref={button} className="menu-button" aria-expanded={open} aria-controls={menu} onClick={turn} onKeyDown={leave}>
               <Icon name={open ? "close" : "menu"} />
               <span>{menuLabel}</span>
             </button>

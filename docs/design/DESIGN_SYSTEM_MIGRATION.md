@@ -55,7 +55,7 @@ both. **Deprecate:** goes with version 1.
 | --- | --- | --- |
 | `Shell.astro` | Refactor | `site-header`, `site-footer`, `themeScript`. Head, metadata, structured data and load error stay |
 | `Theme` | Replace | `createThemeStore("watlas:theme")` with `dropdown` and `option-list`. The rewriting of `header a[hreflang]` stays in the app |
-| `GlobalSearch` | Refactor | `search-dialog`, `search-result`; `useDiscoverySearch` stays |
+| `GlobalSearch` | Replaced in Phase 19.5 | `components/home/HomeSearch`, `Results` and `Latest` with `search-field`, `workflow-entry`, `resume`; the header has `search-dialog`; `useDiscoverySearch` stays |
 | `Explore`, `ExplorePage` | Refactor | `search-field`, `select`, `chip`, `workflow-table`, `pagination`, `empty`, `error-state`; pattern `discovery` |
 | `DiscoveryList` | Replace | `workflow-table` in Explore, `workflow-entry` elsewhere, `path-row` in order |
 | `DomainLinks` | Replace | `field-nav`, `topic-nav` |
@@ -71,6 +71,9 @@ both. **Deprecate:** goes with version 1.
 | `WorkflowDiagram` | Retain, later replace | `@watlas/diagram/map`, see below |
 | `site.css`, `workspace.css`, `my-workflows.css`, `bookmark.css`, scoped styles | Deprecate | Removed with the last page that uses them |
 | `tokens.css`, `primitives.css` of version 1 | Deprecate | Removed in group 6 |
+
+Two parts were split in Phase 19.5, so that Home does not carry looks that it does not show: `path-entry` holds the large and the stacked look of `path-row` (Collections, guides), `collection-forms` the three
+other arrangements of a group of collections (Collections page). A dialog has its title bar as a part of its own since Phase 19.5: `<DialogHead title closeLabel onClose />` is the first child of `Dialog` (workspace map, questions).
 
 Used once, so built with their page and not in the package: Home opening, topic groups of Explore, saved and completed rows, bars of the workspace, step list of
 the detail page, 404.

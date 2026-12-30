@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { titleOf } from "./library";
+import { homeSearch, homeSubmit, titleOf } from "./library";
 
 // What a reader sees when the network, a script or a release lets them down.
 const ai = "ai-assisted-development";
@@ -15,8 +15,8 @@ async function begin(page: Page, id = ai) {
 }
 
 async function find(page: Page, text: string) {
-  await page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" }).fill(text);
-  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+  await homeSearch(page).fill(text);
+  await homeSubmit(page).click();
   return page.getByRole("region", { name: "Kết quả tìm kiếm" });
 }
 
@@ -78,6 +78,7 @@ test("work continues offline, is saved, and search recovers with the connection"
   await expect(page.getByRole("checkbox").first()).toBeChecked();
 
   await page.goto("/");
+  await expect(homeSearch(page)).toBeEnabled();
   await context.setOffline(true);
   const results = await find(page, "viết blog");
   await expect(results.getByRole("alert")).toBeVisible();

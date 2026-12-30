@@ -1,8 +1,9 @@
 import { restore, start, type ExecutionWorkflow, type Session, type Workflow } from "@watlas/workflow-core";
 import type { Locale } from "../i18n/locale";
 import { storageTexts } from "../i18n/storage";
+import { progressKey, readRawProgress } from "./stored-progress";
+export * from "./stored-progress";
 
-export const progressKey = (id: string) => `watlas:session:v1:${id}`;
 const key = progressKey;
 const maxBytes = 2_000_000;
 function checkSize(raw: string) {
@@ -12,9 +13,6 @@ function checkSize(raw: string) {
 }
 
 type ReadResult = { session: Session | null; warning: string | null; requiresReset: boolean };
-
-/** The stored text itself, to notice that another tab changed it. */
-export const readRawProgress = (id: string, store: Pick<Storage, "getItem">) => store.getItem(key(id));
 
 /** Whether anything is stored, without judging it. Throws when storage is unreadable. */
 export const hasStoredProgress = (id: string, store: Pick<Storage, "getItem">) => readRawProgress(id, store) !== null;
@@ -42,26 +40,6 @@ export function readProgress(w: ExecutionWorkflow, store: Pick<Storage, "getItem
     return { session: null, warning: ahead ? text.newer : older ? text.outdated : text.damaged, requiresReset: true };
   }
 }
-
-/** Workflows with stored progress, whether or not the library still has them. */
-export function storedProgressIds(store: Pick<Storage, "key" | "length">): string[] {
-  const prefix = key("");
-  return Array.from({ length: store.length }, (_, index) => store.key(index) ?? "")
-    .filter(name => name.startsWith(prefix) && name.length > prefix.length).map(name => name.slice(prefix.length));
-}
-
-/** What the stored progress says about itself. Only for pointing to it: the
- * workflow page itself decides whether the progress is usable. */
-export function claimedStatus(id: string, store: Pick<Storage, "getItem">): Session["status"] | null {
-  try {
-    const status = JSON.parse(readRawProgress(id, store) ?? "null")?.status;
-    return status === "in-progress" || status === "completed" ? status : null;
-  } catch { return null; }
-}
-
-/** Workflows that say they are under way. */
-export const unfinishedIds = (store: Pick<Storage, "key" | "length" | "getItem">): string[] =>
-  storedProgressIds(store).filter(id => claimedStatus(id, store) === "in-progress");
 
 /** Deletes the stored progress of one workflow. Throws when storage refuses. */
 export const removeProgress = (id: string, store: Pick<Storage, "removeItem">) => store.removeItem(key(id));

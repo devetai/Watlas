@@ -15,13 +15,13 @@ export function inlineHashes(html, tag) {
   return [...hashes];
 }
 
-/** Browsers may keep a script or style whose name holds a hash of its content: changed
+/** Browsers may keep a script, style or font whose name holds a hash of its content: changed
  * content gets another name. Everything else, 404 answers included, is fetched each time. */
 export const publicCacheControl = path =>
-  /^_astro\/[\w.-]+\.[\w-]{8}\.(?:js|css)$/.test(path ?? "") ? "public, max-age=31536000, immutable" : "no-store";
+  /^_astro\/[\w.-]+\.[\w-]{8}\.(?:js|css|woff2)$/.test(path ?? "") ? "public, max-age=31536000, immutable" : "no-store";
 
 // A production host must use the same immutable artifact and tested policy,
-// never hash arbitrary user-provided HTML. The site has no images, fonts or style
+// never hash arbitrary user-provided HTML. Fonts come from the site itself. It has no images or style
 // attributes: React sets styles through the DOM, which this policy does not limit.
 // Whoever adds one of them must extend the policy on purpose. Trusted Types cannot
 // be required: Astro's React adapter restores static page content through innerHTML.
@@ -32,6 +32,7 @@ export function staticHeaders(html = "") {
       ["script-src 'self'", ...inlineHashes(html, "script")].join(" "),
       "script-src-attr 'none'",
       ["style-src 'self'", ...inlineHashes(html, "style")].join(" "),
+      "font-src 'self'",
       "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",

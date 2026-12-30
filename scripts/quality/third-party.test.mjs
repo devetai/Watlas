@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { packageDirectory, readNotice, writeNotices } from "../../apps/web/third-party-notices.mjs";
+import { fonts, packageDirectory, readNotice, writeNotices } from "../../apps/web/third-party-notices.mjs";
 import { disallowed } from "./license-policy.mjs";
 
 test("finds the package of a bundled module and leaves our own code out", () => {
@@ -27,9 +27,35 @@ test("a bundled package without a license text stops the build", async () => {
   } finally { await rm(directory, { recursive: true }); }
 });
 
+test("the accessibility checker is a pinned test tool and no part of the site", async () => {
+  const root = new URL("../../", import.meta.url);
+  const manifest = async path => JSON.parse(await readFile(new URL(path, root), "utf8"));
+  const { dependencies = {}, devDependencies } = await manifest("package.json");
+  assert.equal(devDependencies["axe-core"], "4.14.1");
+  for (const all of [dependencies, ...await Promise.all(["apps/web", "packages/design-system", "packages/diagram"].map(async path => (await manifest(`${path}/package.json`)).dependencies ?? {}))]) assert.equal(all["axe-core"], undefined);
+});
+
+test("every font of the site brings its license and says what was changed", () => {
+  assert.deepEqual(fonts.map(({ name }) => name), ["Newsreader", "Be Vietnam Pro"]);
+  const text = writeNotices(fonts);
+  for (const font of fonts) {
+    assert.match(font.text, /^Copyright/);
+    assert.ok(text.includes(font.text.split("\n")[0]), font.name);
+  }
+  assert.equal(text.split("SIL OPEN FONT LICENSE Version 1.1").length, 2);
+  assert.throws(() => writeNotices([{ ...fonts[0], text: "Copyright A" }]), /another form/);
+});
+
+test("packages with word for word the same license share one copy, and none is lost", () => {
+  const text = writeNotices([["b", "T1"], ["a", "T1"], ["c", "T2"]].map(([name, own]) => ({ name, version: "1", license: "MIT", text: own })));
+  assert.match(text, /a 1 \(MIT\)\nb 1 \(MIT\)\n=+\n\nT1\n[\s\S]*c 1 \(MIT\)\n=+\n\nT2\n/);
+  assert.equal(text.split("T1").length, 2);
+});
+
 test("a new license needs a decision", () => {
   const report = { MIT: [{ name: "a", versions: ["1"] }], "AGPL-3.0": [{ name: "b", versions: ["2"] }], Unknown: [{ name: "c", versions: ["3"] }] };
   assert.deepEqual(disallowed(report), ["b 2: AGPL-3.0", "c 3: Unknown"]);
   assert.deepEqual(disallowed({ "MPL-2.0": [{ name: "new-tool", versions: ["1"] }] }), ["new-tool 1: MPL-2.0"]);
+  assert.deepEqual(disallowed({ "MPL-2.0": [{ name: "axe-core", versions: ["1"] }, { name: "axe-core-extra", versions: ["1"] }] }), ["axe-core-extra 1: MPL-2.0"]);
   assert.deepEqual(disallowed({ "LGPL-3.0-or-later": [{ name: "@img/sharp-libvips-linux-x64", versions: ["1"] }] }), []);
 });

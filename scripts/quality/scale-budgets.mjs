@@ -10,13 +10,13 @@ const kib = 1024;
 // `visit`: gzip bytes one reader downloads. `build`: size of the whole artifact.
 // Limits that predate Phase 12 are never raised for the published 30 tier:
 // JS/CSS totals, ordinary and dashboard HTML (18 KiB), raw total, and the 12 KiB
-// first-search cap that vi/search-index.json had.
+// first-search cap that vi/search-index.json had. CSS total: 28 KiB instead of 12 (ADR-022), counted with the CSS inside HTML (ADR-025).
 const visit = {
   htmlMax: 18 * kib, dashboardHtml: 18 * kib, exploreHtml: 9.5 * kib,
   jsHome: 92 * kib, jsExplore: 92 * kib, jsWorkflow: 200 * kib, jsDashboard: 92 * kib, cssPage: 8 * kib,
   executionMax: 0.5 * kib,
 };
-const build = { jsGzipTotal: 230 * kib, cssGzipTotal: 12 * kib };
+const build = { jsGzipTotal: 230 * kib, cssGzipTotal: 28 * kib };
 export const tiers = [
   // No shard at all: the whole index must fit the first search.
   { workflows: 30, buildMs: 60_000,
@@ -76,6 +76,21 @@ const resolvePath = (specifier, from) => {
   return url.pathname.slice(1);
 };
 
+const packed = content => content.length ? gzipSync(content, { level: 9 }).length : 0;
+
+/** CSS that stands in the HTML itself: style blocks and style attributes, without scripts and the data of islands. */
+export function inlineCss(html) {
+  const text = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+  const blocks = [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(match => match[1]);
+  const attributes = [...text.replace(/<style\b[\s\S]*?<\/style\s*>/gi, "").matchAll(/<[a-z][\w-]*(?=\s)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)]
+    .flatMap(([, list]) => [...list.matchAll(/([^\s=>"'\/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)])
+    .flatMap(([, name, ...values]) => name.toLowerCase() === "style" ? values.find(value => value !== undefined) ?? [] : []);
+  return { blocks, attributes };
+}
+
+/** Style sheets that a built script names: the bundler loads them together with the chunk they belong to. */
+const cssOf = source => [...source.matchAll(/["'`]\/?(_astro\/[\w./-]+\.css)["'`]/g)].map(match => match[1]);
+
 /** Files that every visit to one built page loads, without executing it. */
 export function pageAssets(page, byPath, imports = new Map()) {
   const html = page.content.toString("utf8");
@@ -127,8 +142,11 @@ export function pageAssets(page, byPath, imports = new Map()) {
   // the page has already loaded.
   const lazy = new Set();
   while (lazyEntries.length) follow([lazyEntries.pop()], lazy);
-  for (const path of css) if (!byPath.has(path)) throw new Error(`Missing asset ${path} for ${page.path}`);
-  return { js: [...js], lazy: [...lazy].filter(path => !js.has(path)), css: [...css] };
+  // What the first scripts bring belongs to the page. What comes only after an act of the reader is told apart, but both count.
+  for (const path of js) for (const sheet of cssOf(byPath.get(path).content.toString("utf8"))) css.add(sheet);
+  const lazyCss = new Set([...lazy].flatMap(path => cssOf(byPath.get(path).content.toString("utf8"))).filter(path => !css.has(path)));
+  for (const path of [...css, ...lazyCss]) if (!byPath.has(path)) throw new Error(`Missing asset ${path} for ${page.path}`);
+  return { js: [...js], lazy: [...lazy].filter(path => !js.has(path)), css: [...css], lazyCss: [...lazyCss], inline: inlineCss(html) };
 }
 
 /** Files and host routes of one language. The source also answers for everything that has no language: the
@@ -140,6 +158,8 @@ const inLocale = (path, locale, locales) => locale === "vi" ? !others(locales).s
 /** One language as its readers and the host see it, so that every language meets the budgets of its own size
  * (ADR-021). `routes` comes from buildVercelConfig, the same code that deploys them. */
 export function measureArtifact(all, routes, locale = "vi", locales = ["vi"]) {
+  // A style sheet that brings another one would hide it from the count of a page.
+  for (const file of all) if (file.path.endsWith(".css") && /@import\b/i.test(file.content.toString("utf8"))) throw new Error(`@import in ${file.path}: CSS that no page would count`);
   const files = all.filter(file => inLocale(`/${file.path}`, locale, locales));
   const byPath = new Map(all.map(file => [file.path, file]));
   const dashboardPage = `${locale}/my-workflows/index.html`;
@@ -157,8 +177,24 @@ export function measureArtifact(all, routes, locale = "vi", locales = ["vi"]) {
     if (!group.length) throw new Error("Missing page type");
     const assets = group.map(page => pageAssets(page, byPath, imports));
     const largest = kind => Math.max(...assets.map(item => sum(item[kind].map(get))));
-    return { js: largest("js"), lazy: largest("lazy"), css: largest("css") };
+    return { js: largest("js"), lazy: largest("lazy") };
   };
+  // CSS of a page (ADR-025): every linked or loaded file packed by itself, as it travels, and all CSS inside the HTML packed as one text. Each file once.
+  const styles = pages.map(page => {
+    const { css, lazyCss, inline } = pageAssets(page, byPath, imports);
+    const inHtml = packed([...inline.blocks, ...inline.attributes].join("\n"));
+    return { path: page.path, files: sum(css.map(get)), later: sum(lazyCss.map(get)), inHtml, blocks: inline.blocks };
+  });
+  const whole = page => page.files + page.later + page.inHtml;
+  const heaviest = styles.reduce((a, b) => whole(b) > whole(a) ? b : a);
+  // The same for a style sheet that no page and no script names in a way that is understood here.
+  const claimed = new Set(all.filter(file => file.path.endsWith(".html")).flatMap(page => {
+    const { css, lazyCss } = pageAssets(page, byPath, imports);
+    return [...css, ...lazyCss];
+  }));
+  const hidden = all.filter(file => file.path.endsWith(".css") && !claimed.has(file.path)).map(({ path }) => path);
+  if (hidden.length) throw new Error(`CSS that no page counts: ${hidden.join(", ")}`);
+  const distinct = [...new Set(styles.flatMap(page => page.blocks))].reduce((total, block) => total + packed(block), 0);
   const types = {
     Home: load([get(locale === "vi" ? "index.html" : `${locale}/index.html`)]), Explore: load(explore),
     Workflow: load(pages.filter(file => file.path.startsWith(`${locale}/workflows/`))), Dashboard: load([get(dashboardPage)]),
@@ -170,15 +206,16 @@ export function measureArtifact(all, routes, locale = "vi", locales = ["vi"]) {
     visit: {
       htmlMax: max(pages.filter(file => file.path !== dashboardPage)), dashboardHtml: get(dashboardPage).gzip, exploreHtml: max(explore),
       ...Object.fromEntries(Object.entries(types).map(([name, { js }]) => [`js${name}`, js])),
-      cssPage: load(pages).css, firstSearch, shardMax: shards.length ? max(shards) : 0, searchAll: firstSearch + sum(shards),
+      cssPage: whole(heaviest), firstSearch, shardMax: shards.length ? max(shards) : 0, searchAll: firstSearch + sum(shards),
       catalog, executionMax: max(all.filter(file => file.path.startsWith("vi/data/execution/"))),
     },
     build: {
-      jsGzipTotal: sum(all.filter(file => /\.[cm]?js$/.test(file.path))), cssGzipTotal: sum(all.filter(file => file.path.endsWith(".css"))),
+      jsGzipTotal: sum(all.filter(file => /\.[cm]?js$/.test(file.path))), cssGzipTotal: sum(all.filter(file => file.path.endsWith(".css"))) + distinct,
       rawTotal: files.reduce((total, file) => total + file.raw, 0), files: files.length,
       routes: routes.filter(route => inLocale(route.dest ?? route.headers?.Location ?? "/", locale, locales)).length,
     },
     // Reported, not budgeted: on-demand code is still bounded by jsGzipTotal.
+    cssOfPages: styles.map(({ blocks: _, ...page }) => ({ ...page, all: whole(page) })).sort((a, b) => b.all - a.all),
     lazyJs: Object.fromEntries(Object.entries(types).map(([name, { lazy }]) => [name.toLowerCase(), lazy])),
   };
 }

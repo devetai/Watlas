@@ -6,6 +6,7 @@ import { Chain } from "../src/cartography/chain";
 import { Cover } from "../src/cartography/cover";
 import { Figure } from "../src/cartography/figure";
 import type { Field, Graph, GraphNode, LineState, RouteStates } from "../src/cartography/graph";
+import { HeroRoute } from "../src/cartography/hero-route";
 import { LargeRoute } from "../src/cartography/large-route";
 import { layout, NEAR } from "../src/cartography/layout";
 import { LibraryMotif } from "../src/cartography/library-motif";
@@ -231,6 +232,42 @@ describe("drawings", () => {
       expect(beside.length, `${graph.id} ${lane.get(active)}`).toBeGreaterThan(0);
       for (const place of beside) expect(Math.abs((place[1] ?? 0) - (own[1] ?? 0)), graph.id).toBeGreaterThan(least + 1);
     }
+  });
+
+  const heroOf = (graph: Definition, options: Record<string, string>) => (
+    <HeroRoute graph={graph} field={graph.domain} titleId="hero" title="Title" lang="vi" label="Steps" steps={Object.fromEntries(graph.nodes.map(node => [node.id, node.label]))} options={options} facts={<p>facts</p>} marks={{ decision: "choose", checkpoint: "check" }} />
+  );
+
+  it("draws the hero once for each form, with one list, one trunk and no style attribute", () => {
+    const fits = real.filter(graph => {
+      const { passes, breadth, ranks, shared } = read(graph);
+      return passes.length === 0 && breadth <= 3 && ranks.every(ids => ids.some(shared) || ids.length === breadth);
+    });
+    expect(fits.length).toBeGreaterThan(50);
+    for (const graph of fits) {
+      const names = Object.fromEntries(graph.edges.filter(edge => edge.option).map(edge => [edge.id, `branch ${edge.option}`]));
+      const html = renderToStaticMarkup(heroOf(graph, names));
+      expect(html).not.toMatch(/\sstyle=|NaN|undefined/);
+      expect(html.match(/<ol/g)).toHaveLength(1);
+      expect(html.match(/<li/g)).toHaveLength(graph.nodes.length);
+      expect(html.match(/stroke-width="3.5"/g)).toHaveLength(2);
+      for (const name of Object.values(names)) expect(html.split(`>${name}<`)).toHaveLength(2);
+      // The styles know these places and widths, and no others.
+      const css = readFileSync(new URL("../src/cartography/hero-route.css", import.meta.url), "utf8");
+      for (const [, name, value] of html.matchAll(/(data-(?:lane|of))="([^"]+)"/g)) {
+        expect(css, `${graph.id} ${name} ${value}`).toContain(`[${name}="${value}"]`);
+      }
+    }
+  });
+
+  it("refuses a hero that it cannot show", () => {
+    const four = real.find(graph => read(graph).breadth > 3) as Definition;
+    const pass = real.find(graph => read(graph).passes.length > 0) as Definition;
+    const uneven = real.find(graph => {
+      const { passes, breadth, ranks, shared } = read(graph);
+      return passes.length === 0 && breadth === 3 && ranks.some(ids => !ids.some(shared) && ids.length < breadth);
+    }) as Definition;
+    for (const graph of [four, pass, uneven]) expect(() => renderToStaticMarkup(heroOf(graph, {}))).toThrow("HeroRoute");
   });
 
   it("names every branch once and every step of the large map", () => {

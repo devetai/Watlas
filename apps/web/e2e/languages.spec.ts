@@ -61,7 +61,7 @@ if (!english) {
     // Its name is read in its own language wherever a message repeats it.
     page.once("dialog", dialog => dialog.accept());
     await page.goto("/en/");
-    await expect(page.locator(".resume a").first()).toHaveAttribute("href", "/en/my-workflows/");
+    await expect(page.getByRole("link", { name: "Continue your unfinished workflows" })).toHaveAttribute("href", "/en/my-workflows/");
     await page.goto("/en/my-workflows/");
     await page.getByRole("button", { name: /^Delete progress/ }).click();
     await expect(page.locator("output span[lang=vi]")).toHaveText(titleOf(only.id));
@@ -79,7 +79,7 @@ if (!english) {
       const catalog = page.waitForResponse(/data\/catalog\.json/);
       await page.goto(path);
       await catalog;
-      await expect(page.locator(".resume"), path).toHaveCount(0);
+      await expect(page.locator(".home-resume"), path).toHaveCount(0);
     }
   });
 
@@ -107,13 +107,13 @@ if (!english) {
 
   test("each language searches its own library", async ({ page }) => {
     await page.goto(`/en/?q=${encodeURIComponent(sample.title.toUpperCase())}`);
-    await expect(page.locator(".search-results .document-list a").first()).toHaveAttribute("href", `/en/workflows/${sample.id}/`);
+    await expect(page.locator(".home-results li a").first()).toHaveAttribute("href", `/en/workflows/${sample.id}/`);
     await page.goto(`/en/?q=${encodeURIComponent("quy trình tiếng việt")}`);
     await expect(page.getByText("Nothing found.", { exact: false })).toBeVisible();
     await page.goto(`/en/explore/?q=${encodeURIComponent(sample.title)}`);
     await expect(page.locator(`#explore-results a[href="/en/workflows/${sample.id}/"], main a[href="/en/workflows/${sample.id}/"]`).first()).toBeVisible();
     await page.goto(`/?q=${encodeURIComponent(titleOf(sample.id))}`);
-    await expect(page.locator(".search-results .document-list a").first()).toHaveAttribute("href", `/vi/workflows/${sample.id}/`);
+    await expect(page.locator(".home-results li a").first()).toHaveAttribute("href", `/vi/workflows/${sample.id}/`);
   });
 
   test("English pages speak English, name their counterpart and load only their own data", async ({ page }) => {

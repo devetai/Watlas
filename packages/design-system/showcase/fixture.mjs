@@ -6,6 +6,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 const catalog = JSON.parse(readFileSync(new URL("../../../generated/catalog.json", import.meta.url), "utf8"));
 const collections = ["developer-quality-toolkit", "ai-powered-developer", "tech-creator-toolkit", "path-new-developer"];
 const alone = ["debug-reproduction", "prompt-improvement", "technical-blog", "rag-design", "agent-or-fixed-workflow"];
+/** Workflows that may stand at the head of Home: names of all steps, for hero-route. */
+const samples = ["long-document-summary", "automation-design", "git-recover-commits", "safe-refactoring", "stale-article-update", "technical-idea-research"];
 /** Names of the filters, as in packages/search. */
 const names = {
   vi: {
@@ -22,7 +24,7 @@ const names = {
 
 const sources = { vi: catalog, en: catalog.translations.en };
 const inCollections = collections.flatMap(id => catalog.discovery.collections.find(c => c.id === id).workflowIds);
-const ids = [...new Set([...alone, ...inCollections])];
+const ids = [...new Set([...alone, ...inCollections, ...samples])];
 const graphs = Object.fromEntries(ids.map(id => {
   const { domain, entryNode, nodes, edges } = catalog.workflows.find(w => w.definition.id === id).definition;
   return [id, { field: domain, graph: { entryNode, nodes: nodes.map(({ id, type }) => ({ id, type })), edges } }];
@@ -42,6 +44,13 @@ const texts = locale => {
       const own = source.discovery.collections.find(c => c.id === id);
       const { title, summary, workflowIds } = own ?? catalog.discovery.collections.find(c => c.id === id);
       return { id, title, summary, workflowIds, lang: own ? undefined : "vi" };
+    }),
+    samples: samples.flatMap(id => {
+      const found = source.workflows.find(w => w.definition.id === id);
+      if (!found) return [];
+      const { nodes, edges } = found.definition;
+      const optionOf = edge => nodes.find(node => node.id === edge.source).options.find(option => option.id === edge.option).label;
+      return [{ id, steps: Object.fromEntries(nodes.map(node => [node.id, node.label])), options: Object.fromEntries(edges.filter(edge => edge.option).map(edge => [edge.id, optionOf(edge)])) }];
     }),
     /** The workflow that the step parts show. */
     steps: (() => {

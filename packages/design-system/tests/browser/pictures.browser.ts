@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { join } from "node:path";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { open, SECTIONS } from "./showcase";
 
 /**
@@ -8,6 +9,13 @@ import { open, SECTIONS } from "./showcase";
  *
  * The pictures belong to one browser on one system (README). A picture that differs without a change of ours means: another browser.
  */
+const take = process.env.DESIGN_TAKE;
+/** Compares with the picture of the repository. With DESIGN_TAKE it only takes one, in the same way, and writes it into that folder. */
+async function picture(what: Page | Locator, name: string) {
+  if (take) await what.screenshot({ path: join(take, name), animations: "disabled", caret: "hide" });
+  else await expect(what).toHaveScreenshot(name);
+}
+
 type Shot = { width: number; theme: "light" | "dark"; lang: "vi" | "en"; sections: readonly string[] };
 const LAYOUT = ["fields", "workflows", "collections", "steps", "shell"];
 const SHOTS: readonly Shot[] = [
@@ -28,7 +36,7 @@ for (const { width, theme, lang, sections } of SHOTS) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, { only: section, theme, lang });
       // Selectors like .toasts lie over the page and belong to no section.
-      await expect(page.locator(`#${section}`)).toHaveScreenshot(`${section}-${width}-${theme}-${lang}.png`);
+      await picture(page.locator(`#${section}`), `${section}-${width}-${theme}-${lang}.png`);
     });
   }
 }
@@ -46,7 +54,7 @@ for (const { name, section, button } of OPEN) {
       await open(page, { only: section });
       await page.getByRole("button", { name: button, exact: true }).first().click();
       await page.mouse.move(0, 0);
-      await expect(page).toHaveScreenshot(`${name}-open-${width}.png`);
+      await picture(page, `${name}-open-${width}.png`);
     });
   }
 }
@@ -54,7 +62,7 @@ test("menu open 390", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await open(page, { only: "shell" });
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.locator("#shell")).toHaveScreenshot("menu-open-390.png");
+  await picture(page.locator("#shell"), "menu-open-390.png");
 });
 for (const width of [390, 1440]) {
   test(`toast open ${width}`, async ({ page }) => {
@@ -62,6 +70,6 @@ for (const width of [390, 1440]) {
     await open(page, { only: "messages" });
     await page.getByRole("button", { name: "toast()", exact: true }).click();
     await page.mouse.move(0, 0);
-    await expect(page.locator(".toasts .toast")).toHaveScreenshot(`toast-open-${width}.png`);
+    await picture(page.locator(".toasts .toast"), `toast-open-${width}.png`);
   });
 }

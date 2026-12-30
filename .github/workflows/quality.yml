@@ -2,7 +2,7 @@ name: Quality gates
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, release/watlas-v2]
 permissions:
   contents: read
 concurrency:
@@ -59,6 +59,41 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  design:
+    name: Design system and map in the browser
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      # Pictures are taken for people to look at; nothing is compared before a Linux baseline is approved (ADR-026).
+      DESIGN_TAKE: ${{ github.workspace }}/design-pictures
+      DESIGN_RESULTS: ${{ github.workspace }}/design-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          browser: "true"
+      - run: pnpm content:build
+      - run: pnpm design:build
+      - run: pnpm design:test
+      - name: Keep the pictures for the review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-pictures-linux-${{ github.run_attempt }}
+          path: design-pictures/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Keep the browser evidence of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-failure-${{ github.run_attempt }}
+          path: design-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   scale-and-recovery:
     name: Scale, rollback rehearsal and Phase 0
     runs-on: ubuntu-22.04
@@ -88,7 +123,7 @@ jobs:
   # job above failed, was cancelled or was skipped.
   verify:
     if: always()
-    needs: [source, release, scale-and-recovery]
+    needs: [source, release, design, scale-and-recovery]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions: {}
@@ -97,4 +132,4 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "Results: $RESULTS"
-          [[ "$RESULTS" == "success success success" ]]
+          [[ "$RESULTS" == "success success success success" ]]

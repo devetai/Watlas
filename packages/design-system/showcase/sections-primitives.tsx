@@ -8,6 +8,7 @@ import { ChoiceGroup } from "../src/primitives/choice";
 import { Code } from "../src/primitives/code";
 import { ConfirmDialog, ConfirmQuestion } from "../src/primitives/confirm-dialog";
 import { Dialog } from "../src/primitives/dialog";
+import { DialogHead } from "../src/primitives/dialog-head";
 import { Dropdown } from "../src/primitives/dropdown";
 import { Empty } from "../src/primitives/empty";
 import { IconButton } from "../src/primitives/icon-button";
@@ -21,6 +22,7 @@ import { Progress } from "../src/primitives/progress";
 import { Prose } from "../src/primitives/prose";
 import { SearchField } from "../src/primitives/search-field";
 import { Segmented } from "../src/primitives/segmented";
+import { SegmentedPanels } from "../src/primitives/segmented-panels";
 import { Select } from "../src/primitives/select";
 import { type FieldId, Sign } from "../src/primitives/sign";
 import { TextField } from "../src/primitives/text-field";
@@ -117,7 +119,6 @@ function Fields({ locale }: P) {
 function Choices({ locale }: P) {
   const t = texts[locale];
   const [view, setView] = useState("list");
-  const [field, setField] = useState<FieldId>("development");
   const decision = stepOf(locale, "reproducible");
   const views = [{ value: "list", label: t.list }, { value: "topics", label: t.byTopic }];
   const [first, second] = stepOf(locale, "verify").checklist ?? [];
@@ -146,9 +147,11 @@ function Choices({ locale }: P) {
       <Part name="Segmented" path="primitives/segmented" note="Hai đến bốn cách xem cùng một nội dung. Không phải tab, vì không có bảng nào thay chỗ." code={`<Segmented label="Cách xem" value={view} options={views} onChange={setView} />`}>
         <Row>
           <Spec name={STATE.on}><Segmented label={t.view} value={view} options={views} onChange={setView} /></Spec>
-          <Spec name="field"><Segmented label={t.field} value={field} field={field} options={FIELDS.map(value => ({ value, label: <><Sign field={value} /> {nameOf(locale, value)}</> }))} onChange={setField} /></Spec>
           <Spec name={STATE.hover} held="hover" at="button:last-child"><Segmented label={t.view} value="list" options={views} onChange={nothing} /></Spec>
         </Row>
+      </Part>
+      <Part name="SegmentedPanels" path="primitives/segmented-panels" note="Cùng hình dáng, nhưng mọi nội dung có sẵn trong trang và không cần script." code={`<SegmentedPanels label="Workflow mẫu theo lĩnh vực" name="sample" options={[{ value: "ai", field: "ai", label: "AI", panel: <HeroRoute … /> }]} />`}>
+        <SegmentedPanels label={t.field} name={`panels-${useId()}`} options={FIELDS.map(value => ({ value, field: value, label: <><Sign field={value} /> {nameOf(locale, value)}</>, panel: <p>{nameOf(locale, value)}</p> }))} />
       </Part>
       <Part name="OptionList" path="primitives/option-list" note="Cùng lựa chọn, xếp dọc, cho Dropdown." code={`<OptionList label="Nền" value={theme} options={themes} onChange={setTheme} />`}>
         <Row><Spec name={STATE.on}><OptionList label={t.view} value={view} options={views} onChange={setView} /></Spec></Row>
@@ -238,9 +241,10 @@ function Dialogs({ locale }: P) {
   const close = () => setOpen(undefined);
   return (
     <>
-      <Part name="Dialog" path="primitives/dialog" note="Hộp thoại của trình duyệt: giữ bàn phím bên trong, đóng bằng Escape, trả lại chỗ cũ. screen: phủ cả điện thoại." code={`<Dialog open={open} onClose={close} label="Sơ đồ" closeLabel="Đóng" screen>…</Dialog>`}>
+      <Part name="Dialog, DialogHead" note="primitives/dialog và primitives/dialog-head. Hộp thoại của trình duyệt: giữ bàn phím bên trong, đóng bằng Escape, trả lại chỗ cũ. screen: phủ cả điện thoại." code={`<Dialog open={open} onClose={close} label="Sơ đồ" screen>\n  <DialogHead title="Sơ đồ" closeLabel="Đóng" onClose={close} />\n  …\n</Dialog>`}>
         <Row><Button look="plain" icon="map" onClick={() => setOpen("map")}>{t.map}</Button></Row>
-        <Dialog open={open === "map"} onClose={close} label={t.mapTitle} closeLabel={t.close} screen>
+        <Dialog open={open === "map"} onClose={close} label={t.mapTitle} screen>
+          <DialogHead title={t.mapTitle} closeLabel={t.close} onClose={close} />
           <div className="show-dialog"><p>{t.hint}</p><Link href="#dialogs">{t.guides}</Link></div>
         </Dialog>
       </Part>

@@ -61,11 +61,4 @@
   .editorial-content {
     grid-column: 5 / -1;
   }
-  /* Two parts of nearly the same weight: a title and its picture, a path and its line */
-  .editorial-row[data-even] > .editorial-name {
-    grid-column: 1 / 6;
-  }
-  .editorial-row[data-even] > .editorial-content {
-    grid-column: 6 / -1;
-  }
 }

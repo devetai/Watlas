@@ -6,6 +6,7 @@ import { Checklist } from "../src/components/checklist";
 import { Checkpoint } from "../src/components/checkpoint";
 import { CollectionCover } from "../src/components/collection-cover";
 import { CollectionEntry, CollectionGroup } from "../src/components/collection-entry";
+import { CollectionForm } from "../src/components/collection-forms";
 import { DashList } from "../src/components/dash-list";
 import { DecisionOptions } from "../src/components/decision-options";
 import { ErrorState } from "../src/components/error-state";
@@ -13,6 +14,7 @@ import { Facts } from "../src/components/facts";
 import { FieldNav } from "../src/components/field-nav";
 import { PageNav } from "../src/components/page-nav";
 import { PathOrder } from "../src/components/path-order";
+import { PathEntry } from "../src/components/path-entry";
 import { PathRow } from "../src/components/path-row";
 import { ProgressSummary } from "../src/components/progress-summary";
 import { Related } from "../src/components/related";
@@ -67,6 +69,7 @@ const every: Record<string, ReactNode> = {
   BookmarkButton: <BookmarkButton saved label="Saved: Debug" onToggle={nothing} />,
   Checklist: <Checklist legend="Checklist" items={items} onToggle={nothing} />,
   Checkpoint: <Checkpoint legend="Checkpoint" items={items} onToggle={nothing} confirm={{ label: "I compared", checked: false, onChange: nothing }} />,
+  CollectionForm: <CollectionForm form="row"><CollectionEntry title="Debugging" href="/c" size="medium" /></CollectionForm>,
   CollectionEntry: <CollectionGroup><CollectionEntry title="Debugging" href="/c" size="large" cover={<CollectionCover field="ai" fill size="large">{drawing}</CollectionCover>} facts={<Facts>4 workflows</Facts>} /></CollectionGroup>,
   DashList: <DashList items={["A report"]} />,
   DecisionOptions: <DecisionOptions label="Choose" options={options} leadsLabel="Leads to:" chosen="a" chosenLabel="Chosen" onChoose={nothing} />,
@@ -75,13 +78,14 @@ const every: Record<string, ReactNode> = {
   FieldNav: <FieldNav label="Fields" items={[{ href: "/ai", name: "AI", count: "3", field: "ai", current: true }, { href: "/", name: "All", count: "9" }]} />,
   PageNav: <PageNav title="Here" items={[{ href: "#a", label: "First" }]} />,
   PathOrder: <PathOrder steps={["a", "b"].map(id => ({ id, field: "ai", strand: drawing, entry: <p>{id}</p> }))} />,
-  PathRow: <ul><PathRow title="Path" href="/p" chain={drawing} workflows={[{ href: "/a", title: "A" }]} /></ul>,
+  PathEntry: <ul><PathEntry look="large" title="Path" href="/p" chain={drawing} workflows={[{ href: "/a", title: "A" }]} /></ul>,
+  PathRow: <ul><PathRow title="Path" href="/p" chain={drawing} /></ul>,
   ProgressSummary: <ul><ProgressSummary title="Debug" href="/debug" field="ai" at="You are at A" strip={drawing} count="1 of 3" actions={null} /></ul>,
   Related: <Related title="Related">{[<WorkflowEntry key="a" title="A" href="/a" />]}</Related>,
   Resume: <Resume label="Continue" field="ai" sign={drawing} at="You are at A" title="Debug" count="1 of 3" action={null} />,
   SearchDialog: search(),
   SectionLinks: <SectionLinks links={[{ href: "/a", title: "A", field: "ai" }]} />,
-  SiteFooter: <SiteFooter note="Local" legal="License" links={[{ href: "/g", label: "Guide" }]} />,
+  SiteFooter: <SiteFooter home={{ href: "/", label: "Watlas" }} navLabel="Footer" pages={[{ href: "/g", label: "Guide", current: "page" }]} language={{ href: "/en", lang: "en", name: "English" }} source={{ href: "https://example.com", label: "Source" }} note="Local" legal="License" />,
   SiteHeader: <SiteHeader {...header} />,
   StepAction: <StepAction label="Complete" missing="1 left" ready="All done" onPress={nothing} />,
   StepHeading: <StepHeading title="Reduce" note="Step 2" />,
@@ -188,7 +192,10 @@ describe("SiteHeader", () => {
     const menu = /class="menu-button" aria-expanded="false" aria-controls="([^"]+)"/.exec(text)?.[1];
     expect(text).toContain(`<div id="${menu}" class="menu">`);
   });
-  it("names the language in itself", () => expect(text).toContain('href="/en" lang="en" hrefLang="en">English</a>'));
+  it("names the language in itself, and leaves it out where there is no other", () => {
+    expect(text).toContain('href="/en" hrefLang="en" lang="en">English</a>');
+    expect(html(<SiteHeader {...header} language={undefined} />)).not.toContain("hrefLang");
+  });
 });
 
 describe("SearchDialog", () => {

@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const allowed = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "BlueOak-1.0.0", "CC0-1.0", "0BSD", "MIT OR Apache-2.0"]);
-/** Weak copyleft, accepted for build tools that are neither shipped nor changed. */
-const buildTools = [["MPL-2.0", /^lightningcss(?:-|$)/], ["LGPL-3.0-or-later", /^@img\/sharp-libvips-/], ["Apache-2.0 AND LGPL-3.0-or-later", /^@img\/sharp-/], ["Apache-2.0 AND LGPL-3.0-or-later AND MIT", /^@img\/sharp-/]];
+/** Weak copyleft, accepted for build and test tools that are neither shipped nor changed. axe-core: owner's decision of 30 December 2026 (ADR-026). */
+const buildTools = [["MPL-2.0", /^(?:lightningcss(?:-.+)?|axe-core)$/], ["LGPL-3.0-or-later", /^@img\/sharp-libvips-/], ["Apache-2.0 AND LGPL-3.0-or-later", /^@img\/sharp-/], ["Apache-2.0 AND LGPL-3.0-or-later AND MIT", /^@img\/sharp-/]];
 
 export const disallowed = report => Object.entries(report).flatMap(([license, packages]) => allowed.has(license) ? []
   : packages.filter(({ name }) => !buildTools.some(([id, tool]) => id === license && tool.test(name))).map(({ name, versions }) => `${name} ${versions.join(", ")}: ${license}`));

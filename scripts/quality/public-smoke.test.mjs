@@ -86,7 +86,7 @@ async function fixture(more = {}) {
 }
 
 test("only files named by their content may be kept by browsers", () => {
-  for (const path of ["_astro/client.VZ68w18L.js", "_astro/_id_.lNjUr-6n.css"]) assert.equal(publicCacheControl(path), "public, max-age=31536000, immutable");
+  for (const path of ["_astro/client.VZ68w18L.js", "_astro/_id_.lNjUr-6n.css", "_astro/newsreader-latin.B1c2D3e4.woff2"]) assert.equal(publicCacheControl(path), "public, max-age=31536000, immutable");
   for (const path of [undefined, "index.html", "404.html", "vi/data/catalog.json", "robots.txt", "_astro/client.js", "vi/_astro/client.VZ68w18L.js", "_astro/page.VZ68w18L.html"]) {
     assert.equal(publicCacheControl(path), "no-store", path);
   }

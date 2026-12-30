@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { controlTexts } from "../i18n/controls";
 import type { Locale } from "../i18n/locale";
+import { followLanguage } from "../lib/language-link";
 
 export default function Theme({ locale }: { locale: Locale }) {
   const text = controlTexts[locale];
@@ -21,23 +22,7 @@ export default function Theme({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  // The page in the other language keeps the filters, whose IDs are the same, and the place in the workspace. A keyword
-  // belongs to its language, and page 2 of a list holds other entries.
-  useEffect(() => {
-    const follow = (event: Event) => {
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("header a[hreflang]") : null;
-      if (!link) return;
-      const filters = new URLSearchParams(location.search);
-      filters.delete("q");
-      filters.delete("page");
-      link.search = filters.toString();
-      link.hash = location.hash === "#workflow-workspace" && !link.ariaLabel ? location.hash : "";
-    };
-    // A press covers every mouse button, a click the keyboard.
-    const events = ["pointerdown", "click"];
-    for (const name of events) document.addEventListener(name, follow, true);
-    return () => { for (const name of events) document.removeEventListener(name, follow, true); };
-  }, []);
+  useEffect(() => followLanguage("header a[hreflang]"), []);
 
   function apply(next: string) {
     setValue(next);

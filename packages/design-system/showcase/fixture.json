@@ -1697,6 +1697,300 @@
      }
     ]
    }
+  },
+  "long-document-summary": {
+   "field": "ai",
+   "graph": {
+    "entryNode": "start",
+    "nodes": [
+     {
+      "id": "start",
+      "type": "start"
+     },
+     {
+      "id": "define-purpose",
+      "type": "action"
+     },
+     {
+      "id": "list-sections",
+      "type": "action"
+     },
+     {
+      "id": "choose-route",
+      "type": "decision"
+     },
+     {
+      "id": "summarize-once",
+      "type": "action"
+     },
+     {
+      "id": "summarize-sections",
+      "type": "action"
+     },
+     {
+      "id": "check-coverage",
+      "type": "checkpoint"
+     },
+     {
+      "id": "write-brief",
+      "type": "action"
+     },
+     {
+      "id": "end",
+      "type": "end"
+     }
+    ],
+    "edges": [
+     {
+      "id": "edge-1",
+      "source": "start",
+      "target": "define-purpose"
+     },
+     {
+      "id": "edge-2",
+      "source": "define-purpose",
+      "target": "list-sections"
+     },
+     {
+      "id": "edge-3",
+      "source": "list-sections",
+      "target": "choose-route"
+     },
+     {
+      "id": "edge-4",
+      "source": "choose-route",
+      "target": "summarize-once",
+      "option": "single-pass"
+     },
+     {
+      "id": "edge-5",
+      "source": "choose-route",
+      "target": "summarize-sections",
+      "option": "by-section"
+     },
+     {
+      "id": "edge-6",
+      "source": "summarize-once",
+      "target": "check-coverage"
+     },
+     {
+      "id": "edge-7",
+      "source": "summarize-sections",
+      "target": "check-coverage"
+     },
+     {
+      "id": "edge-8",
+      "source": "check-coverage",
+      "target": "write-brief"
+     },
+     {
+      "id": "edge-9",
+      "source": "write-brief",
+      "target": "end"
+     }
+    ]
+   }
+  },
+  "automation-design": {
+   "field": "ai",
+   "graph": {
+    "entryNode": "start",
+    "nodes": [
+     {
+      "id": "start",
+      "type": "start"
+     },
+     {
+      "id": "scope",
+      "type": "action"
+     },
+     {
+      "id": "map-flow",
+      "type": "action"
+     },
+     {
+      "id": "choose-access",
+      "type": "decision"
+     },
+     {
+      "id": "read-only-plan",
+      "type": "action"
+     },
+     {
+      "id": "approval-plan",
+      "type": "action"
+     },
+     {
+      "id": "dry-run",
+      "type": "checkpoint"
+     },
+     {
+      "id": "handoff",
+      "type": "action"
+     },
+     {
+      "id": "end",
+      "type": "end"
+     }
+    ],
+    "edges": [
+     {
+      "id": "edge-1",
+      "source": "start",
+      "target": "scope"
+     },
+     {
+      "id": "edge-2",
+      "source": "scope",
+      "target": "map-flow"
+     },
+     {
+      "id": "edge-3",
+      "source": "map-flow",
+      "target": "choose-access"
+     },
+     {
+      "id": "edge-4",
+      "source": "choose-access",
+      "target": "read-only-plan",
+      "option": "read-only"
+     },
+     {
+      "id": "edge-5",
+      "source": "choose-access",
+      "target": "approval-plan",
+      "option": "external-write"
+     },
+     {
+      "id": "edge-6",
+      "source": "read-only-plan",
+      "target": "dry-run"
+     },
+     {
+      "id": "edge-7",
+      "source": "approval-plan",
+      "target": "dry-run"
+     },
+     {
+      "id": "edge-8",
+      "source": "dry-run",
+      "target": "handoff"
+     },
+     {
+      "id": "edge-9",
+      "source": "handoff",
+      "target": "end"
+     }
+    ]
+   }
+  },
+  "stale-article-update": {
+   "field": "content-creation",
+   "graph": {
+    "entryNode": "start",
+    "nodes": [
+     {
+      "id": "start",
+      "type": "start"
+     },
+     {
+      "id": "snapshot-article",
+      "type": "action"
+     },
+     {
+      "id": "rerun-examples",
+      "type": "action"
+     },
+     {
+      "id": "still-needed",
+      "type": "decision"
+     },
+     {
+      "id": "update-in-place",
+      "type": "action"
+     },
+     {
+      "id": "add-scope-banner",
+      "type": "action"
+     },
+     {
+      "id": "merge-and-redirect",
+      "type": "action"
+     },
+     {
+      "id": "open-old-url",
+      "type": "checkpoint"
+     },
+     {
+      "id": "log-and-notify",
+      "type": "action"
+     },
+     {
+      "id": "end",
+      "type": "end"
+     }
+    ],
+    "edges": [
+     {
+      "id": "edge-1",
+      "source": "start",
+      "target": "snapshot-article"
+     },
+     {
+      "id": "edge-2",
+      "source": "snapshot-article",
+      "target": "rerun-examples"
+     },
+     {
+      "id": "edge-3",
+      "source": "rerun-examples",
+      "target": "still-needed"
+     },
+     {
+      "id": "edge-4",
+      "source": "still-needed",
+      "target": "update-in-place",
+      "option": "fix-now"
+     },
+     {
+      "id": "edge-5",
+      "source": "still-needed",
+      "target": "add-scope-banner",
+      "option": "old-version-only"
+     },
+     {
+      "id": "edge-6",
+      "source": "still-needed",
+      "target": "merge-and-redirect",
+      "option": "better-page"
+     },
+     {
+      "id": "edge-7",
+      "source": "update-in-place",
+      "target": "open-old-url"
+     },
+     {
+      "id": "edge-8",
+      "source": "add-scope-banner",
+      "target": "open-old-url"
+     },
+     {
+      "id": "edge-9",
+      "source": "merge-and-redirect",
+      "target": "open-old-url"
+     },
+     {
+      "id": "edge-10",
+      "source": "open-old-url",
+      "target": "log-and-notify"
+     },
+     {
+      "id": "edge-11",
+      "source": "log-and-notify",
+      "target": "end"
+     }
+    ]
+   }
   }
  },
  "vi": {
@@ -1818,6 +2112,21 @@
     "title": "Tách pull request lớn thành các phần dễ review",
     "minutes": 45,
     "difficulty": "intermediate"
+   },
+   "long-document-summary": {
+    "title": "Tóm tắt tài liệu dài theo phần và soát phần bị bỏ sót",
+    "minutes": 45,
+    "difficulty": "beginner"
+   },
+   "automation-design": {
+    "title": "Thiết kế tự động hóa tác vụ AI an toàn",
+    "minutes": 60,
+    "difficulty": "intermediate"
+   },
+   "stale-article-update": {
+    "title": "Xử lý một bài kỹ thuật cũ đã lỗi thời",
+    "minutes": 60,
+    "difficulty": "intermediate"
    }
   },
   "collections": [
@@ -1865,6 +2174,119 @@
      "regression-test-plan",
      "split-large-pull-request"
     ]
+   }
+  ],
+  "samples": [
+   {
+    "id": "long-document-summary",
+    "steps": {
+     "start": "Bắt đầu",
+     "define-purpose": "Viết ra việc cần quyết sau khi đọc",
+     "list-sections": "Lập danh sách mục từ bản gốc",
+     "choose-route": "Tóm một lần hay từng mục?",
+     "summarize-once": "Tóm cả tài liệu trong một lượt",
+     "summarize-sections": "Tóm từng mục rồi gộp",
+     "check-coverage": "Soát mục bị sót và chi tiết sai",
+     "write-brief": "Chốt một trang và phần phải tự đọc",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-4": "Gọn và chỉ cần ý chính",
+     "edge-5": "Dài hoặc phải đủ điều khoản"
+    }
+   },
+   {
+    "id": "automation-design",
+    "steps": {
+     "start": "Bắt đầu",
+     "scope": "Chọn tác vụ và đo hiện trạng",
+     "map-flow": "Lập bản đồ dữ liệu và lỗi",
+     "choose-access": "Có thay đổi hệ thống bên ngoài?",
+     "read-only-plan": "Thiết kế chế độ chỉ đọc",
+     "approval-plan": "Thiết kế bước phê duyệt",
+     "dry-run": "Chạy thử và kiểm tra lỗi",
+     "handoff": "Chuẩn bị vận hành giới hạn",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-4": "Chỉ đọc hoặc sinh bản nháp",
+     "edge-5": "Có gửi hoặc ghi dữ liệu"
+    }
+   },
+   {
+    "id": "git-recover-commits",
+    "steps": {
+     "start": "Bắt đầu",
+     "freeze-repository": "Dừng thao tác và sao lưu thư mục",
+     "loss-type": "Phần bị mất đã được Git lưu chưa?",
+     "search-reflog": "Tìm mã commit trong reflog",
+     "search-blobs": "Tìm nội dung đã add bằng git fsck",
+     "search-editor": "Tìm trong lịch sử trình soạn thảo",
+     "rescue-branch": "Gom kết quả vào nhánh cứu hộ",
+     "verify-rescue": "Đối chiếu nhánh cứu hộ",
+     "merge-back": "Ghép lại và dọn phần tạm",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-3": "Đã commit",
+     "edge-4": "Mới git add",
+     "edge-5": "Chưa từng add"
+    }
+   },
+   {
+    "id": "safe-refactoring",
+    "steps": {
+     "start": "Bắt đầu",
+     "scope": "Xác định mục tiêu và bất biến",
+     "coverage": "Đã đủ test bảo vệ?",
+     "small-change": "Chọn bản vá refactor nhỏ",
+     "characterize": "Tạo test đặc tả hành vi",
+     "compare": "So sánh hợp đồng trước/sau",
+     "review": "Chốt trạng thái refactor",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-3": "Có ca bảo vệ hành vi",
+     "edge-4": "Hành vi chưa có test"
+    }
+   },
+   {
+    "id": "stale-article-update",
+    "steps": {
+     "start": "Bắt đầu",
+     "snapshot-article": "Lưu hiện trạng của bài",
+     "rerun-examples": "Chạy lại ví dụ như người mới",
+     "still-needed": "Người đọc còn cần bài này không?",
+     "update-in-place": "Cập nhật tại URL cũ",
+     "add-scope-banner": "Gắn cảnh báo phạm vi ở đầu bài",
+     "merge-and-redirect": "Gộp phần có ích rồi chuyển hướng",
+     "open-old-url": "Mở URL cũ như người đọc",
+     "log-and-notify": "Ghi lại và hẹn lần kiểm tới",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-4": "Còn cần, sửa được trong phiên này",
+     "edge-5": "Chỉ còn cho người dùng bản cũ",
+     "edge-6": "Đã có bài khác trả lời tốt hơn"
+    }
+   },
+   {
+    "id": "technical-idea-research",
+    "steps": {
+     "start": "Bắt đầu",
+     "brief": "Xác định độc giả và câu hỏi",
+     "evidence": "Thu thập bằng chứng",
+     "evidence-decision": "Có đủ bằng chứng không?",
+     "synthesize": "Xếp hạng ý tưởng",
+     "research-plan": "Thu hẹp và lập kế hoạch kiểm chứng",
+     "validate": "Kiểm tra tính khả thi",
+     "handoff": "Hoàn thiện brief nội dung",
+     "end": "Hoàn thành"
+    },
+    "options": {
+     "edge-4": "Đủ bằng chứng để đề xuất",
+     "edge-5": "Còn thiếu bằng chứng"
+    }
    }
   ],
   "steps": {
@@ -2088,6 +2510,23 @@
     "minutes": 45,
     "difficulty": "intermediate",
     "lang": "vi"
+   },
+   "long-document-summary": {
+    "title": "Tóm tắt tài liệu dài theo phần và soát phần bị bỏ sót",
+    "minutes": 45,
+    "difficulty": "beginner",
+    "lang": "vi"
+   },
+   "automation-design": {
+    "title": "Design safe automation for an AI task",
+    "minutes": 60,
+    "difficulty": "intermediate"
+   },
+   "stale-article-update": {
+    "title": "Xử lý một bài kỹ thuật cũ đã lỗi thời",
+    "minutes": 60,
+    "difficulty": "intermediate",
+    "lang": "vi"
    }
   },
   "collections": [
@@ -2136,6 +2575,61 @@
      "split-large-pull-request"
     ],
     "lang": "vi"
+   }
+  ],
+  "samples": [
+   {
+    "id": "automation-design",
+    "steps": {
+     "start": "Start",
+     "scope": "Choose a task and measure the current process",
+     "map-flow": "Map the data flow and error paths",
+     "choose-access": "Does the task change an external system?",
+     "read-only-plan": "Design the read-only mode",
+     "approval-plan": "Design the approval step",
+     "dry-run": "Do a dry run and check for failures",
+     "handoff": "Prepare for limited operation",
+     "end": "Done"
+    },
+    "options": {
+     "edge-4": "It only reads or drafts",
+     "edge-5": "It sends or writes data"
+    }
+   },
+   {
+    "id": "safe-refactoring",
+    "steps": {
+     "start": "Start",
+     "scope": "Define the goal and invariants",
+     "coverage": "Do you have enough test coverage?",
+     "small-change": "Make one small refactoring change",
+     "characterize": "Write characterization tests",
+     "compare": "Compare the contract before and after",
+     "review": "Decide whether the refactor is ready",
+     "end": "Done"
+    },
+    "options": {
+     "edge-3": "Behavior is protected by tests",
+     "edge-4": "Behavior is not tested yet"
+    }
+   },
+   {
+    "id": "technical-idea-research",
+    "steps": {
+     "start": "Start",
+     "brief": "Define the reader and the question",
+     "evidence": "Gather evidence",
+     "evidence-decision": "Do you have enough evidence?",
+     "synthesize": "Rank the ideas",
+     "research-plan": "Narrow the question and plan how to test it",
+     "validate": "Check feasibility",
+     "handoff": "Finish the content brief",
+     "end": "Done"
+    },
+    "options": {
+     "edge-4": "Enough evidence to propose an idea",
+     "edge-5": "Evidence is still missing"
+    }
    }
   ],
   "steps": {

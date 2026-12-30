@@ -28,6 +28,9 @@ await esbuild.build({ ...options, entryPoints: [`${here}showcase.tsx`], outfile:
 // The tests need situations that a showcase should not have: see tests/browser/lab.tsx.
 await esbuild.build({ ...options, entryPoints: [`${here}../tests/browser/lab.tsx`], outfile: `${dist}lab.js`, format: "iife", target: "chrome123" });
 writeFileSync(`${dist}lab.html`, '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Lab</title><link rel="stylesheet" href="lab.css"><div id="root"></div><script src="lab.js"></script></html>');
+// The large route of Home alone in a page as wide as the window: see tests/browser/hero.browser.ts.
+await esbuild.build({ ...options, entryPoints: [`${here}../tests/browser/hero-lab.tsx`], outfile: `${dist}hero.js`, format: "iife", target: "chrome123" });
+writeFileSync(`${dist}hero.html`, '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Hero</title><link rel="stylesheet" href="../../src/foundations/fonts.css"><link rel="stylesheet" href="hero.css"><div id="root"></div><script src="hero.js"></script></html>');
 await esbuild.build({ ...options, entryPoints: [`${here}render.tsx`], outfile: `${dist}render.cjs`, format: "cjs", platform: "node", loader: { ".css": "empty" } });
 
 /**
@@ -61,6 +64,6 @@ writeFileSync(sheet, `${css}\n/* States held for pictures */\n${held(css.replace
 
 const { render } = createRequire(import.meta.url)(`${dist}render.cjs`);
 rmSync(`${dist}render.cjs`);
-const page = readFileSync(`${here}index.html`, "utf8").replaceAll("dist/", "").replace("../src/", "../../src/");
+const page = readFileSync(`${here}index.html`, "utf8").replaceAll("dist/", "").replaceAll("../src/", "../../src/");
 writeFileSync(`${dist}static.html`, page.replace('<div id="root"></div>', `<div id="root" data-static>${render()}</div>`));
 console.log(`built: ${pathToFileURL(`${here}index.html`).href}`);

@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { createRobots, createSitemap, socialImage } from "../../apps/web/src/release-site.ts";
 import { tsImport } from "tsx/esm/api";
 import { explorePaths, rejectSynthetic, verifyData, verifyDataContents, verifyLanguage, verifyLinks, verifyMarkup, verifyPages, verifyStructuredData } from "./release-contract.mjs";
-import { evaluateBudgets, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
+import { gzipSync } from "node:zlib";
+import { evaluateBudgets, inlineCss, measureArtifact, moduleImports, pageAssets, tierFor, tiers } from "./scale-budgets.mjs";
 
 const revision = "0123456789abcdef";
 const file = (path, content) => {
@@ -30,7 +31,9 @@ test("tier follows the corpus size; an unreviewed size has no budget", () => {
 test("no limit that predates Phase 12 is raised for the published corpus", () => {
   const [{ visit, build }] = tiers;
   for (const [actual, cap] of [[visit.htmlMax, 18], [visit.dashboardHtml, 18], [visit.firstSearch, 12],
-    [build.jsGzipTotal, 230], [build.cssGzipTotal, 12], [build.rawTotal, 2560]]) assert.ok(actual <= cap * 1024);
+    [build.jsGzipTotal, 230], [visit.cssPage, 8],
+    // Raised once by the owner on 29 December 2026 (ADR-022), in exchange for counting CSS inside HTML (ADR-025).
+    [build.cssGzipTotal, 28], [build.rawTotal, 2560]]) assert.ok(actual <= cap * 1024);
   for (const { build: { routes } } of tiers) assert.ok(routes < 2048, "Vercel routes per deployment");
 });
 
@@ -59,6 +62,31 @@ test("JavaScript per page follows static imports and separates on-demand chunks"
   assert.deepEqual(names(assets.lazy), ["deep.js", "lazy.js"]);
   assert.deepEqual(names(assets.css), ["s.css"]);
   assert.throws(() => pageAssets(page, new Map([[page.path, page]])), /Missing asset/);
+});
+
+test("CSS inside the HTML is found, whatever its form, and text that only looks like it is not", () => {
+  const html = `<style>a{color:red}</style><STYLE media="print">b{}</STYLE ><p style="top:1px" title="style=no">x</p><i data-style="no" STYLE='left:2px'></i>
+    <script>const no = '<style>no{}</style><b style="no:1">';</script><astro-island props="{&quot;x&quot;:&quot;<i style='no:2'>&quot;}"></astro-island>`;
+  assert.deepEqual(inlineCss(html), { blocks: ["a{color:red}", "b{}"], attributes: ["top:1px", "left:2px"] });
+});
+
+test("CSS of a page counts linked files, files that scripts load, and CSS inside the HTML, each once", () => {
+  const packed = text => gzipSync(text, { level: 9 }).length;
+  const block = ".x{color:red}";
+  const page = `<link rel="stylesheet" href="/_astro/a.css"><link rel="stylesheet" href="/_astro/a.css"><style>${block}</style><b style="top:0"></b><astro-island component-url="/_astro/c.js"></astro-island>`;
+  const others = ["vi/explore/index.html", "vi/workflows/w0/index.html", "vi/my-workflows/index.html"].map(path => file(path, `<style>${block}</style>`));
+  const assets = [file("_astro/a.css", "x".repeat(100)), file("_astro/b.css", "x".repeat(30)), file("_astro/later.css", "x".repeat(7)),
+    file("_astro/c.js", 'const deps=["_astro/a.css","_astro/b.css"];import("./lazy.js")'), file("_astro/lazy.js", 'const deps=["_astro/later.css","_astro/b.css"]')];
+  const data = [file("vi/data/catalog.json", "x"), file("vi/data/search/core.json", "x"), file("vi/data/execution/w0.json", "x")];
+  const { visit, build, cssOfPages } = measureArtifact([file("index.html", page), ...others, ...assets, ...data], []);
+  assert.deepEqual(cssOfPages[0], { path: "index.html", files: 130, later: 7, inHtml: packed(`${block}\ntop:0`), all: 137 + packed(`${block}\ntop:0`) });
+  assert.equal(visit.cssPage, cssOfPages[0].all);
+  // The same block on four pages is one piece of CSS of the site.
+  assert.equal(build.cssGzipTotal, 137 + packed(block));
+  const measure = (...more) => () => measureArtifact([file("index.html", page), ...others, ...assets, ...data, ...more], []);
+  assert.throws(measure(file("_astro/hidden.css", "x")), /no page counts: _astro\/hidden\.css/);
+  assert.throws(measure(file("_astro/z.css", '@import "a.css";')), /@import/);
+  assert.throws(() => measureArtifact([file("index.html", page), ...others, ...assets.filter(({ path }) => path !== "_astro/later.css"), ...data], []), /Missing asset/);
 });
 
 test("measurement separates first search, one shard and all shards", () => {
@@ -120,6 +148,7 @@ test("page contract covers every language, its switch and its hreflang", () => {
     file("robots.txt", createRobots(settings)), file("sitemap.xml", createSitemap(settings, paths))];
   const verify = (path, change) => verifyPages([...paths.map(item => page(item, item === path ? change : undefined)), ...rest], bilingual, taxonomy, settings);
   assert.equal(verify(), paths.length);
+  assert.equal(verify("/vi/about/", html => html.replace(/(<a href="\/en\/about\/") hreflang/, "$1 hrefLang")), paths.length);
   for (const [path, change, error] of [
     ["/en/about/", html => html.replace('lang="en"', 'lang="vi"'), /language in \/en\/about/],
     ["/en/about/", html => html.replace("<h1>x", "<h1>Giới thiệu"), /Vietnamese text/],

@@ -6,19 +6,57 @@
 
 .colophon .wrap {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
   gap: var(--s4) var(--gap);
 }
 
-.colophon a {
+.colophon ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+}
+
+.colophon :is(.brand, li a) {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-width: 24px;
+  min-height: var(--control);
+  color: var(--ink);
+}
+
+.colophon :is(.brand, li a):not(:hover, [aria-current]) {
+  text-decoration-color: transparent;
+}
+
+.colophon .brand {
+  font-size: 1.4rem;
+}
+
+.colophon-words {
+  display: grid;
+  gap: var(--s2) var(--gap);
+}
+
+.colophon p a {
   display: inline-block;
   min-height: max(1.5rem, 24px);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .colophon .wrap {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 26rem);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .colophon ul {
+    justify-content: flex-end;
+  }
+
+  .colophon-words {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 32rem));
     justify-content: space-between;
+    padding-top: var(--s4);
+    border-top: 1px solid var(--rule);
   }
 }

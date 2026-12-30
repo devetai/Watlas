@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { homeSearch, homeSubmit } from "./library";
 
 // A loadable JSON file whose entries are unusable: exercises the failure after
 // download, which must neither show partial hits nor stay cached.
@@ -18,8 +19,8 @@ async function malformCatalog(page: Page) {
 test("a malformed catalog entry can be retried with fresh search data", async ({ page }) => {
   const seen = await malformCatalog(page);
   await page.goto("/");
-  await page.getByRole("searchbox", { name: "Tìm kiếm toàn bộ Watlas" }).fill("kiem thu");
-  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+  await homeSearch(page).fill("kiem thu");
+  await homeSubmit(page).click();
   const results = page.getByRole("region", { name: "Kết quả tìm kiếm" });
   await expect(results.getByRole("alert")).toBeVisible();
   await expect(results.getByRole("link")).toHaveCount(0);
