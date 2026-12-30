@@ -1,11 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
+import { fontsReady } from "./showcase";
 
 const open = async (page: Page, choices: Record<string, string> = {}) => {
   const url = new URL("../../showcase/dist/hero.html", import.meta.url);
   url.search = new URLSearchParams(choices).toString();
   await page.goto(url.href);
   await page.waitForSelector(".hero-route");
-  await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())));
+  await fontsReady(page);
 };
 
 /** What a reader would call a fault: words on words, on a sign or on a line, a split word, a line hidden by the ground of a name. */
