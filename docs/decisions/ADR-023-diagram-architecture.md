@@ -1,7 +1,7 @@
 # ADR-023: Custom workflow map in place of React Flow
 
-Status: **Proposed.** The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. React Flow
-(ADR-006) stays in the site until every condition below is met.
+Status: **Proposed.** The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. On 30 December 2026 the owner accepted
+how the custom map opens on a phone. React Flow (ADR-006) stays in the site until every condition below is met.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Phase 19.3 report: high-fidelity mockups
 
-Status: **Ready for Review.** The owner has not approved the design yet. Phase 19.4 has not begun.
+Status: **Accepted by the owner on 30 December 2026.** Phase 19.4 has not begun and needs its own authorization.
 
 Open [the review page](../../design/mockups/index.html) from a local copy. Start with
 [HIGH_FIDELITY_DESIGN](../../design/mockups/docs/HIGH_FIDELITY_DESIGN.md).
@@ -38,7 +38,8 @@ Screen reader, real phone, Safari, Firefox, and real readers. "Clear within five
 
 ## Open points
 
-1. **The owner approves the design**, or names changes.
+1. Decided on 30 December 2026: the design is approved, with one change that the owner asked for: the shared part of a route is one line and parts only at
+   the choice. On a phone the map opens readable and scrolls; "Vừa khung" shows all of it. The independent review was not repeated after that change.
 2. The workflow page has 144 bytes of CSS left, counted without React Flow. Rules for pages without JavaScript and for zoom are not in that number.
 3. React Flow stays until all nine conditions of ADR-023 are met in production code.
 4. Today's map in production has a naming fault that axe finds (WCAG 2.5.3): the spoken name of a step differs from its visible words.

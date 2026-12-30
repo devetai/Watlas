@@ -1,7 +1,7 @@
 # Phase 19.3 — High-fidelity mockups
 
-Owner authorized this phase on 29 December 2026, including commit and publication of documents and prototypes in the repository. Phase 19.4 is not
-authorized: it starts only after the owner has approved the design.
+Owner authorized this phase on 29 December 2026, including commit and publication of documents and prototypes in the repository. The owner accepted
+the design on 30 December 2026. Phase 19.4 is not authorized yet.
 
 Goal: every main screen of Watlas designed and clickable in the chosen [art direction D](../../design/art-direction/ART_DIRECTION.md), so that a
 developer can build it without design decisions of their own.

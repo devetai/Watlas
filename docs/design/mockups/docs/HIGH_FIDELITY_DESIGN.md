@@ -1,7 +1,7 @@
 # High-fidelity design — Phase 19.3
 
-The main screens of Watlas in [direction D](../../art-direction/ART_DIRECTION.md), clickable and with real content. **Waiting for the owner's
-approval. Nothing here is in production.** Open [index.html](../index.html) first: it leads to every screen, state and journey.
+The main screens of Watlas in [direction D](../../art-direction/ART_DIRECTION.md), clickable and with real content. **Approved by the owner on
+30 December 2026. Nothing here is in production.** Open [index.html](../index.html) first: it leads to every screen, state and journey.
 
 ## The idea in four rules
 

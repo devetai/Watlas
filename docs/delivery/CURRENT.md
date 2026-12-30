@@ -64,7 +64,7 @@
 - Phase 19.2 authorized: [scope](phases/phase-19.2.md), [report](reports/PHASE-19.2-REPORT.md). Documents and prototypes only,
   releases v1.2.9 and v1.2.10. Accepted on 29 December 2026: the owner chose [direction D](../design/art-direction/ART_DIRECTION.md), the Plate logo and
   self-hosted fonts after a cut. Phase 19.3 needs its own authorization.
-- Phase 19.3 authorized: [scope](phases/phase-19.3.md), [report](reports/PHASE-19.3-REPORT.md). Ready for Review: the owner has not approved the design yet.
+- Phase 19.3 authorized: [scope](phases/phase-19.3.md), [report](reports/PHASE-19.3-REPORT.md). Accepted on 30 December 2026.
   Documents, mockups and a map prototype only. Owner's decisions: CSS total of 28 KiB under conditions
   ([ADR-022](../decisions/ADR-022-css-budget.md)); a custom map is researched, React Flow stays
   ([ADR-023](../decisions/ADR-023-diagram-architecture.md), proposed). Phase 19.4 needs its own authorization.
