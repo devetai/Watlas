@@ -2,13 +2,13 @@ import type { SearchDocumentResult } from "@watlas/search";
 // Not the package root: that would add the taxonomy to every page with a search field.
 import { catalogDocuments, parseCatalog, type CatalogData } from "@watlas/search/catalog";
 import type { PartitionedSearch } from "@watlas/search/partition";
-import type { ExecutionWorkflow } from "@watlas/workflow-core";
+import type { ExecutionWorkflow, StepNames } from "@watlas/workflow-core";
 import type { Locale } from "../i18n/locale";
 
 // Browser access to the static data files. One instance per page: concurrent
 // callers share a request, successful data stays in memory, failures are never
 // cached (so a retry really re-fetches) and nothing is written to storage.
-// Execution graphs hold no text, so every language reads the same file.
+// An execution file holds the graph and the names of its steps in every language, so all languages read the same file.
 const graphs = "/vi/data/execution";
 const timeoutMs = 15_000;
 
@@ -22,6 +22,7 @@ function inTime<T>(work: Promise<T>): Promise<T> {
 export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(...args), locale: Locale = "vi") {
   const base = `/${locale}/data`;
   const cache = new Map<string, Promise<unknown>>();
+  const names = new Map<string, StepNames>();
 
   function load<T>(name: string, parse: (raw: unknown) => T | Promise<T>, url = `${base}/${name}.json`): Promise<T> {
     const existing = cache.get(name);
@@ -80,9 +81,13 @@ export function createDataClient(fetchImpl: typeof fetch = (...args) => fetch(..
     catalog,
     // Imported on use: only My Workflows, which already loads this module, needs it.
     execution: (id: string): Promise<ExecutionWorkflow> => load(`execution/${id}`, async raw => {
-      const { parseExecution, unpackExecution } = await inTime(import("@watlas/workflow-core"));
-      return parseExecution(unpackExecution(raw), id);
+      const { parseExecution, stepNames, unpackExecution } = await inTime(import("@watlas/workflow-core"));
+      const graph = parseExecution(unpackExecution(raw), id);
+      names.set(id, stepNames(raw));
+      return graph;
     }, `${graphs}/${id}.json`),
+    /** Names of the steps in the order of the nodes. Undefined until `execution` has loaded, and when this language has none. */
+    stepNames: (id: string, language: Locale = locale) => names.get(id)?.[language],
     /** Asks the site itself, past every cache. Throws unless the answer is certain. */
     async isRemoved(id: string): Promise<boolean> {
       const response = await fetchImpl(`${graphs}/${encodeURIComponent(id)}.json`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });

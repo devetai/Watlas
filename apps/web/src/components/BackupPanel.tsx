@@ -1,3 +1,5 @@
+import { Button } from "@watlas/design-system/primitives/button";
+import { Notice } from "@watlas/design-system/primitives/notice";
 import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { backupErrors, backupTexts } from "../i18n/backup";
 import type { Locale } from "../i18n/locale";
@@ -5,10 +7,11 @@ import { applyImport, BackupError, createBackup, type ImportPlan, planImport } f
 import type { DashboardWorkflow } from "../lib/bookmarks";
 import { dataClient } from "../lib/data-client";
 import { storedProgressIds } from "../lib/progress";
+import type { Question } from "./desk/Desk";
 import Titled from "./Titled";
 
 /** Saving to a file and reading it back. Nothing leaves the browser. */
-export default function BackupPanel({ locale, workflows, unusable, unchecked, message, setMessage, onImported, children }: {
+export default function BackupPanel({ locale, workflows, unusable, unchecked, message, setMessage, ask, onImported, children }: {
   locale: Locale;
   workflows: readonly DashboardWorkflow[];
   /** Stored progress that the current library cannot use. */
@@ -18,6 +21,8 @@ export default function BackupPanel({ locale, workflows, unusable, unchecked, me
   /** Outcome of the latest action here or in children. */
   message: string;
   setMessage: (message: string) => void;
+  /** Asks before something is replaced. */
+  ask: (question: Question) => void;
   onImported: () => void;
   children?: ReactNode;
 }) {
@@ -78,7 +83,6 @@ export default function BackupPanel({ locale, workflows, unusable, unchecked, me
 
   function run(replace: boolean) {
     if (!plan) return;
-    if (replace && !window.confirm(text.confirmReplace(plan.conflicts.length))) return;
     try {
       applyImport(plan, replace, localStorage, locale);
       const count = plan.added.length + (replace ? plan.conflicts.length : 0);
@@ -90,31 +94,33 @@ export default function BackupPanel({ locale, workflows, unusable, unchecked, me
   }
 
   return (
-    <section className="backup" aria-labelledby="my-data">
-      <h2 id="my-data" ref={heading} tabIndex={-1}>{text.title}</h2>
-      <p>{text.intro}</p>
-      <div className="saved-actions">
-        <button type="button" className="button" onClick={download}>{text.download}</button>
-        <button type="button" className="button" disabled={busy} onClick={() => file.current?.click()}>{text.upload}</button>
-        <input ref={file} type="file" accept=".json,application/json" hidden aria-label={text.choose} onChange={choose} />
-      </div>
-      <output>{message}</output>
-      {plan && <div className="backup-plan">
-        <h3 ref={review} tabIndex={-1}>{text.review}</h3>
-        <ul>
-          {plan.added.length > 0 && <li>{text.added(plan.added.length)}</li>}
-          {plan.bookmarks.length > 0 && <li>{text.bookmarks(plan.bookmarks.length)}</li>}
-          {plan.unchanged > 0 && <li>{text.unchanged(plan.unchanged)}</li>}
-          {plan.conflicts.length > 0 && <li>{text.conflicts(plan.conflicts.length)}{plan.conflicts.map(({ id }, index) => <span key={id}>{index > 0 && "; "}<Titled text={titles.get(id) ?? id} workflow={workflows.find(workflow => workflow.id === id)} /></span>)}</li>}
-          {plan.rejected + plan.unknown > 0 && <li>{text.unusable(plan.rejected + plan.unknown)}</li>}
-        </ul>
-        <div className="saved-actions">
-          {plan.added.length + plan.bookmarks.length > 0 && <button type="button" className="button primary" onClick={() => run(false)}>{plan.conflicts.length ? text.importNew : text.import}</button>}
-          {plan.conflicts.length > 0 && <button type="button" className="button" onClick={() => run(true)}>{text.importAll}</button>}
-          <button type="button" className="button quiet" onClick={() => finish(text.cancelled)}>{text.cancel}</button>
+    <section className="wrap grid desk-data" aria-labelledby="my-data">
+      <h2 className="desk-name" id="my-data" ref={heading} tabIndex={-1}>{text.title}</h2>
+      <div className="desk-content">
+        <p>{text.intro}</p>
+        <div className="desk-acts">
+          <Button look="plain" onClick={download}>{text.download}</Button>
+          <Button look="text" busy={busy} onClick={() => { if (!busy) file.current?.click(); }}>{text.upload}</Button>
+          <input ref={file} type="file" accept=".json,application/json" hidden aria-label={text.choose} onChange={choose} />
         </div>
-      </div>}
-      {children}
+        <output>{message && <Notice compact onGround>{message}</Notice>}</output>
+        {plan && <div className="desk-plan">
+          <h3 ref={review} tabIndex={-1}>{text.review}</h3>
+          <ul>
+            {plan.added.length > 0 && <li>{text.added(plan.added.length)}</li>}
+            {plan.bookmarks.length > 0 && <li>{text.bookmarks(plan.bookmarks.length)}</li>}
+            {plan.unchanged > 0 && <li>{text.unchanged(plan.unchanged)}</li>}
+            {plan.conflicts.length > 0 && <li>{text.conflicts(plan.conflicts.length)}{plan.conflicts.map(({ id }, index) => <span key={id}>{index > 0 && "; "}<Titled text={titles.get(id) ?? id} workflow={workflows.find(workflow => workflow.id === id)} /></span>)}</li>}
+            {plan.rejected + plan.unknown > 0 && <li>{text.unusable(plan.rejected + plan.unknown)}</li>}
+          </ul>
+          <div className="desk-acts">
+            {plan.added.length + plan.bookmarks.length > 0 && <Button onClick={() => run(false)}>{plan.conflicts.length ? text.importNew : text.import}</Button>}
+            {plan.conflicts.length > 0 && <Button look="plain" onClick={() => ask({ text: text.confirmReplace(plan.conflicts.length), yes: text.replace, act: () => run(true) })}>{text.importAll}</Button>}
+            <Button look="text" onClick={() => finish(text.cancelled)}>{text.cancel}</Button>
+          </div>
+        </div>}
+        {children}
+      </div>
     </section>
   );
 }

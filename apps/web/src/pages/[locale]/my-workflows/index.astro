@@ -1,11 +1,12 @@
 ---
 import { publishedLocales, readCatalog } from "../../../catalog";
-import { localePath } from "../../../i18n/locale";
-import { pageTexts } from "../../../i18n/pages";
-import Shell from "../../../layouts/Shell.astro";
+import { readDiscovery } from "../../../catalog-discovery";
 import MyWorkflows from "../../../components/MyWorkflows";
-import { projectDashboardWorkflow } from "../../../lib/bookmarks";
 import { SOURCE_LOCALE } from "../../../i18n/locale";
+import { pageTexts } from "../../../i18n/pages";
+import { savedTexts } from "../../../i18n/saved";
+import Page from "../../../layouts/Page.astro";
+import { type DashboardWorkflow, projectDashboardWorkflow } from "../../../lib/bookmarks";
 
 export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
 const { locale } = Astro.props;
@@ -13,17 +14,13 @@ const text = pageTexts[locale].saved;
 // Saved lists and progress belong to the reader, whatever language they were made in: every workflow is
 // listed in every language, with the title it has.
 const translated = new Map(readCatalog(locale).map(workflow => [workflow.id, workflow]));
+const levels = new Map(readDiscovery().workflows.map(({ id, difficulty }) => [id, difficulty]));
 const workflows = readCatalog().map(workflow => {
   const own = translated.get(workflow.id);
-  return own ? projectDashboardWorkflow(own) : { ...projectDashboardWorkflow(workflow), lang: SOURCE_LOCALE };
+  return { ...projectDashboardWorkflow(own ?? workflow), difficulty: levels.get(workflow.id) as DashboardWorkflow["difficulty"], ...(!own && { lang: SOURCE_LOCALE }) };
 });
 ---
-<Shell locale={locale} title={text.title} summary={text.summary}>
-  <section class="page-intro">
-    <h1>{text.title}</h1>
-    <p>{text.summary} {text.note}</p>
-    <a class="button saved-discover" href={localePath(locale, "explore/")}>{text.explore}</a>
-  </section>
-  <MyWorkflows client:load locale={locale} workflows={workflows} />
-  <noscript><p>{text.noScript}</p></noscript>
-</Shell>
+<Page italic locale={locale} title={text.title} summary={text.summary}>
+  <MyWorkflows client:load locale={locale} text={{ title: text.title, explore: text.explore, reading: savedTexts[locale].reading }} workflows={workflows} />
+  <noscript><p class="wrap">{text.noScript}</p></noscript>
+</Page>

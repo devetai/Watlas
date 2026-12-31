@@ -9,8 +9,8 @@ const routes = readdirSync("apps/web/dist", { recursive: true, encoding: "utf8" 
 
 // Every generated page is checked, in the language it is written in.
 const names = {
-  vi: { theme: "Giao diện", nav: "Điều hướng chính", keywords: "Từ khóa", filters: /^Bộ lọc/, active: /Đang thực hiện/, start: "Bắt đầu workflow", required: "Bắt buộc", preview: "Đang xem trước" },
-  en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", filters: /^Filters/, active: /In progress/, start: "Start workflow", required: "Required", preview: "Preview" },
+  vi: { theme: "Giao diện", nav: "Điều hướng chính", keywords: "Từ khóa", filters: /^Bộ lọc/, active: /Chưa có gì ở đây/, start: "Bắt đầu workflow", required: "Bắt buộc", preview: "Đang xem trước" },
+  en: { theme: "Theme", nav: "Main navigation", keywords: "Keyword", filters: /^Filters/, active: /Nothing here yet/, start: "Start workflow", required: "Required", preview: "Preview" },
 };
 // Parts of the page list, so that workers share it. Together they are every page.
 // Small parts: each has to end in its time on a slow computer as well.

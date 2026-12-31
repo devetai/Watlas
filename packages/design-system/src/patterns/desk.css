@@ -6,11 +6,95 @@
   gap: var(--s5);
   padding-block: var(--s5) var(--s6);
 }
+/* The title of the page is small: the workflow to go on with is what the reader came for. */
+.desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--s6);
+}
+.desk-head nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+}
+.desk-head a {
+  font-size: var(--note);
+  line-height: var(--control);
+}
+.desk-head h1 {
+  font-size: var(--head);
+}
+/* A region that is there before it has something to say takes no row. */
+.desk-said:empty {
+  position: absolute;
+}
+.desk-reading {
+  min-height: 100vh;
+}
+/* Nothing will be read then; the page says so in words. */
+@media (scripting: none) {
+  .desk-reading {
+    display: none;
+  }
+}
+.desk-first {
+  --on: var(--ground);
+}
 .desk-lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4) var(--s7);
   align-items: end;
+}
+.desk-lead h2 {
+  max-width: 22ch;
+  font-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.desk-lead h2 a,
+.desk-index h3 a,
+.desk-trouble h3 a {
+  text-decoration-color: transparent;
+}
+.desk-lead h2 a:hover,
+.desk-index h3 a:hover,
+.desk-trouble h3 a:hover {
+  text-decoration-color: currentColor;
+}
+.desk-at {
+  max-width: 42rem;
+  /* Three lines, as most steps need on a phone: the page does not move when their names arrive. */
+  min-height: 4.5em;
+  margin-top: var(--s4);
+  font: 400 var(--read)/1.5 var(--serif);
+}
+.desk-act,
+.desk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+}
+.desk-act .main {
+  flex: 1 1 100%;
+}
+.desk-act .text,
+.desk-index .text {
+  font-size: var(--small);
+}
+/* The room of a route, also while it is on its way. */
+.desk-route {
+  min-height: 4.5rem;
+  padding-top: var(--s5);
+}
+.desk-route > .wm-wide {
+  display: none;
+}
+.sheet h2 {
+  padding-bottom: var(--s3);
 }
 .desk-two {
   align-items: start;
@@ -20,20 +104,104 @@
 .desk-two > * {
   margin-top: 0;
 }
+.desk-two .notice {
+  margin-bottom: var(--s4);
+}
+.sheet ul + .button {
+  margin-top: var(--s4);
+}
+:is(.desk-index, .desk-trouble) h3 {
+  font: 500 var(--entry)/1.35 var(--serif);
+  letter-spacing: 0;
+}
+.desk-index li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+.desk-index p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  font-size: var(--small);
+  color: var(--muted);
+}
+.desk-index :is(p, .facts) a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+  color: var(--ink);
+}
+.desk-index .button.text {
+  min-height: max(1.5rem, 24px);
+  color: var(--muted);
+}
+.desk-trouble > p {
+  max-width: 44rem;
+  color: var(--muted);
+}
+.desk-trouble > :is(.button, ul) {
+  margin-top: var(--s4);
+}
+.desk-trouble li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--rule);
+}
 .desk-data {
   align-items: start;
   row-gap: var(--s4);
   padding-block: var(--s7);
+}
+.desk-content,
+.desk-plan {
+  display: grid;
+  gap: var(--s4);
+}
+.desk-content > output:empty {
+  position: absolute;
+}
+.desk-plan {
+  padding: var(--s5);
+  background: var(--surface);
+  border-radius: var(--r-m);
 }
 @media (min-width: 48rem) {
   .desk-top {
     gap: var(--s6);
     padding-block: var(--s6) var(--s7);
   }
+  .desk-at {
+    min-height: 3em;
+  }
+  .desk-act .main {
+    flex: none;
+  }
+  .desk-route {
+    min-height: 10rem;
+    padding: 4rem 0 1rem;
+  }
+  .desk-route > .wm-wide {
+    display: block;
+  }
+  .desk-route > .strip {
+    display: none;
+  }
 }
 @media (min-width: 60rem) {
   .desk-lead {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .desk-act {
+    display: grid;
+    justify-items: center;
   }
   .desk-main {
     grid-column: 1 / 8;

@@ -12,11 +12,12 @@ const kib = 1024;
 // Limits that predate Phase 12 are never raised for the published 30 tier:
 // JS/CSS totals, ordinary and dashboard HTML (18 KiB), raw total, and the 12 KiB
 // first-search cap that vi/search-index.json had. CSS is counted with the CSS inside HTML (ADR-025). The owner raised the CSS limits,
-// HTML of Explore, and raw total and files of the 100 tier on 31 December 2026 (ADR-027).
+// HTML of Explore, and raw total and files of the 100 tier on 31 December 2026 (ADR-027), and on the same day
+// the data of one workflow, which now names its steps (ADR-017).
 const visit = {
   htmlMax: 18 * kib, dashboardHtml: 18 * kib, exploreHtml: 10 * kib,
   jsHome: 92 * kib, jsExplore: 92 * kib, jsWorkflow: 200 * kib, jsDashboard: 92 * kib, cssPage: 10 * kib,
-  executionMax: 0.5 * kib,
+  executionMax: 1 * kib,
 };
 const build = { jsGzipTotal: 230 * kib, cssGzipTotal: 40 * kib };
 export const tiers = [

@@ -1,9 +1,15 @@
 import { type Texts, counted } from "./locale";
 
 const vi = {
+  explore: "Khám phá workflow", paths: "Bộ sưu tập và lộ trình", lead: "Làm tiếp", go: "Tiếp tục từ đây", at: "Đang ở bước", after: "Sau đó:", ends: "là xong", choice: "Chọn một nhánh để đi tiếp",
+  here: "bạn đang ở đây", steps: (n: number) => `${n} bước`, total: (least: number, most: number) => `Tổng ${least}–${most} bước`, more: (n: number) => `Xem thêm ${n} workflow`,
+  levels: { beginner: "Cơ bản", intermediate: "Trung cấp", advanced: "Nâng cao" },
+  nothing: "Chưa có gì ở đây", how: "Bắt đầu một workflow rồi quay lại đây để làm tiếp.",
+  closed: "Trình duyệt không cho phép đọc dữ liệu của trang này", closedNote: "Hãy cho phép trang lưu dữ liệu, hoặc mở trang ngoài chế độ riêng tư. Bạn vẫn làm được mọi workflow, nhưng tiến độ sẽ không được giữ.",
+  cancel: "Không, giữ nguyên", close: "Đóng", unsave: (title: string) => `Bỏ lưu workflow: ${title}`,
   loadingProgress: "Đang tải tiến độ…", finishedCard: (n: number) => `Đã hoàn thành workflow · ${n} bước`,
   done: (completed: number) => `${completed} bước đã xong`, progress: (completed: number, total: number) => `${completed}/${total} bước`,
-  progressOf: (title: string) => `Tiến độ: ${title}`, resume: "Tiếp tục", review: "Xem lại", open: "Mở", openLabel: (verb: string, title: string) => `${verb} workflow: ${title}`,
+  resume: "Tiếp tục", review: "Xem lại", open: "Mở", openLabel: (verb: string, title: string) => `${verb} workflow: ${title}`,
   confirmForget: (title: string) => `Xóa tiến độ của “${title}” trên trình duyệt này? Không thể hoàn tác. Danh sách đã lưu không thay đổi.`,
   forgotten: (title: string) => `Đã xóa tiến độ: ${title}`, notForgotten: "Không thể xóa tiến độ. Dữ liệu được giữ nguyên.",
   noStorage: "Không thể truy cập bộ nhớ trình duyệt.",
@@ -26,9 +32,15 @@ const vi = {
   unknownNote: (n: number) => `${n} tiến độ thuộc workflow hiện không có trong thư viện, có thể chỉ là tạm thời.`, removeUnknown: "Xóa tiến độ cũ",
 };
 const en: typeof vi = {
+  explore: "Explore workflows", paths: "Collections and paths", lead: "Go on", go: "Continue from here", at: "You are at", after: "Then:", ends: "you are done", choice: "Choose a branch to go on",
+  here: "you are here", steps: n => counted(n, "step"), total: (least, most) => `${least}–${most} steps in total`, more: n => `Show ${counted(n, "more workflow", "more workflows")}`,
+  levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
+  nothing: "Nothing here yet", how: "Start a workflow, then come back here to go on.",
+  closed: "This browser does not let the page read its data", closedNote: "Allow the site to store data, or leave private browsing. Every workflow still works, but your progress will not be kept.",
+  cancel: "No, keep it", close: "Close", unsave: title => `Remove from saved list: ${title}`,
   loadingProgress: "Loading progress…", finishedCard: n => `Completed · ${counted(n, "step")}`,
   done: completed => `${counted(completed, "step")} done`, progress: (completed, total) => `${completed} of ${counted(total, "step")}`,
-  progressOf: title => `Progress: ${title}`, resume: "Continue", review: "Review", open: "Open", openLabel: (verb, title) => `${verb} workflow: ${title}`,
+  resume: "Continue", review: "Review", open: "Open", openLabel: (verb, title) => `${verb} workflow: ${title}`,
   confirmForget: title => `Delete your progress for “${title}” in this browser? This cannot be undone. Your saved list will not change.`,
   forgotten: title => `Progress deleted: ${title}`, notForgotten: "The progress could not be deleted. Your data is unchanged.",
   noStorage: "This browser does not allow access to its storage.",

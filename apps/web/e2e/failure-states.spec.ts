@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { active, answer } from "./desk";
 import { homeSearch, homeSubmit, titleOf } from "./library";
 
 // What a reader sees when the network, a script or a release lets them down.
@@ -108,10 +109,8 @@ test("after a rollback, newer progress and withdrawn workflows are kept and expl
 
   await page.goto("/vi/my-workflows/");
   await expect(page.getByText("hiện không có trong thư viện, có thể chỉ là tạm thời")).toBeVisible();
-  let question = "";
-  page.once("dialog", dialog => { question = dialog.message(); void dialog.dismiss(); });
   await page.getByRole("button", { name: "Xóa tiến độ cũ" }).click();
-  expect(question).toContain("Nếu workflow chỉ tạm gỡ");
+  expect(await answer(page, false)).toContain("Nếu workflow chỉ tạm gỡ");
   expect(await stored(page, "withdrawn")).not.toBeNull();
 });
 
@@ -132,7 +131,7 @@ for (const [name, answer, heading] of [
       await (answer === "failed" ? route.fulfill({ status: 500, body: "" }) : route.continue());
     });
     await page.goto("/vi/my-workflows/");
-    await page.getByRole("link", { name: /^Tiếp tục workflow/ }).focus();
+    await page.getByRole("link", { name: /^Tiếp tục từ đây/ }).focus();
     release();
     await expect(page.getByRole("heading", { name: heading })).toBeFocused();
   });
@@ -142,9 +141,9 @@ test("deleting progress is confirmed while other progress still loads", async ({
   for (const id of [ai, blog]) await begin(page, id);
   await page.route("**/vi/data/execution/*.json", () => { /* Held open. */ });
   await page.goto("/vi/my-workflows/");
-  page.once("dialog", dialog => void dialog.accept());
   await page.getByRole("button", { name: `Xóa tiến độ: ${titleOf(blog)}` }).click();
-  await expect(page.locator(".saved-status")).toContainText("Đã xóa tiến độ");
+  await answer(page, true);
+  await expect(page.locator(".desk-said").first()).toContainText("Đã xóa tiến độ");
   expect(await stored(page, blog)).toBeNull();
 });
 
@@ -166,7 +165,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByText("Đang tải tiến độ…").first()).toBeVisible();
     await page.waitForTimeout(200);
     release();
-    await expect(page.getByRole("region", { name: "Đang thực hiện (3)" })).toBeVisible();
+    await expect(active(page)).toHaveCount(3);
+    await expect(page.getByText("Đang tải tiến độ…")).toHaveCount(0);
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => (window as unknown as { shifts: { value: number } }).shifts.value)).toBeLessThan(0.1);
   });

@@ -121,8 +121,8 @@ it("dashboard combines saved, in-progress and completed using canonical restored
   expect(saveProgress(blog, session, storage)).toBeNull();
   const data = readMyWorkflows(cards, storage, graphs);
   expect(data.saved).toEqual(cards);
-  expect(data.inProgress).toEqual([{ workflow: developmentCard, status: "in-progress", completed: 0, total: null, range: [4, 5] }]);
-  expect(data.completed).toEqual([{ workflow: blogCard, status: "completed", completed: 2, total: 2, range: [2, 2] }]);
+  expect(data.inProgress).toMatchObject([{ workflow: developmentCard, status: "in-progress", completed: 0, total: null, range: [4, 5] }]);
+  expect(data.completed).toMatchObject([{ workflow: blogCard, status: "completed", completed: 2, total: 2, range: [2, 2] }]);
   expect(data.needsAttention).toEqual([]);
   expect(data.progressUnavailable).toBe(false);
 });

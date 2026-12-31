@@ -75,3 +75,9 @@
     max-width: none;
   }
 }
+
+/* The room of the strip while it is on its way. */
+.progress-way .skeleton {
+  align-content: center;
+  height: 2.75rem;
+}

@@ -1,10 +1,12 @@
 /** What the engine knows about a graph and a session, for every form of the map. The only place with rules about sessions; it knows no layout. */
-import type { Workflow } from "@watlas/contracts";
-import { outgoing, selectedPath, type Session } from "@watlas/workflow-core";
+import { type ExecutionEdge, type ExecutionWorkflow, outgoing, selectedPath, type Session } from "@watlas/workflow-core";
+
+/** A graph as the engine reads it, with a name for every edge. A whole workflow is one. */
+export type StatedGraph = Omit<ExecutionWorkflow, "edges"> & { edges: readonly (ExecutionEdge & { id: string })[] };
 
 export type State = "active" | "completed" | "available" | "inactive";
 
-export function graphState(workflow: Workflow, session: Session | null) {
+export function graphState(workflow: StatedGraph, session: Session | null) {
   // Before a decision, all its branches remain available. A shared descendant
   // stays available when another route still reaches it.
   const reachable = new Set([workflow.entryNode]);

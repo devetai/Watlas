@@ -29,7 +29,7 @@ const viPanel = {
   download: "Tải tệp sao lưu", upload: "Nhập từ tệp", choose: "Chọn tệp sao lưu", review: "Kiểm tra trước khi nhập",
   added: (n: number) => `${n} tiến độ mới`, bookmarks: (n: number) => `${n} workflow đã lưu mới`, unchanged: (n: number) => `${n} tiến độ đã giống nhau`,
   conflicts: (n: number) => `${n} tiến độ khác với bản trên trình duyệt này: `, unusable: (n: number) => `${n} mục không dùng được với thư viện hiện tại, sẽ bị bỏ qua`,
-  importNew: "Chỉ nhập phần mới", import: "Nhập", importAll: "Nhập và thay bản hiện có", cancel: "Hủy", cancelled: "Chưa có gì được nhập.",
+  importNew: "Chỉ nhập phần mới", import: "Nhập", importAll: "Nhập và thay bản hiện có", replace: "Thay bằng bản trong tệp", cancel: "Hủy", cancelled: "Chưa có gì được nhập.",
 };
 const progress = (n: number) => counted(n, "progress record");
 const enPanel: typeof viPanel = {
@@ -43,6 +43,6 @@ const enPanel: typeof viPanel = {
   download: "Download a backup", upload: "Import from a file", choose: "Choose a backup file", review: "Check before you import",
   added: n => `${counted(n, "new progress record")}`, bookmarks: n => `${counted(n, "new saved workflow")}`, unchanged: n => `${progress(n)} already in this browser`,
   conflicts: n => `${progress(n)} ${n === 1 ? "differs from the copy" : "differ from the copies"} in this browser: `, unusable: n => `${counted(n, "entry", "entries")} that cannot be used with the current library and will be skipped`,
-  importNew: "Import only what is new", import: "Import", importAll: "Import and replace existing copies", cancel: "Cancel", cancelled: "Nothing was imported.",
+  importNew: "Import only what is new", import: "Import", importAll: "Import and replace existing copies", replace: "Replace with the file", cancel: "Cancel", cancelled: "Nothing was imported.",
 };
 export const backupTexts: Texts<typeof viPanel> = { vi: viPanel, en: enPanel };

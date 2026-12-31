@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { answer } from "./desk";
 import type { Workflow } from "@watlas/contracts";
 import { expectTheme, library, titleOf } from "./library";
 
@@ -55,16 +56,16 @@ if (!english) {
     await expect(page.locator("header a[hreflang=en]")).toHaveAttribute("href", "/en/explore/");
     await start(page, "Bắt đầu workflow");
     await page.goto("/en/my-workflows/");
-    const title = page.getByRole("heading", { level: 3, name: titleOf(only.id) });
+    const title = page.getByRole("heading", { level: 2, name: titleOf(only.id) });
     await expect(title).toHaveAttribute("lang", "vi");
-    await expect(page.getByRole("link", { name: `Continue workflow: ${titleOf(only.id)}` })).toHaveAttribute("href", `/vi/workflows/${only.id}/#workflow-workspace`);
+    await expect(page.getByRole("link", { name: `Continue from here: ${titleOf(only.id)}` })).toHaveAttribute("href", `/vi/workflows/${only.id}/#workflow-workspace`);
     await expect(page.getByText("0 of ", { exact: false })).toBeVisible();
     // Its name is read in its own language wherever a message repeats it.
-    page.once("dialog", dialog => dialog.accept());
     await page.goto("/en/");
     await expect(page.getByRole("link", { name: "Continue your unfinished workflows" })).toHaveAttribute("href", "/en/my-workflows/");
     await page.goto("/en/my-workflows/");
     await page.getByRole("button", { name: /^Delete progress/ }).click();
+    await answer(page, true);
     await expect(page.locator("output span[lang=vi]")).toHaveText(titleOf(only.id));
   });
 

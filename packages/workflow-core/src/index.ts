@@ -71,7 +71,20 @@ export function unpackExecution(raw: unknown): unknown {
   const edges = (raw.edges as unknown[][]).map(([source, target, option]) => ({
     source: nodes[source as number]?.id, target: nodes[target as number]?.id, ...(option !== undefined && { option }),
   }));
-  return { ...raw, nodes, edges };
+  // Names are for reading (stepNames). The engine never sees them.
+  const { names: _names, ...header } = raw;
+  return { ...header, nodes, edges };
+}
+
+/** Names of the steps in every language that has them, in the order of the nodes. They travel in the execution file beside the graph. */
+export type StepNames = Readonly<Record<string, readonly string[]>>;
+
+/** Decoration: whatever is not one name for each step is left out, and the graph stays usable. */
+export function stepNames(raw: unknown): StepNames {
+  if (!record(raw) || !Array.isArray(raw.nodes) || !record(raw.names)) return {};
+  const { length } = raw.nodes;
+  return Object.fromEntries(Object.entries(raw.names).filter((entry): entry is [string, string[]] =>
+    Array.isArray(entry[1]) && entry[1].length === length && entry[1].every(identifier)));
 }
 
 export type Session = {

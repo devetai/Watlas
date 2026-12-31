@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { active, answer, lead } from "./desk";
 import { titleOf } from "./library";
 
 const blogTitle = titleOf("technical-blog");
@@ -30,12 +31,12 @@ test("bookmarks, progress and completion remain separate and persist through das
   await expect(guide.getByRole("heading", { name: "Hoàn thành workflow" })).toBeVisible();
   await page.goto(my);
   const saved = page.getByRole("region", { name: /Đã lưu/ });
-  const current = page.getByRole("region", { name: /Đang thực hiện/ });
+  const current = lead(page);
   const done = page.getByRole("region", { name: /Đã hoàn thành/ });
   await expect(saved.getByRole("heading", { level: 3 }).getByRole("link", { name: /AI Coding Agent/ })).toHaveAttribute("href", ai);
-  await expect(current.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", ai);
+  await expect(current.getByRole("heading", { level: 2 }).getByRole("link")).toHaveAttribute("href", ai);
   await expect(done.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", blog);
-  await expect(current.getByRole("link", { name: /Tiếp tục workflow: .*AI Coding Agent/ })).toHaveAttribute("href", ai + workspace);
+  await expect(current.getByRole("link", { name: /^Tiếp tục từ đây: .*AI Coding Agent/ })).toHaveAttribute("href", ai + workspace);
   await expect(done.getByRole("link", { name: `Xem lại workflow: ${blogTitle}` })).toHaveAttribute("href", blog + workspace);
   await page.reload();
   await saved.getByRole("button", { name: /^Bỏ lưu workflow: .*AI Coding Agent/ }).click();
@@ -43,7 +44,7 @@ test("bookmarks, progress and completion remain separate and persist through das
   await expect(saved.getByRole("heading")).toBeFocused();
   expect(await read(page, aiKey)).toBe(session);
   expect(JSON.parse((await read(page, bookmarkKey)) ?? "").workflowIds).toEqual([]);
-  await current.getByRole("link", { name: /Tiếp tục workflow: .*AI Coding Agent/ }).click();
+  await current.getByRole("link", { name: /^Tiếp tục từ đây: .*AI Coding Agent/ }).click();
   await expect(page).toHaveURL(ai + workspace);
   await expect(page.locator(".workspace-body").getByRole("heading", { name: "Xác định yêu cầu", level: 2 })).toBeInViewport();
   await page.goto(my);
@@ -62,14 +63,14 @@ test("invalid bookmark and progress are preserved, reset only after explicit con
   await expect(page.getByRole("button", { name: /Lưu workflow: .*AI Coding Agent/ })).toBeDisabled();
   await page.goto(my);
   await expect(page.getByRole("region", { name: "Tiến độ cần kiểm tra" }).getByRole("link", { name: /Kiểm tra workflow/ })).toHaveAttribute("href", ai + workspace);
-  await expect(page.locator(".my-workflows > section").first()).toHaveAttribute("aria-labelledby", "my-attention");
+  await expect(page.locator(".sheet section").first()).toHaveAttribute("aria-labelledby", "my-attention");
   const reset = page.getByRole("button", { name: "Đặt lại danh sách đã lưu" });
   await expect(reset).toBeVisible();
-  page.once("dialog", dialog => dialog.dismiss());
   await reset.click();
+  await answer(page, false);
   expect(await read(page, bookmarkKey)).toBe("{broken");
-  page.once("dialog", dialog => dialog.accept());
   await reset.click();
+  await answer(page, true);
   await expect(reset).toHaveCount(0);
   expect(JSON.parse((await read(page, bookmarkKey)) ?? "").workflowIds).toEqual([]);
   expect(await read(page, aiKey)).toBe("{bad-session");
@@ -85,11 +86,10 @@ test("unavailable localStorage is explicit and does not invent progress", async 
     Object.defineProperty(Storage.prototype, "getItem", { value() { throw new Error("blocked"); } });
   });
   await page.goto(my);
-  await expect(page.getByText(/Không thể đọc danh sách đã lưu từ trình duyệt/)).toBeVisible();
-  await expect(page.getByText(/Chưa đọc được tiến độ đang thực hiện/)).toBeVisible();
-  await expect(page.getByText(/Chưa đọc được tiến độ đã hoàn thành/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Đang thực hiện", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Đã hoàn thành", exact: true })).toBeVisible();
+  // One message for the whole page, and no list that would look empty.
+  await expect(page.getByText("Trình duyệt không cho phép đọc dữ liệu của trang này")).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(/Chưa có gì|Bạn chưa/);
+  await expect(active(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Đặt lại danh sách đã lưu" })).toHaveCount(0);
 });
 
@@ -99,22 +99,22 @@ test("dashboard has a usable initial action and honest pre-hydration and no-scri
   // Block the client island to observe the server-rendered loading state.
   let finishHydration!: () => void;
   const hydrationGate = new Promise<void>(resolve => { finishHydration = resolve; });
-  await page.route(/MyWorkflows\.[^/]+\.js$/, async route => {
+  await page.route(/Desk\.[^/]+\.js$/, async route => {
     await hydrationGate;
     await route.continue();
   });
   try {
     await page.goto(my, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".saved-loading")).toBeVisible();
+    await expect(page.locator(".desk-reading")).toBeVisible();
     const discover = page.getByRole("main").getByRole("link", { name: "Khám phá workflow" });
     await expect(discover).toBeInViewport();
     await expect(discover).toHaveAttribute("href", "/vi/explore/");
-    await expect(page.getByRole("region", { name: /Đang thực hiện/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Chưa có gì ở đây" })).toHaveCount(0);
   } finally {
     finishHydration();
   }
-  await expect(page.getByRole("region", { name: /Đang thực hiện/ })).toBeVisible();
-  await expect(page.locator(".saved-loading")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Chưa có gì ở đây" })).toBeVisible();
+  await expect(page.locator(".desk-reading")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
@@ -122,7 +122,7 @@ test("dashboard has a usable initial action and honest pre-hydration and no-scri
     const noScript = await context.newPage();
     await noScript.goto(my);
     await expect(noScript.getByText(/Bật JavaScript để đọc danh sách/)).toBeVisible();
-    await expect(noScript.locator(".saved-loading")).toBeHidden();
+    await expect(noScript.locator(".desk-reading")).toBeHidden();
     await noScript.getByRole("main").getByRole("link", { name: "Khám phá workflow" }).click();
     await expect(noScript).toHaveURL(/\/vi\/explore\/$/);
   } finally {
@@ -130,7 +130,7 @@ test("dashboard has a usable initial action and honest pre-hydration and no-scri
   }
 });
 
-test("dashboard gives known progress a meter but does not guess a branching workflow's total", async ({ page }) => {
+test("dashboard counts known progress but does not guess a branching workflow's total", async ({ page }) => {
   await page.goto(blog);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   const guide = page.locator(".workspace-body");
@@ -139,13 +139,12 @@ test("dashboard gives known progress a meter but does not guess a branching work
   await page.goto(ai);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await page.goto(my);
-  const region = page.getByRole("region", { name: /Đang thực hiện/ });
-  const known = region.getByRole("progressbar", { name: blogTitle });
-  await expect(known).toHaveAttribute("value", "1");
-  await expect(known).toHaveAttribute("max", "2");
-  await expect(region.getByText("1/2 bước")).toBeVisible();
-  await expect(region.getByRole("progressbar", { name: /AI Coding Agent/ })).toHaveCount(0);
-  await expect(region.getByText("0 bước đã xong")).toBeVisible();
+  const known = page.getByRole("region", { name: "Đang thực hiện" });
+  await expect(known.getByRole("link", { name: blogTitle }).first()).toBeVisible();
+  await expect(known.getByText("1/2 bước")).toBeVisible();
+  // The last visit stands above the list. Its branches differ in length: a range, and no share of an unknown total.
+  await expect(lead(page)).toContainText(/0 bước đã xong\. Tổng \d+–\d+ bước/);
+  await expect(page.getByRole("main")).not.toContainText("%");
 });
 
 test("about and guides link readers directly to exploration and the dashboard", async ({ page }) => {

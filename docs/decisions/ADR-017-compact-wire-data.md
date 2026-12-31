@@ -18,7 +18,9 @@ of the excess was JSON punctuation and repeated property names, not information.
   field a and once in b, document 15 once in c). Terms, field lengths and postings are
   delimited strings. The inline threshold becomes 16 KiB and the shard target 4 KiB, because
   the same postings now take less than half the raw size.
-- **Execution**: nodes are `[id, type, items?]`; edges refer to nodes by position.
+- **Execution**: nodes are `[id, type, items?]`; edges refer to nodes by position. Since Phase 19.8 `names` holds the names of the steps for each language, in the order of the
+  nodes, so that My workflows can say where the reader is. The owner raised the limit of a file from 0.5 to 1 KiB for it on 31 December 2026. Names are read apart from the graph;
+  if they do not fit it, only the names are missing.
 - **Workflow page**: the workspace island receives one string, with quotation marks and
   backticks exchanged, instead of nested properties escaped for an HTML attribute.
 - **Island loader** (Phase 19.6): Astro writes the same script of 4.9 KB into every page. A build step (`apps/web/preload-islands.mjs`) makes it one file: 0.67 MB less for the site, about

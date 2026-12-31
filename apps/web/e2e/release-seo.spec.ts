@@ -105,6 +105,6 @@ test("a saved row on the dashboard does not repeat that it is saved", async ({ p
   await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
   await page.goto("/vi/my-workflows/");
   await expect(page.getByRole("button", { name: /^Bỏ lưu workflow/ })).toBeVisible();
-  await expect(page.locator(".saved-row .bookmark-status")).toHaveText("Đã lưu");
-  await expect(page.locator(".saved-row .bookmark-status")).toBeHidden();
+  await expect(page.getByRole("region", { name: "Đã lưu" }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("listitem").getByText("Đã lưu", { exact: true })).toHaveCount(0);
 });

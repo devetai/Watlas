@@ -1,4 +1,4 @@
-import { progressSummary, type Workflow } from "@watlas/workflow-core";
+import { type ExecutionWorkflow, progressSummary, type Session, type Workflow } from "@watlas/workflow-core";
 import type { Locale } from "../i18n/locale";
 import { readBookmarks } from "./bookmark-list";
 import type { ExecutionGraphs } from "./graph-loader";
@@ -7,8 +7,9 @@ export * from "./bookmark-list";
 
 type Reader = Pick<Storage, "getItem">;
 
-// Card metadata only. Execution graphs and summaries are fetched when needed.
+// Card metadata only. Execution graphs are fetched when needed.
 export type DashboardWorkflow = Pick<Workflow, "id" | "title" | "domain" | "estimatedMinutes"> & {
+  difficulty?: "beginner" | "intermediate" | "advanced";
   /** Language of the title and of the page, when it is not that of the dashboard. */
   lang?: Locale;
 };
@@ -22,6 +23,9 @@ export type WorkflowProgress<T extends DashboardWorkflow = DashboardWorkflow> = 
   completed: number;
   total: number | null;
   range: [number, number];
+  /** What the numbers were read from: the drawings show the same. */
+  graph: ExecutionWorkflow;
+  session: Session;
 };
 
 // Pure and read-only: `pending` lists the workflows whose stored session cannot be
@@ -53,7 +57,7 @@ export function readMyWorkflows<T extends DashboardWorkflow>(workflows: readonly
     if (data.requiresReset) needsAttention.push(workflow);
     else if (data.warning) progressUnavailable = true;
     if (!data.session) continue;
-    const item = { workflow, status: data.session.status, ...progressSummary(graph, data.session) };
+    const item = { workflow, status: data.session.status, ...progressSummary(graph, data.session), graph, session: data.session };
     if (item.status === "completed") completed.push(item);
     else inProgress.push(item);
   }

@@ -25,7 +25,7 @@ test("trusted static CSP preserves hydration without allowing arbitrary scripts"
   await page.getByRole("button", { name: "Phóng to" }).click();
   await expect(page.locator(".wm")).toHaveAttribute("style", /\d/);
   await page.goto("/vi/my-workflows/");
-  await expect(page.getByRole("region", { name: /Đang thực hiện/ })).toBeVisible();
+  await expect(page.locator(".desk-first")).toBeVisible();
   await page.goto("/vi/guides/");
   await page.goto("/");
   await page.getByRole("searchbox").or(page.locator("#global-query")).first().fill("kiểm thử");

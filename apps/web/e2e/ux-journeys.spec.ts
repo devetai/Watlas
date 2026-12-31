@@ -59,7 +59,7 @@ test("a returning reader resumes the latest workflow from the home page", async 
   await page.getByRole("link", { name: `Tiếp tục: ${titleOf("technical-blog")}` }).click();
   await expect(guide(page).getByRole("heading", { name: "Lập dàn ý", level: 2 })).toBeFocused();
   await page.goto("/vi/my-workflows/");
-  await expect(page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("heading", { level: 3 }).first()).toHaveText(titleOf("technical-blog"));
+  await expect(page.locator(".desk-first h2")).toHaveText(titleOf("technical-blog"));
 });
 
 test("a learning path keeps its order and leads from one workflow to the next", async ({ page }) => {

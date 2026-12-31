@@ -195,14 +195,15 @@ test("data files a browser could not use are rejected", async () => {
   const { packExecution } = await tsImport("../../packages/workflow-core/src/index.ts", import.meta.url);
   const published = entry => packCatalog({ format: CATALOG_FORMAT, revision, workflows: [entry], collections: [], guides: [] });
   const definition = { id: "demo", schemaVersion: 1, version: "1.0.0", progressVersion: 1, entryNode: "start",
-    nodes: [{ id: "start", type: "start" }, { id: "end", type: "end" }], edges: [{ id: "edge", source: "start", target: "end" }] };
+    nodes: [{ id: "start", type: "start", label: "Bắt đầu" }, { id: "end", type: "end", label: "Xong" }], edges: [{ id: "edge", source: "start", target: "end" }] };
   const entry = { id: "demo", title: "Kiểm thử", summary: "Tóm tắt" };
   const workflow = { ...entry, domain: "ai", estimatedMinutes: 5, topic: "t", difficulty: "beginner", secondaryTopics: [], intents: [], tools: [] };
   const document = { ...entry, id: "workflow:demo", slug: "demo", kind: "workflow", href: "/vi/workflows/demo/", aliases: ["mẫu"] };
   const source = { workflows: [{ definition }], discovery: { workflows: [workflow], collections: [], guides: [], documents: [document] } };
   const { core, shards } = buildSearchAssets([document], revision);
   assert.equal(shards.length, 0);
-  const execution = packExecution(definition);
+  const names = { vi: ["Bắt đầu", "Xong"] };
+  const execution = { ...packExecution(definition), names };
   const files = (changes = {}) => Object.entries({
     "vi/data/catalog.json": published(workflow),
     "vi/data/search/core.json": JSON.parse(core),
@@ -216,6 +217,8 @@ test("data files a browser could not use are rejected", async () => {
     ["vi/data/search/core.json", { ...JSON.parse(core), postings: JSON.parse(core).postings.split(" ").toReversed().join(" ") }, /Search data differs/],
     ["vi/data/execution/demo.json", { id: "demo" }, /Malformed execution/],
     ["vi/data/execution/demo.json", { ...execution, progressVersion: 2 }, /differs from release catalog/],
+    ["vi/data/execution/demo.json", { ...execution, names: { vi: ["Bắt đầu", "Khác"] } }, /Names of steps differ/],
+    ["vi/data/execution/demo.json", { ...execution, names: undefined }, /Names of steps differ/],
   ]) await assert.rejects(verifyDataContents(files({ [path]: value }), source), error, path);
 });
 

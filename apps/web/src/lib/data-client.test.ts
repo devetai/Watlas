@@ -158,6 +158,18 @@ describe("data revision", () => {
 });
 
 describe("execution data", () => {
+  it("keeps the names of steps apart from the graph and drops those that do not fit it", async () => {
+    const { state, client } = serve(deployment());
+    const name = `execution/${workflow.id}`;
+    const plain = JSON.parse(state.files.get(name) as string);
+    const names = workflow.nodes.map(node => node.label);
+    expect(client.stepNames(workflow.id)).toBeUndefined();
+    state.files.set(name, JSON.stringify({ ...plain, names: { vi: names, en: names.slice(1), fr: "x" } }));
+    expect(await client.execution(workflow.id)).toEqual(JSON.parse(JSON.stringify(projectExecution(workflow))));
+    expect(client.stepNames(workflow.id)).toEqual(names);
+    expect(client.stepNames(workflow.id, "en")).toBeUndefined();
+  });
+
   it("fetches one workflow, deduplicates and preserves the projection", async () => {
     const { state, client } = serve(deployment());
     const [a, b] = await Promise.all([client.execution(workflow.id), client.execution(workflow.id)]);

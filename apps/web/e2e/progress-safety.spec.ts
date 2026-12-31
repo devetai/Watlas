@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { chromium, expect, test, type Page } from "@playwright/test";
+import { answer, lead } from "./desk";
 import { titleOf } from "./library";
 
 const blog = "/vi/workflows/technical-blog/";
@@ -15,14 +16,6 @@ async function openMyWorkflows(page: Page) {
   const menu = header.getByRole("button", { name: "Menu" });
   if (await menu.isVisible()) await menu.click();
   await header.getByRole("link", { name: "Workflow của tôi", exact: true }).click();
-}
-/** The question before something is lost. The focus starts on the answer that keeps everything. */
-async function answer(page: Page, yes: boolean) {
-  const question = page.getByRole("alertdialog");
-  const keep = question.getByRole("button", { name: "Không, giữ nguyên" });
-  await expect(keep).toBeFocused();
-  await (yes ? question.getByRole("button").first() : keep).click();
-  await expect(question).toHaveCount(0);
 }
 const outline = (page: Page) => page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
 const heading = (page: Page, name: string) => page.locator(".workspace-body").getByRole("heading", { name, level: 2, exact: true });
@@ -45,8 +38,8 @@ test("an open tab follows progress made in another tab", async ({ context }) => 
   await expect(second.getByText(/Tiến độ vừa thay đổi ở tab khác/)).toBeVisible();
   // Removing the progress elsewhere is followed too.
   await first.goto(my);
-  first.once("dialog", dialog => dialog.accept());
   await first.getByRole("button", { name: `Xóa tiến độ: ${blogTitle}` }).click();
+  await answer(first, true);
   await expect(begin(second)).toBeVisible();
 });
 
@@ -101,7 +94,7 @@ test("a page the browser kept for Back shows current progress", async ({ baseURL
     await page.goto(blog);
     await begin(page).click();
     await openMyWorkflows(page);
-    await page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("link", { name: /Tiếp tục workflow/ }).click();
+    await lead(page).getByRole("link", { name: /^Tiếp tục từ đây/ }).click();
     await finish(page);
     const done = await stored(page);
     await page.evaluate(() => history.back());
@@ -154,21 +147,21 @@ test("progress can be removed and a removed bookmark restored", async ({ page })
   await page.getByRole("button", { name: `Lưu workflow: ${blogTitle}` }).click();
   await begin(page).click();
   await page.goto(my);
-  const current = page.getByRole("region", { name: /Đang thực hiện/ });
+  const current = lead(page);
   const saved = page.getByRole("region", { name: /Đã lưu/ });
   await expect(saved.getByRole("link", { name: `Tiếp tục workflow: ${blogTitle}` })).toBeVisible();
   const remove = current.getByRole("button", { name: `Xóa tiến độ: ${blogTitle}` });
   const before = await stored(page);
-  page.once("dialog", dialog => dialog.dismiss());
   await remove.click();
+  await answer(page, false);
   expect(await stored(page)).toBe(before);
-  page.once("dialog", dialog => dialog.accept());
   await remove.click();
-  await expect(current.getByRole("heading", { level: 2 })).toBeFocused();
+  await answer(page, true);
+  await expect(page.getByRole("heading", { name: "Đang thực hiện", exact: true })).toBeFocused();
   expect(await stored(page)).toBeNull();
   await saved.getByRole("button", { name: `Bỏ lưu workflow: ${blogTitle}` }).click();
   await expect(saved.getByRole("heading", { level: 3 })).toHaveCount(0);
-  await saved.getByRole("button", { name: "Hoàn tác" }).click();
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
   await expect(saved.getByRole("heading", { level: 3 }).getByRole("link", { name: blogTitle })).toBeVisible();
 });
 
@@ -197,8 +190,8 @@ test("a backup file moves progress to another browser and never replaces work un
   await expect(other.getByRole("heading", { name: "Kiểm tra trước khi nhập" })).toBeFocused();
   expect(await stored(other)).toBeNull();
   await other.getByRole("button", { name: "Nhập", exact: true }).click();
-  await expect(other.getByRole("region", { name: "Đã hoàn thành (1)" }).getByRole("heading", { level: 3 })).toBeVisible();
-  await expect(other.getByRole("region", { name: "Đã lưu (1)" })).toBeVisible();
+  await expect(other.getByRole("region", { name: "Đã hoàn thành" }).getByRole("heading", { level: 3 })).toBeVisible();
+  await expect(other.getByRole("region", { name: "Đã lưu" }).getByRole("listitem")).toBeVisible();
   expect(await stored(other)).toBe(done);
 
   // Different progress already here: kept unless replacing is confirmed.
@@ -210,11 +203,11 @@ test("a backup file moves progress to another browser and never replaces work un
   await other.goto(my);
   await input.setInputFiles(upload);
   const replace = other.getByRole("button", { name: "Nhập và thay bản hiện có" });
-  other.once("dialog", dialog => dialog.dismiss());
   await replace.click();
+  await answer(other, false);
   expect(await stored(other)).toBe(mine);
-  other.once("dialog", dialog => dialog.accept());
   await replace.click();
+  await answer(other, true);
   await expect(other.getByRole("heading", { name: "Dữ liệu của bạn" })).toBeFocused();
   expect(await stored(other)).toBe(done);
   await other.context().close();
@@ -262,17 +255,19 @@ test("progress is called obsolete only if the current library agrees", async ({ 
   await expect(page.getByText(/Đã tạo tệp với 1 tiến độ.*Có 1 tiến độ không khớp/)).toBeVisible();
   // The library has it after all: this page is older than the site.
   await page.route("**/vi/data/execution/retired-workflow.json", route => route.fulfill({ json: {} }));
-  page.on("dialog", dialog => { expect(dialog.message()).toContain("retired-workflow"); void dialog.accept(); });
   await remove.click();
+  expect(await answer(page, true)).toContain("retired-workflow");
   await expect(page.getByText(/chưa xóa gì. Hãy tải lại trang/)).toBeVisible();
   expect(await old()).toBe("{}");
   await page.unroute("**/vi/data/execution/retired-workflow.json");
   await page.route("**/vi/data/execution/retired-workflow.json", route => route.abort());
   await remove.click();
+  await answer(page, true);
   await expect(page.getByText(/Chưa kiểm tra được thư viện/)).toBeVisible();
   expect(await old()).toBe("{}");
   await page.unroute("**/vi/data/execution/retired-workflow.json");
   await remove.click();
+  await answer(page, true);
   await expect(page.getByRole("heading", { name: "Dữ liệu của bạn" })).toBeFocused();
   expect(await old()).toBeNull();
 });
@@ -285,8 +280,8 @@ test("progress deleted in another tab is not described as a stored copy", async 
   await first.evaluate(() => Reflect.set(window, "__full", true));
   await outline(first).check();
   await second.goto(my);
-  second.once("dialog", dialog => dialog.accept());
   await second.getByRole("button", { name: `Xóa tiến độ: ${blogTitle}` }).click();
+  await answer(second, true);
   await expect(first.getByText(/Tiến độ đã bị xóa ở tab khác/)).toBeVisible();
   await expect(first.getByRole("button", { name: "Dùng bản đã lưu" })).toHaveCount(0);
   // Still no room: the choice turns into a retry and focus follows it.

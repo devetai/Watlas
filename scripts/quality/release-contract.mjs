@@ -259,7 +259,7 @@ export async function verifyDataContents(files, catalog) {
   const { catalogDocuments, parseCatalog } = await load("../../packages/search/src/index.ts");
   const { PartitionedSearch } = await load("../../packages/search/src/partition.ts");
   const { buildSearchAssets } = await load("../../packages/search/src/build.ts");
-  const { parseExecution, projectExecution, unpackExecution } = await load("../../packages/workflow-core/src/index.ts");
+  const { parseExecution, projectExecution, stepNames, unpackExecution } = await load("../../packages/workflow-core/src/index.ts");
   for (const [locale, { discovery }] of librariesOf(catalog)) {
     const at = path => `${locale}/data/${path}`;
     const published = parseCatalog(json(at("catalog.json")));
@@ -290,5 +290,10 @@ export async function verifyDataContents(files, catalog) {
   for (const { definition: workflow } of catalog.workflows) {
     deepStrictEqual(parseExecution(unpackExecution(json(`vi/data/execution/${workflow.id}.json`)), workflow.id),
       JSON.parse(JSON.stringify(projectExecution(workflow))), `Execution data differs from release catalog: ${workflow.id}`);
+    const names = Object.fromEntries([...librariesOf(catalog)].flatMap(([locale, { workflows }]) => {
+      const own = workflows.find(({ definition }) => definition.id === workflow.id)?.definition;
+      return own ? [[locale, workflow.nodes.map(({ id }) => own.nodes.find(node => node.id === id).label)]] : [];
+    }));
+    deepStrictEqual(stepNames(json(`vi/data/execution/${workflow.id}.json`)), names, `Names of steps differ from release catalog: ${workflow.id}`);
   }
 }
