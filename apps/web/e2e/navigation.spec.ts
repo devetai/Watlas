@@ -695,3 +695,27 @@ test("the library in the panel is the whole library", async ({ page }) => {
   const sizes = await panel(page).getByRole("option").evaluateAll(all => all.map(option => Number(/(\d+) workflow/.exec(option.textContent ?? "")?.[1])));
   expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(library.length);
 });
+
+test.describe("the shared script that starts all interactive parts", () => {
+  // A new page, a page of the old look, and an address whose unfiltered list would read like the answer.
+  for (const route of ["/vi/explore/?q=api", "/", "/en/guides/", "/vi/about/"]) for (const way of ["is gone", "does not arrive"]) {
+    test(`${way}: ${route} says so at the top`, async ({ page }) => {
+      await page.route("**/_astro/island.*.js", asked => way === "is gone" ? asked.fulfill({ status: 404 }) : asked.abort());
+      await page.goto(route);
+      const notice = page.locator("#load-error");
+      await expect(notice).toBeInViewport();
+      await expect(notice.getByRole("link", { name: route.startsWith("/en/") ? "Reload the page" : "Tải lại trang" })).toBeVisible();
+    });
+  }
+  test("no notice when it arrives, nor for an error of another kind", async ({ page }) => {
+    await page.goto("/vi/explore/?q=api");
+    await expect(page.getByRole("searchbox", { name: "Từ khóa" })).toBeEnabled();
+    await page.evaluate(async () => {
+      const image = document.body.appendChild(new Image());
+      await new Promise(done => { image.onerror = done; image.src = "/missing.png"; });
+      setTimeout(() => { throw new Error("a fault of a script that did arrive"); });
+      await new Promise(done => setTimeout(done, 50));
+    });
+    await expect(page.locator("#load-error")).toBeHidden();
+  });
+});

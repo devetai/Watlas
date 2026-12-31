@@ -44,7 +44,7 @@ Vietnamese build, gzip bytes unless told otherwise.
 
 ## Independent review
 
-An agent that built nothing: **pass after repairs**, nothing blocking, looks 8 of 10. Seven findings should be repaired and ten were small. All that should be repaired is repaired except the first open point below; the reviewer has not seen
+An agent that built nothing: **pass after repairs**, nothing blocking, looks 8 of 10. Seven findings should be repaired and ten were small. All that should be repaired is repaired; the reviewer has not seen
 the repairs. Among them: focus after a third press on a column, conditions of 44 px for a finger, seven behaviors without a test, two weak places in the packing of style sheets. Two tests that had failed
 once each were repeated 30 times under load and did not fail again.
 
@@ -85,8 +85,8 @@ Screen reader, real phone, Safari, Firefox, real macOS, a real Vietnamese input 
 
 ## Open points for the owner
 
-1. **A missing loader file is silent.** If the shared script file does not arrive, a link such as `/vi/explore/?q=api` shows the whole library and "100 workflow" without a word. The repair is a few characters in the
-   script of the page head, which changes its hash in the security policy. The owner has been asked.
-2. **Little room is left** on Explore: 253 bytes of script, 96 of CSS, 220 of HTML, and one file for the site. My workflows has 213 bytes of script left.
+1. **A missing loader file was silent: closed.** The owner agreed on 31 December 2026 to a longer script in the page head and its new hash. Every page now says that a part did not load, with a link to
+   reload. The directives of the security policy are unchanged.
+2. **Little room is left** on Explore: 253 bytes of script, 96 of CSS, 210 of HTML, and one file for the site. My workflows has 213 bytes of script left.
 3. **Density:** the summary takes two lines, so about seven workflows stand on the first screen at 1440 px instead of nine. One rule brings the short form back.
 4. **Shortcut:** no button shows "Ctrl K".
