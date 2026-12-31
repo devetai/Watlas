@@ -21,10 +21,23 @@ const addressOf = (step: string | null) => {
   return url;
 };
 
-/** After a reload, or Back from another page: to where the reader was. */
+/**
+ * After a reload, or Back from another page: to where the reader was. While the page loads, the browser goes to the place of the fragment on
+ * its own, also after this. So the place is held until the page is loaded, or until the reader moves.
+ */
 export function returnToPlace() {
   const top = (history.state as { top?: unknown } | null)?.top;
-  if (typeof top === "number") scrollTo(0, top);
+  if (typeof top !== "number") return;
+  scrollTo(0, top);
+  const held = new AbortController();
+  const { signal } = held;
+  addEventListener("scroll", () => {
+    if (Math.abs(scrollY - top) > 1) scrollTo(0, top);
+  }, { signal });
+  for (const move of ["wheel", "touchstart", "pointerdown", "keydown", "popstate"]) addEventListener(move, () => held.abort(), { signal, passive: true });
+  const loaded = () => setTimeout(() => held.abort(), 250);
+  if (document.readyState === "complete") loaded();
+  else addEventListener("load", loaded, { signal });
 }
 
 /**

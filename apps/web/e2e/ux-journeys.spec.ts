@@ -317,3 +317,31 @@ for (const width of [320, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("a slow reload keeps the reading position, but never against the reader", async ({ page }) => {
+  const saved = () => page.evaluate(() => history.state?.top);
+  await page.goto("/vi/workflows/technical-blog/?slow#workflow-workspace");
+  await expect(page.locator(".workspace-step h2").first()).toBeFocused();
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  const top = await page.evaluate(() => scrollY);
+  await expect.poll(saved).toBe(top);
+  // While the page is not loaded, the browser goes to the fragment on its own.
+  let release = () => {};
+  const late = new Promise<void>(done => { release = done; });
+  await page.route("**/*.woff2", async route => {
+    await late;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  await expect(page.locator(".workspace-body")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 60);
+  await page.evaluate(() => document.querySelector("#workflow-workspace")?.scrollIntoView());
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 60);
+  // The reader moves before the page is loaded.
+  await page.keyboard.press("Control+Home");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(60);
+  release();
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(60);
+});

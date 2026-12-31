@@ -51,10 +51,10 @@ Vietnamese build, gzip bytes unless told otherwise.
 | --- | ---: | ---: | ---: |
 | CSS of a workflow page | 8,060 (old look) | 8,183 | 8,192 |
 | CSS of the site | 27,559 | 30,943 | 32,768 |
-| Script of a workflow page | 186,141 | about 113,800 | 204,800 |
+| Script of a workflow page | 186,141 | about 114,000 | 204,800 |
 | Script of Explore | 93,955 | 94,174 | 94,208 |
 | HTML of the largest page | 11,820 | 13,348 | 18,432 |
-| Whole artifact, raw | 5,513,454 | 5,762,986 | 5,767,168 |
+| Whole artifact, raw | 5,513,454 | 5,763,361 | 5,767,168 |
 | Files | 289 | 290 | 290 |
 
 **The site limit of CSS went from 28 to 32 KiB** with the consent of the owner on 31 December 2026 ([ADR-025](../../decisions/ADR-025-css-accounting.md#32-kib-for-the-site)). In two sheets the page needed
@@ -73,7 +73,7 @@ On Windows 11, Chrome, Node 24:
 
 | Check | Result |
 | --- | --- |
-| Site in the browser, 339 tests | 337 passed in the full run. One ran out of time on a busy computer, one reloaded before the scrolling had ended; the second test now waits for that and passed 3 of 3 |
+| Site in the browser, 339 tests | 337 passed in the full run on this computer. One ran out of time while the computer was busy. The other found a real fault that CI found too, see below |
 | Design system and map in the browser, 172 tests | All passed, with axe, keyboard and forced colors. 41 of 75 comparison pictures were renewed; a sample at every kind of width was compared by eye |
 | Lint, types, secrets, content, licenses | Passed |
 | Budgets, and again with 300 workflows | Passed. HTML of Explore 9,680 of 9,728 bytes at 300 |
@@ -81,6 +81,10 @@ On Windows 11, Chrome, Node 24:
 | Tests of the scripts | 57 passed; 5 fail on Windows as before this phase |
 | Rehearsal of the public release | Passed |
 | Rehearsals of the private release and of the rollback | **Not run** here: they need Linux. CI runs them |
+
+**Found by CI after the merge:** a reload while the page loads slowly could lose the reading position. The browser goes to the fragment on its own until the page is loaded, and that place was
+then kept. In 24 slowed reloads the kept place was overwritten 5 times before the repair and never after it. The place is now held until the page is loaded or the reader moves; with a test. The 98 tests around the
+workspace passed again.
 
 CI on `release/watlas-v2`: see CURRENT.
 
