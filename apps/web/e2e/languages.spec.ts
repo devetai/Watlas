@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { Workflow } from "@watlas/contracts";
-import { library, titleOf } from "./library";
+import { expectTheme, library, titleOf } from "./library";
 
 // The catalog that this build was made from says which languages have reviewed content (ADR-021).
 type English = { workflows: { definition: Workflow }[]; discovery: { collections: { id: string; title: string }[]; guides: { id: string; title: string }[] } };
@@ -24,18 +24,19 @@ if (!english) {
 
   test("progress and saved list follow the reader into the other language and back", async ({ page }) => {
     await page.goto(`/vi/workflows/${sample.id}/`);
-    await start(page, "Bắt đầu workflow");
     await page.getByRole("button", { name: /^Lưu workflow/ }).click();
+    await start(page, "Bắt đầu workflow");
     const item = page.locator(".workspace fieldset input[type=checkbox]").first();
     await item.check();
     const stored = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).sort(([a], [b]) => a < b ? -1 : 1)));
     const before = await stored();
 
-    await page.getByRole("link", { name: "English", exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/en/workflows/${sample.id}/$`));
+    await page.getByRole("banner").getByRole("link", { name: "English", exact: true }).click();
+    // The reader was at work, so the other language opens the work and not the first view.
+    await expect(page).toHaveURL(new RegExp(`/en/workflows/${sample.id}/#workflow-workspace$`));
     await expect(page.getByRole("heading", { level: 1, name: sample.title })).toBeVisible();
     await expect(page.locator(".workspace fieldset input[type=checkbox]").first()).toBeChecked();
-    await expect(page.getByRole("button", { name: /^Remove from saved list/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Save workflow/, includeHidden: true })).toHaveAttribute("aria-pressed", "true");
     // The same records under the same keys: no second session for a second language.
     expect(await stored()).toEqual(before);
     const required = page.locator(".workspace fieldset input[type=checkbox]");
@@ -44,7 +45,7 @@ if (!english) {
     const changed = await stored();
     expect(Object.keys(changed)).toEqual(Object.keys(before));
 
-    await page.getByRole("link", { name: "Tiếng Việt", exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Tiếng Việt", exact: true }).click();
     await expect(page.locator(".workspace")).toContainText("1 bước đã xong");
     expect(await stored()).toEqual(changed);
   });
@@ -102,8 +103,8 @@ if (!english) {
     await expect(page).toHaveURL(/\/en\/explore\/development\/\?difficulty=intermediate$/);
     await expect(page.getByRole("button", { name: "Remove filter “Difficulty: Intermediate”" })).toBeVisible();
     await page.goto(`/en/workflows/${sample.id}/#workflow-workspace`);
-    await expect(page.locator("header select")).toBeEnabled();
-    await page.getByRole("link", { name: "Tiếng Việt", exact: true }).click();
+    await expectTheme(page, "Theme");
+    await page.getByRole("banner").getByRole("link", { name: "Tiếng Việt", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/vi/workflows/${sample.id}/#workflow-workspace$`));  });
 
   test("each language searches its own library", async ({ page }) => {

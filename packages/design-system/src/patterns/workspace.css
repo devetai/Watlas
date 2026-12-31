@@ -1,31 +1,75 @@
 /* Workspace: map | step | what to do. One column on a phone, two from 48rem (step and what to do), three from 75rem.
-   data-view="map" gives the map eight parts and what to do four. The HTML holds only the columns that are shown. */
+   The HTML holds only the columns that are shown. */
+/* Title, links and progress. A short list of rules: everything but the title and the links has a line of its own. */
+.workspace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding-top: var(--s4);
+}
+.workspace-head h1 {
+  flex: 1 1 18rem;
+  font-size: var(--sub);
+}
+.workspace-head > :is(div, output) {
+  flex: 1 1 100%;
+}
+.workspace-loading {
+  min-height: 100vh;
+}
+.workspace-strip {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
 .workspace-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--s5) var(--gap);
-  margin-top: var(--s3);
+  margin-top: var(--s4);
 }
 /* The step is a white ground: from edge to edge on a phone, a panel beside the others */
-.workspace-step {
-  min-width: 0;
+.workspace-step,
+.workspace-dock {
   margin-inline: calc(var(--edge-x) * -1);
+}
+.workspace-step {
   padding: var(--s5) var(--edge-x) var(--s2);
   background: var(--surface);
   border-radius: var(--r-l);
+  /* Seen only where the system sets the colors. */
+  outline: 1px solid transparent;
+}
+.workspace-preview {
+  margin-bottom: var(--s5);
+}
+.workspace-side,
+.workspace-todo {
+  display: grid;
+  gap: var(--s5);
 }
 .workspace-side {
-  display: grid;
-  gap: var(--s6);
-  min-width: 0;
-  padding-block: var(--s2) var(--s5);
+  padding-bottom: var(--s5);
 }
-/* The next action stays at hand while the text is read */
+.workspace-extra {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.workspace-dialog {
+  padding: 0 var(--s4) var(--s4);
+}
+/* The next action stays at hand while the text is read. Only a phone has it. */
+html:has(.workspace-dock) {
+  scroll-padding-bottom: 6rem;
+}
 .workspace-dock {
   position: sticky;
   bottom: 0;
   z-index: 4;
+  display: grid;
+  gap: var(--s2);
   padding: var(--s3) var(--edge-x);
   background: var(--ground);
   border-top: 1px solid var(--rule);
@@ -34,41 +78,15 @@
 .workspace-dock[data-near] {
   visibility: hidden;
 }
-@media (max-width: 47.99rem) {
-  html:has(.workspace-dock:not([data-near])) {
-    scroll-padding-bottom: 6rem;
-  }
-}
 @media (min-width: 48rem) {
-  .workspace {
-    padding-bottom: var(--s8);
-  }
   .workspace-body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem);
-    margin-top: var(--s5);
   }
   .workspace-step {
     margin-inline: 0;
     padding: var(--s5) var(--s5) var(--s2);
   }
-  .workspace-side {
-    position: sticky;
-    top: var(--s4);
-    padding-block: var(--s5) 0;
-  }
-  .workspace-dock {
-    display: none;
-  }
-}
-@media (min-width: 75rem) {
-  .workspace-body[data-view="guide"] {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5.2fr) minmax(0, 3fr);
-  }
-  .workspace-body[data-view="map"] {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  }
-  /* Each scrolls by itself. The room at the edges keeps the focus ring whole. */
-  .workspace-map,
+  /* Scrolls by itself if it is higher than the window. The room at the edges keeps the focus ring whole. */
   .workspace-side {
     position: sticky;
     top: var(--s4);
@@ -76,17 +94,19 @@
     overflow-y: auto;
     scrollbar-width: thin;
     margin-inline: -.25rem;
-    padding: var(--s3) .25rem .25rem;
+    padding: var(--s5) .25rem .25rem;
+  }
+}
+@media (min-width: 75rem) {
+  .workspace-body {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5.2fr) minmax(0, 3fr);
+  }
+  /* The map limits its own height. */
+  .workspace-map {
+    position: sticky;
+    top: var(--s4);
   }
   .workspace-step {
     padding: var(--s6) var(--s6) var(--s3);
-  }
-  .workspace-side {
-    padding-top: var(--s6);
-  }
-}
-@media (forced-colors: active) {
-  .workspace-step {
-    border: 1px solid CanvasText;
   }
 }

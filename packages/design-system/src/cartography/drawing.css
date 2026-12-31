@@ -10,10 +10,12 @@
   fill: none;
   stroke-width: 1.5;
 }
-.route-art .hollow {
+.route-art .hollow,
+.node {
   fill: var(--on, var(--surface));
 }
-.route-art .solid {
+.route-art .solid,
+.node .core {
   fill: var(--route);
   stroke: none;
 }

@@ -8,20 +8,13 @@
   padding-block: .15rem;
 }
 
-@media (max-width: 59.99rem) {
-  .related ul {
-    columns: 17rem;
-    column-gap: var(--gap);
-  }
-
-  .related li {
-    break-inside: avoid;
-    margin-bottom: var(--s4);
-  }
+/* One column where there is no room for two. */
+.related ul {
+  columns: 17rem;
+  column-gap: var(--gap);
 }
 
-@media (min-width: 60rem) {
-  .related li + li {
-    margin-top: var(--s4);
-  }
+.related li {
+  break-inside: avoid;
+  margin-bottom: var(--s4);
 }

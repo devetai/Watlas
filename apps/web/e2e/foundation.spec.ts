@@ -13,14 +13,14 @@ test("static catalog and branch labels work without JavaScript", async ({ browse
   await expect(page.getByRole("link", { name: `Xem toàn bộ ${library.length} workflow` })).toHaveAttribute("href", "/vi/explore/");
   await expect(featured.getByRole("link", { name: titleOf("debug-reproduction") })).toBeVisible();
   await featured.getByRole("link", { name: titleOf("ai-assisted-development") }).click();
-  await expect(page.locator("noscript p")).toBeVisible();
-  await expect(page.locator("noscript p")).toContainText("Bật JavaScript để thực hiện workflow tương tác.");
-  await expect(page.getByText("Đơn giản → Triển khai")).toBeVisible();
-  await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
+  await expect(page.locator("main noscript p")).toBeVisible();
+  await expect(page.locator("main noscript p")).toContainText("Bật JavaScript để thực hiện workflow tương tác.");
+  await expect(page.getByText("Nếu Đơn giản: Triển khai")).toBeVisible();
+  await expect(page.getByText("Nếu Phức tạp: Lập kế hoạch")).toBeVisible();
   await page.getByRole("link", { name: /Thư viện workflow/ }).click();
   await page.getByRole("region", { name: "Duyệt theo lĩnh vực" }).getByRole("link", { name: "Content Creation", exact: true }).click();
   await page.getByRole("rowheader").getByRole("link", { name: blogTitle }).click();
-  await expect(page.getByText("Viết bản nháp", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Viết bản nháp" })).toBeVisible();
   await page.close();
 });
 
@@ -53,8 +53,11 @@ test("320px mobile catalog and previews have no page overflow", async ({ page })
 test("Vietnamese titles keep their accents on the letters", async ({ page }) => {
   await page.goto("/vi/workflows/debug-reproduction/");
   const title = page.getByRole("heading", { level: 1 });
-  // Georgia has none of the stacked letters: the browser would draw their second accent beside them.
-  expect(await title.evaluate(heading => getComputedStyle(heading).fontFamily)).toMatch(/Cambria.*Georgia/);
+  // Georgia has none of the stacked letters: the browser would draw their second accent beside them. So it stands in no place of the list.
+  const family = await title.evaluate(heading => getComputedStyle(heading).fontFamily);
+  expect(family).toMatch(/^Newsreader, Cambria\b/);
+  expect(family).not.toContain("Georgia");
+  await page.evaluate(() => document.fonts.ready);
   // Only a system with Cambria can show the result; elsewhere the letters depend on the fonts of that system.
   const detached = await title.evaluate(heading => {
     const width = (text: string, family = "") => {

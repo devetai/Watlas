@@ -8,11 +8,16 @@
   color: var(--muted);
   font: italic 400 .96875rem/1.25 var(--serif);
 }
+.wm-large .step-sign {
+  margin-inline: auto;
+}
 /* Several stops share a column: only their buttons take a press. */
 .wm-large .wm-at {
   pointer-events: none;
 }
+/* Its signs stand in the buttons. */
 .wm-large .wm-stop {
+  padding-top: 0;
   pointer-events: auto;
 }
 .wm-large span {

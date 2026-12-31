@@ -6,6 +6,7 @@ import "./callout.css";
 export type CalloutKind = "tip" | "warning" | "expected";
 export type CalloutProps = { kind: CalloutKind; title: string; children: ReactNode };
 
+/** Stands in Prose and takes its letters. */
 export function Callout({ kind, title, children }: CalloutProps) {
   return (
     <div className="callout" role="note" data-kind={kind}>

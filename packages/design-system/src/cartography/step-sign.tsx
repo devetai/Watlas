@@ -2,12 +2,11 @@ import { classNames } from "../primitives/class-names";
 import type { DrawingProps } from "./drawing";
 import type { StepKind, StepState } from "./graph";
 import { marked, shape } from "./marks";
-import "./step-sign.css";
 
 export type StepSignProps = Omit<DrawingProps, "children"> & {
   kind: StepKind;
   state?: StepState;
-  /** In pixels. The size of the drawing itself, 28, needs the fewest bytes: a page has a dozen signs. */
+  /** In pixels. */
   size?: number;
 };
 
@@ -23,7 +22,8 @@ export function StepSign({ kind, state, size = SIZE, label, className, ...rest }
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      {...((size !== SIZE || rest.width) && { width: size, viewBox: `0 0 ${SIZE} ${SIZE}` })}
+      width={size}
+      viewBox={`0 0 ${SIZE} ${SIZE}`}
       {...rest}
     >
       {state === "active" && <circle className="halo" cx={MIDDLE} cy={MIDDLE} r="12.5" />}

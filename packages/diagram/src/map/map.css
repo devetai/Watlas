@@ -25,7 +25,6 @@ dialog .wm-box {
 }
 /* A soft edge shows where the map goes on. It scrolls away at the end, because the plain ground above it moves with the map. */
 .wm-canvas {
-  position: relative;
   min-height: 9rem;
   overflow: auto;
   background:

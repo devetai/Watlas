@@ -85,9 +85,9 @@ with the pieces one by one.
 
 | Average of a workflow page, bytes | Before | After |
 | --- | ---: | ---: |
-| Signs of steps, all | 4,489 | 2,038, 116 for each |
-| Strip | 2,735 | 1,207 |
-| Lines of the route across the page and its helpers | 3,583 | 1,837 |
+| Signs of steps, all | 4,489 | 1,113 beside the steps; those across the page are part of their drawing |
+| Strip | 2,735 | 1,015 |
+| Route across the page, figures of related workflows, helpers | 5,014 | 2,657 |
 
 ## Measured in Phase 19.7
 
@@ -103,8 +103,8 @@ milliseconds from three rounds of 25, old and new code in turn. **The computer w
 
 On the same computer without the brake the first drawing took 2.5 and 5.9 ms. "Before" is the new map at the start of the phase, not React Flow.
 
-Styles of the map and of the drawings that a workflow page loads, minified, packed together with gzip: 1,803 bytes before the phase, 1,568 now. The scripts of a
-workflow page: 113,764 bytes of 204,800, measured with the page half done.
+Styles of the map and of the drawings that a workflow page loads, minified, packed together with gzip: 1,803 bytes before the phase, 1,520 now. The scripts of a
+workflow page: about 113,800 bytes of 204,800.
 
 ## Measured in Phase 19.4
 
@@ -157,8 +157,8 @@ Condition 1 is open and holds back the release in Phase 19.10, not this branch.
 | 2 | Production code beside React Flow, properties of the prototype, approved look | Met in Phase 19.4 | `src/map`; compared with the mockup picture by picture, differences in the [specification](../../design/mockups/docs/DIAGRAM_DESIGN_SPEC.md#differences-from-this-mockup) |
 | 3 | State parity in CI | Met | `map-state.test.ts` runs with `pnpm test` |
 | 4 | Independent review of the code | Met | Reviewed on 30 December 2026: pass after repairs. The repairs are made: a space between name and state for voice control, sizes tested for mouse and finger, distance of the branches in the strip, readable first view |
-| 5 | All browser tests of the site pass with it | **Open until the workspace is finished** | The workspace uses the map. Its tests name classes of React Flow; they are changed together with the workspace and test the same behavior |
-| 6 | Built site inside every budget | In part | JavaScript 113,764 of 204,800. CSS of the whole page is measured when both views are finished |
+| 5 | All browser tests of the site pass with it | Met | Tests that named classes of React Flow test the same behavior on the map |
+| 6 | Built site inside every budget | Met | JavaScript about 113,800 of 204,800, CSS 8,183 of 8,192 |
 | 7 | No cut without a sign, never held | Met in Chrome | Dialog of 390 × 664 with real touches; every finished workflow at 1280 × 720 and with 200% text. Not on a real phone |
 | 8 | Checks that can fail run in CI | Met | State, geometry, walked lines and the three hidden errors: `can-fail.mjs` finds all 17 deliberate errors. Forced colors and the phone dialog run in the browser job of ADR-026 |
 | 9 | One layout for every form | Met | `layout.ts`; the upright map takes its rows, flat drawings its ranks |

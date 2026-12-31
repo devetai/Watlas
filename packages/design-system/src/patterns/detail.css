@@ -1,12 +1,54 @@
 /* Detail: the page of a workflow. Seven columns say what it is, four say what it needs and gives; one column stays free between them.
-   The head stands on the ground, the body on the sheet. The drawing between them has its own CSS. */
+   The head and the drawing stand on the ground, the steps on the sheet. */
 .detail {
-  padding-top: var(--s4);
+  padding-top: clamp(var(--s4), 3vw, var(--s5));
 }
-.detail-head {
+.detail-head,
+.detail-body {
   align-items: start;
   row-gap: var(--s6);
+}
+.detail-head {
   padding-top: var(--s4);
+}
+.detail-main h1 {
+  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.375rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.detail-main > p {
+  max-width: 38rem;
+  margin-top: var(--s4);
+}
+:where(.detail p, .detail-tools) {
+  font-size: var(--note);
+}
+.detail :is(dt, li p) {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.detail-facts,
+.detail-act,
+.detail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+}
+.detail-facts {
+  margin-block: var(--s5) var(--s6);
+}
+.detail-facts dd {
+  font: 500 var(--entry)/1.35 var(--serif);
+}
+.detail-act {
+  column-gap: var(--s4);
+}
+/* Empty until the script runs: it keeps the height of its buttons. */
+.detail-tools {
+  row-gap: 0;
+  min-height: var(--control);
+  margin-top: var(--s3);
 }
 .detail-ends {
   display: grid;
@@ -14,21 +56,51 @@
   gap: var(--s5) var(--gap);
   padding-top: var(--s2);
 }
-.detail-body {
-  align-items: start;
-  row-gap: var(--s7);
+:is(.detail-ends, .detail-more) h2 {
+  font-size: var(--sub);
 }
-/* Two sections side by side: the grid keeps them apart, not the rhythm of the sheet. */
-.detail-body > * {
-  margin-top: 0;
+.detail-wide {
+  display: none;
+}
+.detail-strip {
+  padding-block: var(--s6);
+  color: var(--muted);
+}
+.detail-strip > svg {
+  max-width: 30rem;
+  margin-bottom: var(--s3);
+}
+.detail-strip em {
+  font: italic 400 var(--entry)/1.4 var(--serif);
+  color: var(--ink);
+}
+.detail-steps > li {
+  position: relative;
+  padding: var(--s4) 0 var(--s4) 2.75rem;
+  border-top: 1px solid var(--rule);
+}
+.detail-steps > li > svg {
+  position: absolute;
+  left: 0;
+}
+.detail-steps > [data-branch] {
+  margin-left: clamp(var(--s5), 4vw, 2.75rem);
+}
+.detail-options li {
+  padding-top: var(--s2);
+  font: 400 1.0625rem/1.45 var(--serif);
 }
 .detail-more {
   display: grid;
   gap: var(--s7);
 }
-@media (min-width: 48rem) {
-  .detail {
-    padding-top: var(--s5);
+.detail-steps,
+.detail-more p {
+  margin-top: var(--s3);
+}
+@media (max-width: 47.99rem) {
+  .detail-act > * {
+    flex: 1 1 12rem;
   }
 }
 @media (min-width: 60rem) {
@@ -39,8 +111,18 @@
   .detail-more {
     grid-column: 9 / -1;
   }
-  .detail-ends {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s5);
+  .detail-ends > * + * {
+    padding-top: var(--s4);
+    border-top: 1px solid var(--rule);
+  }
+}
+/* Below, the names of the branches would lie on the lines. */
+@media (min-width: 80rem) {
+  .detail-wide {
+    display: block;
+    padding-block: 3.75rem 3.5rem;
+  }
+  .detail-strip {
+    display: none;
   }
 }

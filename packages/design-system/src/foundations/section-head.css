@@ -1,0 +1,12 @@
+/* A title and beside it the link to all of its kind. A file of its own: not every page has one. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--s5);
+  margin-bottom: var(--s5);
+}
+.section-head > a {
+  padding-block: .25em;
+}

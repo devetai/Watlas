@@ -162,9 +162,10 @@ export function curve(along: readonly number[], across: readonly number[], uprig
 
 /**
  * Writes pieces between neighboring places as one short path. The same bends as `curve`. A piece that comes twice is drawn once.
+ * `near`: a bend may begin as the mirror of one that is so much longer or shorter. For fine lines, where nobody sees it.
  * `k` is the place at the end of the piece, `from` and `to` are its two ends across. A piece that begins where the last one ended goes on from there.
  */
-function pen(along: readonly number[], upright: boolean) {
+function pen(along: readonly number[], upright: boolean, near = 0) {
   const point = (a: number, b: number) => (upright ? [b, a] : [a, b]);
   const drawn = new Set<string>();
   let d = "";
@@ -177,10 +178,11 @@ function pen(along: readonly number[], upright: boolean) {
     straight = 0;
   };
   return {
-    /** `apart`: begins anew, so that the dashes of a line begin at every place. */
-    piece(k: number, from: number, to: number, apart = false) {
-      const [a, b, x, y] = [round(along[k - 1] ?? 0), round(from), round(along[k] ?? 0), round(to)];
-      const key = `${k} ${b} ${y}`;
+    /** `apart`: begins anew, so that the dashes of a line begin at every place. `back`: drawn from its end to its beginning. */
+    piece(k: number, from: number, to: number, apart = false, back = false) {
+      const ends = [[round(along[k - 1] ?? 0), round(from)], [round(along[k] ?? 0), round(to)]] as const;
+      const [[a, b], [x, y]] = back ? [ends[1], ends[0]] : ends;
+      const key = `${k} ${ends[0][1]} ${ends[1][1]}`;
       if (drawn.has(key)) return;
       drawn.add(key);
       if (apart || at?.[0] !== a || at[1] !== b) {
@@ -195,11 +197,13 @@ function pen(along: readonly number[], upright: boolean) {
         finish();
         const [long, wide] = [x - a, y - b];
         const end = [...point(long / 2, wide), ...point(long, wide)];
-        d += round(long) === bend ? `s${packed(...end)}` : `c${packed(...point(long / 2, 0), ...end)}`;
+        d += bend && Math.abs(round(long) - bend) <= near ? `s${packed(...end)}` : `c${packed(...point(long / 2, 0), ...end)}`;
         bend = round(long);
       }
       at = [x, y];
     },
+    /** Whether the path has arrived at the place `k`, in this lane. */
+    isAt: (k: number, lane: number) => at?.[0] === round(along[k] ?? 0) && at[1] === round(lane),
     path() {
       finish();
       return d;
@@ -246,20 +250,25 @@ export function statedPaths(graph: Graph, reading: Reading, states: RouteStates,
   });
 }
 
-/** Fine lines between the open branches of a flat drawing, all in one path. `count`: about how many lie in the whole opening. */
-export function shadePath(graph: Graph, reading: Reading, states: RouteStates, along: readonly number[], half: number, count: number): string {
+/**
+ * Fine lines between the open branches of a flat drawing, all in one path. `count`: about how many lie in the whole opening. `unit`: the lanes are
+ * written in units of this size; without it they are whole numbers, because nobody sees the rest of a fine line.
+ */
+export function shadePath(graph: Graph, reading: Reading, states: RouteStates, along: readonly number[], half: number, count: number, unit?: number): string {
   const bandAt = openBands(graph, reading, states, half);
   const gaps = along.map((_, k) => {
     const band = k ? bandAt(k) : [];
     return band.length ? shadeLanes(band, count) : [];
   });
-  const { piece, path } = pen(along, false);
+  const { piece, isAt, path } = pen(along, false, 2);
+  const lane = (at = 0) => (unit ? round(at / unit) : Math.round(at));
   const most = Math.max(...gaps.map(lines => lines.length));
   for (let i = 0; i < most; i++) {
-    gaps.forEach((lines, k) => {
-      const line = lines[i];
-      if (line) piece(k, line[0] ?? 0, line[1] ?? 0);
-    });
+    const line = gaps.flatMap((lines, k) => (lines[i] ? [{ k, from: lane(lines[i][0]), to: lane(lines[i][1]) }] : []));
+    const last = line.at(-1);
+    // Lines that open and close at the same places are drawn to and fro.
+    if (last && isAt(last.k, last.to)) for (const { k, from, to } of line.reverse()) piece(k, from, to, false, true);
+    else for (const { k, from, to } of line) piece(k, from, to);
   }
   return path();
 }

@@ -74,5 +74,6 @@
   ([ADR-024](../decisions/ADR-024-watlas-v2-branch.md)); production keeps the old look until Phase 19.10. CI green at 58a8492.
 - Phase 19.6 authorized on 30 December 2026: [scope](phases/phase-19.6.md), [report](reports/PHASE-19.6-REPORT.md). Explore, search, collections and guides in the new look on `release/watlas-v2`,
   merged without a pull request as the owner decided. CI green at 894bd36.
-- Phase 19.7 authorized on 31 December 2026: [scope](phases/phase-19.7.md). Workflow page and workspace in the new look, with the custom map
-  ([ADR-023](../decisions/ADR-023-diagram-architecture.md)); a person tries the map on a real phone, in Safari and with a screen reader before Phase 19.10. In progress.
+- Phase 19.7 authorized on 31 December 2026: [scope](phases/phase-19.7.md), [report](reports/PHASE-19.7-REPORT.md). Workflow page and workspace in the new look, with the custom map
+  ([ADR-023](../decisions/ADR-023-diagram-architecture.md)); a person tries the map on a real phone, in Safari and with a screen reader before Phase 19.10.
+  Merged into `release/watlas-v2` without a pull request, ready for review by the owner. Phase 19.8 needs its own authorization.

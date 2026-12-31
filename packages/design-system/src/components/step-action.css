@@ -1,6 +1,5 @@
 .step-action {
   display: grid;
-  align-content: start;
   gap: var(--s4);
 }
 

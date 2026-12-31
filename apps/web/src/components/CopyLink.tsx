@@ -1,7 +1,8 @@
+import { Button } from "@watlas/design-system/primitives/button";
+import { TextField } from "@watlas/design-system/primitives/text-field";
 import { useEffect, useRef, useState } from "react";
 import { controlTexts } from "../i18n/controls";
 import type { Locale } from "../i18n/locale";
-import "./bookmark.css";
 
 /** Copies the address of the page without query or fragment. Nothing is sent anywhere. */
 // The button keeps its place from the first paint; it works once the script runs.
@@ -25,10 +26,10 @@ export default function CopyLink({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="bookmark">
-      <button type="button" className="button" disabled={!url} onClick={copy}>{text.copyLink}</button>
-      <output className="bookmark-status">{attempt.result === "copied" && text.copied}{attempt.result === "failed" && text.copyFailed}</output>
-      {attempt.result === "failed" && <input ref={field} className="saved-warning" readOnly value={url} aria-label={text.address} />}
-    </div>
+    <>
+      <Button look="text" icon="link" busy={!url} onClick={copy}>{text.copyLink}</Button>
+      <output>{attempt.result === "copied" && text.copied}{attempt.result === "failed" && text.copyFailed}</output>
+      {attempt.result === "failed" && <TextField ref={field} label={text.address} readOnly value={url} />}
+    </>
   );
 }

@@ -129,7 +129,7 @@ test("works in forced colors", async ({ page }) => {
     };
     return {
       notice: outline(".notice"),
-      code: style(".code").borderTopWidth,
+      code: outline(".code"),
       tooltip: outline(".tooltip"),
       option: style(".decision button").borderTopWidth,
       chosen: style('.decision button[aria-pressed="true"]').borderTopWidth,
@@ -139,5 +139,5 @@ test("works in forced colors", async ({ page }) => {
       piece: style('.progress i[data-state="done"]').backgroundColor !== style('.progress i[data-state="open"]').backgroundColor
     };
   });
-  expect(lines).toEqual({ notice: "1px", code: "1px", tooltip: "1px", option: "1px", chosen: "3px", cover: "1px", pressed: true, tick: true, piece: true });
+  expect(lines).toEqual({ notice: "1px", code: "1px", tooltip: "1px", option: "1px", chosen: "2px", cover: "1px", pressed: true, tick: true, piece: true });
 });

@@ -1,38 +1,17 @@
 .prose {
   font: 400 var(--read)/1.6 var(--serif);
-  container-type: inline-size;
 }
 
 .prose > * + * {
   margin-top: var(--s4);
 }
 
-.prose :is(h2, h3, h4) {
+.prose :is(h2, h3) {
   font: italic 400 1.5rem/1.3 var(--serif);
-  letter-spacing: -.005em;
 }
 
 .prose > * + :is(h2, h3) {
   margin-top: var(--s6);
-}
-
-.prose h4 {
-  font: 600 var(--read)/1.4 var(--serif);
-  letter-spacing: 0;
-}
-
-.prose strong {
-  font-weight: 600;
-}
-
-.prose a {
-  overflow-wrap: anywhere;
-}
-
-.prose hr {
-  margin-block: var(--s6);
-  border: 0;
-  border-top: 1px solid var(--rule);
 }
 
 .prose li {
@@ -79,6 +58,4 @@
   background: var(--tint);
   border-radius: .35rem;
   font: 400 .84em/1.5 var(--mono);
-  overflow-wrap: anywhere;
-  box-decoration-break: clone;
 }

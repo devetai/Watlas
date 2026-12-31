@@ -13,6 +13,11 @@
   transition: background var(--fast), border-color var(--fast);
 }
 
+.button[data-size] {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+}
+
 .button span {
   min-width: 0;
   overflow-wrap: anywhere;

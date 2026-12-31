@@ -53,7 +53,7 @@ export function FieldIntro({ locale, field }: { locale: Locale; field: FieldId }
                   href={localePath(locale, `workflows/${id}/`)}
                   summary={summary}
                   field={field}
-                  figure={<Figure graph={routeOf(id).graph} field={field} />}
+                  figure={<Figure graph={routeOf(id).graph} />}
                   facts={<Facts>{pageTexts[locale].home.steps(...stepsOf(id))}{formatMinutes(locale, estimatedMinutes)}{difficultyName(locale, difficulty)}</Facts>}
                 />
               ))}

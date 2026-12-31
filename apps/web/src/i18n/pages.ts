@@ -1,5 +1,6 @@
 import { type Locale, type Texts, counted, formatNumber } from "./locale";
 import { headerTexts } from "./site";
+import { workflowTexts } from "./workflow";
 
 // Texts of the static pages. Texts of interactive parts stand in the other files here: only those reach the browser.
 const count = (value: number) => formatNumber("vi", value);
@@ -19,7 +20,7 @@ const vi = {
     lead: "Mỗi workflow là một việc thật: các bước theo thứ tự, chỗ phải chọn và checklist để biết khi nào xong. Không cần tài khoản.",
     sample: "Workflow mẫu theo lĩnh vực", open: "Mở workflow này",
     facts: { duration: "Thời lượng", length: "Độ dài", difficulty: "Độ khó", ways: "Chỗ phải chọn" },
-    steps: (from: number, to: number) => `${count(from)}${to > from ? `–${count(to)}` : ""} bước`, ways: (n: number) => n > 1 ? `${count(n)} cách đi` : "không có",
+    steps: workflowTexts.vi.steps, ways: (n: number) => n > 1 ? `${count(n)} cách đi` : "không có",
     marks: { decision: "Hình thoi: chỗ phải chọn", checkpoint: "Tam giác: điểm kiểm tra" },
     noScript: ["Bật JavaScript để tìm kiếm toàn bộ thư viện hoặc ", "duyệt workflow theo lĩnh vực", "."],
     browse: "Duyệt theo lĩnh vực", all: (n: number) => `Xem toàn bộ ${count(n)} workflow`,
@@ -60,7 +61,7 @@ const vi = {
   workflow: {
     library: "Thư viện workflow", position: "Vị trí trang",
     place: (index: number, total: number) => `Bước ${index}/${total} trong `, next: ". Tiếp theo: ", collections: "Thuộc bộ sưu tập ",
-    jump: "Đến hướng dẫn workflow", prerequisites: "Chuẩn bị", outputs: "Kết quả đầu ra",
+    prerequisites: "Chuẩn bị", outputs: "Kết quả đầu ra",
     noScript: "Bật JavaScript để thực hiện workflow tương tác. Bạn vẫn có thể xem các bước bên dưới.",
     steps: "Các bước trong quy trình", required: " (bắt buộc)",
     rights: "Bài viết dùng lại được theo CC BY-SA 4.0, mã mẫu và prompt theo MIT-0", except: "trừ ", terms: "Điều kiện sử dụng",
@@ -81,7 +82,7 @@ const en: typeof vi = {
     lead: "Every workflow is a real task: steps in order, the points where you must choose, and checklists that tell you when it is done. No account needed.",
     sample: "Sample workflow by area", open: "Open this workflow",
     facts: { duration: "Duration", length: "Length", difficulty: "Difficulty", ways: "Choice" },
-    steps: (from, to) => to > from ? `${from}–${counted(to, "step")}` : counted(from, "step"), ways: n => n > 1 ? counted(n, "way") : "none",
+    steps: workflowTexts.en.steps, ways: n => n > 1 ? counted(n, "way") : "none",
     marks: { decision: "Diamond: you choose", checkpoint: "Triangle: you check" },
     noScript: ["Turn on JavaScript to search the whole library, or ", "browse the workflows by area", "."],
     browse: "Browse by area", all: n => `See all ${counted(n, "workflow")}`,
@@ -121,7 +122,7 @@ const en: typeof vi = {
   workflow: {
     library: "Workflow library", position: "You are here",
     place: (index, total) => `Workflow ${index} of ${total} in `, next: ". Next: ", collections: "Part of ",
-    jump: "Go to the workflow", prerequisites: "Before you start", outputs: "What you will have",
+    prerequisites: "Before you start", outputs: "What you will have",
     noScript: "Turn on JavaScript to work through this workflow. You can still read the steps below.",
     steps: "Steps in this workflow", required: " (required)",
     rights: "You may reuse this text under CC BY-SA 4.0, and the code samples and prompts under MIT-0", except: "except ", terms: "Terms of use",

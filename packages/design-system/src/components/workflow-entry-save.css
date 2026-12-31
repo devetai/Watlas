@@ -1,0 +1,39 @@
+.entry-foot .icon-button {
+  margin: -.5rem -.7rem -.5rem auto;
+}
+
+/* On a phone the save button stands at the title, where every row has the same place for it. */
+@media (max-width: 39.99rem) {
+  .entry[data-save] {
+    position: relative;
+  }
+
+  .entry[data-save] > :first-child {
+    padding-right: 2.5rem;
+  }
+
+  .entry[data-save] .entry-foot .icon-button {
+    position: absolute;
+    top: -.45rem;
+    right: -.7rem;
+    margin: 0;
+  }
+}
+
+@media (min-width: 60rem) {
+  .entry[data-split] {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0 var(--gap);
+    align-items: center;
+  }
+
+  .entry[data-split] > p {
+    grid-column: 1;
+  }
+
+  .entry[data-split] .entry-foot {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+}

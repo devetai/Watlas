@@ -10,7 +10,7 @@ const faces = [...read("foundations/fonts.css").matchAll(/@font-face\s*\{([^}]*)
 
 describe("fonts", () => {
   it("come from this site or this computer, never from another host", () => {
-    for (const { body } of faces) expect(body).toMatch(/src: (url\("\.\/fonts\/[\w-]+\.woff2"\) format\("woff2"\)|local\("[^"]+"\));/);
+    for (const { body } of faces) expect(body).toMatch(/src: (url\("\.\/fonts\/[\w-]+\.woff2"\)|local\("[^"]+"\));/);
   });
 
   it("show text at once in a face that is fitted and named in the tokens", () => {

@@ -15,17 +15,15 @@ const read = (page: Page, key: string) => page.evaluate(k => localStorage.getIte
 test("bookmarks, progress and completion remain separate and persist through dashboard navigation", async ({ page }) => {
   await page.goto(ai);
   const bookmark = page.getByRole("button", { name: /^Lưu workflow: .*AI Coding Agent/ });
-  const unsave = page.getByRole("button", { name: /^Bỏ lưu workflow: .*AI Coding Agent/ });
-  await expect(unsave).toHaveCount(0);
+  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
   await bookmark.click();
-  await expect(unsave).toBeVisible();
-  await expect(bookmark).toHaveCount(0);
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   const session = await read(page, aiKey);
   expect(session).toBeTruthy();
   await page.goto(blog);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
-  const guide = page.locator(".workspace-guide");
+  const guide = page.locator(".workspace-body");
   await guide.getByRole("checkbox", { name: /Đã lập dàn ý/ }).check();
   await guide.getByRole("button", { name: "Hoàn thành bước này", exact: true }).click();
   await guide.getByRole("button", { name: "Hoàn thành bước này", exact: true }).click();
@@ -47,7 +45,7 @@ test("bookmarks, progress and completion remain separate and persist through das
   expect(JSON.parse((await read(page, bookmarkKey)) ?? "").workflowIds).toEqual([]);
   await current.getByRole("link", { name: /Tiếp tục workflow: .*AI Coding Agent/ }).click();
   await expect(page).toHaveURL(ai + workspace);
-  await expect(page.locator(".workspace-guide").getByRole("heading", { name: "Xác định yêu cầu", level: 2 })).toBeInViewport();
+  await expect(page.locator(".workspace-body").getByRole("heading", { name: "Xác định yêu cầu", level: 2 })).toBeInViewport();
   await page.goto(my);
   await done.getByRole("link", { name: `Xem lại workflow: ${blogTitle}` }).click();
   await expect(page).toHaveURL(blog + workspace);
@@ -135,7 +133,7 @@ test("dashboard has a usable initial action and honest pre-hydration and no-scri
 test("dashboard gives known progress a meter but does not guess a branching workflow's total", async ({ page }) => {
   await page.goto(blog);
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
-  const guide = page.locator(".workspace-guide");
+  const guide = page.locator(".workspace-body");
   await guide.getByRole("checkbox", { name: /Đã lập dàn ý/ }).check();
   await guide.getByRole("button", { name: "Hoàn thành bước này", exact: true }).click();
   await page.goto(ai);

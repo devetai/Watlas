@@ -21,11 +21,11 @@ export type StepTurnProps = {
 export function StepTurn({ label, previous, next, wait }: StepTurnProps) {
   return (
     <nav className="step-turn" aria-label={label}>
-      {previous
-        ? <button type="button" onClick={previous.onSelect}><Icon name="back" /><span>{previous.label}</span><b lang={previous.lang}>{previous.title}</b></button>
-        : <span />}
+      {previous && (
+        <button type="button" onClick={previous.onSelect}><span><Icon name="back" />{previous.label}</span><b lang={previous.lang}>{previous.title}</b></button>
+      )}
       {next
-        ? <button type="button" className="on" onClick={next.onSelect}><Icon name="next" /><span>{next.label}</span><b lang={next.lang}>{next.title}</b></button>
+        ? <button type="button" className="on" onClick={next.onSelect}><span>{next.label}<Icon name="next" /></span><b lang={next.lang}>{next.title}</b></button>
         : wait && <p>{wait}</p>}
     </nav>
   );

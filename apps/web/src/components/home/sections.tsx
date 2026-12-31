@@ -25,7 +25,7 @@ export function Featured({ locale, workflows, total }: { locale: Locale; workflo
   const entry = (workflow: DiscoveryWorkflow, first = false) => {
     const look = {
       title: workflow.title, href: localePath(locale, `workflows/${workflow.id}/`), field: workflow.domain,
-      figure: <Figure graph={definitionOf(workflow.id)} field={workflow.domain} step={first ? 20 : undefined} />,
+      figure: <Figure graph={definitionOf(workflow.id)} step={first ? 20 : undefined} />,
       facts: <WorkflowFacts locale={locale} workflow={workflow} />,
     };
     return first ? <WorkflowLead {...look} summary={workflow.summary} size="title" /> : <WorkflowEntry {...look} />;

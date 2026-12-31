@@ -10,10 +10,6 @@
   opacity: .5;
 }
 
-.skeleton i:nth-child(3n + 2) {
-  width: 84%;
-}
-
 .skeleton i:nth-child(3n) {
   width: 58%;
 }

@@ -31,7 +31,7 @@ test("a script that a new release removed is reported, and reloading brings the 
   expect(await stored(page, ai)).toBe(saved);
   missing = false;
   await alert.getByRole("link", { name: "Tải lại trang" }).click();
-  await expect(page.getByRole("button", { name: "Đặt lại", exact: true })).toBeVisible();
+  await expect(page.locator("#workflow-action").getByRole("link", { name: "Tiếp tục workflow" })).toBeVisible();
   await expect(alert).toBeHidden();
 });
 

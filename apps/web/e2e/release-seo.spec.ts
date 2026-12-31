@@ -38,7 +38,7 @@ test("unknown routes return a real 404 and offer a path back to browsing", async
 test("the address of a workflow can be copied, also without clipboard access", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "Clipboard permissions are a Chromium feature");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/vi/workflows/rag-design/?utm_source=chat#workflow-workspace");
+  await page.goto("/vi/workflows/rag-design/?utm_source=chat#workflow-overview");
   const address = new URL("/vi/workflows/rag-design/", page.url()).href;
   const copy = page.getByRole("button", { name: "Sao chép liên kết" });
   await copy.click();
@@ -47,7 +47,7 @@ test("the address of a workflow can be copied, also without clipboard access", a
 
   // Copying again is announced again: the status is emptied before it is filled.
   await page.evaluate(() => {
-    const status = document.querySelectorAll(".bookmark-status")[1];
+    const [status] = document.querySelectorAll("#workflow-tools output");
     const changes: string[] = [];
     Object.assign(window, { changes });
     new MutationObserver(records => { for (const record of records) for (const node of record.addedNodes) changes.push(node.textContent ?? ""); }).observe(status, { childList: true });
@@ -101,6 +101,7 @@ test("the copy button is styled on collections and hidden where it cannot work",
 test("a saved row on the dashboard does not repeat that it is saved", async ({ page }) => {
   await page.goto("/vi/workflows/rag-design/");
   await page.getByRole("button", { name: "Lưu workflow" }).click();
+  await expect(page.locator("#workflow-saved")).toHaveText("Đã lưu");
   await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
   await page.goto("/vi/my-workflows/");
   await expect(page.getByRole("button", { name: /^Bỏ lưu workflow/ })).toBeVisible();

@@ -40,6 +40,7 @@ import { StepHeading } from "../src/components/step-heading";
 import { StepTurn } from "../src/components/step-turn";
 import { TopicNav } from "../src/components/topic-nav";
 import { WorkflowEntry } from "../src/components/workflow-entry";
+import { SaveEntry } from "../src/components/workflow-entry-save";
 import { WorkflowLead } from "../src/components/workflow-lead";
 import { WorkflowState } from "../src/components/workflow-state";
 import { WorkflowRow, WorkflowTable } from "../src/components/workflow-table";
@@ -79,22 +80,18 @@ const finished = (locale: Locale) => <WorkflowState sign={<StepSign kind="end" s
 type EntryLook = { size?: "lead" | "title"; summary?: boolean; field?: boolean; save?: boolean; split?: boolean; level?: "h3" | "h4" };
 function Entry({ locale, id, size, summary, field, save, split, level }: P & EntryLook & { id: string }) {
   const item = workflow(locale, id);
-  const Part = size ? WorkflowLead : WorkflowEntry;
-  return (
-    <Part
-      title={item.title}
-      href={href(id)}
-      lang={item.lang}
-      field={item.field}
-      summary={summary ? item.summary : undefined}
-      figure={<Figure graph={item.graph} field={item.field} step={size === "lead" || size === "title" ? 20 : undefined} />}
-      facts={factsOf(locale, item, field)}
-      save={save && <Save locale={locale} item={item} />}
-      size={size}
-      split={split}
-      level={level}
-    />
-  );
+  const words = {
+    title: item.title,
+    href: href(id),
+    lang: item.lang,
+    field: item.field,
+    summary: summary ? item.summary : undefined,
+    figure: <Figure graph={item.graph} field={item.field} step={size ? 20 : undefined} />,
+    facts: factsOf(locale, item, field),
+    level,
+  };
+  if (size) return <WorkflowLead {...words} size={size} />;
+  return save ? <SaveEntry {...words} save={<Save locale={locale} item={item} />} split={split} /> : <WorkflowEntry {...words} />;
 }
 
 function Workflows({ locale }: P) {
@@ -105,10 +102,10 @@ function Workflows({ locale }: P) {
   return (
     <>
       <Part
-        name="WorkflowEntry, WorkflowLead"
+        name="WorkflowEntry, SaveEntry, WorkflowLead"
         path="components/workflow-entry"
-        note="Tên là liên kết, phần còn lại giúp chọn. lead và title: mỗi khung nhìn một lần."
-        code={`<WorkflowEntry\n  title={workflow.title}\n  href={address}\n  field={workflow.domain}\n  figure={<Figure graph={workflow} field={workflow.domain} />}\n  facts={<Facts>{"5 bước"}{"45 phút"}{"Trung cấp"}</Facts>}\n  save={<BookmarkButton saved={saved} label={"Lưu: " + workflow.title} onToggle={save} />}\n/>`}
+        note="Tên là liên kết, phần còn lại giúp chọn. lead và title: mỗi khung nhìn một lần. SaveEntry: có nút lưu."
+        code={`<SaveEntry\n  title={workflow.title}\n  href={address}\n  field={workflow.domain}\n  figure={<Figure graph={workflow} field={workflow.domain} />}\n  facts={<Facts>{"5 bước"}{"45 phút"}{"Trung cấp"}</Facts>}\n  save={<BookmarkButton saved={saved} label={"Lưu: " + workflow.title} onToggle={save} />}\n/>`}
       >
         <Entry locale={locale} id="debug-reproduction" size="title" summary field />
         <Entry locale={locale} id="rag-design" size="lead" summary field />
@@ -312,9 +309,9 @@ function Steps({ locale }: P) {
         <Checkpoint legend={t.checkpoint} items={list.slice(0, 1).map(item => ({ ...item, checked: true }))} onToggle={nothing} confirm={{ label: t.confirmResult, note: t.required, checked: confirmed, onChange: checked => toggle("confirm", checked) }} />
       </Part>
       <Part name="StepAction" path="components/step-action" note="Khóa khi còn thiếu, và nói thiếu gì. Nhấn vào nút khóa để trang chỉ chỗ thiếu." code={`<StepAction label="Hoàn thành bước" missing={missing} ready="Đã đủ điều kiện." onPress={complete} />`}>
-        <Two><StepAction label={t.complete} missing={t.locked} ready={t.ready} onPress={nothing} /><StepAction label={t.complete} ready={t.ready} onPress={nothing} /></Two>
+        <Two><StepAction label={t.complete} missing={t.locked} ready={t.ready} onPress={nothing} /><StepAction label={t.complete} ready={t.ready} onPress={nothing} /><StepAction label={t.complete} note={t.ready} onPress={nothing} /></Two>
       </Part>
-      <Part name="DashList" path="components/dash-list" note="Kết quả và điều cần có." code={`<DashList items={workflow.outputs} />`}><DashList items={stepsOf(locale).outputs} /></Part>
+      <Part name="DashList" path="components/dash-list" note="Kết quả và điều cần có. quiet: chi tiết dưới một điểm, như checklist của một bước." code={`<DashList items={workflow.outputs} />`}><DashList items={stepsOf(locale).outputs} /><div className="dash-quiet"><DashList quiet items={stepsOf(locale).outputs} /></div></Part>
     </>
   );
 }

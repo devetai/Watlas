@@ -1,10 +1,10 @@
-.dash-list li {
+:is(.dash-list, .dash-quiet ul:not([class])) li {
   position: relative;
   padding: var(--s2) 0 0 1.25rem;
   font: 400 1.0625rem/1.4 var(--serif);
 }
 
-.dash-list li::before {
+:is(.dash-list, .dash-quiet ul:not([class])) li::before {
   content: "";
   position: absolute;
   left: 0;
@@ -12,4 +12,9 @@
   width: .6rem;
   height: 1.5px;
   background: var(--edge);
+}
+
+.dash-quiet ul:not([class]) li {
+  font: 400 var(--note)/1.5 var(--sans);
+  color: var(--muted);
 }

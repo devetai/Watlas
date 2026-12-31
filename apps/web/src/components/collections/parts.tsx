@@ -6,7 +6,7 @@ import { CollectionCover } from "@watlas/design-system/components/collection-cov
 import { type CollectionEntryProps, CollectionGroup } from "@watlas/design-system/components/collection-entry";
 import { CollectionForm, type CollectionFormProps } from "@watlas/design-system/components/collection-forms";
 import { PathEntry } from "@watlas/design-system/components/path-entry";
-import { WorkflowEntry } from "@watlas/design-system/components/workflow-entry";
+import { SaveEntry } from "@watlas/design-system/components/workflow-entry-save";
 import { ButtonLink } from "@watlas/design-system/primitives/button";
 import { VisuallyHidden } from "@watlas/design-system/primitives/visually-hidden";
 import { readDiscovery } from "../../catalog-discovery";
@@ -72,12 +72,12 @@ export function StartLink({ locale, workflow }: { locale: Locale; workflow: Disc
 /** A workflow in the list of a collection. CollectionTools puts the save button into its last part. */
 export function CollectionWorkflow({ locale, workflow, field }: { locale: Locale; workflow: DiscoveryWorkflow; /** Says the field: only where it is not that of the collection. */ field: boolean }) {
   return (
-    <WorkflowEntry
+    <SaveEntry
       title={workflow.title}
       href={localePath(locale, `workflows/${workflow.id}/`)}
       summary={workflow.summary}
       field={workflow.domain}
-      figure={<Figure graph={definitionOf(workflow.id)} field={workflow.domain} />}
+      figure={<Figure graph={definitionOf(workflow.id)} />}
       facts={<WorkflowFacts locale={locale} workflow={workflow} field={field} />}
       save={<span data-save={workflow.id} />}
     />

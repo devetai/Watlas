@@ -6,7 +6,6 @@ import type { ComponentPropsWithRef } from "react";
 import { Across } from "./across";
 import type { Field, Graph, RouteStates } from "./graph";
 import { branchInto, read, stateOf } from "./route";
-import { StepSign } from "./step-sign";
 import "./wide-route.css";
 
 export type WideRouteProps = Omit<ComponentPropsWithRef<"div">, "children" | "slot"> & {
@@ -43,25 +42,22 @@ export function WideRoute({ graph, field, states = {}, label, slot, names, steps
       field={field}
       states={states}
       room={names}
+      signs
       slot={slot ?? (names === "here" ? 3 : wanted)}
       step={({ id, type }, place) => {
-        const state = stateOf(states, id);
         const branch = branches?.[branchInto(graph, reading, id)?.id ?? ""];
+        const name = steps && (every || type === "decision") && steps[id];
+        const words = stateOf(states, id) === "active" && here;
+        if (!branch && !name && !words) return null;
         return (
           <div className="wm-stop" {...place}>
-            {/* The picture around it has the name: nothing inside is spoken. */}
-            <StepSign kind={type} state={state} aria-hidden={undefined} />
             {branch && (
               <em>
                 <span>{branch}</span>
               </em>
             )}
-            {steps && (every || type === "decision") && (
-              <b>
-                <span>{steps[id]}</span>
-              </b>
-            )}
-            {here && state === "active" && <small>{here}</small>}
+            {name && <b>{place["data-side"] ? <span>{name}</span> : name}</b>}
+            {words && <small>{words}</small>}
           </div>
         );
       }}

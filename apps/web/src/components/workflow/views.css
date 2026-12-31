@@ -1,0 +1,26 @@
+/* One address, two views: the fragment decides, so Back works. Browsers apply it when the page is read and its first script is there: on a slow line
+   the overview shows until then. Without a script the first view is the whole page. */
+#workflow-workspace {
+  /* The jump to the fragment shows the header of the site too. */
+  scroll-margin-top: 5rem;
+}
+#workflow-workspace:not(:target) {
+  display: none;
+}
+/* A browser that does not know this question shows both. */
+@media (scripting: enabled) {
+  .workflow-page:has(#workflow-workspace:target) #workflow-overview {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  #workflow-workspace,
+  #workflow-action,
+  #workflow-tools {
+    display: none;
+  }
+}
+/* A reload with the fragment gives the view itself the focus; it is no control. */
+#workflow-workspace:focus {
+  outline: 0;
+}

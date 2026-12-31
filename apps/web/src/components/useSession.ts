@@ -5,7 +5,6 @@ import { workspaceTexts } from "../i18n/workspace";
 import { progressKey, readProgress, readRawProgress, saveProgress } from "../lib/progress";
 import { touchRecent } from "../lib/recent";
 
-
 type State = {
   session: Session | null;
   requiresReset: boolean;
@@ -37,9 +36,11 @@ export function useSession(workflow: Workflow, onExternalChange: () => void, loc
   const changed = useRef(onExternalChange);
   changed.current = onExternalChange;
 
-  function load(notice: string | null) {
+  function load(news: string | null, first = false) {
     try {
       const saved = readProgress(workflow, localStorage, locale);
+      const done = saved.session?.status === "in-progress" ? saved.session.completedNodeIds.length : 0;
+      const notice = first && done ? text.resumed(done) : news;
       memoryOnly.current = !!saved.warning && !saved.requiresReset;
       if (!memoryOnly.current) seen.current = readRawProgress(workflow.id, localStorage);
       unsaved.current = false;
@@ -53,7 +54,7 @@ export function useSession(workflow: Workflow, onExternalChange: () => void, loc
   loadLatest.current = load;
 
   useEffect(() => {
-    loadLatest.current(null);
+    loadLatest.current(null, true);
     function sync() {
       if (memoryOnly.current) return;
       let raw: string | null;

@@ -2,7 +2,7 @@ import { type ExploreWorkflow, type SearchDocumentResult, taxonomyFor } from "@w
 import { BookmarkButton } from "@watlas/design-system/components/bookmark-button";
 import { ErrorState } from "@watlas/design-system/components/error-state";
 import { Facts } from "@watlas/design-system/components/facts";
-import { WorkflowEntry } from "@watlas/design-system/components/workflow-entry";
+import { SaveEntry } from "@watlas/design-system/components/workflow-entry-save";
 import { Button, ButtonLink } from "@watlas/design-system/primitives/button";
 import { Empty } from "@watlas/design-system/primitives/empty";
 import { Loading } from "@watlas/design-system/primitives/loading";
@@ -78,7 +78,7 @@ function Found({ locale, documents }: { locale: Locale; documents: readonly Sear
           const workflow = document.kind === "workflow" ? facts?.get(document.slug) : undefined;
           return (
             <li key={document.id}>
-              <WorkflowEntry
+              <SaveEntry
                 split
                 title={document.title}
                 href={document.href}

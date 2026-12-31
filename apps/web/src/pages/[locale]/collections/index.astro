@@ -6,6 +6,7 @@ import { domainName, fieldOf } from "../../../components/home/library";
 import { localePath } from "../../../i18n/locale";
 import { pageTexts } from "../../../i18n/pages";
 import Page from "../../../layouts/Page.astro";
+import "@watlas/design-system/foundations/section-head.css";
 import "../../../components/collections/collections.css";
 
 export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));

@@ -63,13 +63,13 @@ both. **Deprecate:** goes with version 1.
 | `Metadata` | Replace | `facts` |
 | `EditorialSections` | Replaced in Phase 19.6 | Collections: `Answer` in `components/collections/parts`; guides: pattern `reading` with `page-nav`, `section-links` and `sign-legend` |
 | `AboutVi`, `AboutEn` | Retain | `prose`; patterns `reading`, `editorial`. Anchors `giay-phep` and `license` stay |
-| `Workspace` | Refactor | `step-heading`, `decision-options`, `checklist`, `checkpoint`, `step-action`, `step-turn`, `strip`; pattern `workspace`. `useSession` stays |
-| `Content` | Refactor | `prose`, `code`, `callout` |
+| `Workspace` | Done in Phase 19.7 | `components/workspace/*` with `step-heading`, `decision-options`, `checklist`, `checkpoint`, `step-action`, `step-turn`, `strip`; pattern `workspace`. The rules in `useSession` are the same |
+| `Content` | Done in Phase 19.7 | `prose`, `code`, `callout` |
 | `MyWorkflows` | Refactor | `resume`, `dash-list`, `progress-summary`, `confirm-dialog`, `toast`, `empty`; pattern `desk` |
 | `BackupPanel` | Refactor | `button`, `checkbox`, `notice` |
 | `Bookmark` | Refactor | `bookmark-button`; messages and storage stay |
-| `CopyLink` | Refactor | Collections since Phase 19.6: `components/collections/CollectionTools`, with `button`, `text-field` and all save buttons of the page. The old one serves the workflow page |
-| `WorkflowDiagram` | Retain, later replace | `@watlas/diagram/map`, see below |
+| `CopyLink` | Done in Phase 19.7 | One for collections and workflow pages, with `button` and `text-field` |
+| `WorkflowDiagram` | Removed in Phase 19.7 | `@watlas/diagram/map` |
 | `site.css`, `workspace.css`, `my-workflows.css`, `bookmark.css`, scoped styles | Deprecate | Removed with the last page that uses them |
 | `tokens.css`, `primitives.css` of version 1 | Deprecate | Removed in group 6 |
 
@@ -114,11 +114,8 @@ test pages with the parts of version 2 (gzip; the list of parts for each page is
 
 ## The map
 
-React Flow stays until the nine conditions of [ADR-023](../decisions/ADR-023-diagram-architecture.md) are met. Group 4 therefore has two ways:
-
-- **Conditions met:** use `@watlas/diagram/map`.
-- **Not met:** the workspace keeps `WorkflowDiagram`. Its CSS does not fit beside the new page into 8 KiB, so it must load after the page. That needs a
-  measured solution first; the page limit is not raised.
+The workspace uses `@watlas/diagram/map` since Phase 19.7; React Flow is removed. A person still has to try the map with a screen reader, on a real phone and in
+Safari before Phase 19.10: [ADR-023](../decisions/ADR-023-diagram-architecture.md#change-of-31-december-2026).
 
 ## Fonts
 

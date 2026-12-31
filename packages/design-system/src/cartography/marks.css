@@ -1,15 +1,10 @@
-/* Signs of steps; their line comes from drawing.css. Shape is the kind; fill, dash and width are the state. Color never says it alone. */
+/* Signs of steps; their line and what is common come from drawing.css. Shape is the kind; fill, dash and width are the state. Color never says it alone. */
 .node {
-  fill: var(--on, var(--surface));
   stroke-width: 2;
-}
-.node .core {
-  stroke: none;
 }
 .node .halo {
   stroke-width: 1.5;
 }
-.node .core,
 .node[data-state=done] {
   fill: var(--route);
 }
@@ -18,12 +13,10 @@
   stroke: var(--here);
 }
 .node[data-state=skipped] {
-  stroke: var(--muted);
+  /* Line and core. */
+  --route: var(--muted);
   stroke-width: 1.25;
   stroke-dasharray: 2 2.2;
-}
-.node[data-state=skipped] .core {
-  fill: none;
 }
 .node[data-state=done] .core,
 .node[data-state=active] :is(.core, .halo) {

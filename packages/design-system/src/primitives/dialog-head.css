@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  padding: var(--s4) var(--s4) var(--s3) var(--s6);
+  padding: var(--s4) var(--s4) var(--s3);
   background: var(--surface);
 }
 

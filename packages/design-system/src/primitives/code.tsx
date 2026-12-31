@@ -21,7 +21,7 @@ export function Code({ value, title, kind = "code", labels }: CodeProps) {
   const [scrolls, setScrolls] = useState(false);
   const text = useRef<HTMLPreElement>(null);
 
-  // Only what scrolls gets a stop for the keyboard. The late font widens the text without a change of the box, so measure again then.
+  // Only what scrolls gets a stop for the keyboard. The font may load only when the box is first shown. It widens the text without a change of the box, so measure again then.
   // biome-ignore lint/correctness/useExhaustiveDependencies: another text has another width
   useEffect(() => {
     const box = text.current;
@@ -29,8 +29,11 @@ export function Code({ value, title, kind = "code", labels }: CodeProps) {
     const measure = () => setScrolls(box.scrollWidth > box.clientWidth + 1);
     const observer = new ResizeObserver(measure);
     observer.observe(box);
-    void document.fonts.ready.then(measure);
-    return () => observer.disconnect();
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
   }, [value]);
   useEffect(() => {
     if (result !== "copied") return;
@@ -57,8 +60,8 @@ export function Code({ value, title, kind = "code", labels }: CodeProps) {
         <Button look="text" icon={result === "copied" ? "check" : "copy"} onClick={copy} aria-label={`${labels.copy}: ${title}`}>
           {result === "copied" ? labels.copied : labels.copy}
         </Button>
+        <output className={result === "failed" ? "code-said" : "said"}>{said}</output>
       </figcaption>
-      <output className={result === "failed" ? "code-said" : "said"}>{said}</output>
       <pre ref={text} {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": title } : {})}><code>{value}</code></pre>
     </figure>
   );

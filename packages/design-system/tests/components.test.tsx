@@ -29,6 +29,7 @@ import { StepHeading } from "../src/components/step-heading";
 import { StepTurn } from "../src/components/step-turn";
 import { TopicNav } from "../src/components/topic-nav";
 import { WorkflowEntry } from "../src/components/workflow-entry";
+import { SaveEntry } from "../src/components/workflow-entry-save";
 import { WorkflowLead } from "../src/components/workflow-lead";
 import { WorkflowState } from "../src/components/workflow-state";
 import { WorkflowRow, WorkflowTable } from "../src/components/workflow-table";
@@ -95,6 +96,7 @@ const every: Record<string, ReactNode> = {
   StepTurn: <StepTurn label="Steps" previous={turn} wait="Depends on your choice" />,
   TopicNav: <TopicNav unit="workflows" topics={[{ href: "/t", name: "Bugs", count: "3" }]} all={{ href: "/all", label: "All" }} />,
   WorkflowLead: <WorkflowLead title="Debug" href="/debug" summary="Text" />,
+  SaveEntry: <SaveEntry title="Debug" href="/debug" save={<BookmarkButton saved={false} label="Save: Debug" onToggle={nothing} />} split />,
   WorkflowEntry: <WorkflowEntry title="Debug" href="/debug" summary="Text" lang="en" figure={drawing} facts={<Facts>5 steps</Facts>} />,
   WorkflowState: <WorkflowState sign={drawing} href="/work">Under way</WorkflowState>,
   WorkflowTable: <WorkflowTable labelledBy="h" heads={heads} onSort={nothing}>{row}</WorkflowTable>
@@ -113,8 +115,12 @@ describe("every component", () => {
 });
 
 describe("lists of workflows", () => {
+  it("tells details under a point from the points of a workflow", () => {
+    expect(html(<DashList items={["A report"]} />)).toContain('<ul class="dash-list">');
+    expect(html(<DashList quiet items={[<b key="b">Item</b>]} />)).toMatch(/^<ul><li><b>Item<\/b>/);
+  });
   it("has no link inside a link and keeps the language of the title", () => {
-    const text = html(<WorkflowEntry title="Debug" href="/debug" lang="en" summary="Text" level="h2" save={<BookmarkButton saved={false} label="Save: Debug" onToggle={nothing} />} />);
+    const text = html(<SaveEntry title="Debug" href="/debug" lang="en" summary="Text" level="h2" save={<BookmarkButton saved={false} label="Save: Debug" onToggle={nothing} />} />);
     expect(text).toContain('<h2 lang="en"><a href="/debug">Debug</a></h2>');
     expect(text.match(/<a /g)).toHaveLength(1);
     expect(text).toMatch(/aria-pressed="false"[^>]*aria-label="Save: Debug"/);
@@ -149,10 +155,13 @@ describe("steps", () => {
     const free = html(<StepAction label="Complete" ready="All done" onPress={nothing} />);
     expect(free).not.toContain("aria-disabled");
     expect(free).toContain('class="said" role="status">All done</p>');
+    expect(html(<StepAction label="Start" note="Opens the first step" onPress={nothing} />)).toMatch(/<p id="[^"]+" role="status">Opens the first step<\/p>/);
   });
   it("shows the choice by state and words", () => {
     const text = html(<DecisionOptions label="Choose" options={options} leadsLabel="Leads to:" chosen="a" chosenLabel="Chosen" onChoose={nothing} />);
     expect(text).toMatch(/aria-pressed="true"[^>]*><strong>Stable<\/strong>.*Chosen/);
+    // Where it leads is a part of its name, so it is not said again as a description.
+    expect(text).not.toContain("aria-describedby");
     expect(text.match(/aria-pressed="false"/g)).toHaveLength(1);
     expect(text).not.toContain("aria-disabled");
   });
@@ -172,7 +181,7 @@ describe("steps", () => {
   it("locks all choices with a reason", () => {
     const text = html(<><DecisionOptions label="Choose" options={options} leadsLabel="Leads to:" chosenLabel="Chosen" onChoose={nothing} lockedBy="why" /><p id="why">Reading ahead</p></>);
     expect(text.match(/aria-disabled="true"/g)).toHaveLength(2);
-    expect(text.match(/aria-describedby="[^"]+ why"/g)).toHaveLength(2);
+    expect(text.match(/aria-describedby="why"/g)).toHaveLength(2);
   });
   it("ends a checkpoint with the confirmation and can be read only", () => {
     const text = html(<Checkpoint legend="Checkpoint" items={items} disabled onToggle={nothing} confirm={{ label: "I compared", checked: true, onChange: nothing }} />);

@@ -9,7 +9,7 @@ import { Loading } from "@watlas/design-system/primitives/loading";
 import { useEffect, useRef, useState } from "react";
 import { type Locale, formatMinutes, formatNumber, localePath } from "../../i18n/locale";
 import { searchTexts } from "../../i18n/search";
-import { panelTexts } from "../../i18n/site";
+import { panelTexts } from "../../i18n/panel";
 import { dataClient } from "../../lib/data-client";
 import { useDiscoverySearch } from "../useDiscoverySearch";
 import type { Frame } from "./frame";

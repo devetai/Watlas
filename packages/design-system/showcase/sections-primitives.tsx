@@ -56,6 +56,7 @@ function Buttons({ locale }: P) {
                 <Button look={look} icon={look === "text" ? "reset" : undefined} iconEnd={look === "main" ? "next" : undefined}>{words[look]}</Button>
               </Spec>
             ))}
+            {look !== "text" && <Spec name="large"><Button look={look} size="large">{words[look]}</Button></Spec>}
             {look === "main" && <Spec name={STATE.locked}><Button lockedBy={why}>{t.complete}</Button><p id={why} className="show-small muted">{t.locked}</p></Spec>}
             {look === "main" && <Spec name={STATE.busy}><Button busy>{t.retry}</Button></Spec>}
             {look === "plain" && <Spec name="ButtonLink"><ButtonLink look="plain" href="#buttons">{t.explore}</ButtonLink></Spec>}

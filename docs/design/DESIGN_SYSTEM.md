@@ -101,7 +101,8 @@ the steps.
 | File | Holds |
 | --- | --- |
 | `base.css` | Reset, titles, links, focus, reduced motion, `.lead`, `.muted`, `.said`, `.skip` |
-| `layout.css` | `.wrap`, `.grid`, `.sheet`, `.section-head`, space between sections |
+| `layout.css` | `.wrap`, `.grid`, `.sheet`, space between sections |
+| `section-head.css` | `.section-head`: a title with the link to all of its kind |
 | `fonts.css` | Our faces and the fitted ones of the computer. See below |
 
 `.grid` has one column and twelve from 60rem. A child names its columns only inside `@media (min-width: 60rem)`.
@@ -115,7 +116,7 @@ Together 150,948 bytes, before cutting 243,048. An English page without Vietname
   `tests/fonts.test.ts` fails when content or interface use another letter.
 - IBM Plex Mono is unchanged: its license reserves the name "Plex" for unmodified files. The other two have no reserved name.
 - Each license stands beside the files. A page that ships fonts must also name them in the third-party notices.
-- **Room:** the site has about 161,000 bytes left in its limit for the whole artifact. After the fonts about 10,000 remain until React Flow goes.
+- **Room:** since Phase 19.7 about 4,000 bytes are left in the limit for the whole artifact.
 
 The page preloads the upright Newsreader and Be Vietnam Pro 400, no more. Until our fonts arrive the reader sees Cambria or Times New Roman,
 and Segoe UI or Arial, fitted in width and baseline. The values were measured in Chrome on Windows with 60,000 letters of our content in each

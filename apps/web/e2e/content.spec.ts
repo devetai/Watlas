@@ -21,7 +21,7 @@ for (const { domain, number, workflows } of groups) {
       await expect(page.getByRole("region",{name:"Chuẩn bị"}).locator("li").first()).toBeVisible();
       await expect(page.getByRole("region",{name:"Kết quả đầu ra"}).locator("li").first()).toBeVisible();
       await page.getByRole("button",{name:"Bắt đầu workflow",exact:true}).click();
-      await expect(page.locator(".workspace-guide h2")).toBeVisible();
+      await expect(page.locator(".workspace-step h2")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth),id).toBeLessThanOrEqual(320);
     }
     expect(errors).toEqual([]);
@@ -53,17 +53,24 @@ test("largest new diagrams fit mobile and expose every node as a keyboard-access
     const open = page.getByRole("button",{name:"Xem sơ đồ",exact:true});
     await open.click();
     const dialog = page.getByRole("dialog");
-    const canvas = dialog.locator(".diagram-canvas");
-    await expect(canvas.locator(".react-flow__node")).toHaveCount(10);
-    await expect(dialog.locator(".diagram-steps button")).toHaveCount(10);
+    const steps = dialog.getByRole("list",{name:"Sơ đồ các bước và nhánh"}).getByRole("button");
+    await expect(steps).toHaveCount(10);
+    const canvas = dialog.locator(".wm-canvas");
     await expect.poll(async () => canvas.evaluate(el => {
       const box = el.getBoundingClientRect();
-      return [...el.querySelectorAll(".react-flow__node")].filter(node => {
+      return [...el.querySelectorAll("[data-id]")].filter(node => {
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= box.left - 1 && r.right <= box.right + 1 &&
           r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
       }).length;
     })).toBe(10);
+    await steps.first().focus();
+    for (let index = 0; index < 10; index++) {
+      const node = steps.nth(index);
+      if (index > 0) await page.keyboard.press("Tab");
+      await expect(node).toBeFocused();
+      await expect(node).toBeInViewport({ratio:.9});
+    }
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
   }

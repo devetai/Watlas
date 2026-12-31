@@ -13,8 +13,8 @@ const groups = [
   { name: 'find', priority: 3, test: /[\\/]apps[\\/]web[\\/]src[\\/](?:lib[\\/]data-client|components[\\/]useDiscoverySearch)\.ts$|[\\/]packages[\\/]search[\\/]src[\\/](?:query|locale|metadata|taxonomy)\b/ },
   // The engine with the saved session: only pages that show or change progress.
   { name: 'session', priority: 1, test: /[\\/]packages[\\/]workflow-core[\\/]src[\\/]|[\\/]apps[\\/]web[\\/]src[\\/](?:lib[\\/]progress|components[\\/]home[\\/]find-latest)\.ts$/ },
-  // Parts of the design system and words that more than one interactive part uses.
-  { name: 'parts', priority: 1, minShareCount: 2, test: /[\\/]packages[\\/]design-system[\\/]src[\\/]|[\\/]src[\\/]i18n[\\/](?:search|site)\.ts$/ }
+  // Parts of the design system and words that more than one interactive part uses. A text field comes with the button that copies an address: no other page has one.
+  { name: 'parts', priority: 1, minShareCount: 2, test: /[\\/]packages[\\/]design-system[\\/]src[\\/](?!primitives[\\/]text-field\.)|[\\/]src[\\/]i18n[\\/](?:search|site)\.ts$/ }
 ];
 export default defineConfig({
   output: 'static',

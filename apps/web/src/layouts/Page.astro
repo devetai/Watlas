@@ -54,7 +54,7 @@ if (locale !== "vi" && other) fonts.push(fontFiles.sans.vietnamese);
 <html lang={locale}>
   <head>
     <Head locale={locale} errorPage={errorPage} {...head} />
-    {fonts.map(href => <link rel="preload" href={href} as="font" type="font/woff2" fetchpriority="low" crossorigin />)}
+    {fonts.map(href => <link rel="preload" href={href} as="font" fetchpriority="low" crossorigin />)}
   </head>
   <body>
     <Header client:load frame={packed} />

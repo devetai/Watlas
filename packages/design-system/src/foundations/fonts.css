@@ -4,13 +4,13 @@
   font-family: Newsreader;
   font-weight: 400 600;
   font-display: swap;
-  src: url("./fonts/newsreader-latin.woff2") format("woff2");
+  src: url("./fonts/newsreader-latin.woff2");
 }
 @font-face {
   font-family: Newsreader;
   font-weight: 400 600;
   font-display: swap;
-  src: url("./fonts/newsreader-vietnamese.woff2") format("woff2");
+  src: url("./fonts/newsreader-vietnamese.woff2");
   unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
 }
 @font-face {
@@ -18,40 +18,40 @@
   font-style: italic;
   font-weight: 400 600;
   font-display: swap;
-  src: url("./fonts/newsreader-italic-latin.woff2") format("woff2");
+  src: url("./fonts/newsreader-italic-latin.woff2");
 }
 @font-face {
   font-family: Newsreader;
   font-style: italic;
   font-weight: 400 600;
   font-display: swap;
-  src: url("./fonts/newsreader-italic-vietnamese.woff2") format("woff2");
+  src: url("./fonts/newsreader-italic-vietnamese.woff2");
   unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
 }
 @font-face {
   font-family: "Be Vietnam Pro";
   font-weight: 400;
   font-display: swap;
-  src: url("./fonts/be-vietnam-pro-400-latin.woff2") format("woff2");
+  src: url("./fonts/be-vietnam-pro-400-latin.woff2");
 }
 @font-face {
   font-family: "Be Vietnam Pro";
   font-weight: 400;
   font-display: swap;
-  src: url("./fonts/be-vietnam-pro-400-vietnamese.woff2") format("woff2");
+  src: url("./fonts/be-vietnam-pro-400-vietnamese.woff2");
   unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
 }
 @font-face {
   font-family: "Be Vietnam Pro";
   font-weight: 600;
   font-display: swap;
-  src: url("./fonts/be-vietnam-pro-600-latin.woff2") format("woff2");
+  src: url("./fonts/be-vietnam-pro-600-latin.woff2");
 }
 @font-face {
   font-family: "Be Vietnam Pro";
   font-weight: 600;
   font-display: swap;
-  src: url("./fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2");
+  src: url("./fonts/be-vietnam-pro-600-vietnamese.woff2");
   unicode-range: U+102-1B0, U+1EA0-1EF9, U+20AB;
 }
 /* The faces a reader sees until then, fitted to the width and the baseline of ours. They keep the names of the installed fonts,

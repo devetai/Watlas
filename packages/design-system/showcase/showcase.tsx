@@ -2,6 +2,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import "../src/tokens/tokens.css";
 import "../src/foundations/base.css";
 import "../src/foundations/layout.css";
+import "../src/foundations/section-head.css";
 import "../src/patterns/collection.css";
 import "../src/patterns/desk.css";
 import "../src/patterns/detail.css";

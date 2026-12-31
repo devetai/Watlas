@@ -21,10 +21,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 /** Added to the output by the bundler from its own copy, so no package directory names it. */
 const embedded = [{ name: "@babel/helpers", version: "(helpers inserted by the bundler)", license: "MIT", text: BABEL }];
 
-/** Fonts of the design system. The license must travel with the files; that we have cut them is noted. IBM Plex Mono joins
- * when a page with code moves to the new design: until then no page sends it. */
+/** Fonts of the design system. The license must travel with the files; that we have cut some is noted. */
 const fontFolder = new URL("../../packages/design-system/src/foundations/fonts/", import.meta.url);
-export const fonts = [["Newsreader", "newsreader", "cut to the letters of this site"], ["Be Vietnam Pro", "be-vietnam-pro", "cut to the letters of this site"]]
+export const fonts = [["Newsreader", "newsreader", "cut to the letters of this site"], ["Be Vietnam Pro", "be-vietnam-pro", "cut to the letters of this site"],
+  ["IBM Plex Mono", "ibm-plex-mono", "unchanged"]]
   .map(([name, file, version]) => ({ name, version: `(font, ${version})`, license: "OFL-1.1", text: readFileSync(new URL(`OFL-${file}.txt`, fontFolder), "utf8").replaceAll("\r\n", "\n").trim() }));
 
 /** The package that a bundled module belongs to, or undefined for our own code. */

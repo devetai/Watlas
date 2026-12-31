@@ -19,10 +19,11 @@ test("trusted static CSP preserves hydration without allowing arbitrary scripts"
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   await expect(page.getByRole("button", { name: "Bắt đầu workflow", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
-  await expect(page.locator(".diagram-steps").first()).toBeAttached();
+  await expect(page.locator(".wm [data-id]").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Hoàn thành bước này", exact: true })).toBeVisible();
-  // The diagram positions its nodes with styles set through the DOM.
-  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+  // The map zooms with styles set through the DOM.
+  await page.getByRole("button", { name: "Phóng to" }).click();
+  await expect(page.locator(".wm")).toHaveAttribute("style", /\d/);
   await page.goto("/vi/my-workflows/");
   await expect(page.getByRole("region", { name: /Đang thực hiện/ })).toBeVisible();
   await page.goto("/vi/guides/");

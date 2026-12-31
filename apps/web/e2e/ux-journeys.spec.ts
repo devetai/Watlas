@@ -3,7 +3,7 @@ import { chooseTheme, conditions, expectChosenTheme, exploreCount, homeSearch, m
 
 const ai = "/vi/workflows/ai-assisted-development/";
 const blog = "/vi/workflows/technical-blog/";
-const guide = (page: Page) => page.locator(".workspace-guide");
+const guide = (page: Page) => page.locator(".workspace-body");
 const begin = (page: Page) => page.getByRole("button", { name: "Bắt đầu workflow", exact: true });
 const search = (page: Page) => homeSearch(page);
 
@@ -70,7 +70,7 @@ test("a learning path keeps its order and leads from one workflow to the next", 
   const order = page.getByRole("region", { name: "Thứ tự nên làm" }).locator("ol.path-order");
   await expect(order.locator("> li")).toHaveCount(path.workflowIds.length);
   await order.getByRole("link", { name: titleOf(first) }).click();
-  const places = page.locator(".path-places");
+  const places = page.locator("#workflow-overview").getByRole("region", { name: "Bộ sưu tập" });
   await expect(places).toContainText(`Bước 1/${path.workflowIds.length}`);
   await expect(places.getByRole("link", { name: titleOf(second) })).toHaveAttribute("href", `/vi/workflows/${second}/`);
 });
@@ -79,9 +79,11 @@ test("the whole workflow works from the keyboard, with steps to page through and
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(ai);
   // From the overview into the guide without passing every node of the map.
-  await page.getByRole("link", { name: "Đến hướng dẫn workflow" }).press("Enter");
-  await expect(guide(page).getByRole("heading", { level: 2 })).toBeFocused();
+  await page.getByRole("link", { name: "Đọc trước" }).press("Enter");
+  await expect(guide(page).getByRole("heading", { level: 2 }).first()).toBeFocused();
   const press = async (key: string) => page.keyboard.press(key);
+  await press("Tab");
+  await expect(guide(page).getByRole("button", { name: /^Đọc trước/ })).toBeFocused();
   await press("Tab");
   await expect(begin(page)).toBeFocused();
   await press("Enter");
@@ -89,8 +91,10 @@ test("the whole workflow works from the keyboard, with steps to page through and
   await expect(locked).toBeDisabled();
   await locked.focus();
   await press("Enter");
-  await expect(page.locator(".workspace-progress")).toHaveText("0 bước đã xong");
-  await expect(page.getByText("Tổng 4–5 bước")).toBeVisible();
+  const bar = page.getByRole("progressbar", { name: "Tiến độ workflow" });
+  await expect(bar).toHaveAttribute("aria-valuetext", "0 bước đã xong. Tổng 4–5 bước");
+  await expect(bar).not.toHaveAttribute("aria-valuemax");
+  await expect(page.locator(".progress").getByText("0 bước đã xong. Tổng 4–5 bước")).toBeVisible();
   for (const box of await guide(page).getByRole("checkbox").all()) { await box.focus(); await press("Space"); }
   await expect(page.getByText("Đã đủ điều kiện để hoàn thành bước này.")).toBeAttached();
   await locked.focus();
@@ -102,49 +106,51 @@ test("the whole workflow works from the keyboard, with steps to page through and
   await expect(guide(page).getByRole("heading", { name: "Xác định yêu cầu" })).toBeFocused();
   await guide(page).getByRole("button", { name: /^Bước sau/ }).press("Enter");
   await expect(guide(page).getByRole("heading", { name: "Độ phức tạp?" })).toBeFocused();
-  const simple = guide(page).getByRole("button", { name: "Đơn giản", exact: true });
-  await expect(simple).toHaveAccessibleDescription("Bước tiếp: Triển khai");
+  const simple = guide(page).getByRole("button", { name: /^Đơn giản/ });
+  await expect(simple).toHaveAccessibleName("Đơn giản Bước tiếp: Triển khai");
   await simple.press("Enter");
-  await expect(page.getByRole("progressbar", { name: "Tiến độ workflow" })).toHaveAttribute("max", "4");
+  await expect(bar).toHaveAttribute("aria-valuemax", "4");
   while (!(await guide(page).getByRole("heading", { name: "Hoàn thành workflow" }).count())) {
-    await expect(guide(page).getByRole("heading", { level: 2 })).toBeFocused();
+    await expect(guide(page).getByRole("heading", { level: 2 }).first()).toBeFocused();
     for (const box of await guide(page).getByRole("checkbox").all()) { await box.focus(); await press("Space"); }
     await locked.press("Enter");
   }
   await expect(guide(page)).toContainText("Bạn đã xong 4 bước");
   await expect(guide(page).getByRole("heading", { name: "Kiểm tra bạn đã có" })).toBeVisible();
   await expect(guide(page)).toContainText("Độ phức tạp? → Đơn giản");
-  for (const name of ["Workflow của tôi", "Workflow liên quan", "Khám phá workflow khác"]) {
+  for (const name of ["Workflow của tôi", "Khám phá workflow khác"]) {
     await expect(guide(page).getByRole("link", { name })).toBeVisible();
   }
+  await expect(guide(page).getByRole("region", { name: "Workflow liên quan" }).getByRole("link").first()).toBeVisible();
 });
 
-test("the diagram is readable, scrolls with the page and follows the current step", async ({ page }) => {
+test("the map is readable, scrolls with the page and follows the current step", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/vi/workflows/article-performance-review/");
   await begin(page).click();
-  const canvas = page.locator(".diagram-canvas");
-  const active = canvas.locator(".react-flow__node.active");
-  const zoom = () => canvas.locator(".react-flow__viewport").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
-  await expect.poll(zoom).toBeGreaterThanOrEqual(0.6);
+  const canvas = page.locator(".wm-canvas");
+  const active = canvas.locator('[aria-current="step"]');
   const inside = async () => {
     const [box, node] = [await canvas.boundingBox(), await active.boundingBox()];
     return !!box && !!node && node.y >= box.y - 1 && node.y + node.height <= box.y + box.height + 1 && node.x >= box.x - 1 && node.x + node.width <= box.x + box.width + 1;
   };
   for (let step = 0; step < 4; step++) {
     await expect.poll(inside).toBe(true);
-    if (await guide(page).locator(".choice").count()) { await guide(page).locator(".choice").last().click(); continue; }
+    const choices = guide(page).getByRole("group", { name: "Chọn nhánh" }).getByRole("button");
+    if (await choices.count()) { await choices.last().click(); continue; }
     for (const box of await guide(page).getByRole("checkbox").all()) await box.check();
     await guide(page).getByRole("button", { name: "Hoàn thành bước này" }).click();
   }
+  const size = () => active.locator(".wm-name").evaluate(name => name.getBoundingClientRect().height / (name as HTMLElement).offsetHeight);
+  const [before, top] = [await size(), await page.evaluate(() => scrollY)];
+  expect(before).toBeGreaterThan(.95);
   await canvas.hover();
-  const [before, top] = [await zoom(), await page.evaluate(() => scrollY)];
-  // The map's own step list scrolls first, then the page.
+  // What scrolls inside comes first, then the page.
   await expect.poll(async () => {
     await page.mouse.wheel(0, 300);
     return page.evaluate(() => scrollY);
   }).toBeGreaterThan(top);
-  expect(await zoom()).toBe(before);
+  expect(await size()).toBeCloseTo(before, 2);
 });
 
 for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1024, 768], [1440, 900]] as const) {
@@ -165,7 +171,7 @@ for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1024, 768],
         // Text wider than a box that hides it. Shortened labels carry their full text elsewhere.
         clipped: [...document.querySelectorAll<HTMLElement>("main *, header *")]
           .filter(el => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" &&
-            !el.closest(".react-flow, .step-nav small, pre")).map(el => `${el.tagName}.${el.className}`),
+            !el.closest(".wm-canvas, pre")).map(el => `${el.tagName}.${el.className}`),
       }));
       expect(result.overflow, `${label} overflow`).toBeLessThanOrEqual(0);
       expect(result.clipped, `${label} clipped`).toEqual([]);
@@ -176,7 +182,8 @@ for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1024, 768],
       await check(path);
     };
     for (const path of ["/", "/?q=prompt", "/vi/explore/", "/vi/explore/?q=xyzxyz", "/vi/collections/", "/vi/collections/path-new-developer/", "/vi/my-workflows/", ai]) await visit(path);
-    await begin(page).click();
+    await visit(`${ai}?first#workflow-workspace`);
+    await begin(page).first().click();
     // Coming back to work in progress, where the largest shift used to be.
     for (const path of [ai, `${ai}?again#workflow-workspace`, "/", "/vi/my-workflows/"]) await visit(path);
   });
@@ -185,10 +192,10 @@ for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1024, 768],
 test("forced colors and reduced motion keep the viewed step visible without animation", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(ai);
-  const pressed = page.locator('.diagram-steps button[aria-pressed="true"]');
+  await page.goto(`${ai}#workflow-workspace`);
+  const pressed = page.locator('.wm button[aria-pressed="true"]');
   await expect(pressed).toHaveCSS("outline-style", "solid");
-  await expect(page.locator('.diagram-steps button[aria-pressed="false"]').first()).toHaveCSS("outline-style", "none");
+  await expect(page.locator('.wm button[aria-pressed="false"]').first()).toHaveCSS("outline-style", "none");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
@@ -212,37 +219,36 @@ test("a locked step stays readable under the pointer and a decision is named in 
   await locked.hover();
   await page.waitForTimeout(300);
   expect(await look()).toBe(rest);
-  await page.goto("/vi/workflows/ai-assisted-development/");
-  await expect(page.getByRole("button", { name: /^Độ phức tạp\? · Quyết định/ }).first()).toBeVisible();
+  await page.goto("/vi/workflows/ai-assisted-development/#workflow-workspace");
+  await expect(page.locator(".wm").getByRole("button", { name: /^Độ phức tạp\?.*Quyết định/ })).toBeVisible();
 });
 
 test("a map enlarged by double tap on a phone can be moved", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/vi/workflows/ai-assisted-development/");
+  await page.goto("/vi/workflows/ai-assisted-development/#workflow-workspace");
   await page.getByRole("button", { name: "Xem sơ đồ" }).click();
-  const canvas = page.locator(".diagram-canvas");
-  await expect(canvas).toHaveClass(/still/);
-  const view = page.locator(".react-flow__viewport");
-  await expect(view).toBeVisible();
+  const canvas = page.locator(".wm-canvas");
   const box = await canvas.boundingBox();
   if (!box) throw new Error("No canvas");
-  await page.waitForTimeout(400);
-  await page.mouse.dblclick(box.x + 12, box.y + 12);
-  await expect(canvas).not.toHaveClass(/still/);
-  await page.waitForTimeout(400);
-  const before = await view.getAttribute("style");
-  await page.mouse.move(box.x + 12, box.y + 12);
+  const width = () => canvas.locator(".wm").evaluate(map => map.getBoundingClientRect().width);
+  const normal = await width();
+  // Beside the names: a press there opens no step.
+  await page.mouse.dblclick(box.x + 6, box.y + 100);
+  await expect.poll(width).toBeGreaterThan(normal * 1.5);
+  const place = () => canvas.evaluate(element => [element.scrollLeft, element.scrollTop]);
+  const before = await place();
+  await page.mouse.move(box.x + 200, box.y + 300);
   await page.mouse.down();
-  await page.mouse.move(box.x + 60, box.y + 80, { steps: 5 });
+  await page.mouse.move(box.x + 80, box.y + 160, { steps: 5 });
   await page.mouse.up();
-  expect(await view.getAttribute("style")).not.toBe(before);
+  expect(await place()).not.toEqual(before);
+  await expect(page.getByRole("dialog")).toBeVisible();
   // Zooming out from there ends in the whole map, not in an empty frame that cannot be moved.
-  const smaller = page.locator(".watlas-diagram").getByRole("button", { name: /Thu nhỏ/ });
-  for (let i = 0; i < 4; i++) { await smaller.click(); await page.waitForTimeout(100); }
-  await expect(canvas).toHaveClass(/still/);
+  const smaller = page.locator(".wm-tools").getByRole("button", { name: /Thu nhỏ/ });
+  for (let i = 0; i < 5; i++) await smaller.click();
   await expect.poll(() => canvas.evaluate(e => {
     const frame = e.getBoundingClientRect();
-    return [...e.querySelectorAll(".react-flow__node")].every(node => {
+    return [...e.querySelectorAll("[data-id]")].every(node => {
       const r = node.getBoundingClientRect();
       return r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1 && r.left >= frame.left - 1 && r.right <= frame.right + 1;
     });
@@ -262,11 +268,14 @@ test("typing in the search field survives links within the page, and reload keep
   await page.goto("/vi/workflows/technical-blog/");
   await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
   await page.goto("/vi/workflows/technical-blog/?again#workflow-workspace");
-  await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
-  await page.getByRole("heading", { name: "Workflow liên quan" }).scrollIntoViewIfNeeded();
+  await expect(page.locator(".workspace-step h2").first()).toBeFocused();
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
   const top = await page.evaluate(() => scrollY);
+  expect(top).toBeGreaterThan(0);
+  // The place is kept when the browser says that the scrolling has ended.
+  await expect.poll(() => page.evaluate(() => history.state?.top)).toBe(top);
   await page.reload();
-  await expect(page.locator(".workspace-guide")).toBeVisible();
+  await expect(page.locator(".workspace-body")).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 60);
 });
 
@@ -288,7 +297,7 @@ for (const width of [320, 390]) {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
     await page.getByRole("button", { name: "Bắt đầu workflow", exact: true }).click();
     // Starting moves focus to the step in the next frame. Acting before that is faster than any reader.
-    await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
+    await expect(page.locator(".workspace-step h2").first()).toBeFocused();
     const box = page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
     await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
     const uncovered = () => box.evaluate(e => {
@@ -303,7 +312,7 @@ for (const width of [320, 390]) {
     await page.getByRole("button", { name: "Đặt lại", exact: true }).focus();
     await box.focus();
     expect(await uncovered()).toBe(true);
-    const bar = page.locator(".workspace-bar");
+    const bar = page.locator(".workspace-head");
     expect(await bar.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });

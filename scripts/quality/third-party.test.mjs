@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -35,8 +35,11 @@ test("the accessibility checker is a pinned test tool and no part of the site", 
   for (const all of [dependencies, ...await Promise.all(["apps/web", "packages/design-system", "packages/diagram"].map(async path => (await manifest(`${path}/package.json`)).dependencies ?? {}))]) assert.equal(all["axe-core"], undefined);
 });
 
-test("every font of the site brings its license and says what was changed", () => {
-  assert.deepEqual(fonts.map(({ name }) => name), ["Newsreader", "Be Vietnam Pro"]);
+test("every font of the site brings its license and says what was changed", async () => {
+  // Each font file that a page can send, by the name of its family.
+  const files = await readdir(new URL("../../packages/design-system/src/foundations/fonts/", import.meta.url));
+  const families = new Set(files.filter(file => file.endsWith(".woff2")).map(file => file.match(/^[a-z-]+?(?=-(?:\d|italic|latin|vietnamese))/)[0]));
+  assert.deepEqual(fonts.map(({ name }) => name.toLowerCase().replaceAll(" ", "-")).sort(), [...families].sort());
   const text = writeNotices(fonts);
   for (const font of fonts) {
     assert.match(font.text, /^Copyright/);

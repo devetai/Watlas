@@ -6,7 +6,7 @@ import type { Collection } from "@watlas/search";
 
 // Expected counts come from the pinned snapshot, not from the page under test.
 const release = new URL("../../../content-release/", import.meta.url);
-type Metadata = { topic: string; secondaryTopics: string[]; difficulty: string; tools: string[]; intents: string[] };
+type Metadata = { topic: string; secondaryTopics: string[]; difficulty: string; tools: string[]; intents: string[]; outputs: string[]; prerequisites: string[]; relatedIds: string[] };
 export const metadata = JSON.parse(readFileSync(new URL("discovery.json", release), "utf8")) as {
   workflows: Record<string, Metadata>; collections: Collection[]; guides: { id: string }[];
 };

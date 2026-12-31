@@ -13,19 +13,15 @@ export type WorkflowEntryProps = {
   /** Figure of the route. */
   figure?: ReactNode;
   facts?: ReactNode;
-  /** BookmarkButton. */
-  save?: ReactNode;
   /** WorkflowState, under the entry. */
   state?: ReactNode;
   level?: "h2" | "h3" | "h4";
   /** Set by WorkflowLead, which has the styles. */
   size?: "lead" | "title";
-  /** Words on the left and facts on the right, for a list as wide as the page. */
-  split?: boolean;
 };
 
-/** A workflow in a list. No box: the title is the link, the rest helps to choose. */
-export function WorkflowEntry({ title, href, summary, lang, field, figure, facts, save, state, level: Title = "h3", size, split }: WorkflowEntryProps) {
+/** What WorkflowEntry and SaveEntry share. Pages use one of the two. */
+export function EntryBase({ title, href, summary, lang, field, figure, facts, save, state, level: Title = "h3", size, split }: WorkflowEntryProps & { save?: ReactNode; split?: boolean | undefined }) {
   return (
     <>
       <article className="entry" data-field={field} data-size={size} data-split={split || undefined} data-save={save ? true : undefined}>
@@ -37,3 +33,6 @@ export function WorkflowEntry({ title, href, summary, lang, field, figure, facts
     </>
   );
 }
+
+/** A workflow in a list. No box: the title is the link, the rest helps to choose. */
+export const WorkflowEntry = (props: WorkflowEntryProps) => <EntryBase {...props} />;

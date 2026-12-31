@@ -20,14 +20,6 @@
 :where(.sheet > .wrap) > section + * {
   margin-top: var(--s8);
 }
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 var(--s5);
-  margin-bottom: var(--s5);
-}
 @media (min-width: 60rem) {
   .grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));

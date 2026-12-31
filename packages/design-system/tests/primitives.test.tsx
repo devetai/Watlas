@@ -93,6 +93,7 @@ describe("Button", () => {
     expect(attribute(text, "button", "aria-describedby")).toBe("more why");
     expect(text).not.toMatch(/\sdisabled/);
   });
+  it("has a large form for the one action of a page", () => expect(attribute(html(<Button size="large">Go</Button>), "button", "data-size")).toBe("large"));
   it("says that it is working", () => expect(attribute(html(<Button busy>Go</Button>), "button", "aria-busy")).toBe("true"));
   it("passes attributes on", () => {
     const text = html(<Button look="plain" type="submit" className="home-go" id="go" aria-expanded={false}>Go</Button>);
@@ -162,6 +163,9 @@ describe("states", () => {
   it("counts progress in numbers and words, without steps that are not taken", () => {
     const text = html(<Progress label="Progress" text="2 of 3" states={["done", "done", "skipped", "active"]} />);
     expect(text).toContain('aria-valuemin="0" aria-valuemax="3" aria-valuenow="2" aria-valuetext="2 of 3"');
+    const open = html(<Progress label="Progress" text="1 done, 3 to 4 in all" states={["done", "active", "open", "maybe"]} />);
+    expect(open).toContain('aria-valuetext="1 done, 3 to 4 in all"');
+    expect(open).not.toMatch(/aria-value(?:now|max)/);
   });
   it("lets only an error speak at once", () => {
     expect(html(<Notice kind="error">Failed</Notice>)).toContain('role="alert"');

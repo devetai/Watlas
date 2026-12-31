@@ -13,5 +13,6 @@
 
 .crumbs a {
   display: inline-block;
+  min-width: max(1.5rem, 24px);
   min-height: max(1.5rem, 24px);
 }

@@ -23,13 +23,11 @@
 .wm-stop {
   padding-inline: .3rem;
   text-align: center;
+}
+/* The room of the sign, which stands in the drawing. A branch without a step has none. */
+.wm-stop:where(:not([data-pass])) {
+  padding-top: 28px;
   translate: 0 -.875rem;
-}
-.wm-stop[data-pass] {
-  translate: none;
-}
-.wm-stop .step-sign {
-  margin-inline: auto;
 }
 .wm-stop b {
   display: block;

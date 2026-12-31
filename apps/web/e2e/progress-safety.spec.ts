@@ -3,13 +3,29 @@ import { chromium, expect, test, type Page } from "@playwright/test";
 import { titleOf } from "./library";
 
 const blog = "/vi/workflows/technical-blog/";
+const work = `${blog}#workflow-workspace`;
 const blogTitle = titleOf("technical-blog");
 const blogKey = "watlas:session:v1:technical-blog";
 const my = "/vi/my-workflows/";
 const begin = (page: Page) => page.getByRole("button", { name: "Bắt đầu workflow", exact: true });
 const complete = (page: Page) => page.getByRole("button", { name: "Hoàn thành bước này", exact: true });
+/** The header has the link beside its navigation, on a small screen in its menu. */
+async function openMyWorkflows(page: Page) {
+  const header = page.getByRole("banner");
+  const menu = header.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+  await header.getByRole("link", { name: "Workflow của tôi", exact: true }).click();
+}
+/** The question before something is lost. The focus starts on the answer that keeps everything. */
+async function answer(page: Page, yes: boolean) {
+  const question = page.getByRole("alertdialog");
+  const keep = question.getByRole("button", { name: "Không, giữ nguyên" });
+  await expect(keep).toBeFocused();
+  await (yes ? question.getByRole("button").first() : keep).click();
+  await expect(question).toHaveCount(0);
+}
 const outline = (page: Page) => page.getByRole("checkbox", { name: /Đã lập dàn ý/ });
-const heading = (page: Page, name: string) => page.locator(".workspace-guide").getByRole("heading", { name, level: 2, exact: true });
+const heading = (page: Page, name: string) => page.locator(".workspace-body").getByRole("heading", { name, level: 2, exact: true });
 const stored = (page: Page, key = blogKey) => page.evaluate(k => localStorage.getItem(k), key);
 
 async function finish(page: Page) {
@@ -22,7 +38,7 @@ async function finish(page: Page) {
 test("an open tab follows progress made in another tab", async ({ context }) => {
   const [first, second] = [await context.newPage(), await context.newPage()];
   await first.goto(blog);
-  await second.goto(blog);
+  await second.goto(work);
   await begin(first).click();
   await finish(first);
   await expect(heading(second, "Hoàn thành workflow")).toBeVisible();
@@ -40,6 +56,8 @@ test("a stale tab never overwrites newer progress, even if it missed the change"
   await second.addInitScript(() => window.addEventListener("storage", event => event.stopImmediatePropagation(), { capture: true }));
   await first.goto(blog);
   await second.goto(blog);
+  // The second tab has to know the old state before the first one works.
+  await expect(begin(second)).toBeVisible();
   await begin(first).click();
   await finish(first);
   const done = await stored(first);
@@ -53,16 +71,17 @@ test("a stale tab never overwrites newer progress, even if it missed the change"
 test("a tab offering to reset damaged progress keeps progress that became valid", async ({ context }) => {
   const [first, second] = [await context.newPage(), await context.newPage()];
   await second.addInitScript(() => window.addEventListener("storage", event => event.stopImmediatePropagation(), { capture: true }));
-  await first.goto(blog);
+  await first.goto(work);
   await first.evaluate(k => localStorage.setItem(k, "{bad"), blogKey);
   await first.reload();
-  await second.goto(blog);
-  first.once("dialog", dialog => dialog.accept());
+  await second.goto(work);
+  await expect(second.getByRole("button", { name: "Đặt lại tiến độ" })).toBeVisible();
   await first.getByRole("button", { name: "Đặt lại tiến độ" }).click();
+  await answer(first, true);
   await finish(first);
   const done = await stored(first);
-  second.once("dialog", dialog => dialog.accept());
   await second.getByRole("button", { name: "Đặt lại tiến độ" }).click();
+  await answer(second, true);
   await expect(heading(second, "Hoàn thành workflow")).toBeVisible();
   expect(await stored(first)).toBe(done);
 });
@@ -81,14 +100,14 @@ test("a page the browser kept for Back shows current progress", async ({ baseURL
     await page.addInitScript(() => window.addEventListener("pageshow", event => { Reflect.set(window, "__kept", event.persisted); }));
     await page.goto(blog);
     await begin(page).click();
-    await page.getByRole("navigation").getByRole("link", { name: "Workflow của tôi", exact: true }).click();
+    await openMyWorkflows(page);
     await page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("link", { name: /Tiếp tục workflow/ }).click();
     await finish(page);
     const done = await stored(page);
     await page.evaluate(() => history.back());
     await expect(page).toHaveURL(my);
     await page.evaluate(() => history.back());
-    await expect(page).toHaveURL(blog);
+    await expect(page).toHaveURL(work);
     expect(await page.evaluate(() => Reflect.get(window, "__kept"))).toBe(true);
     await expect(heading(page, "Hoàn thành workflow")).toBeVisible();
     expect(await stored(page)).toBe(done);
@@ -126,7 +145,7 @@ test("a failed save says so next to the work and can be retried", async ({ page 
   await retry.click();
   await expect(retry).toHaveCount(0);
   await expect(page.getByText("Đã lưu tiến độ.")).toBeVisible();
-  await expect(page.locator(".workspace-guide h2").first()).toBeFocused();
+  await expect(page.locator(".workspace-step h2").first()).toBeFocused();
   expect(JSON.parse((await stored(page)) ?? "{}").checklist["outline.outline"]).toBe(true);
 });
 
@@ -183,9 +202,9 @@ test("a backup file moves progress to another browser and never replaces work un
   expect(await stored(other)).toBe(done);
 
   // Different progress already here: kept unless replacing is confirmed.
-  await other.goto(blog);
-  other.once("dialog", dialog => dialog.accept());
+  await other.goto(work);
   await other.getByRole("button", { name: "Đặt lại", exact: true }).click();
+  await answer(other, true);
   await expect(outline(other)).toBeVisible();
   const mine = await stored(other);
   await other.goto(my);
@@ -209,7 +228,7 @@ for (const keep of [true, false]) {
     await begin(first).click();
     await first.evaluate(() => Reflect.set(window, "__full", true));
     await outline(first).check();
-    await second.goto(blog);
+    await second.goto(work);
     await finish(second);
     const theirs = await stored(second);
     await first.evaluate(() => Reflect.set(window, "__full", false));
@@ -217,11 +236,11 @@ for (const keep of [true, false]) {
     await expect(first.getByText(/Hãy chọn bản muốn giữ/)).toBeVisible();
     await expect(first.getByRole("button", { name: "Thử lưu lại" })).toHaveCount(0);
     const choose = first.getByRole("button", { name: keep ? "Giữ bản ở tab này" : "Dùng bản đã lưu" });
-    first.once("dialog", dialog => dialog.dismiss());
     await choose.click();
+    await answer(first, false);
     expect(await stored(first)).toBe(theirs);
-    first.once("dialog", dialog => dialog.accept());
     await choose.click();
+    await answer(first, true);
     await expect(choose).toHaveCount(0);
     await expect(heading(first, keep ? "Lập dàn ý" : "Hoàn thành workflow")).toBeFocused();
     const now = JSON.parse((await stored(first)) ?? "{}");
@@ -272,7 +291,9 @@ test("progress deleted in another tab is not described as a stored copy", async 
   await expect(first.getByRole("button", { name: "Dùng bản đã lưu" })).toHaveCount(0);
   // Still no room: the choice turns into a retry and focus follows it.
   await first.setViewportSize({ width: 375, height: 667 });
-  await heading(first, "Lập dàn ý").scrollIntoViewIfNeeded();
+  await first.getByRole("button", { name: "Giữ bản ở tab này" }).evaluate(button => button.scrollIntoView({ block: "center" }));
+  // The bar of a phone has left: the answers themselves are in view.
+  await expect(first.locator(".workspace-dock")).toBeHidden();
   const top = await first.evaluate(() => scrollY);
   // A plain mouse click: locator.click() would scroll the page itself.
   const keep = await first.getByRole("button", { name: "Giữ bản ở tab này" }).boundingBox();
@@ -293,21 +314,21 @@ for (const [width, height] of [[375, 667], [360, 640], [320, 640], [1280, 600]])
     await page.goto("/vi/workflows/prompt-improvement/");
     await begin(page).click();
     await page.evaluate(() => Reflect.set(window, "__full", true));
-    const guide = page.locator(".workspace-guide");
+    const guide = page.locator(".workspace-body");
     await guide.getByRole("checkbox").first().click();
-    await expect(page.locator(".workspace-unsaved")).toBeVisible();
-    await guide.getByRole("heading", { level: 2 }).focus();
+    await expect(page.locator(".workspace-todo .notice")).toBeVisible();
+    await guide.getByRole("heading", { level: 2 }).first().focus();
     let checked = 0;
     for (let i = 0; i < 25; i++) {
       await page.keyboard.press("Tab");
       const seen = await page.evaluate(() => {
         const e = document.activeElement;
-        if (!e?.closest(".workspace-guide") || e.closest(".workspace-unsaved")) return null;
+        if (!e?.closest(".workspace-body") || e.closest(".workspace-todo .notice")) return null;
         const r = e.getBoundingClientRect();
         // At least one of a grid of points belongs to the control.
         return { name: e.textContent, visible: [.1, .5, .9].some(x => [.1, .5, .9].some(y => {
           const hit = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y);
-          return hit !== null && (e.contains(hit) || hit.contains(e) && !hit.matches(".workspace-unsaved, .workspace-bar"));
+          return hit !== null && (e.contains(hit) || hit.contains(e) && !hit.matches(".workspace-todo .notice, .workspace-dock"));
         })) };
       });
       if (!seen) continue;

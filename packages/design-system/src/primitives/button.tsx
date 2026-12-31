@@ -5,7 +5,7 @@ import "./button.css";
 
 /** main: one in a view. plain: beside it. text: everything else. */
 export type ButtonLook = "main" | "plain" | "text";
-type Content = { look?: ButtonLook; icon?: IconName; iconEnd?: IconName; children?: ReactNode };
+type Content = { look?: ButtonLook; icon?: IconName; iconEnd?: IconName; /** The one action that a page is about. */ size?: "large" | undefined; children?: ReactNode };
 
 export type ButtonProps = Omit<ComponentPropsWithRef<"button">, "disabled" | "aria-disabled" | "aria-busy"> & Content & {
   /**
@@ -27,7 +27,7 @@ const content = ({ icon, iconEnd, children }: Content) => (
 );
 
 /** Without words it needs an aria-label. */
-export function Button({ look = "main", icon, iconEnd, children, className, lockedBy, busy, onClick, type = "button", ...rest }: ButtonProps) {
+export function Button({ look = "main", size, icon, iconEnd, children, className, lockedBy, busy, onClick, type = "button", ...rest }: ButtonProps) {
   const press = (event: MouseEvent<HTMLButtonElement>) => {
     // Neither state may send a form.
     if (busy || lockedBy) event.preventDefault();
@@ -37,6 +37,7 @@ export function Button({ look = "main", icon, iconEnd, children, className, lock
     <button
       {...rest}
       type={type}
+      data-size={size}
       className={classNames("button", look, className)}
       aria-disabled={lockedBy ? true : undefined}
       aria-describedby={classNames(rest["aria-describedby"], lockedBy)}
@@ -49,6 +50,6 @@ export function Button({ look = "main", icon, iconEnd, children, className, lock
 }
 
 /** Looks like a button and leads to a page. */
-export function ButtonLink({ look = "main", icon, iconEnd, children, className, ...rest }: ButtonLinkProps) {
-  return <a {...rest} className={classNames("button", look, className)}>{content({ icon, iconEnd, children })}</a>;
+export function ButtonLink({ look = "main", size, icon, iconEnd, children, className, ...rest }: ButtonLinkProps) {
+  return <a {...rest} data-size={size} className={classNames("button", look, className)}>{content({ icon, iconEnd, children })}</a>;
 }

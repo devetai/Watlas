@@ -20,7 +20,7 @@ const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"]
 
 // Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
 // "Sizes on a computer and on a phone". What stands outside of a sentence and is no control has 24 px at least (WCAG 2.2, 2.5.8). Every other page: 44 px always.
-const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides)\//.test(route);
+const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides|workflows)\//.test(route);
 
 async function contrastFindings(page: Page, least = 44, others = 0) {
   return page.evaluate(({ least, others }) => {
@@ -110,24 +110,33 @@ for (const { part, pages } of parts) test(`all generated pages have semantic lan
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", route.startsWith("/en/") ? "en" : "vi");
     await expect(page.getByRole("navigation", { name: text.nav })).toBeVisible();
-    if (route.includes("/workflows/")) await expect(page.locator(".diagram-steps button").first()).toBeVisible();
+    const workflow = /\/workflows\/./.test(route);
+    if (workflow) await expect(page.locator("#workflow-tools").getByRole("button").first()).toBeVisible();
     if (route.includes("/explore/")) await expect(page.getByRole("searchbox", { name: text.keywords })).toBeVisible();
-    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
-    const named = new Set(["button", "link", "combobox", "checkbox", "searchbox", "textbox", "application"]);
-    const unlabeled = nodes.filter(node => !node.ignored && named.has(node.role?.value) && !node.name?.value?.trim());
-    expect(unlabeled.map(node => node.role?.value), route).toEqual([]);
-    const errors = await page.evaluate(() => {
-      const ids = [...document.querySelectorAll("[id]")].map(element => element.id);
-      const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-      return [
-        ...duplicates.map(id => `duplicate id: ${id}`),
-        ...[...document.querySelectorAll("[aria-labelledby],[aria-describedby]")].flatMap(element =>
-          ["aria-labelledby", "aria-describedby"].flatMap(attribute =>
-            (element.getAttribute(attribute) ?? "").split(/\s+/).filter(Boolean)
-              .filter(id => !document.getElementById(id)).map(id => `missing ${attribute}: ${id}`))),
-      ];
-    });
-    expect(errors, route).toEqual([]);
+    // A workflow page has a second view under the same address.
+    for (const view of workflow ? ["#workflow-overview", "#workflow-workspace"] : [""]) {
+      if (view === "#workflow-workspace") {
+        await page.locator(`#workflow-action a[href="${view}"]`).click();
+        await expect(page.locator(".wm button").first()).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      }
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const named = new Set(["button", "link", "combobox", "checkbox", "searchbox", "textbox", "application"]);
+      const unlabeled = nodes.filter(node => !node.ignored && named.has(node.role?.value) && !node.name?.value?.trim());
+      expect(unlabeled.map(node => node.role?.value), `${route}${view}`).toEqual([]);
+      const errors = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll("[id]")].map(element => element.id);
+        const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+        return [
+          ...duplicates.map(id => `duplicate id: ${id}`),
+          ...[...document.querySelectorAll("[aria-labelledby],[aria-describedby]")].flatMap(element =>
+            ["aria-labelledby", "aria-describedby"].flatMap(attribute =>
+              (element.getAttribute(attribute) ?? "").split(/\s+/).filter(Boolean)
+                .filter(id => !document.getElementById(id)).map(id => `missing ${attribute}: ${id}`))),
+        ];
+      });
+      expect(errors, `${route}${view}`).toEqual([]);
+    }
   }
   await cdp.detach();
 });
@@ -137,7 +146,7 @@ const contrastTest = (name: string, theme: "light" | "dark", pages: string[], fi
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     // On a phone the diagram lies behind a button, which is measured with the page.
-    const diagram = (page.viewportSize()?.width ?? 0) >= 900;
+    const diagram = (page.viewportSize()?.width ?? 0) >= 1200;
     for (const route of pages) {
       const text = namesOf(route);
       await page.goto(route);
@@ -155,15 +164,17 @@ const contrastTest = (name: string, theme: "light" | "dark", pages: string[], fi
       }
       if (route.endsWith("/my-workflows/")) await expect(page.getByRole("heading", { name: text.active })).toBeVisible();
       if (route.includes("/workflows/")) {
-        await page.getByRole("button", { name: text.start }).click();
-        if (diagram) await expect(page.locator(".diagram-steps button").first()).toBeVisible();
-        await expect(page.locator(".workspace-guide")).toBeVisible();
+        await expect(page.locator("#workflow-tools").getByRole("button").first()).toBeVisible();
+        expect(await contrastFindings(page, finger ? 44 : 37.5, 24), `${route} overview`).toEqual([]);
+        await page.locator("#workflow-action").getByRole("button", { name: text.start }).click();
+        if (diagram) await expect(page.locator(".wm button").first()).toBeVisible();
+        await expect(page.locator(".workspace-body")).toBeVisible();
         if (route.includes("ai-assisted-development")) {
-          await expect(page.locator(".workspace-guide")).toContainText(text.required);
+          await expect(page.locator(".workspace-body")).toContainText(text.required);
           await expect(page.getByRole("note").first()).toBeVisible();
           if (diagram) {
-            await page.locator('.diagram-steps button[data-id="start"]').click();
-            await expect(page.locator(".workspace-guide")).toContainText(text.preview);
+            await page.locator('.wm [data-id="start"]').click();
+            await expect(page.locator(".workspace-body")).toContainText(text.preview);
           }
         }
       }
@@ -220,14 +231,15 @@ test("desktop header visual order follows keyboard focus", async ({ page }) => {
 
 test("mobile dialog traps Tab, labels branches in Vietnamese, and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/vi/workflows/ai-assisted-development/");
+  await page.goto("/vi/workflows/ai-assisted-development/#workflow-workspace");
   const open = page.getByRole("button", { name: "Xem sơ đồ" });
   await open.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Sơ đồ quy trình" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("application", { name: "Sơ đồ các bước và nhánh" })).toBeVisible();
-  await expect(dialog.getByRole("img", { name: "Từ Độ phức tạp? đến Lập kế hoạch · Phức tạp" })).toHaveCount(1);
+  const map = dialog.getByRole("list", { name: "Sơ đồ các bước và nhánh" });
+  await expect(map).toBeVisible();
+  await expect(map.getByRole("button", { name: /^Lập kế hoạch, nhánh “Phức tạp”, .*từ “Độ phức tạp\?”/ })).toHaveCount(1);
   for (let index = 0; index < 30; index++) {
     await page.keyboard.press("Tab");
     // Native modal may briefly return focus to the browser viewport between wraps;
@@ -248,6 +260,6 @@ test("static browsing stays usable without JavaScript; hydration placeholders do
   await expect(rows(page)).toHaveCount(firstPage(library.length));
   await page.goto("/vi/workflows/ai-assisted-development/");
   await expect(page.locator(".workspace-loading")).toBeHidden();
-  await expect(page.getByText("Phức tạp → Lập kế hoạch")).toBeVisible();
+  await expect(page.getByText("Nếu Phức tạp: Lập kế hoạch")).toBeVisible();
   await page.close();
 });

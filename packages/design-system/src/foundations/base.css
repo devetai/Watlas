@@ -78,8 +78,7 @@ a:hover {
 }
 /* A link alone in a title or a list is a target of its own: inline padding makes it higher without moving anything. */
 :where(main) :is(h2, h3, h4) > a,
-:where(main) li > a,
-.section-head > a {
+:where(main) li > a {
   padding-block: .25em;
 }
 button,

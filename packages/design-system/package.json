@@ -13,6 +13,7 @@
     "./foundations/font-mono.css": "./src/foundations/font-mono.css",
     "./foundations/fonts.css": "./src/foundations/fonts.css",
     "./foundations/layout.css": "./src/foundations/layout.css",
+    "./foundations/section-head.css": "./src/foundations/section-head.css",
     "./theme/theme": "./src/theme/theme.ts",
     "./primitives/breadcrumb": "./src/primitives/breadcrumb.tsx",
     "./primitives/button": "./src/primitives/button.tsx",

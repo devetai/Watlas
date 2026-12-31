@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { classNames } from "../primitives/class-names";
 import { Icon } from "../primitives/icon";
 import "./decision-options.css";
 
@@ -34,20 +33,19 @@ export function DecisionOptions({ label, options, leadsLabel, chosen, chosenLabe
       <h3 id={id}>{label}</h3>
       {options.map(option => {
         const on = option.id === chosen;
-        const target = `${id}${option.id}`;
         return (
           <button
             key={option.id}
             type="button"
             aria-pressed={on}
             aria-disabled={lockedBy ? true : undefined}
-            aria-describedby={classNames(target, lockedBy)}
+            aria-describedby={lockedBy}
             onClick={() => {
               if (!lockedBy) onChoose(option.id);
             }}
           >
             <strong lang={lang}>{option.label}</strong>
-            <small id={target}>{leadsLabel} <span lang={lang}>{option.leadsTo}</span></small>
+            <small>{leadsLabel} <span lang={lang}>{option.leadsTo}</span></small>
             {on ? <span className="decision-chosen"><Icon name="check" />{chosenLabel}</span> : !lockedBy && <Icon name="next" />}
           </button>
         );

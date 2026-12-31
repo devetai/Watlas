@@ -142,7 +142,7 @@ function Layouts() {
         <div className="show-layout"><div className="wrap grid detail-head"><Box className="detail-main">detail-main</Box><Box className="detail-ends">detail-ends</Box></div></div>
       </Part>
       <Part name="Khu làm việc" note="patterns/workspace.css: một cột, hai cột từ 48rem, ba cột từ 75rem.">
-        <div className="show-layout"><div className="wrap workspace"><div className="workspace-body" data-view="guide"><Box>workspace-map</Box><Box>workspace-step</Box><Box>workspace-side</Box></div></div></div>
+        <div className="show-layout"><div className="wrap workspace"><div className="workspace-body"><Box>workspace-map</Box><Box>workspace-step</Box><Box>workspace-side</Box></div></div></div>
       </Part>
       <Part name="Workflow của tôi" note="patterns/desk.css">
         <div className="show-layout"><div className="wrap grid desk-two"><Box className="desk-main">desk-main</Box><Box className="desk-aside">desk-aside</Box></div></div>

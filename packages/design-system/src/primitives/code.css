@@ -2,6 +2,8 @@
   background: var(--tint);
   border-radius: var(--r-m);
   overflow: hidden;
+  /* Seen only where the system sets the colors. */
+  outline: 1px solid transparent;
 }
 
 .code code {
@@ -16,16 +18,11 @@
   gap: 0 var(--s4);
   padding: .15rem 1.25rem 0;
   font: 400 var(--small)/1.4 var(--sans);
-  color: var(--muted);
 }
 
 .code figcaption > span {
   padding-block: var(--s2);
-}
-
-.code figcaption .button {
-  color: var(--ink);
-  font-size: var(--small);
+  color: var(--muted);
 }
 
 .code pre {
@@ -36,13 +33,11 @@
 
 .code pre:focus-visible {
   outline-offset: -4px;
-  border-radius: 0 0 var(--r-m) var(--r-m);
 }
 
 .code-said {
-  display: block;
-  padding: 0 1.25rem .5rem;
-  font: 400 var(--small)/1.5 var(--sans);
+  flex: 100%;
+  padding-bottom: var(--s2);
   color: var(--error);
 }
 
@@ -52,9 +47,7 @@
 }
 
 .code[data-kind="prompt"] pre {
-  font-family: var(--sans);
-  font-size: 1rem;
-  line-height: 1.65;
+  font: 400 1rem/1.65 var(--sans);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -62,10 +55,4 @@
 .code[data-kind="prompt"] figcaption > span {
   font: 500 var(--entry)/1.4 var(--serif);
   color: var(--ink);
-}
-
-@media (forced-colors: active) {
-  .code {
-    border: 1px solid CanvasText;
-  }
 }

@@ -4,8 +4,6 @@
 
 .step-heading h2 {
   font-size: var(--title);
-  line-height: 1.12;
-  scroll-margin-top: var(--s5);
 }
 
 .step-heading p {

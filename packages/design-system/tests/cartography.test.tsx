@@ -244,7 +244,9 @@ describe("drawings", () => {
         // A straight piece may be one command for several places: compare it unit by unit of the steps.
         const [dx, dy] = [x - (from[0] ?? 0), y - (from[1] ?? 0)];
         const parts = Math.max(1, Math.round((Math.abs(dx) + Math.abs(dy)) / 20));
-        for (let i = 0; i < parts; i++) pieces.push(`${near((from[0] ?? 0) + (dx * i) / parts, (from[1] ?? 0) + (dy * i) / parts)}`);
+        // Named by its beginning, also when it is drawn from its end.
+        const first = dx + dy < 0 ? 1 : 0;
+        for (let i = first; i < parts + first; i++) pieces.push(`${near((from[0] ?? 0) + (dx * i) / parts, (from[1] ?? 0) + (dy * i) / parts)}`);
       }
     }
     return { bends: found, straight: pieces };
@@ -264,7 +266,7 @@ describe("drawings", () => {
   });
 
   it("draws lines with a state and their shading in few paths, piece for piece the same", () => {
-    const [step, half] = [20, 12];
+    const [step, half, wide] = [20, 12, 120];
     for (const graph of [...real, ...made.slice(0, 12)]) {
       const reading = read(graph);
       const along = reading.ranks.map((_, i) => i * step);
@@ -283,12 +285,14 @@ describe("drawings", () => {
           // A dash begins at every place.
           if (state === "alternative" || state === "unavailable") expect(d.match(/M/g)).toHaveLength(own.length);
         }
-        const bandAt = openBands(graph, reading, states, half);
+        const bandAt = openBands(graph, reading, states, wide);
         const long = spots(along.map((_, k) => (k && bandAt(k).length ? shade(gap(k), bandAt(k), 6).join("") : "")).join(""), 10);
-        const short = spots(shadePath(graph, reading, states, along, half, 6), 10);
-        // Points between two branches fall on fractions: a tenth is rounded away here or there.
-        const numbers = (pieces: string[]) => pieces.map(piece => piece.split(/[ ,]/).map(Number));
-        const missing = (some: string[], all: string[]) => numbers(some).filter(one => !numbers(all).some(other => one.every((n, i) => Math.abs(n - (other[i] ?? NaN)) < 0.21)));
+        const short = spots(shadePath(graph, reading, states, along, wide, 6), 10);
+        // Shading is rounded to whole numbers: half a unit is lost here or there.
+        // A line may be drawn from its end to its beginning.
+        const forth = (points: string[]) => (Number(points[0]?.split(",")[0]) > Number(points.at(-1)?.split(",")[0]) ? points.reverse() : points);
+        const numbers = (pieces: string[]) => pieces.map(piece => forth(piece.split(" ")).flatMap(point => point.split(",").map(Number)));
+        const missing = (some: string[], all: string[]) => numbers(some).filter(one => !numbers(all).some(other => one.every((n, i) => Math.abs(n - (other[i] ?? NaN)) < 0.61)));
         for (const part of ["bends", "straight"] as const) {
           expect(missing(long[part], short[part]), graph.entryNode).toEqual([]);
           expect(missing(short[part], long[part]), graph.entryNode).toEqual([]);
@@ -306,7 +310,7 @@ describe("drawings", () => {
       const signs = signsOf(html);
       expect(signs).toHaveLength(graph.nodes.length);
       for (const { id, type } of graph.nodes) {
-        const x = 13 + (rank.get(id) ?? 0) * Math.round((10 * 324) / (ranks.length - 1)) / 10;
+        const x = 16 + (rank.get(id) ?? 0) * 2 * Math.round(324 / (ranks.length - 1) / 2);
         const y = ((lane.get(id) ?? 0) * 25 * (read(graph).breadth - 1)) / 2;
         const sign = signs.find(one => Math.abs(one.x - x) < 0.11 && Math.abs(one.y - y) < 0.11);
         expect([sign?.kind, sign?.state], `${graph.id} ${id}`).toEqual([type, states.steps?.[id] ?? "open"]);
@@ -406,6 +410,24 @@ describe("drawings", () => {
       return passes.length === 0 && breadth === 3 && ranks.some(ids => !ids.some(shared) && ids.length < breadth);
     }) as Definition;
     for (const graph of [four, pass, uneven]) expect(() => renderToStaticMarkup(heroOf(graph, {}))).toThrow("HeroRoute");
+  });
+
+  it("puts one sign for each step into the drawing across the page, outside the part that is stretched", () => {
+    for (const graph of real) {
+      const html = renderToStaticMarkup(<WideRoute graph={graph} field={graph.domain} names="choice" label="x" steps={{}} branches={{}} />);
+      const [, stretched = "", signs = ""] = /^<div[^>]*><svg class="route-art"[^>]*>(<svg [^>]*preserveAspectRatio="none">.*?<\/svg>)(.*?<\/g>)<\/svg>/.exec(html) ?? [];
+      expect(stretched, graph.id).not.toContain("node");
+      const own = signs.replace(/<svg x="[^"]*" y="[^"]*">.*?<\/svg>/g, "<other>");
+      const count = (kinds: StepKind[]) => graph.nodes.filter(node => kinds.includes(node.type)).length;
+      expect([own.match(/<rect/g)?.length ?? 0, own.match(/<circle/g)?.length ?? 0, own.match(/<other>/g)?.length ?? 0], graph.id)
+        .toEqual([count(["action"]), count(["start"]), count(["decision", "checkpoint", "end"])]);
+      const { ranks, rank, lane, breadth } = read(graph);
+      // Where a sign stands across: in the middle when all ways pass it, else in its lane.
+      const across = [...signs.matchAll(/ c?y="([\d.]+)%"/g)].map(([, y]) => Number(y));
+      expect(across.filter(y => y === 50).length, graph.id).toBe(graph.nodes.filter(({ id }) => !lane.get(id)).length);
+      expect(new Set([...signs.matchAll(/ c?x="([\d.]+)%"/g)].map(([, x]) => x)).size, graph.id).toBe(ranks.length);
+      expect([rank.size, breadth > 1]).toEqual([graph.nodes.length, across.some(y => y !== 50)]);
+    }
   });
 
   it("names every branch once and every step of the large map", () => {

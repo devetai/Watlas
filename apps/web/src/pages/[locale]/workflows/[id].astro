@@ -1,19 +1,25 @@
 ---
 import { readEntries } from "../../../catalog";
 import { isLearningPath, publishedLocales, readDiscovery, relatedIn } from "../../../catalog-discovery";
-import { homePath, localePath } from "../../../i18n/locale";
+import { formatMinutes, homePath, localePath } from "../../../i18n/locale";
 import { anchors, pageTexts } from "../../../i18n/pages";
 import { taxonomyFor } from "@watlas/search";
-import DiscoveryList from "../../../components/DiscoveryList";
-import Bookmark from "../../../components/Bookmark";
-import CopyLink from "../../../components/CopyLink";
+import WorkflowAction from "../../../components/workflow/WorkflowAction";
+import WorkflowDrawing from "../../../components/workflow/WorkflowDrawing";
+import WorkflowSteps from "../../../components/workflow/WorkflowSteps";
+import RelatedWorkflows from "../../../components/workflow/RelatedWorkflows";
+import { Breadcrumb } from "@watlas/design-system/primitives/breadcrumb";
+import { DashList } from "@watlas/design-system/components/dash-list";
+import { stepRange } from "@watlas/design-system/cartography/route";
+import { exploreTexts } from "../../../i18n/explore";
+import { workflowTexts } from "../../../i18n/workflow";
 import Workspace from "../../../components/Workspace";
 import { breadcrumbs, workflowResource } from "../../../lib/structured-data";
 import { LICENSE_EXCEPTIONS } from "../../../lib/license-exceptions";
 import { packWorkspace } from "../../../lib/workspace-data";
 import Page from "../../../layouts/Page.astro";
 import "@watlas/design-system/patterns/detail.css";
-import Metadata from "../../../components/Metadata.astro";
+import "../../../components/workflow/views.css";
 
 export function getStaticPaths() {
   return publishedLocales().flatMap(locale => readEntries(locale).map(({ definition: workflow, content }) => ({
@@ -38,9 +44,15 @@ const places = discovery.collections.filter(isLearningPath).filter(({ workflowId
 });
 const collections = discovery.collections.filter(item => !isLearningPath(item) && item.workflowIds.includes(workflow.id));
 const level = taxonomy.difficulties.find(item => item.id === details.difficulty)?.label;
-const next = places.find(place => place.next)?.next;
 const exception = LICENSE_EXCEPTIONS[workflow.id]?.[locale];
-const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
+const { facets } = exploreTexts[locale];
+const tools = details.tools.map(id => taxonomy.tools.find(item => item.id === id)?.label ?? id).join(", ");
+const facts = [
+  [workflowTexts[locale].length, workflowTexts[locale].steps(...stepRange(workflow))],
+  [facets.duration, formatMinutes(locale, workflow.estimatedMinutes)],
+  [facets.difficulty, level],
+  ...(tools ? [[workflowTexts[locale].tools, tools]] : [])
+];
 ---
 <Page italic locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
   structured={canonical => [workflowResource(canonical, details, level, locale), breadcrumbs(canonical, [
@@ -48,65 +60,53 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
     { name: workflow.title, path: to(`workflows/${workflow.id}/`) }
   ])]}>
   <article class="workflow-page" data-field={workflow.domain}>
-    <div id="workflow-overview" class="wrap">
-    <nav class="crumbs" aria-label={text.position}>
-      <a href={homePath(locale)}>{text.library}</a>
-      <a href={to(`explore/${workflow.domain}/`)}>{domain?.label}</a>
-      {topic && <a href={to(`explore/${topic.domain}/?topic=${topic.id}`)}>{topic.label}</a>}
-    </nav>
-    <Metadata locale={locale} domain={workflow.domain} minutes={workflow.estimatedMinutes} difficulty={details.difficulty} />
-    <h1>{workflow.title}</h1>
-    <p>{workflow.summary}</p>
-    {places.length + collections.length > 0 && <ul class="path-places">
-      {places.map(({ path, index, next }) => (
-        <li>{text.place(index + 1, path.workflowIds.length)}<a href={to(`collections/${path.id}/`)}>{path.title}</a>{next && <>{text.next}<a href={next.href}>{next.title}</a></>}</li>
-      ))}
-      {collections.length > 0 && <li>{text.collections}{collections.map((item, index) => <>{index > 0 && ", "}<a href={to(`collections/${item.id}/`)}>{item.title}</a></>)}</li>}
-    </ul>}
-    <div class="overview-actions">
-      <a class="button primary" id="workflow-jump" href="#workflow-workspace">{text.jump}</a>
-      <Bookmark client:load locale={locale} workflowId={workflow.id} title={workflow.title} />
-      <CopyLink client:load locale={locale} />
-    </div>
-    <div class="overview-facts">
-      <section aria-labelledby="workflow-prerequisites"><h2 id="workflow-prerequisites">{text.prerequisites}</h2>
-        <ul>{details.prerequisites.map(item => <li>{item}</li>)}</ul>
-      </section>
-      <section aria-labelledby="workflow-outputs"><h2 id="workflow-outputs">{text.outputs}</h2>
-        <ul>{details.outputs.map(item => <li>{item}</li>)}</ul>
-      </section>
-    </div>
-    </div>
-    <div class="wrap" id="workflow-workspace" tabindex="-1">
-    <Workspace client:load locale={locale} data={packWorkspace(workflow, content)} outputs={details.outputs} next={next} />
-    <noscript><p>{text.noScript}</p></noscript>
-    <details open class="static-steps">
-    <summary>{text.steps}</summary>
-    <ul class="steps">
-      {steps.map(step => (
-        <li>
-          <strong>{step.label}</strong>
-          {step.options?.map(option => (
-            <p>{option.label} → {workflow.nodes.find(node =>
-              node.id === workflow.edges.find(edge => edge.source === step.id && edge.option === option.id)?.target
-            )?.label}</p>
-          ))}
-          {step.checklist?.map(item => <p>{item.label}{item.required ? text.required : ""}</p>)}
-        </li>
-      ))}
-    </ul>
-    </details>
-    </div>
-    <p class="rights">{text.rights}{exception && <>, <strong>{text.except}{exception}</strong></>}. <a href={to(`about/#${anchors[locale].license}`)}>{text.terms}</a></p>
-    {related.length > 0 && (
-      <section class="discovery-section" aria-labelledby="related-workflows">
-        <div class="section-heading">
-          <h2 id="related-workflows">{text.related}</h2>
-          <a href={to("explore/")}>{text.more}</a>
+    <div id="workflow-overview" class="detail">
+      <div class="wrap">
+        <Breadcrumb label={text.position} items={[
+          { href: homePath(locale), label: text.library },
+          { href: to(`explore/${workflow.domain}/`), label: domain?.label ?? workflow.domain },
+          ...(topic ? [{ href: to(`explore/${topic.domain}/?topic=${topic.id}`), label: topic.label }] : [])
+        ]} />
+        <div class="grid detail-head">
+          <div class="detail-main">
+            <h1>{workflow.title}</h1>
+            <p class="lead">{workflow.summary}</p>
+            <dl class="detail-facts">
+              {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+            </dl>
+            <div id="workflow-action"><WorkflowAction locale={locale} state="new" /></div>
+            <noscript><p>{text.noScript}</p></noscript>
+            {/* Save and copy need the script, which draws them here. */}
+            <div id="workflow-tools" class="detail-tools"></div>
+          </div>
+          <div class="detail-ends">
+            <section aria-labelledby="workflow-outputs"><h2 id="workflow-outputs">{text.outputs}</h2><DashList items={details.outputs} /></section>
+            <section aria-labelledby="needs"><h2 id="needs">{text.prerequisites}</h2><DashList items={details.prerequisites} /></section>
+          </div>
         </div>
-        <DiscoveryList locale={locale} workflows={related} />
-      </section>
-    )}
+        <div id="workflow-drawing"><WorkflowDrawing locale={locale} workflow={workflow} session={null} /></div>
+      </div>
+      <div class="sheet">
+        <div class="wrap grid detail-body">
+          {/* In a div: a section would bring the space of the sheet between sections. */}
+          <div class="detail-main"><section aria-labelledby="steps"><h2 id="steps">{text.steps}</h2><WorkflowSteps locale={locale} workflow={workflow} /></section></div>
+          <div class="detail-more">
+            {places.length + collections.length > 0 && <section aria-labelledby="places">
+              <h2 id="places">{pageTexts[locale].collections.title}</h2>
+              {places.map(({ path, index, next }) => (
+                <p>{text.place(index + 1, path.workflowIds.length)}<a href={to(`collections/${path.id}/`)}>{path.title}</a>{next && <>{text.next}<a href={next.href} data-next>{next.title}</a></>}</p>
+              ))}
+              {collections.length > 0 && <p>{text.collections}{collections.map((item, index) => <>{index > 0 && ", "}<a href={to(`collections/${item.id}/`)}>{item.title}</a></>)}</p>}
+            </section>}
+            {related.length > 0 && <RelatedWorkflows locale={locale} workflows={related} />}
+            {exception && <p class="muted">{text.rights}, <strong>{text.except}{exception}</strong>. <a href={to(`about/#${anchors[locale].license}`)}>{text.terms}</a></p>}
+          </div>
+        </div>
+      </div>
+    </div>
+    {/* Reads what the reader will have, the next workflow and the related ones from the view above. */}
+    <div class="wrap" id="workflow-workspace" tabindex="-1">
+      <Workspace client:load locale={locale} data={packWorkspace(workflow, content)} />
+    </div>
   </article>
 </Page>
-
