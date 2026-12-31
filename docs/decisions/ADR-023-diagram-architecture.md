@@ -87,7 +87,7 @@ before the release in Phase 19.10, and that release waits for it. Production kee
 | 1 | **Open.** Nobody has tried a screen reader, a real phone or Safari yet |
 | 2, 3, 4, 7, 9 | Met before. State parity no longer needs the old model: the test holds the rules a second time |
 | 5 | Met: the tests of the site run against the map |
-| 6 | Met: a workflow page has about 113,800 of 204,800 bytes of script and 8,183 of 8,192 of CSS |
+| 6 | Met: a workflow page has about 113,800 of 204,800 bytes of script and 8,191 of 8,192 of CSS |
 | 8 | Forced colors and the phone dialog run in CI ([ADR-026](ADR-026-browser-tests.md)); all 17 deliberate errors are found |
 
 React Flow and Dagre are removed as a change of its own: 22 packages leave the lockfile, none is added or changed.

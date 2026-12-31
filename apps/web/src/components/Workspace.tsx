@@ -174,7 +174,7 @@ export default function Workspace({ locale, data }: Props) {
   // Real words and a way back until the script is ready. The room keeps the end of the page where it will be.
   if (!room) return (
     <section className="workspace workspace-loading" aria-label={text.region} aria-busy="true">
-      <p className="workspace-head">{text.preparing} <a href="#workflow-overview">{text.about}</a></p>
+      <p className="workspace-head">{`${text.preparing} `}<a href="#workflow-overview">{text.about}</a></p>
     </section>
   );
 

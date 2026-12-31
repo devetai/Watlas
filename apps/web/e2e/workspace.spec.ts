@@ -441,6 +441,30 @@ test("a change in another tab takes a question about old progress away", async (
 });
 
 test.describe("from the overview into the workspace and back", () => {
+  test("on a slow line only the view of the address is ever shown", async ({ page }) => {
+    // The scripts do not come: the browser has not applied the fragment yet.
+    let release = () => {};
+    const late = new Promise<void>(done => { release = done; });
+    await page.route("**/_astro/*.js", async route => {
+      await late;
+      await route.continue();
+    });
+    await page.goto(`${ai}#workflow-workspace`, { waitUntil: "commit" });
+    const words = page.locator(".workspace-loading").getByRole("link", { name: "Giới thiệu và chuẩn bị" });
+    await expect(words).toBeVisible();
+    await expect(page.locator("#workflow-overview")).toBeHidden();
+    // The way back works before any script of the page is there.
+    await words.click();
+    await expect(page.locator("#workflow-overview h1")).toBeVisible();
+    await expect(page.locator("#workflow-workspace")).toBeHidden();
+    await page.goBack({ waitUntil: "commit" });
+    await expect(page.locator("#workflow-workspace")).toBeVisible();
+    release();
+    await expect(page.locator(".workspace-body")).toBeVisible();
+    await expect(page.locator("#workflow-overview")).toBeHidden();
+    await page.waitForLoadState("load");
+    await expect(page.locator("html")).not.toHaveAttribute("data-view");
+  });
   test("a step in an address without the workspace does not replace the current one", async ({ page }) => {
     await page.goto(`${ai}?step=planning`);
     await page.getByRole("link", { name: "Đọc trước" }).click();

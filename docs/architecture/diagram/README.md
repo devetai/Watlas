@@ -158,7 +158,7 @@ Condition 1 is open and holds back the release in Phase 19.10, not this branch.
 | 3 | State parity in CI | Met | `map-state.test.ts` runs with `pnpm test` |
 | 4 | Independent review of the code | Met | Reviewed on 30 December 2026: pass after repairs. The repairs are made: a space between name and state for voice control, sizes tested for mouse and finger, distance of the branches in the strip, readable first view |
 | 5 | All browser tests of the site pass with it | Met | Tests that named classes of React Flow test the same behavior on the map |
-| 6 | Built site inside every budget | Met | JavaScript about 113,800 of 204,800, CSS 8,183 of 8,192 |
+| 6 | Built site inside every budget | Met | JavaScript about 113,800 of 204,800, CSS 8,191 of 8,192 |
 | 7 | No cut without a sign, never held | Met in Chrome | Dialog of 390 × 664 with real touches; every finished workflow at 1280 × 720 and with 200% text. Not on a real phone |
 | 8 | Checks that can fail run in CI | Met | State, geometry, walked lines and the three hidden errors: `can-fail.mjs` finds all 17 deliberate errors. Forced colors and the phone dialog run in the browser job of ADR-026 |
 | 9 | One layout for every form | Met | `layout.ts`; the upright map takes its rows, flat drawings its ranks |

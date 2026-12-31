@@ -116,7 +116,7 @@ Together 150,948 bytes, before cutting 243,048. An English page without Vietname
   `tests/fonts.test.ts` fails when content or interface use another letter.
 - IBM Plex Mono is unchanged: its license reserves the name "Plex" for unmodified files. The other two have no reserved name.
 - Each license stands beside the files. A page that ships fonts must also name them in the third-party notices.
-- **Room:** since Phase 19.7 about 4,000 bytes are left in the limit for the whole artifact.
+- **Room:** since Phase 19.7 about 700 bytes are left in the limit for the whole artifact.
 
 The page preloads the upright Newsreader and Be Vietnam Pro 400, no more. Until our fonts arrive the reader sees Cambria or Times New Roman,
 and Segoe UI or Arial, fitted in width and baseline. The values were measured in Chrome on Windows with 60,000 letters of our content in each

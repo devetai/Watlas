@@ -24,10 +24,11 @@ const alternates = metadata.canonical ? alternatesOf(path, languageLinks(path).f
 const data = metadata.canonical ? structured?.(metadata.canonical) ?? [] : [];
 // Written short and sent as one line: it is part of every page. A change needs its new hash in scripts/quality/release-contract.mjs.
 const headScript = [
-  'try{const theme=localStorage.getItem("watlas:theme");if(theme==="light"||theme==="dark")document.documentElement.dataset.theme=theme;}catch{}',
-  'const show=()=>{document.getElementById("load-error").hidden=false;};',
-  'addEventListener("astro:hydration-error",show);',
-  'addEventListener("load",()=>customElements.get("astro-island")||show());'
+  'const d=document,s=d.documentElement.dataset,on=addEventListener,show=()=>{d.getElementById("load-error").hidden=false},end=()=>delete s.view;',
+  'try{const t=localStorage["watlas:theme"];if(t=="light"||t=="dark")s.theme=t}catch{}',
+  // The view of a workflow page, until the browser applies the fragment itself (components/workflow/views.css).
+  's.view=location.hash;on("hashchange",end);',
+  'on("load",()=>{end();customElements.get("astro-island")||show()});on("astro:hydration-error",show)'
 ].join("");
 ---
     <meta charset="utf-8" />
@@ -45,7 +46,7 @@ const headScript = [
     <meta name="twitter:card" content="summary_large_image" />
     {metadata.canonical && <meta property="og:url" content={metadata.canonical} />}
     {data.map(item => <script is:inline type="application/ld+json" set:html={serializeStructuredData(item)} />)}
-    {/* Theme before the first paint. A script file that stays missing, for example after a
+    {/* Theme and view before the first paint. A script file that stays missing, for example after a
       * new release, leaves controls dead: say so. The island loader reports nothing itself, so its
       * element is looked for once the page has loaded. */}
     <script is:inline set:html={headScript} />

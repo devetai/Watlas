@@ -37,7 +37,7 @@ Verdict: pass after repairs; look 8.5 of 10. The reviewer has not seen the repai
 | --- | --- |
 | **Blocking:** the license notice of IBM Plex Mono was missing | Repaired; a test compares the font files with the notices |
 | Code that scrolls was sometimes out of reach by keyboard | Repaired, with a test |
-| On a slow line the workspace address shows the overview for a moment (0.3 to 0.6 s at 30 to 100 KB/s, not compressed) | Open, first question below: browsers apply the fragment only when the page is read and its first script is there |
+| On a slow line the workspace address showed the overview for a moment | Repaired on 31 December 2026 with the consent of the owner: the script of the page head names the view until the browser applies the fragment. Its hash in the security policy is renewed, nothing else in the policy changed; with a test |
 | Records not finished | Repaired |
 | A step in an address without the workspace; focus after "Giới thiệu và chuẩn bị"; header cut off after the start; count out of sight on a phone after a step; edge of the map dialog; dead texts | Repaired |
 | With three branches the middle one looks thinner on screens of normal density | Open: the browser rounds a level line to one row of pixels |
@@ -49,18 +49,18 @@ Vietnamese build, gzip bytes unless told otherwise.
 
 | | Before | Now | Limit |
 | --- | ---: | ---: | ---: |
-| CSS of a workflow page | 8,060 (old look) | 8,183 | 8,192 |
-| CSS of the site | 27,559 | 30,943 | 32,768 |
+| CSS of a workflow page | 8,060 (old look) | 8,191 | 8,192 |
+| CSS of the site | 27,559 | 30,951 | 32,768 |
 | Script of a workflow page | 186,141 | about 114,000 | 204,800 |
 | Script of Explore | 93,955 | 94,174 | 94,208 |
 | HTML of the largest page | 11,820 | 13,348 | 18,432 |
-| Whole artifact, raw | 5,513,454 | 5,763,361 | 5,767,168 |
+| Whole artifact, raw | 5,513,454 | 5,766,473 | 5,767,168 |
 | Files | 289 | 290 | 290 |
 
 **The site limit of CSS went from 28 to 32 KiB** with the consent of the owner on 31 December 2026 ([ADR-025](../../decisions/ADR-025-css-accounting.md#32-kib-for-the-site)). In two sheets the page needed
 9,803 bytes, over its limit; as one sheet it fits. All other limits stay. To stay inside them the data in the page are packed more tightly and the drawings are shorter, with the same lines.
 
-**There is almost no room left:** 9 bytes of CSS on a workflow page, 34 of script on Explore, about 4 KB for the whole artifact, no further file. The next new workflow or part needs room first.
+**There is almost no room left:** 1 byte of CSS on a workflow page, 34 of script on Explore, about 700 bytes for the whole artifact, no further file. The next new workflow or part needs room first.
 
 ## Map
 
@@ -76,7 +76,7 @@ On Windows 11, Chrome, Node 24:
 | Site in the browser, 339 tests | 337 passed in the full run on this computer. One ran out of time while the computer was busy. The other found a real fault that CI found too, see below |
 | Design system and map in the browser, 172 tests | All passed, with axe, keyboard and forced colors. 41 of 75 comparison pictures were renewed; a sample at every kind of width was compared by eye |
 | Lint, types, secrets, content, licenses | Passed |
-| Budgets, and again with 300 workflows | Passed. HTML of Explore 9,680 of 9,728 bytes at 300 |
+| Budgets, and again with 300 workflows | Passed. HTML of Explore 9,723 of 9,728 bytes at 300 |
 | Unit tests | 918 passed outside the content pipeline. The content pipeline, unchanged in this phase: 130 passed, 20 skipped; 6 tests and one preparation failed on this computer (time limits, and Windows refuses symbolic links) |
 | Tests of the scripts | 57 passed; 5 fail on Windows as before this phase |
 | Rehearsal of the public release | Passed |
@@ -102,6 +102,5 @@ CI on `release/watlas-v2`: see CURRENT.
 
 ## Open questions to the owner
 
-1. **One more line in the script of the page head** could name the view before the first paint, so that a slow line never shows the overview first. The hash of that script in the security policy changes with it.
-2. **A small style block of Astro** (66 bytes as counted) stands in every page. Moving it into the style sheet would give room and make the security policy stricter by one entry. It touches the policy, so it needs a yes.
-3. **Keys J, K and X** need a new key in storage for their switch.
+1. **A small style block of Astro** (66 bytes as counted) stands in every page. Moving it into the style sheet would give room and make the security policy stricter by one entry. It touches the policy, so it needs a yes.
+2. **Keys J, K and X** need a new key in storage for their switch.
