@@ -1,10 +1,12 @@
 // Build step: few style sheets. The bundler makes one for every group of parts that the same pages share, more than a dozen.
-// A page gets two: that of its frame, which many pages share, and that of its area. Home is measured to the last byte and
-// packs better as one. No rule is lost or added. ADR-025.
+// A page gets two: that of its frame, which many pages share, and that of its area. Home and the page of a workflow
+// are measured to the last byte and pack better as one. No rule is lost or added. ADR-025.
 import { createHash } from "node:crypto";
 
 const link = /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="\/_astro\/([\w.-]+\.css)"[^>]*>/g;
 const isFrame = name => /^(?:Page|Shell)\./.test(name);
+/** Areas with one whole sheet: about 1,000 bytes less for a page, about 4,000 more for the site. */
+const whole = new Set(["home", "workflows"]);
 const isOld = names => names.some(name => name.startsWith("Shell."));
 
 /** Pages of one kind, in every language: `vi/collections/x/index.html` and `en/collections/index.html` are "collections". */
@@ -57,7 +59,7 @@ export function packStyles(pages, sheets) {
     if (both) throw new Error(`${both} stands on both sides of the frame in ${area}`);
     return [area, sides];
   });
-  const links = new Map(ordered.map(([area, { frame, before, after }]) => [area, area === "home" && !isOld([frame])
+  const links = new Map(ordered.map(([area, { frame, before, after }]) => [area, whole.has(area) && !isOld([frame])
     ? write(area, [frame, ...after])
     : [...write(area, before), ...write(area, [frame]), ...write(area, after)]]));
   const packed = new Map([...pages].map(([path, html]) => {

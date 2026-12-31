@@ -38,6 +38,24 @@ describe("structure of version 2", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("gives a page with nothing but signs no geometry of routes", () => {
+    // Explore and Home load these in the browser. A bundler takes along what they import, so the way there must not exist.
+    const reached = new Set<string>();
+    const follow = (name: string) => {
+      if (reached.has(name)) return;
+      reached.add(name);
+      const file = code.find(one => one.name === name);
+      if (!file) return;
+      const runtime = withoutComments(file.text).replace(/(?:import|export) type [^;]*;/g, "");
+      for (const specifier of importsOf(runtime).filter(one => one.startsWith(".") && !one.endsWith(".css"))) {
+        const target = relative(src, resolve(dirname(file.path), specifier)).split(sep).join("/");
+        follow(code.find(one => one.name === `${target}.ts` || one.name === `${target}.tsx`)?.name ?? target);
+      }
+    };
+    for (const name of ["step-sign.tsx", "marks.tsx", "drawing.tsx", "numbers.ts"]) follow(`cartography/${name}`);
+    expect([...reached].filter(name => name.startsWith("cartography/")).sort()).toEqual(["cartography/drawing.tsx", "cartography/marks.tsx", "cartography/numbers.ts", "cartography/step-sign.tsx"]);
+  });
+
   it("keeps color values in the tokens", () => {
     const outside = all.filter(file => !file.name.startsWith("tokens/")).flatMap(file =>
       [...withoutComments(file.text).matchAll(/#[0-9a-f]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|hwb|oklch|oklab|lch|lab|color)\(/gi)]

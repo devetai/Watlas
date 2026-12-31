@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { VisuallyHidden } from "../primitives/visually-hidden";
 import { Across } from "./across";
 import type { Field, Graph, RouteStates } from "./graph";
+import { marked } from "./marks";
 import { branchInto, read, stateOf } from "./route";
 import { StepSign } from "./step-sign";
 import "./large-route.css";
@@ -42,7 +43,7 @@ export function LargeRoute({ graph, field, states = {}, label, slot = 7.75, step
         const branch = branches[branchInto(graph, reading, id)?.id ?? ""];
         return (
           // biome-ignore lint/a11y/useSemanticElements: an li must be a child of the list, and here the columns lie between
-          <div className="wm-stop" role="listitem" data-state={state} data-kind={type} {...place}>
+          <div className="wm-stop" role="listitem" data-state={marked(state)} data-kind={type} {...place}>
             <button type="button" data-id={id} aria-current={state === "active" ? "step" : undefined} aria-pressed={view === id} onClick={() => onOpen(id)}>
               <StepSign kind={type} state={state} />
               {states.begin && id === graph.entryNode && <i className="wm-ring" />}

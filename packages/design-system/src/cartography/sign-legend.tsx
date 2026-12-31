@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { classNames } from "../primitives/class-names";
 import { Drawing } from "./drawing";
 import type { Field, Graph, StepKind } from "./graph";
-import { Mark } from "./marks";
+import { Marks } from "./placed-marks";
 import { isTrunk, read, shadeLanes, spread, track } from "./route";
 import { StepSign } from "./step-sign";
 import "./sign-legend.css";
@@ -33,7 +33,7 @@ export function SignLegend({ graph, field, names, caption, className, ...rest }:
         {across.length > 1 && <path className="shade" d={track(xs, shadeLanes(across, 8), { shown: k => !isTrunk(reading, k) })} />}
         <path d={track(xs, across)} />
         <path className="trunk" d={track(xs, [xs.map(() => 0)], { shown: k => isTrunk(reading, k) })} />
-        {graph.nodes.map(node => <Mark key={node.id} kind={node.type} at={[xs[rank.get(node.id) ?? 0] ?? 0, (lane.get(node.id) ?? 0) * HALF]} scale={1.2} />)}
+        <g transform="scale(1.2)"><Marks marks={graph.nodes.map(({ id, type }) => ({ kind: type, state: "open", x: (xs[rank.get(id) ?? 0] ?? 0) / 1.2, y: ((lane.get(id) ?? 0) * HALF) / 1.2 }))} /></g>
       </Drawing>
       <ol>
         {firsts.map(({ id, type }) => <li key={id} data-place={(rank.get(id) ?? 0) + 1}><StepSign kind={type} size={22} />{names[type]}</li>)}

@@ -2,8 +2,8 @@
 import { classNames } from "../primitives/class-names";
 import { Drawing, type DrawingProps } from "./drawing";
 import type { Field, Graph, RouteStates } from "./graph";
-import { Mark } from "./marks";
-import { curve, openBands, read, round, shade, statedPieces, stateOf } from "./route";
+import { Marks } from "./placed-marks";
+import { read, round, shadePath, statedPaths, stateOf } from "./route";
 import { RouteLine } from "./route-line";
 import "./strip.css";
 
@@ -25,24 +25,23 @@ const RING = 14;
 export function Strip({ graph, field, states = {}, width = 350, scale = 0.8, label, className, ...rest }: StripProps) {
   const reading = read(graph);
   const { ranks, rank, lane, breadth } = reading;
-  const half = (APART * scale * (breadth - 1)) / 2;
-  const high = Math.max(half + RING * scale, 14);
-  const xs = ranks.map((_, i) => round(13 + (i * (width - 26)) / (ranks.length - 1)));
-  const gap = (k: number) => [xs[k - 1] ?? 0, xs[k] ?? 0];
-  const bandAt = openBands(graph, reading, states, half);
+  // The signs have their natural size and the drawing has room for them: so all signs of one state can be one path.
+  const long = width / scale;
+  const half = (APART * (breadth - 1)) / 2;
+  const high = round(Math.max(half + RING, 14 / scale));
+  // Steps of one length, a tenth at most away from the exact one: a bend and its way back are then the same numbers, which are written once.
+  const step = round((width - 26) / scale / (ranks.length - 1));
+  const xs = ranks.map((_, i) => round(13 / scale + i * step));
+  const shading = shadePath(graph, reading, states, xs, half, 3);
   return (
-    <Drawing label={label} className={classNames("strip", className)} data-field={field} viewBox={`0 ${-high} ${width} ${high * 2}`} {...rest}>
-      {ranks.slice(1).map((ids, i) => {
-        const band = bandAt(i + 1);
-        return band.length > 0 && <path key={ids.join() || i} className="wm-shade" d={shade(gap(i + 1), band, 3).join("")} />;
-      })}
-      {statedPieces(graph, reading, states).map(piece => (
-        <RouteLine key={`${piece.edge} ${piece.k}`} state={piece.state} trunk={piece.trunk} d={curve(gap(piece.k), [piece.from * half, piece.to * half])} />
+    <Drawing label={label} className={classNames("strip", className)} data-field={field} viewBox={`0 ${-high} ${round(long)} ${round(high * 2)}`} {...rest}>
+      {shading && <path className="wm-shade" d={shading} />}
+      {statedPaths(graph, reading, states, xs, half).map(line => (
+        <RouteLine key={`${line.state} ${line.trunk}`} {...line} />
       ))}
-      {graph.nodes.map(node => (
-        <Mark key={node.id} kind={node.type} state={stateOf(states, node.id)} at={[xs[rank.get(node.id) ?? 0] ?? 0, (lane.get(node.id) ?? 0) * half]} scale={scale} />
-      ))}
-      {states.begin && <circle className="wm-begin" cx={xs[0]} r={11 * scale} />}
+      <Marks marks={graph.nodes.map(({ id, type }) => ({ kind: type, state: stateOf(states, id), x: xs[rank.get(id) ?? 0] ?? 0, y: (lane.get(id) ?? 0) * half }))} />
+      {/* The ring keeps the weight that it has beside small signs. */}
+      {states.begin && <circle className="wm-begin" cx={13} r={round(11 * scale)} transform={scale === 1 ? undefined : `scale(${1 / scale})`} />}
     </Drawing>
   );
 }

@@ -1,9 +1,10 @@
 /** Frame of the route across the page: lines, and a place for every step and branch. Used by WideRoute and LargeRoute. */
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { classNames } from "../primitives/class-names";
+import { Drawing } from "./drawing";
 import type { Field, Graph, RouteStates, StepKind } from "./graph";
 import type { Pass } from "./layout";
-import { curve, openBands, type Reading, read, round, shade, statedPieces } from "./route";
+import { type Reading, read, round, shadePath, statedPaths } from "./route";
 import { RouteLine } from "./route-line";
 import "./across.css";
 
@@ -34,6 +35,8 @@ type Props = Omit<ComponentPropsWithRef<"div">, "children" | "slot"> & {
 
 const REM = 16;
 const LENGTH = 1000;
+/** Longer than any page, so that the columns always shrink. */
+const SPAN = 4000;
 /** Fine lines between two branches. */
 const SHADES = 13;
 
@@ -60,58 +63,65 @@ export function Across({ graph, field, states, room, slot, list, step, pass, cla
     return round((LENGTH * (begun - part / 2)) / sum);
   });
   const half = ((breadth - 1) / 2) * slot * REM;
-  const high = Math.max(half, 8) + 8;
-  const gap = (k: number) => [xs[k - 1] ?? 0, xs[k] ?? 0];
-  const bandAt = openBands(graph, reading, states, half);
+  const high = round(Math.max(half, 8) + 8);
+  const shading = shadePath(graph, reading, states, xs, half, SHADES);
   /** Names of the outer branches stand outside the opening. */
   const side = (at: number) => (at <= -0.99 ? "over" : at >= 0.99 ? "under" : "inside");
   const arriving = (id: string) => graph.edges.filter(edge => edge.target === id).length;
-  const drop = (at: number) => <svg className="wm-drop" width="0" height={`${round(high + at * half) / REM}rem`} aria-hidden="true" />;
+  // A picture has one name and nothing inside it is spoken, so only a list has to hide its drawings.
+  const quiet = list ? true : undefined;
+  /** Pushes a stop down to its lane. */
+  const drop = (at: number, width = 0) => <svg width={width} height={`${round(high + at * half) / REM}rem`} aria-hidden={quiet} />;
   const typeOf = new Map(graph.nodes.map(node => [node.id, node.type]));
 
   return (
     <div className={classNames("wm-wide", className)} data-field={field} {...rest}>
-      <svg className="wm-wide-lines" width="100%" height={`${(high * 2) / REM}rem`} viewBox={`0 ${-high} ${LENGTH} ${high * 2}`} preserveAspectRatio="none" aria-hidden="true">
-        {ranks.slice(1).map((ids, i) => {
-          const band = bandAt(i + 1);
-          return band.length > 0 && <path key={ids.join() || i} className="wm-shade" d={shade(gap(i + 1), band, SHADES).join("")} />;
-        })}
-        {statedPieces(graph, reading, states).map(piece => (
-          <RouteLine key={`${piece.edge} ${piece.k}`} state={piece.state} trunk={piece.trunk} d={curve(gap(piece.k), [piece.from * half, piece.to * half])} />
+      <Drawing width="100%" height={`${(high * 2) / REM}rem`} viewBox={`0 ${-high} ${LENGTH} ${high * 2}`} preserveAspectRatio="none" aria-hidden={quiet}>
+        {shading && <path className="wm-shade" d={shading} />}
+        {statedPaths(graph, reading, states, xs, half).map(line => (
+          <RouteLine key={`${line.state} ${line.trunk}`} {...line} />
         ))}
-      </svg>
+      </Drawing>
       <div className="wm-cols" {...list}>
-        {ranks.map((ids, k) => (
-          <div className="wm-col" key={ids.join() || k} data-weight={weight[k]}>
-            {ids.map(id => {
+        {ranks.map((ids, k) => {
+          const joins = apart[k - 1] && !apart[k];
+          const stops = [
+            ...ids.map(id => {
               const at = lane.get(id) ?? 0;
-              const joins = apart[k - 1] && !apart[k];
-              return (
-                <div className="wm-at" key={id}>
-                  {drop(at)}
-                  {step(
-                    { id, type: typeOf.get(id) ?? "action" },
-                    {
-                      "data-side": breadth < 2 || shared(id) ? undefined : side(at),
-                      "data-join": joins ? (k === ranks.length - 1 ? "end" : "") : undefined,
-                      "data-meet": (!shared(id) && arriving(id) > 1) || undefined,
-                      "data-leave": (apart[k] && apart[k - 1] && !apart[k + 1]) || undefined,
-                    },
-                  )}
-                </div>
-              );
-            })}
-            {pass &&
-              passes
-                .filter(item => item.rank === k)
-                .map(item => (
-                  <div className="wm-at" key={item.edge}>
-                    {drop(item.lane)}
-                    {pass(item, { "data-side": side(item.lane) })}
-                  </div>
-                ))}
-          </div>
-        ))}
+              const place: StopAttributes = {
+                "data-side": breadth < 2 || shared(id) ? undefined : side(at),
+                "data-join": joins ? (k === ranks.length - 1 ? "end" : "") : undefined,
+                "data-meet": (!shared(id) && arriving(id) > 1) || undefined,
+                "data-leave": (apart[k] && apart[k - 1] && !apart[k + 1]) || undefined,
+              };
+              return { key: id, at, stop: step({ id, type: typeOf.get(id) ?? "action" }, place) };
+            }),
+            ...passes.filter(item => pass && item.rank === k).map(item => ({ key: item.option, at: item.lane, stop: pass?.(item, { "data-side": side(item.lane) }) })),
+          ];
+          // The length of the first drawing is the share of this column: the columns shrink from their length, all by the same part.
+          const share = (weight[k] ?? 1) * SPAN;
+          const [only] = stops;
+          return (
+            <div className="wm-col" key={ids.join() || k}>
+              {only && stops.length === 1 ? (
+                <>
+                  {drop(only.at, share)}
+                  {only.stop}
+                </>
+              ) : (
+                <>
+                  <svg width={share} height="0" aria-hidden={quiet} />
+                  {stops.map(({ key, at, stop }) => (
+                    <div className="wm-at" key={key}>
+                      {drop(at)}
+                      {stop}
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

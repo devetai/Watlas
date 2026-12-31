@@ -69,14 +69,14 @@ export function control(canvas: Canvas, now: RefObject<{ view: string | null; ov
   return {
     fit,
     reveal,
-    /** First view, and again when the width changes: readable names and the step on screen. What does not fit is reached by scrolling. */
+    /** First view: readable names and the step on screen. What does not fit is reached by scrolling. */
     start() {
       whole = false;
       // Never smaller: with the small root size of a computer the smallest words have 12.2 px here, and nothing is left to give away.
       set(1);
       reveal(now.current.view);
     },
-    /** A row became taller or shorter. */
+    /** A row became taller or shorter, or the canvas narrower or wider. */
     settle() {
       if (whole) fit();
       else set(scale);
@@ -184,12 +184,14 @@ export function useZoom(canvas: Canvas, view: string | null, overview: boolean):
     const box = canvas.current;
     if (!box) return;
     let width = 0;
-    // With its border: a scroll bar that appears is no change of the width.
+    // The first view comes when the map appears, also after it was hidden. Later the scale belongs to the reader: a scroll bar of the page
+    // or a turned phone changes the width, and only the step on screen is brought back.
     const observer = new ResizeObserver(() => {
-      const again = width !== box.offsetWidth;
+      const before = width;
       width = box.offsetWidth;
-      if (again) zoom.start();
+      if (!before) zoom.start();
       else zoom.settle();
+      if (width !== before) zoom.reveal(now.current.view);
     });
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);

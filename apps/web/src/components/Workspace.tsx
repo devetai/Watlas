@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WorkflowDiagram } from "@watlas/diagram";
+import { WorkflowMap } from "@watlas/diagram/map";
 import {
   type Action, canComplete, itemKey, nodeOf, outgoing, progressSummary,
   selectedPath, transition, wouldInvalidate,
@@ -9,7 +9,7 @@ import { workspaceTexts } from "../i18n/workspace";
 import { unpackWorkspace } from "../lib/workspace-data";
 import { Content } from "./Content";
 import { useSession } from "./useSession";
-import "./workspace.css";
+import "@watlas/design-system/patterns/workspace.css";
 
 type Props = {
   locale: Locale;
@@ -167,7 +167,7 @@ export default function Workspace({ locale, data, outputs = [], next }: Props) {
     </section>
   );
   const diagram = !mobile || showDiagram ? (
-    <WorkflowDiagram locale={locale} workflow={workflow} session={session} view={node.id} onPreview={inspect} overview={mobile} />
+    <WorkflowMap locale={locale} workflow={workflow} session={session} view={node.id} onPreview={inspect} overview={mobile} />
   ) : null;
 
   return (

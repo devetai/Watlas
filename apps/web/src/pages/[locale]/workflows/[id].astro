@@ -11,7 +11,8 @@ import Workspace from "../../../components/Workspace";
 import { breadcrumbs, workflowResource } from "../../../lib/structured-data";
 import { LICENSE_EXCEPTIONS } from "../../../lib/license-exceptions";
 import { packWorkspace } from "../../../lib/workspace-data";
-import Shell from "../../../layouts/Shell.astro";
+import Page from "../../../layouts/Page.astro";
+import "@watlas/design-system/patterns/detail.css";
 import Metadata from "../../../components/Metadata.astro";
 
 export function getStaticPaths() {
@@ -41,12 +42,13 @@ const next = places.find(place => place.next)?.next;
 const exception = LICENSE_EXCEPTIONS[workflow.id]?.[locale];
 const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !== "end");
 ---
-<Shell locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
+<Page italic locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
   structured={canonical => [workflowResource(canonical, details, level, locale), breadcrumbs(canonical, [
     { name: text.library, path: homePath(locale) }, { name: domain?.label ?? workflow.domain, path: to(`explore/${workflow.domain}/`) },
     { name: workflow.title, path: to(`workflows/${workflow.id}/`) }
   ])]}>
-  <article class="workflow-page">
+  <article class="workflow-page" data-field={workflow.domain}>
+    <div id="workflow-overview" class="wrap">
     <nav class="crumbs" aria-label={text.position}>
       <a href={homePath(locale)}>{text.library}</a>
       <a href={to(`explore/${workflow.domain}/`)}>{domain?.label}</a>
@@ -74,7 +76,8 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
         <ul>{details.outputs.map(item => <li>{item}</li>)}</ul>
       </section>
     </div>
-    <div id="workflow-workspace" tabindex="-1">
+    </div>
+    <div class="wrap" id="workflow-workspace" tabindex="-1">
     <Workspace client:load locale={locale} data={packWorkspace(workflow, content)} outputs={details.outputs} next={next} />
     <noscript><p>{text.noScript}</p></noscript>
     <details open class="static-steps">
@@ -105,23 +108,5 @@ const steps = workflow.nodes.filter(node => node.type !== "start" && node.type !
       </section>
     )}
   </article>
-</Shell>
+</Page>
 
-<style>
-  .overview-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .path-places { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-  .rights { margin-block-start: var(--space-5); color: var(--muted); font-size: .9375rem; }
-  .crumbs { display: flex; flex-wrap: wrap; align-items: center; margin-block: var(--space-4) var(--space-3); font-size: .9375rem; }
-  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
-  .crumbs a:not(:last-child)::after { content: "/"; margin-inline: var(--space-2); color: var(--muted); }
-  #workflow-workspace { scroll-margin-block-start: var(--space-4); }
-  @media (max-width: 24rem) {
-    .overview-actions > a { flex-grow: 1; }
-  }
-</style>

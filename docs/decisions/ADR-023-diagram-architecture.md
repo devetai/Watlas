@@ -1,6 +1,6 @@
 # ADR-023: Custom workflow map in place of React Flow
 
-Status: **Direction accepted, removal postponed.** The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. On
+Status: **Accepted; React Flow is removed in Phase 19.7** (owner, 31 December 2026, see [the change of condition 1](#change-of-31-december-2026)). Before that: direction accepted, removal postponed. The owner approved the research on 29 December 2026 and prefers the custom map if both ways pass. On
 30 December 2026 the owner accepted how it opens on a phone. Phase 19.4 built it in production code beside React Flow; React Flow (ADR-006) stays in the site
 until every condition below is met.
 
@@ -75,6 +75,12 @@ State after Phase 19.4, with evidence in [the diagram record](../architecture/di
 
 Measured in real builds in Phase 19.4 (gzip bytes, workflow page): React Flow today 186,141 of script; loaded late 85,684 at the start and 188,046 in all;
 custom map 92,169. CSS 8,113, 8,520 (over the limit) and 6,640.
+
+### Change of 31 December 2026
+
+The new workflow page and React Flow do not fit into 8,192 bytes of CSS together: the old look with React Flow needs 8,520, the approved design without it about 8,048. The owner agreed that
+the custom map is used on `release/watlas-v2` from Phase 19.7. **Condition 1 is not dropped:** screen reader, real phone and Safari are tried by a person
+before the release in Phase 19.10, and that release waits for it. Production keeps React Flow until then. All other conditions are met in Phase 19.7.
 
 ## Independent review of the prototype
 

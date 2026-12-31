@@ -1,12 +1,12 @@
-/* Frame of the route across the page. The length of the page is shared by weight, the height comes from SVG attributes: static HTML has no style attribute. */
-.wm-wide {
+/* Frame of the route across the page. Heights and shares of the length come from SVG attributes: static HTML has no style attribute. */
+.wm-wide,
+.wm-col,
+.wm-stop {
   position: relative;
 }
-.wm-wide-lines {
+.wm-wide svg {
   display: block;
-  width: 100%;
-  overflow: visible;
-  forced-color-adjust: none;
+  max-width: 100%;
 }
 .wm-cols {
   position: absolute;
@@ -14,52 +14,21 @@
   display: flex;
 }
 .wm-col {
-  position: relative;
-  flex: 1 1 0;
   min-width: 0;
-}
-.wm-col[data-weight="0.8"] {
-  flex-grow: .8;
-}
-.wm-col[data-weight="1.05"] {
-  flex-grow: 1.05;
-}
-.wm-col[data-weight="1.15"] {
-  flex-grow: 1.15;
-}
-.wm-col[data-weight="1.2"] {
-  flex-grow: 1.2;
-}
-.wm-col[data-weight="1.5"] {
-  flex-grow: 1.5;
-}
-.wm-col[data-weight="2.3"] {
-  flex-grow: 2.3;
-}
-.wm-col[data-weight="3.6"] {
-  flex-grow: 3.6;
 }
 .wm-at {
   position: absolute;
   inset: 0 0 auto;
-  pointer-events: none;
-}
-.wm-drop {
-  display: block;
 }
 .wm-stop {
-  position: relative;
   padding-inline: .3rem;
   text-align: center;
   translate: 0 -.875rem;
-  pointer-events: auto;
 }
 .wm-stop[data-pass] {
   translate: none;
 }
 .wm-stop .step-sign {
-  position: relative;
-  display: block;
   margin-inline: auto;
 }
 .wm-stop b {
@@ -73,9 +42,7 @@
   font: 600 var(--tiny)/1.35 var(--sans);
 }
 /* A name on a line stands on the color of the ground. */
-.wm-stop[data-side] span:not(.said) {
+.wm-stop[data-side] span {
   padding-inline: .3rem;
   background: var(--ground);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }

@@ -1,6 +1,7 @@
 /** Shapes and lines of the map in words. Closed at first; works without script. */
 import type { ComponentPropsWithRef } from "react";
 import { classNames } from "../primitives/class-names";
+import { Drawing } from "./drawing";
 import type { Field, LineState, StepKind } from "./graph";
 import { RouteLine } from "./route-line";
 import { StepSign } from "./step-sign";
@@ -31,9 +32,9 @@ export function RouteKey({ field, title, steps, lines, className, ...rest }: Rou
         ))}
         {lines.map(({ state, name }) => (
           <li key={state}>
-            <svg className="wm-key-line" width="24" height="10" viewBox="0 -5 24 10" aria-hidden="true">
+            <Drawing width="24" height="10" viewBox="0 -5 24 10">
               <RouteLine state={state} d="M2 0H22" />
-            </svg>
+            </Drawing>
             {name}
           </li>
         ))}

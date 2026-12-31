@@ -1,19 +1,19 @@
 /* A name of a branch stands above its line, that of the lowest below. */
-.wm-wide:is([data-names=choice], [data-names=here]) :is(em, small) {
+[data-names] :is(em, small) {
   position: absolute;
   left: 50%;
   bottom: calc(100% + .1rem);
   translate: -50%;
   white-space: nowrap;
 }
-.wm-wide[data-names=choice] em {
+[data-names] em {
   font: italic 400 1rem/1.25 var(--serif);
 }
-.wm-wide[data-names=choice] [data-side=under] em {
+[data-names] [data-side=under] em {
   top: 100%;
   bottom: auto;
 }
-.wm-wide[data-names=choice] [data-kind=decision] b {
+[data-names=choice] b {
   position: absolute;
   right: calc(50% + .25rem);
   bottom: 2.1rem;

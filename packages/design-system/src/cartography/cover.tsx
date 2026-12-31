@@ -48,13 +48,13 @@ function choose(routes: readonly Route[], count: number): Row[] {
 
 /** The signs of marks.tsx, a little larger, as path data from their middle: all steps of a route are one path. */
 const SIGNS: Record<StepKind, string> = {
-  start: "m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0",
+  start: "m-7 0a7 7 0 1014 0 7 7 0 10-14 0",
   action: "m-3-6.5h6q3.5 0 3.5 3.5v6q0 3.5-3.5 3.5h-6q-3.5 0-3.5-3.5v-6q0-3.5 3.5-3.5z",
   decision: "m0-10 10 10-10 10-10-10z",
   checkpoint: "m0-9 10 16.5h-20z",
-  end: "m-8.5 0a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0",
+  end: "m-8.5 0a8.5 8.5 0 1017 0 8.5 8.5 0 10-17 0",
 };
-const CORE = "m-3.5 0a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0";
+const CORE = "m-3.5 0a3.5 3.5 0 107 0 3.5 3.5 0 10-7 0";
 
 export function Cover({ routes, rows = 3, width = 740, height = 300, marks = false, on = "surface", label, className, ...rest }: CoverProps) {
   const chosen = choose(routes, rows);

@@ -27,7 +27,7 @@ pages exclude each other for this design. The total does not slow down a visit; 
 ## Decision
 
 - CSS a page loads: **8 KiB gzip, unchanged**.
-- All CSS files of the site: **28 KiB gzip**, before 12 KiB.
+- All CSS files of the site: **28 KiB gzip**, before 12 KiB. Since 31 December 2026: **32 KiB**, see [ADR-025](ADR-025-css-accounting.md#32-kib-for-the-site).
 - No other budget changes: HTML, JavaScript, search data, raw size, number of files and routes, build time.
 
 Conditions before `cssGzipTotal` in `scripts/quality/scale-budgets.mjs` is changed:

@@ -48,8 +48,9 @@ export function WideRoute({ graph, field, states = {}, label, slot, names, steps
         const state = stateOf(states, id);
         const branch = branches?.[branchInto(graph, reading, id)?.id ?? ""];
         return (
-          <div className="wm-stop" data-state={state} data-kind={type} {...place}>
-            <StepSign kind={type} state={state} />
+          <div className="wm-stop" {...place}>
+            {/* The picture around it has the name: nothing inside is spoken. */}
+            <StepSign kind={type} state={state} aria-hidden={undefined} />
             {branch && (
               <em>
                 <span>{branch}</span>

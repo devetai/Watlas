@@ -19,3 +19,13 @@ it("keeps quotation marks, backticks, markup and every block field", () => {
   expect(unpackWorkspace(data).content).toEqual(content);
   expect(() => packWorkspace(definition, { step: [{ type: "unknown" }] })).toThrow(/Cannot pack/);
 });
+
+it("keeps an optional item, an empty checklist, and files and edges with names of their own", () => {
+  const [{ definition }] = entries;
+  const nodes = definition.nodes.map((node, index) => node.type !== "action" ? node : index % 2
+    ? { ...node, contentFile: "elsewhere.mdx", checklist: [] }
+    : { ...node, checklist: [{ id: "extra", label: "Thêm `x`", required: false }] });
+  const edges = definition.edges.map((edge, index) => index % 2 ? edge : { ...edge, id: `own-${index}` });
+  const changed = { ...definition, nodes, edges };
+  expect(unpackWorkspace(packWorkspace(changed, {})).workflow).toEqual(changed);
+});

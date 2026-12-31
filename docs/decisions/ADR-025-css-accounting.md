@@ -8,7 +8,7 @@ Astro writes small style sheets into the HTML. The release check counted linked 
 
 ## Decision
 
-Limits: **8 KiB gzip for each page, 28 KiB for the site.** All other limits stay, and CSS inside HTML also stays part of the HTML limit.
+Limits: **8 KiB gzip for each page, 28 KiB for the site** (32 since 31 December 2026, [below](#32-kib-for-the-site)). All other limits stay, and CSS inside HTML also stays part of the HTML limit.
 
 What `scripts/quality/scale-budgets.mjs` counts for one page, each file once:
 
@@ -44,6 +44,16 @@ The same step gives custom properties short names, the same in every sheet, exce
 - *Security policy:* fewer style hashes. The only block left is the one Astro writes for its islands.
 - *Cache:* a style sheet is kept for a year under a name that holds its content. In the HTML it was sent again with each page.
 - *Look, hydration, pages without script:* the same rules in the same order; the browser tests compare the old pages.
+
+## 32 KiB for the site
+
+Accepted by the project owner on 31 December 2026, in Phase 19.7. The limit of a page stays 8 KiB.
+
+The page of a workflow holds two views, the description and the workspace, and the frame. In two sheets it needs about 1,000 bytes more than in one, because sheets are
+packed apart. As one whole sheet, like Home, it fits; but then it repeats the frame, and the site total passes 28 KiB. No reader downloads that total.
+Measured numbers stand in the [report of the phase](../delivery/reports/PHASE-19.7-REPORT.md).
+
+When the last pages of the old look have moved, about 3 KB of old rules go. The total is then measured again, and a lower limit is proposed if the site fits it.
 
 ## Alternatives
 

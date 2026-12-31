@@ -1,14 +1,8 @@
-/* Lines with a state, in every form of the map. They keep their weight when a drawing is stretched. */
-.wm-way {
-  fill: none;
-  stroke: var(--route);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* Lines with a state, in every form of the map. The frame of the drawing (drawing.css) gives them their color and round ends. */
+.wm-way,
+.wm-shade {
+  /* They keep their weight when a drawing is stretched. */
   vector-effect: non-scaling-stroke;
-}
-.wm-way[data-trunk] {
-  stroke-width: 2.5;
 }
 .wm-way[data-state=next] {
   stroke-width: 3;
@@ -26,15 +20,10 @@
   stroke-dasharray: 1.5 4;
 }
 .wm-shade {
-  fill: none;
-  stroke: var(--route);
   stroke-width: .8;
-  stroke-linecap: round;
   opacity: .45;
-  vector-effect: non-scaling-stroke;
 }
 .wm-begin {
-  fill: none;
   stroke: var(--here);
   stroke-width: 2;
 }

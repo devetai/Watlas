@@ -1,19 +1,33 @@
 import { classNames } from "../primitives/class-names";
-import { Drawing, type DrawingProps } from "./drawing";
+import type { DrawingProps } from "./drawing";
 import type { StepKind, StepState } from "./graph";
-import { Mark } from "./marks";
+import { marked, shape } from "./marks";
 import "./step-sign.css";
 
 export type StepSignProps = Omit<DrawingProps, "children"> & {
   kind: StepKind;
   state?: StepState;
+  /** In pixels. The size of the drawing itself, 28, needs the fewest bytes: a page has a dozen signs. */
   size?: number;
 };
 
-export function StepSign({ kind, state, size = 28, label, className, ...rest }: StepSignProps) {
+const SIZE = 28;
+const MIDDLE = SIZE / 2;
+
+/** The drawing is the sign itself, without a frame around it. */
+export function StepSign({ kind, state, size = SIZE, label, className, ...rest }: StepSignProps) {
   return (
-    <Drawing label={label} className={classNames("step-sign", className)} width={size} height={size} viewBox="-14 -14 28 28" {...rest}>
-      <Mark kind={kind} state={state} />
-    </Drawing>
+    <svg
+      className={classNames("step-sign", "node", className)}
+      data-state={marked(state)}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      {...((size !== SIZE || rest.width) && { width: size, viewBox: `0 0 ${SIZE} ${SIZE}` })}
+      {...rest}
+    >
+      {state === "active" && <circle className="halo" cx={MIDDLE} cy={MIDDLE} r="12.5" />}
+      {shape(kind, MIDDLE, MIDDLE)}
+    </svg>
   );
 }

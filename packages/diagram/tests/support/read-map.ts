@@ -39,18 +39,18 @@ export const draw = (workflow: Workflow, session: Session | null, view: string |
 export function readMap(html: string): DrawnRow[] {
   const list = html.slice(html.indexOf("<ol"), html.indexOf("</ol>"));
   return list.split("<li ").slice(1).map((li): DrawnRow => {
-    const mark = li.slice(li.indexOf('class="wm-mark"'));
+    const mark = li.slice(li.indexOf('wm-mark"'));
     const text = mark.slice(mark.indexOf("</svg>") + 6);
     const button = text.startsWith("<button");
     const seen = text.replace(/<span class="said">.*?<\/span>/g, "");
-    const lines = [...li.matchAll(/<path class="wm-way" data-state="(\w+)"( data-trunk="true")? d="([^"]*)"/g)].flatMap(([, state = "", trunk, d = ""]) =>
+    const lines = [...li.matchAll(/<path class="wm-way( trunk)?" data-state="(\w+)" d="([^"]*)"/g)].flatMap(([, trunk, state = "", d = ""]) =>
       d.split("M").slice(1).map((part): DrawnLine => {
         const numbers = part.match(/-?[\d.]+/g)?.map(Number) ?? [];
         const to = part.includes("V100") ? numbers.at(-3) : numbers.at(-2);
-        return { state, width: trunk && state === "ahead" ? 2.5 : (WIDTH[state] ?? 0), from: numbers[0] ?? 0, to: to ?? 0, path: part };
+        return { state, width: trunk ? 2.5 : (WIDTH[state] ?? 0), from: numbers[0] ?? 0, to: to ?? 0, path: part };
       }),
     );
-    const place = /translate\((\S+) /.exec(mark)?.[1] ?? attribute("cx", mark.slice(mark.indexOf('class="wm-pass"')));
+    const place = /translate\((\S+) /.exec(mark)?.[1] ?? attribute("cx", mark.slice(mark.indexOf('class="wm-pass')));
     return {
       id: button ? attribute("data-id", text) : undefined,
       state: attribute("data-state", ` ${li}`) ?? "",

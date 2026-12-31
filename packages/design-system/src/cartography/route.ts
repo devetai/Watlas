@@ -2,8 +2,11 @@
  * Geometry of all drawings. Places come from the one layout. Flat drawings (figure, chain, cover, strand, strip, wide and large route) put a whole
  * rank in one place; the upright map gives every step and branch a row of its own.
  */
-import type { Graph, RouteStates, StepState } from "./graph";
+import type { Graph, LineState, RouteStates, StepState } from "./graph";
 import { layout, type Pass, type Place } from "./layout";
+import { packed, round } from "./numbers";
+
+export { packed, round };
 
 /** A line from the start to the end. All strands together show every connection; no graph needs one for each way. */
 export type Strand = { edges: readonly number[]; lanes: readonly number[] };
@@ -145,8 +148,6 @@ function cover({ edges }: Graph, rank: ReadonlyMap<string, number>): number[][] 
   });
 }
 
-export const round = (n: number) => Math.round(n * 10) / 10;
-
 /** A line through points. It bends only where the lane changes. `upright` runs down instead of to the right. */
 export function curve(along: readonly number[], across: readonly number[], upright = false): string {
   const point = (a: number, b: number) => (upright ? `${round(b)} ${round(a)}` : `${round(a)} ${round(b)}`);
@@ -159,19 +160,15 @@ export function curve(along: readonly number[], across: readonly number[], uprig
   return d;
 }
 
-/** Numbers of path data without what a reader of SVG does not need: "0.5 -4" becomes ".5-4". */
-export const packed = (...numbers: readonly number[]) =>
-  numbers.map(n => String(round(n)).replace(/^(-?)0\./, "$1.")).reduce((all, n) => all + (all && !n.startsWith("-") ? " " : "") + n, "");
-
 /**
- * Several lines through points as one short path, for drawings that stand in the HTML of many pages. The same bends as `curve`. A piece that
- * lines share is drawn once. `shown` leaves out pieces between the places `k - 1` and `k`.
+ * Writes pieces between neighboring places as one short path. The same bends as `curve`. A piece that comes twice is drawn once.
+ * `k` is the place at the end of the piece, `from` and `to` are its two ends across. A piece that begins where the last one ended goes on from there.
  */
-export function track(along: readonly number[], lines: readonly (readonly number[])[], { upright = false, shown = () => true }: { upright?: boolean; shown?: (k: number) => boolean } = {}): string {
+function pen(along: readonly number[], upright: boolean) {
   const point = (a: number, b: number) => (upright ? [b, a] : [a, b]);
   const drawn = new Set<string>();
   let d = "";
-  let pen: readonly [number, number] | undefined;
+  let at: readonly [number, number] | undefined;
   let straight = 0;
   // Length of the bend just drawn. The next one of that length begins as its mirror, which `s` leaves unsaid.
   let bend = 0;
@@ -179,13 +176,14 @@ export function track(along: readonly number[], lines: readonly (readonly number
     if (straight) d += (upright ? "v" : "h") + packed(straight);
     straight = 0;
   };
-  for (const line of lines) {
-    for (let k = 1; k < along.length; k++) {
-      const [a, b, x, y] = [round(along[k - 1] ?? 0), round(line[k - 1] ?? 0), round(along[k] ?? 0), round(line[k] ?? 0)];
+  return {
+    /** `apart`: begins anew, so that the dashes of a line begin at every place. */
+    piece(k: number, from: number, to: number, apart = false) {
+      const [a, b, x, y] = [round(along[k - 1] ?? 0), round(from), round(along[k] ?? 0), round(to)];
       const key = `${k} ${b} ${y}`;
-      if (!shown(k) || drawn.has(key)) continue;
+      if (drawn.has(key)) return;
       drawn.add(key);
-      if (pen?.[0] !== a || pen[1] !== b) {
+      if (apart || at?.[0] !== a || at[1] !== b) {
         finish();
         d += `M${packed(...point(a, b))}`;
         bend = 0;
@@ -200,11 +198,70 @@ export function track(along: readonly number[], lines: readonly (readonly number
         d += round(long) === bend ? `s${packed(...end)}` : `c${packed(...point(long / 2, 0), ...end)}`;
         bend = round(long);
       }
-      pen = [x, y];
-    }
+      at = [x, y];
+    },
+    path() {
+      finish();
+      return d;
+    },
+  };
+}
+
+/**
+ * Several lines through points as one short path, for drawings that stand in the HTML of many pages. `shown` leaves out pieces between the
+ * places `k - 1` and `k`.
+ */
+export function track(along: readonly number[], lines: readonly (readonly number[])[], { upright = false, shown = () => true }: { upright?: boolean; shown?: (k: number) => boolean } = {}): string {
+  const { piece, path } = pen(along, upright);
+  for (const line of lines) for (let k = 1; k < along.length; k++) if (shown(k)) piece(k, line[k - 1] ?? 0, line[k] ?? 0);
+  return path();
+}
+
+/** Lines with a state for a flat drawing: one path for each state and weight, the strongest last. */
+export function statedPaths(graph: Graph, reading: Reading, states: RouteStates, along: readonly number[], half: number) {
+  const groups = new Map<string, { state: LineState; trunk: boolean; pieces: Piece[] }>();
+  for (const { state, ...piece } of statedPieces(graph, reading, states)) {
+    const key = `${state} ${piece.trunk}`;
+    const group = groups.get(key);
+    if (group) group.pieces.push(piece);
+    else groups.set(key, { state, trunk: piece.trunk, pieces: [piece] });
   }
-  finish();
-  return d;
+  return [...groups.values()].map(({ state, trunk, pieces }) => {
+    const { piece, path } = pen(along, false);
+    const dashed = state === "alternative" || state === "unavailable";
+    // From piece to piece along the line, as a hand would draw it.
+    const next = new Map<string, Piece[]>();
+    for (const one of [...pieces].sort((a, b) => a.k - b.k)) {
+      const key = `${one.k} ${one.from}`;
+      const list = next.get(key);
+      if (list) list.push(one);
+      else next.set(key, [one]);
+    }
+    for (const list of next.values()) {
+      while (list.length) {
+        for (let one = list.shift(); one; one = next.get(`${one.k + 1} ${one.to}`)?.shift()) piece(one.k, one.from * half, one.to * half, dashed);
+      }
+    }
+    return { state, trunk, d: path() };
+  });
+}
+
+/** Fine lines between the open branches of a flat drawing, all in one path. `count`: about how many lie in the whole opening. */
+export function shadePath(graph: Graph, reading: Reading, states: RouteStates, along: readonly number[], half: number, count: number): string {
+  const bandAt = openBands(graph, reading, states, half);
+  const gaps = along.map((_, k) => {
+    const band = k ? bandAt(k) : [];
+    return band.length ? shadeLanes(band, count) : [];
+  });
+  const { piece, path } = pen(along, false);
+  const most = Math.max(...gaps.map(lines => lines.length));
+  for (let i = 0; i < most; i++) {
+    gaps.forEach((lines, k) => {
+      const line = lines[i];
+      if (line) piece(k, line[0] ?? 0, line[1] ?? 0);
+    });
+  }
+  return path();
 }
 
 /** Lanes times the half width of the opening. */

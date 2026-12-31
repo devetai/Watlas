@@ -13,7 +13,7 @@ export type FigureProps = Omit<DrawingProps, "children"> & {
 
 /** Steps so small that only choices and checks keep a shape of their own. All of one kind are one path. */
 const TICKS: Record<StepKind, (x: number, y: number) => string> = {
-  start: (x, y) => `M${packed(x - 3, y)}a3 3 0 1 0 6 0 3 3 0 1 0-6 0`,
+  start: (x, y) => `M${packed(x - 3, y)}a3 3 0 106 0 3 3 0 10-6 0`,
   action: (x, y) => `M${packed(x, y - 2)}v4`,
   decision: (x, y) => `M${packed(x, y - 4.5)}l4.5 4.5-4.5 4.5-4.5-4.5z`,
   checkpoint: (x, y) => `M${packed(x, y - 5)}l4.8 8.5h-9.6z`,

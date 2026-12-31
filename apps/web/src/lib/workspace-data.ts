@@ -28,11 +28,56 @@ function unpackBlock(packed: Packed): Block {
 // attribute. The swap is its own inverse.
 const swapQuotes = (text: string) => text.replace(/["`]/g, mark => mark === '"' ? "`" : '"');
 
+// The definition without its key names: a node is [id, type, label, items?, file?], an item [id, label, 0 if optional], an edge
+// [source, target, option or 0, id?] with node positions. What follows from the rest is left out:
+// a file named after its node, and an edge named after its place.
+const kinds = ["start", "end", "action", "checkpoint", "decision"] as const;
+const fileOf = (id: string) => `${id}.mdx`;
+const edgeAt = (index: number) => `edge-${index + 1}`;
+type PackedItem = [string, string, 0?];
+type PackedNode = [string, number, string, (PackedItem[] | 0)?, string?];
+type PackedEdge = [number, number, (string | 0)?, string?];
+type PackedWorkflow = [Omit<Workflow, "nodes" | "edges">, PackedNode[], PackedEdge[]];
+
+function packDefinition({ nodes, edges, ...header }: Workflow): PackedWorkflow {
+  const position = new Map(nodes.map(({ id }, index) => [id, index]));
+  const at = (id: string) => position.get(id) ?? -1;
+  return [header, nodes.map((node): PackedNode => {
+    const items = node.options?.map(({ id, label }): PackedItem => [id, label])
+      ?? node.checklist?.map(({ id, label, required }): PackedItem => required ? [id, label] : [id, label, 0]);
+    const file = node.contentFile !== undefined && node.contentFile !== fileOf(node.id) ? node.contentFile : undefined;
+    const packed: PackedNode = [node.id, kinds.indexOf(node.type), node.label];
+    if (items || file) packed.push(items ?? 0);
+    if (file) packed.push(file);
+    return packed;
+  }), edges.map(({ id, source, target, option }, index): PackedEdge =>
+    id !== edgeAt(index) ? [at(source), at(target), option ?? 0, id] : option === undefined ? [at(source), at(target)] : [at(source), at(target), option])];
+}
+
+function unpackDefinition([header, nodes, edges]: PackedWorkflow): Workflow {
+  return {
+    ...header,
+    nodes: nodes.map(([id, kind, label, items, file]) => {
+      const type = kinds[kind];
+      return {
+        id, type, label,
+        ...(type !== "start" && type !== "end" && { contentFile: file ?? fileOf(id) }),
+        ...(items && (type === "decision"
+          ? { options: items.map(([id, label]) => ({ id, label })) }
+          : { checklist: items.map(([id, label, optional]) => ({ id, label, required: optional !== 0 })) })),
+      } as Workflow["nodes"][number];
+    }),
+    edges: edges.map(([source, target, option, id], index) => ({
+      id: id ?? edgeAt(index), source: nodes[source]?.[0] ?? "", target: nodes[target]?.[0] ?? "", ...(option && { option }),
+    })),
+  };
+}
+
 export function packWorkspace(workflow: Workflow, content: Content): string {
-  return swapQuotes(JSON.stringify([workflow, Object.fromEntries(Object.entries(content).map(([id, blocks]) => [id, blocks.map(packBlock)]))]));
+  return swapQuotes(JSON.stringify([packDefinition(workflow), Object.fromEntries(Object.entries(content).map(([id, blocks]) => [id, blocks.map(packBlock)]))]));
 }
 
 export function unpackWorkspace(data: string): { workflow: Workflow; content: Content } {
-  const [workflow, content] = JSON.parse(swapQuotes(data)) as [Workflow, Record<string, Packed[]>];
-  return { workflow, content: Object.fromEntries(Object.entries(content).map(([id, blocks]) => [id, blocks.map(unpackBlock)])) };
+  const [workflow, content] = JSON.parse(swapQuotes(data)) as [PackedWorkflow, Record<string, Packed[]>];
+  return { workflow: unpackDefinition(workflow), content: Object.fromEntries(Object.entries(content).map(([id, blocks]) => [id, blocks.map(unpackBlock)])) };
 }

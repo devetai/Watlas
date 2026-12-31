@@ -8,6 +8,17 @@
   color: var(--muted);
   font: italic 400 .96875rem/1.25 var(--serif);
 }
+/* Several stops share a column: only their buttons take a press. */
+.wm-large .wm-at {
+  pointer-events: none;
+}
+.wm-large .wm-stop {
+  pointer-events: auto;
+}
+.wm-large span {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .wm-large small {
   display: block;
   white-space: nowrap;

@@ -1,30 +1,42 @@
 /** Signs of steps for use inside a drawing. */
-import type { ReactNode } from "react";
 import type { StepKind, StepState } from "./graph";
-import { round } from "./route";
+import { packed, round } from "./numbers";
+import "./drawing.css";
 import "./marks.css";
 
-const SHAPE: Record<StepKind, ReactNode> = {
-  start: <circle r="6" />,
-  action: <rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="3" />,
-  decision: <path d="M0-8.5 8.5 0 0 8.5-8.5 0z" />,
-  checkpoint: <path d="M0-8 8.5 6.5h-17z" />,
-  end: (
-    <>
-      <circle r="7.5" />
-      <circle className="core" r="3" />
-    </>
-  ),
-};
+/** The shape with its middle at (x, y), as short as SVG allows: signs stand in the HTML of many pages. */
+export function shape(kind: StepKind, x = 0, y = 0) {
+  const [cx, cy] = [x || undefined, y || undefined];
+  switch (kind) {
+    case "start":
+      return <circle cx={cx} cy={cy} r="6" />;
+    case "action":
+      return <rect x={x - 5.75} y={y - 5.75} width="11.5" height="11.5" rx="3" />;
+    case "decision":
+      return <path d={`M${packed(x, y - 8.5)}l8.5 8.5-8.5 8.5-8.5-8.5z`} />;
+    case "checkpoint":
+      return <path d={`M${packed(x, y - 8)}l8.5 14.5h-17z`} />;
+    case "end":
+      return (
+        <>
+          <circle cx={cx} cy={cy} r="7.5" />
+          <circle className="core" cx={cx} cy={cy} r="3" />
+        </>
+      );
+  }
+}
 
-export type MarkProps = { kind: StepKind; state?: StepState; at?: readonly [x: number, y: number]; scale?: number };
+/** "open" goes without saying: most signs of a page have that state. */
+export const marked = (state: StepState | undefined) => (state === "open" ? undefined : state);
 
-/** An SVG group: it needs an `svg` around it. For a sign beside a text use StepSign. */
-export function Mark({ kind, state = "open", at: [x, y] = [0, 0], scale = 1 }: MarkProps) {
+export type MarkProps = { kind: StepKind; state?: StepState; at?: readonly [x: number, y: number] };
+
+/** One sign as an SVG group: it needs an `svg` around it. For a sign beside a text use StepSign. */
+export function Mark({ kind, state, at: [x, y] = [0, 0] }: MarkProps) {
   return (
-    <g className="node" data-kind={kind} data-state={state} transform={`translate(${round(x)} ${round(y)}) scale(${scale})`}>
+    <g className="node" data-state={marked(state)} transform={`translate(${round(x)} ${round(y)})`}>
       {state === "active" && <circle className="halo" r="12.5" />}
-      {SHAPE[kind]}
+      {shape(kind)}
     </g>
   );
 }

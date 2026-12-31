@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 import { Chain } from "../src/cartography/chain";
 import { Cover } from "../src/cartography/cover";
 import { Figure } from "../src/cartography/figure";
-import type { Field, Graph, GraphNode, LineState, RouteStates } from "../src/cartography/graph";
+import type { Field, Graph, GraphNode, LineState, RouteStates, StepKind } from "../src/cartography/graph";
 import { HeroRoute } from "../src/cartography/hero-route";
 import { LargeRoute } from "../src/cartography/large-route";
 import { layout, NEAR } from "../src/cartography/layout";
 import { LibraryMotif } from "../src/cartography/library-motif";
-import { type Connection, curve, openBands, read, readRows, statedPieces, spread, stepRange, strandPaths, track, wayCount } from "../src/cartography/route";
+import { type Connection, curve, openBands, read, readRows, shade, shadePath, spread, statedPaths, statedPieces, stepRange, strandPaths, track, wayCount } from "../src/cartography/route";
+import { signPath } from "../src/cartography/placed-marks";
 import { RouteKey } from "../src/cartography/route-key";
 import { SignLegend } from "../src/cartography/sign-legend";
 import { StepSign } from "../src/cartography/step-sign";
@@ -180,6 +181,21 @@ describe("geometry", () => {
   });
 });
 
+/** Every sign in the HTML of a drawing with its place, read back from the path data: how a shape goes on after its first point tells its kind. */
+function signsOf(html: string) {
+  const shapes = (Object.keys(signPath) as StepKind[]).map(kind => {
+    const [, dx = "", dy = "", rest = ""] = /^M(-?[\d.]+) ?(-?[\d.]+)(.*)$/.exec(signPath[kind](0, 0)) ?? [];
+    return { kind, dx: Number(dx), dy: Number(dy), rest };
+  });
+  return [...html.matchAll(/<g class="node"(?: data-state="(\w+)")?>(?:<path class="halo"[^>]*><\/path>)?<path d="([^"]*)"/g)].flatMap(([, state = "open", d = ""]) =>
+    d.split("M").slice(1).map(part => {
+      const [, x = "", y = "", rest = ""] = /^(-?[\d.]+) ?(-?[\d.]+)(.*)$/.exec(part) ?? [];
+      const found = shapes.find(shape => shape.rest === rest);
+      return { state, kind: found?.kind, x: Number(x) - (found?.dx ?? 0), y: Number(y) - (found?.dy ?? 0) };
+    }),
+  );
+}
+
 describe("drawings", () => {
   const first = real.find(graph => read(graph).breadth > 2) as Definition;
   const props = { graph: first, field: first.domain };
@@ -196,43 +212,44 @@ describe("drawings", () => {
     sign: label => <StepSign kind="decision" label={label} />,
   };
 
-  it("draws a short path with the same places as the long one, and no piece twice", () => {
-    const spots = (d: string) => {
-      const found: string[] = [];
-      let [x, y] = [0, 0];
-      let last = [0, 0];
-      const pieces: string[] = [];
-      for (const [, command = "", rest = ""] of d.matchAll(/([MLCchvs])([^MLCchvs]*)/g)) {
-        const n = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
-        const from = [x, y];
-        const go = (a: number, b: number) => {
-          [x, y] = [Math.round(a * 10) / 10, Math.round(b * 10) / 10];
-        };
-        const near = (a = 0, b = 0) => `${Math.round(a)},${Math.round(b)}`;
-        if (command === "M") {
-          go(n[0] ?? 0, n[1] ?? 0);
-          continue;
-        }
-        let bend: number[] | undefined;
-        if (command === "L") go(n[0] ?? 0, n[1] ?? 0);
-        if (command === "h") go(x + (n[0] ?? 0), y);
-        if (command === "v") go(x, y + (n[0] ?? 0));
-        if (command === "C") bend = n;
-        if (command === "c") bend = n.map((value, i) => value + (from[i % 2] ?? 0));
-        if (command === "s") bend = [2 * (from[0] ?? 0) - (last[0] ?? 0), 2 * (from[1] ?? 0) - (last[1] ?? 0), ...n.map((value, i) => value + (from[i % 2] ?? 0))];
-        if (bend) {
-          last = [bend[2] ?? 0, bend[3] ?? 0];
-          go(bend[4] ?? 0, bend[5] ?? 0);
-          found.push(`${near(...from)} ${near(bend[0], bend[1])} ${near(bend[2], bend[3])} ${near(x, y)}`);
-        } else {
-          // A straight piece may be one command for several places: compare it unit by unit of the steps.
-          const [dx, dy] = [x - (from[0] ?? 0), y - (from[1] ?? 0)];
-          const parts = Math.max(1, Math.round((Math.abs(dx) + Math.abs(dy)) / 20));
-          for (let i = 0; i < parts; i++) pieces.push(`${near((from[0] ?? 0) + (dx * i) / parts, (from[1] ?? 0) + (dy * i) / parts)}`);
-        }
+  /** The points of every bend and straight piece of a path, however it is written. */
+  const spots = (d: string, part = 1) => {
+    const found: string[] = [];
+    let [x, y] = [0, 0];
+    let last = [0, 0];
+    const pieces: string[] = [];
+    for (const [, command = "", rest = ""] of d.matchAll(/([MLCchvs])([^MLCchvs]*)/g)) {
+      const n = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+      const from = [x, y];
+      const go = (a: number, b: number) => {
+        [x, y] = [Math.round(a * 10) / 10, Math.round(b * 10) / 10];
+      };
+      const near = (a = 0, b = 0) => `${Math.round(a * part) / part},${Math.round(b * part) / part}`;
+      if (command === "M") {
+        go(n[0] ?? 0, n[1] ?? 0);
+        continue;
       }
-      return { bends: found, straight: pieces };
-    };
+      let bend: number[] | undefined;
+      if (command === "L") go(n[0] ?? 0, n[1] ?? 0);
+      if (command === "h") go(x + (n[0] ?? 0), y);
+      if (command === "v") go(x, y + (n[0] ?? 0));
+      if (command === "C") bend = n;
+      if (command === "c") bend = n.map((value, i) => value + (from[i % 2] ?? 0));
+      if (command === "s") bend = [2 * (from[0] ?? 0) - (last[0] ?? 0), 2 * (from[1] ?? 0) - (last[1] ?? 0), ...n.map((value, i) => value + (from[i % 2] ?? 0))];
+      if (bend) {
+        last = [bend[2] ?? 0, bend[3] ?? 0];
+        go(bend[4] ?? 0, bend[5] ?? 0);
+        found.push(`${near(...from)} ${near(bend[0], bend[1])} ${near(bend[2], bend[3])} ${near(x, y)}`);
+      } else {
+        // A straight piece may be one command for several places: compare it unit by unit of the steps.
+        const [dx, dy] = [x - (from[0] ?? 0), y - (from[1] ?? 0)];
+        const parts = Math.max(1, Math.round((Math.abs(dx) + Math.abs(dy)) / 20));
+        for (let i = 0; i < parts; i++) pieces.push(`${near((from[0] ?? 0) + (dx * i) / parts, (from[1] ?? 0) + (dy * i) / parts)}`);
+      }
+    }
+    return { bends: found, straight: pieces };
+  };
+  it("draws a short path with the same places as the long one, and no piece twice", () => {
     for (const graph of real) for (const upright of [false, true]) {
       const reading = read(graph);
       const along = reading.ranks.map((_, i) => i * 20);
@@ -243,6 +260,59 @@ describe("drawings", () => {
       expect(new Set(short.straight), graph.id).toEqual(new Set(long.straight));
       expect(new Set(short.bends).size, graph.id).toBe(short.bends.length);
       expect(new Set(short.straight).size, graph.id).toBe(short.straight.length);
+    }
+  });
+
+  it("draws lines with a state and their shading in few paths, piece for piece the same", () => {
+    const [step, half] = [20, 12];
+    for (const graph of [...real, ...made.slice(0, 12)]) {
+      const reading = read(graph);
+      const along = reading.ranks.map((_, i) => i * step);
+      const gap = (k: number) => [along[k - 1] ?? 0, along[k] ?? 0];
+      // A choice is made at every second step, so that all states come.
+      const kinds: LineState[] = ["done", "next", "ahead", "alternative", "unavailable"];
+      for (const states of [{}, { lines: Object.fromEntries(graph.edges.map((edge, i) => [edge.id, kinds[i % 5] ?? "ahead"])) }] satisfies RouteStates[]) {
+        const pieces = statedPieces(graph, reading, states);
+        const paths = statedPaths(graph, reading, states, along, half);
+        expect(paths.length).toBe(new Set(pieces.map(({ state, trunk }) => `${state} ${trunk}`)).size);
+        for (const { state, trunk, d } of paths) {
+          const own = pieces.filter(piece => piece.state === state && piece.trunk === trunk);
+          const [long, short] = [own.map(piece => curve(gap(piece.k), [piece.from * half, piece.to * half])).join(""), d].map(path => spots(path));
+          expect([...(short?.bends ?? [])].sort()).toEqual([...(long?.bends ?? [])].sort());
+          expect([...(short?.straight ?? [])].sort()).toEqual([...(long?.straight ?? [])].sort());
+          // A dash begins at every place.
+          if (state === "alternative" || state === "unavailable") expect(d.match(/M/g)).toHaveLength(own.length);
+        }
+        const bandAt = openBands(graph, reading, states, half);
+        const long = spots(along.map((_, k) => (k && bandAt(k).length ? shade(gap(k), bandAt(k), 6).join("") : "")).join(""), 10);
+        const short = spots(shadePath(graph, reading, states, along, half, 6), 10);
+        // Points between two branches fall on fractions: a tenth is rounded away here or there.
+        const numbers = (pieces: string[]) => pieces.map(piece => piece.split(/[ ,]/).map(Number));
+        const missing = (some: string[], all: string[]) => numbers(some).filter(one => !numbers(all).some(other => one.every((n, i) => Math.abs(n - (other[i] ?? NaN)) < 0.21)));
+        for (const part of ["bends", "straight"] as const) {
+          expect(missing(long[part], short[part]), graph.entryNode).toEqual([]);
+          expect(missing(short[part], long[part]), graph.entryNode).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("puts every sign in its place, also when many are one path", () => {
+    for (const graph of real) {
+      const { rank, ranks, lane } = read(graph);
+      const active = graph.nodes[1]?.id ?? "";
+      const states: RouteStates = { steps: { [graph.entryNode]: "done", [active]: "active" } };
+      const html = renderToStaticMarkup(<Strip graph={graph} field={graph.domain} scale={1} states={states} />);
+      const signs = signsOf(html);
+      expect(signs).toHaveLength(graph.nodes.length);
+      for (const { id, type } of graph.nodes) {
+        const x = 13 + (rank.get(id) ?? 0) * Math.round((10 * 324) / (ranks.length - 1)) / 10;
+        const y = ((lane.get(id) ?? 0) * 25 * (read(graph).breadth - 1)) / 2;
+        const sign = signs.find(one => Math.abs(one.x - x) < 0.11 && Math.abs(one.y - y) < 0.11);
+        expect([sign?.kind, sign?.state], `${graph.id} ${id}`).toEqual([type, states.steps?.[id] ?? "open"]);
+      }
+      expect(html.match(/class="halo"/g)).toHaveLength(1);
+      expect(html.match(/class="core"/g)).toHaveLength(1);
     }
   });
 
@@ -292,9 +362,10 @@ describe("drawings", () => {
       const active = ranks.find(ids => ids.length > 1)?.[0];
       if (!active) continue;
       const html = renderToStaticMarkup(<Strip graph={graph} field={graph.domain} scale={scale} states={{ steps: { [active]: "active" } }} />);
-      const places = [...html.matchAll(/class="node"[^>]*translate\((\S+) (\S+)\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+      const signs = signsOf(html);
+      const places = signs.map(({ x, y }) => [x * scale, y * scale]);
       expect(places).toHaveLength(graph.nodes.length);
-      const own = places[graph.nodes.findIndex(node => node.id === active)] ?? [];
+      const own = places[signs.findIndex(({ state }) => state === "active")] ?? [];
       const beside = places.filter(place => place !== own && place[0] === own[0]);
       expect(beside.length, `${graph.id} ${lane.get(active)}`).toBeGreaterThan(0);
       for (const place of beside) expect(Math.abs((place[1] ?? 0) - (own[1] ?? 0)), graph.id).toBeGreaterThan(least + 1);

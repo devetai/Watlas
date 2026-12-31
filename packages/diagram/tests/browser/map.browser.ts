@@ -158,6 +158,60 @@ test("a map that goes on shows it at its edge", async ({ page }) => {
   expect(await edge()).toEqual({ scrolls: true, layers: "local, local, scroll, scroll" });
 });
 
+test("a step in sight opens without moving map or page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 520 });
+  await draw(page, ID, { steps: 5 });
+  await page.evaluate(() => { document.body.style.minHeight = "3000px"; window.scrollTo(0, 12); });
+  const before = await seen(page);
+  const ids = await page.evaluate(() => {
+    const canvas = (document.querySelector(".wm-canvas") as HTMLElement).getBoundingClientRect();
+    return [...document.querySelectorAll<HTMLElement>("[data-id]")].filter(step => step.getBoundingClientRect().top >= canvas.top && step.getBoundingClientRect().bottom <= canvas.bottom).map(step => step.dataset.id ?? "");
+  });
+  expect(ids.length).toBeGreaterThan(2);
+  for (const id of ids) {
+    await page.locator(`[data-id="${id}"]`).click();
+    await page.evaluate(([name, view]) => window.lab.draw(name, { session: window.lab.follow(name, 5, [1]), view }), [ID, id] as const);
+    await settle(page);
+    expect(await seen(page)).toMatchObject({ top: before.top, page: before.page, viewed: true });
+  }
+  // A step that is out of sight is brought in, by the canvas alone.
+  await page.evaluate(name => window.lab.draw(name, { session: window.lab.follow(name, 5, [1]), view: "end" }), ID);
+  await settle(page);
+  const after = await seen(page);
+  expect(after).toMatchObject({ page: before.page, viewed: true });
+  expect(after.top).toBeGreaterThan(before.top);
+});
+
+test("a new width keeps the scale of the reader and the step on screen", async ({ page }) => {
+  await draw(page, ID, { steps: 7 });
+  for (let i = 0; i < 2; i++) await button(page, "Phóng to").click();
+  const { scale } = await seen(page);
+  for (const width of [420, 340, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await settle(page);
+    expect(await seen(page)).toMatchObject({ scale, viewed: true });
+  }
+  // Hidden with its view and shown again: a first view, as the browser forgets where a hidden part was scrolled to.
+  const show = (display: string) => page.locator("#root").evaluate((root, value) => { root.style.display = value; }, display);
+  await show("none");
+  await settle(page);
+  await show("");
+  await settle(page);
+  expect(await seen(page)).toMatchObject({ scale: 1, viewed: true });
+});
+
+test("the open legend takes its room from the map", async ({ page }) => {
+  for (const dialog of [false, true]) {
+    await draw(page, ID, { steps: 7, dialog });
+    await page.locator("summary").click();
+    await settle(page);
+    const legend = await page.locator(".wm-key").boundingBox();
+    expect((legend?.y ?? 0) + (legend?.height ?? 999)).toBeLessThanOrEqual(720);
+    expect(await seen(page)).toMatchObject({ tools: true });
+    expect((await place(page)).height).toBeGreaterThan(300);
+  }
+});
+
 test("the page goes on when the map is at its end", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 520 });
   await draw(page, ID);
