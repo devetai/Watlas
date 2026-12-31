@@ -277,12 +277,16 @@ test("reading ahead never changes what is stored, with the mouse on the map or w
   const steps = page.locator(".wm [data-id]");
   const names = await steps.locator(".wm-name").allTextContents();
   expect(names).toHaveLength(7);
+  // The title takes the focus in the next frame. A key before that would go to the title.
+  const settled = () => expect(page.locator(".workspace-step h2").first()).toBeFocused();
   for (let i = 0; i < names.length; i++) {
     await steps.nth(i).click();
     await expect(steps.nth(i)).toHaveAttribute("aria-pressed", "true");
+    await settled();
     expect(await everything(), `mouse: ${names[i]}`).toBe(before);
     await steps.nth((i + 1) % names.length).press("Enter");
     await expect(steps.nth((i + 1) % names.length)).toHaveAttribute("aria-pressed", "true");
+    await settled();
     expect(await everything(), `keyboard: ${names[i]}`).toBe(before);
   }
   await page.goto(`${ai}?step=no-such-step#workflow-workspace`);
