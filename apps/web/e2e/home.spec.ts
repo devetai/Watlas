@@ -79,7 +79,7 @@ test("results take the place of the samples and can be saved", async ({ page }) 
   await page.reload();
   await expect(save).toHaveAttribute("aria-pressed", "true");
   await page.goto("/vi/my-workflows/");
-  await expect(page.getByRole("region", { name: "Đã lưu (1)" })).toContainText(titleOf("technical-blog"));
+  await expect(page.getByRole("region", { name: "Đã lưu" })).toContainText(titleOf("technical-blog"));
   await page.goto("/");
   await expect(samples(page)).toBeVisible();
 });

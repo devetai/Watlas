@@ -108,7 +108,8 @@ test("drawings that do not load leave the page usable", async ({ page }) => {
 
 test("a page whose main script does not load says so and touches nothing", async ({ page }) => {
   await fill(page, mixed);
-  await page.route(/MyWorkflows\.[^/]+\.js$/, route => route.abort());
+  // The loader asks a second time under an address of its own.
+  await page.route(/MyWorkflows\.[^/]+\.js/, route => route.abort());
   await page.goto(my);
   await expect(page.locator("#load-error")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Khám phá workflow" })).toBeVisible();

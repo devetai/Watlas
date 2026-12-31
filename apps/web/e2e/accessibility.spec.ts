@@ -20,7 +20,7 @@ const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"]
 
 // Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
 // "Sizes on a computer and on a phone". What stands outside of a sentence and is no control has 24 px at least (WCAG 2.2, 2.5.8). Every other page: 44 px always.
-const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides|workflows)\//.test(route);
+const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides|workflows|my-workflows)\//.test(route);
 
 async function contrastFindings(page: Page, least = 44, others = 0) {
   return page.evaluate(({ least, others }) => {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { active, lead } from "./desk";
 import { chooseTheme, homeSearch, homeSubmit, titleOf } from "./library";
 
 const blogTitle = titleOf("technical-blog");
@@ -37,7 +38,7 @@ for (const mode of [
     await expect(guide.getByRole("heading", { name: "Viết bản nháp", level: 2, exact: true })).toBeVisible();
     await openMyWorkflows(page);
     await expect(page.getByRole("region", { name: /Đã lưu/ }).getByRole("heading", { level: 3 }).getByRole("link", { name: blogTitle })).toBeVisible();
-    await page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("link", { name: `Tiếp tục workflow: ${blogTitle}` }).click();
+    await lead(page).getByRole("link", { name: `Tiếp tục từ đây: ${blogTitle}` }).click();
     await expect(page).toHaveURL("/vi/workflows/technical-blog/#workflow-workspace");
     await expect(guide.getByRole("heading", { name: "Viết bản nháp", level: 2, exact: true })).toBeInViewport();
     await guide.getByRole("button", { name: "Hoàn thành bước này", exact: true }).click();
@@ -46,7 +47,7 @@ for (const mode of [
     await expect(guide.getByRole("link", { name: "Khám phá workflow khác" })).toBeVisible();
     await openMyWorkflows(page);
     await expect(page.getByRole("region", { name: /Đã hoàn thành/ }).getByRole("link", { name: `Xem lại workflow: ${blogTitle}` })).toBeVisible();
-    await expect(page.getByRole("region", { name: /Đang thực hiện/ }).getByRole("link", { name: `Tiếp tục workflow: ${blogTitle}` })).toHaveCount(0);
+    await expect(active(page)).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("data-theme", mode.theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(mode.width);
     expect(errors).toEqual([]);
