@@ -54,6 +54,9 @@
   line-height: 1.08;
   letter-spacing: -.02em;
 }
+:is(.desk-index, .desk-trouble) h3 a {
+  display: inline-block;
+}
 .desk-lead h2 a,
 .desk-index h3 a,
 .desk-trouble h3 a {
