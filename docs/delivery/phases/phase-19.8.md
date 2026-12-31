@@ -9,7 +9,7 @@ Goal: whoever comes back goes on at the right step with one press, and finds wha
 - [x] WTL-P19.8-003 The workflow to go on with; the others under way.
 - [x] WTL-P19.8-004 Saved and completed, with their actions.
 - [x] WTL-P19.8-005 Empty, loading, damaged, closed and unavailable states; the data of the reader.
-- [ ] WTL-P19.8-006 Tests, 0 to 300 workflows, accessibility, visual review, independent review, report.
+- [x] WTL-P19.8-006 Tests, 0 to 300 workflows, accessibility, visual review, independent review, report.
 
 How the brief was read:
 

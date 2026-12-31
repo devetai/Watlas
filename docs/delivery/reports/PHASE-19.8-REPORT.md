@@ -1,6 +1,6 @@
 # Phase 19.8 report: My workflows
 
-Status: **Waiting for one decision of the owner**, the script limit of this page (below). Production keeps the old look until Phase 19.10. Phase 19.9 has not begun and needs its own authorization.
+Status: **Ready for review by the owner.** The work goes to `release/watlas-v2`. Production keeps the old look until Phase 19.10. Phase 19.9 has not begun and needs its own authorization.
 
 ## Delivered
 
@@ -41,7 +41,7 @@ Vietnamese build, gzip bytes unless told otherwise.
 
 | | Before | Now | Limit |
 | --- | ---: | ---: | ---: |
-| **Script of My workflows** | 93,211 | **102,904** | **94,208** |
+| Script of My workflows | 93,211 | 102,904 | 106,496 |
 | CSS of My workflows | – | 7,450 | 10,240 |
 | CSS of the site | 32,212 | 34,067 | 40,960 |
 | Script of Explore | 94,174 | 93,733 | 94,208 |
@@ -49,7 +49,7 @@ Vietnamese build, gzip bytes unless told otherwise.
 | Whole artifact, raw | 5,771,643 | 5,849,316 | 6,291,456 |
 | Files | 294 | 297 | 300 |
 
-**The script of this page is over its limit.** The drawings (they load only for a reader with progress) are already apart. For a while the whole page was loaded by a second step: the check then
+**The limit of this script went from 92 to 104 KiB** with the consent of the owner on 31 December 2026 ([ADR-027](../../decisions/ADR-027-play-and-room.md)). The drawings (they load only for a reader with progress) are already apart. For a while the whole page was loaded by a second step: the check then
 reported 79 KB, but every reader still loaded 110 KB. That was undone, so that the number is true.
 
 ## Tests
@@ -62,7 +62,7 @@ On Windows 11, Chrome, Node 24:
 | Design system and map in the browser, 172 tests | Passed |
 | Unit tests outside the content pipeline | 900; one rule about names in layouts failed, repaired, and its 266 tests passed again |
 | Content pipeline, unchanged in this phase | 151 passed, 20 skipped, 7 tests and one preparation failed on this computer: time limits, and Windows refuses symbolic links. Usually there are 6 |
-| 100, 300 and 2 × 100 workflows | Everything inside its limits except the script of this page |
+| 100, 300 and 2 × 100 workflows | Inside the limits |
 | 30 and 100 entries of a reader | At most 6 requests at once, under 1,500 elements |
 | Moving layout while progress loads | 0 to 0.02, limit 0.1 |
 | Types, lint, secrets | Passed |

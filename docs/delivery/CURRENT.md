@@ -77,4 +77,4 @@
 - Phase 19.7 authorized on 31 December 2026: [scope](phases/phase-19.7.md), [report](reports/PHASE-19.7-REPORT.md). Workflow page and workspace in the new look, with the custom map
   ([ADR-023](../decisions/ADR-023-diagram-architecture.md)); a person tries the map on a real phone, in Safari and with a screen reader before Phase 19.10.
   Merged into `release/watlas-v2` without a pull request. Afterwards width, pointers and small answers to the hand, with new limits ([ADR-027](../decisions/ADR-027-play-and-room.md)). CI green at 089dec6.
-- Phase 19.8 authorized on 31 December 2026: [scope](phases/phase-19.8.md), [report](reports/PHASE-19.8-REPORT.md). My workflows in the new look on `release/watlas-v2`. Phase 19.9 needs its own authorization.
+- Phase 19.8 authorized on 31 December 2026: [scope](phases/phase-19.8.md), [report](reports/PHASE-19.8-REPORT.md). My workflows in the new look, merged into `release/watlas-v2` without a pull request, ready for review by the owner. Phase 19.9 needs its own authorization.

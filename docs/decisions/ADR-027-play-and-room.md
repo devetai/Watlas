@@ -28,3 +28,8 @@ The limits were used up to the last bytes, and the security policy allowed no pi
 
 - A reader who enlarged the pointer in the system sees the smaller one of the site. No browser tells a page about that setting.
 - Only the first two limits are needed by this change. The others give back room that the pages had used up.
+
+## Script of My workflows: 104 KiB
+
+The owner raised this limit from 92 to 104 KiB on 31 December 2026, for this page only. The new page has a question dialog, messages with a way back, names of steps and growing lists: 102,904
+bytes instead of 93,211. Drawings load only for a reader with progress. Loading the page itself in a second step would have passed the old limit, but only on paper: every reader loads it.
