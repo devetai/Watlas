@@ -16,7 +16,8 @@
   margin-top: var(--s4);
 }
 .desk-index :is(p, .facts) a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   min-height: max(1.5rem, 24px);
   color: var(--ink);
 }
