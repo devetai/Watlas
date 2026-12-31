@@ -2,18 +2,6 @@
 import type { Workflow } from "@watlas/contracts";
 import { outgoing, selectedPath, type Session } from "@watlas/workflow-core";
 
-const vi = {
-  active: "Đang làm", completed: "Đã hoàn thành", available: "Có thể xem", inactive: "Nhánh không chọn", decision: "Quyết định",
-  instructions: "Nhấn Enter hoặc phím cách để xem trước bước này.", map: "Sơ đồ các bước và nhánh", steps: "Danh sách bước",
-  zoomIn: "Phóng to", zoomOut: "Thu nhỏ", fit: "Vừa khung", chosen: "Đường đi đã chọn", edge: (from = "", to = "") => `Từ ${from} đến ${to}`,
-};
-const en: typeof vi = {
-  active: "In progress", completed: "Completed", available: "Available", inactive: "Branch not taken", decision: "Decision",
-  instructions: "Press Enter or Space to preview this step.", map: "Map of steps and branches", steps: "List of steps",
-  zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit to view", chosen: "Chosen path", edge: (from = "", to = "") => `From ${from} to ${to}`,
-};
-/** What the diagram says itself, per language of the page. */
-export const texts = { vi, en };
 export type State = "active" | "completed" | "available" | "inactive";
 
 export function graphState(workflow: Workflow, session: Session | null) {
@@ -30,7 +18,8 @@ export function graphState(workflow: Workflow, session: Session | null) {
       }
     }
   }
-  const path = session ? selectedPath(workflow, session.decisions) : [];
+  // The engine refuses a choice that this workflow does not have. Then there is no state to draw.
+  if (session) selectedPath(workflow, session.decisions);
   const done = new Set(session?.completedNodeIds);
   if (session) done.add(workflow.entryNode);
   if (session?.status === "completed") done.add(session.activeNodeId);
@@ -39,5 +28,5 @@ export function graphState(workflow: Workflow, session: Session | null) {
     if (id === session?.activeNodeId) return "active";
     return reachable.has(id) ? "available" : "inactive";
   }
-  return { stateOf, visibleEdges, path };
+  return { stateOf, visibleEdges };
 }

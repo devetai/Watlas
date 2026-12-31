@@ -24,6 +24,7 @@ const errors = [
   ["words of the states not on the screen", `${map}/index.tsx`, `{row.word && <span`, `{false && <span`],
   ["the first line is not the next one before a session", `${map}/states.ts`, `: source === workflow.entryNode)`, `: false)`],
   ["a rule about sessions changed in the shared state", `packages/diagram/src/state.ts`, `if (session) done.add(workflow.entryNode);`, ``],
+  ["a choice that the workflow does not have is drawn", `packages/diagram/src/state.ts`, `if (session) selectedPath(workflow, session.decisions);`, ``],
   ["a style attribute in static HTML", `${map}/index.tsx`, `<ol className="wm"`, `<ol style={{ margin: 0 }} className="wm"`],
   // Places.
   ["columns may coincide", `${drawings}/layout.ts`, `taken.every(t => Math.abs(t - c) >= NEAR - SAME)`, `true`],

@@ -8,8 +8,8 @@ import { disallowed } from "./license-policy.mjs";
 
 test("finds the package of a bundled module and leaves our own code out", () => {
   assert.equal(packageDirectory("/r/node_modules/.pnpm/react@19/node_modules/react/index.js?commonjs"), "/r/node_modules/.pnpm/react@19/node_modules/react");
-  assert.equal(packageDirectory("\0/r/node_modules/@xyflow/system/dist/a.js"), "/r/node_modules/@xyflow/system");
-  assert.equal(packageDirectory("C:\\r\\node_modules\\d3-ease\\src\\a.js"), "C:/r/node_modules/d3-ease");
+  assert.equal(packageDirectory("\0/r/node_modules/@scope/system/dist/a.js"), "/r/node_modules/@scope/system");
+  assert.equal(packageDirectory("C:\\r\\node_modules\\minisearch\\dist\\a.js"), "C:/r/node_modules/minisearch");
   assert.equal(packageDirectory("/r/packages/search/src/engine.ts"), undefined);
 });
 

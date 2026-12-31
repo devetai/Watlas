@@ -120,7 +120,7 @@ This project needs no secrets today: no workflow uses one.
 ## A vulnerable dependency
 
 `pnpm security:audit` fails in CI or in the daily run. Check whether the code reaches readers: only
-`react`, `react-dom`, `@xyflow/react`, `@dagrejs/dagre`, `minisearch` and what they load do. If yes, treat it as level 2.
+`react`, `react-dom`, `minisearch` and what they load do, and in releases before Phase 19.7 `@xyflow/react` and `@dagrejs/dagre`. If yes, treat it as level 2.
 Otherwise update within a week, as described in [OPERATIONS](OPERATIONS.md#dependency-updates).
 
 ## Afterwards

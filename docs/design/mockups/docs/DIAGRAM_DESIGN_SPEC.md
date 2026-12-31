@@ -101,7 +101,7 @@ the themes of Windows.
 
 ## In production
 
-Built in Phase 19.4: the drawings in `packages/design-system/src/cartography`, the map in `packages/diagram/src/map`. The site does not use them yet.
+Built in Phase 19.4: the drawings in `packages/design-system/src/cartography`, the map in `packages/diagram/src/map`. The workspace uses them from Phase 19.7.
 Structure, tests and the open conditions: [diagram architecture](../../../architecture/diagram/README.md). There is one model of the state and one
 layout for every form. `mapModel()` and `route.ts` of this mockup are history.
 

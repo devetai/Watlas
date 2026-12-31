@@ -8,9 +8,9 @@ import { dirname, join } from "node:path";
 
 export const NOTICES = "third-party-notices.txt";
 
-const MIT = holder => `MIT License
+const BABEL = `MIT License
 
-Copyright (c) ${holder}
+Copyright (c) 2014-present Sebastian McKenzie and other contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -18,20 +18,14 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 
-/** Packages that name their license and holder in the source but ship no license file. */
-const withoutFile = { "react-compiler-runtime": MIT("Meta Platforms, Inc. and affiliates.") };
-
 /** Added to the output by the bundler from its own copy, so no package directory names it. */
-const embedded = [{ name: "@babel/helpers", version: "(helpers inserted by the bundler)", license: "MIT", text: MIT("2014-present Sebastian McKenzie and other contributors") }];
+const embedded = [{ name: "@babel/helpers", version: "(helpers inserted by the bundler)", license: "MIT", text: BABEL }];
 
 /** Fonts of the design system. The license must travel with the files; that we have cut them is noted. IBM Plex Mono joins
  * when a page with code moves to the new design: until then no page sends it. */
 const fontFolder = new URL("../../packages/design-system/src/foundations/fonts/", import.meta.url);
 export const fonts = [["Newsreader", "newsreader", "cut to the letters of this site"], ["Be Vietnam Pro", "be-vietnam-pro", "cut to the letters of this site"]]
   .map(([name, file, version]) => ({ name, version: `(font, ${version})`, license: "OFL-1.1", text: readFileSync(new URL(`OFL-${file}.txt`, fontFolder), "utf8").replaceAll("\r\n", "\n").trim() }));
-
-/** Packages that arrive inside the published file of another one. Check on every upgrade: the module list cannot see them. */
-const inside = { "@dagrejs/dagre": ["@dagrejs/graphlib"] };
 
 /** The package that a bundled module belongs to, or undefined for our own code. */
 export function packageDirectory(module) {
@@ -44,7 +38,7 @@ export function readNotice(directory) {
   const file = readdirSync(directory).find(entry => /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i.test(entry));
   // The license file of a large tool also lists what the tool itself contains. That part
   // starts after the tool's own text and is not in our scripts.
-  const text = file ? readFileSync(join(directory, file), "utf8").replaceAll("\r\n", "\n").split(/\n#+ (?:Licenses of bundled|Bundled|Third[- ]party)/i)[0] : withoutFile[name];
+  const text = file ? readFileSync(join(directory, file), "utf8").replaceAll("\r\n", "\n").split(/\n#+ (?:Licenses of bundled|Bundled|Third[- ]party)/i)[0] : undefined;
   if (!text?.trim() || !license) throw new Error(`${name} ${version} is in the browser scripts but has no license text. See docs/community/IP_AUDIT.md`);
   return { name, version, license, text: text.trim() };
 }
@@ -101,9 +95,6 @@ export default function thirdPartyNotices() {
       const modules = Object.values(bundle).flatMap(chunk => chunk.type === "chunk" ? Object.keys(chunk.modules) : []);
       const directories = new Set(modules.map(packageDirectory).filter(Boolean));
       if (!directories.size) throw new Error("No third-party module found: the notices would be empty");
-      for (const directory of [...directories]) for (const [outer, names] of Object.entries(inside)) {
-        if (directory.endsWith(`/node_modules/${outer}`)) for (const name of names) directories.add(find(name, directory));
-      }
       this.emitFile({ type: "asset", fileName: NOTICES, source: writeNotices([...[...directories, ...toolDirectories(root)].map(readNotice), ...embedded, ...fonts]) });
     }
   };

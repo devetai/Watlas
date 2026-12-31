@@ -3,7 +3,6 @@ import type { Workflow } from "@watlas/contracts";
 import { restore, type Session, transition } from "@watlas/workflow-core";
 import { describe, expect, it } from "vitest";
 import { mapTexts } from "../src/map/texts";
-import { diagramModel } from "../src/model";
 import { graphState } from "../src/state";
 import { real } from "./support/catalog";
 import { generated } from "./support/graphs";
@@ -24,15 +23,34 @@ function leads(rows: DrawnRow[], from: number, to: number, state: string, shared
   return ends.includes(rows[to]?.x);
 }
 
-/** Every difference between the drawing and today's model, in words. */
+/** The rules of the engine, written a second time and in another way than in src/state.ts: a connection is open while its step can be reached and no
+ * other option was chosen there. Repeated until nothing changes. */
+function expectedStates({ entryNode, edges, nodes }: Workflow, session: Session | null) {
+  const open = new Set<string>();
+  const reached = (id: string) => id === entryNode || edges.some(edge => edge.target === id && open.has(edge.id));
+  for (let before = -1; before < open.size; ) {
+    before = open.size;
+    for (const edge of edges) {
+      const chosen = session?.decisions[edge.source];
+      if ((chosen === undefined || chosen === edge.option) && reached(edge.source)) open.add(edge.id);
+    }
+  }
+  const done = session ? [entryNode, ...session.completedNodeIds, ...(session.status === "completed" ? [session.activeNodeId] : [])] : [];
+  const stateOf = (id: string) => (done.includes(id) ? "completed" : id === session?.activeNodeId ? "active" : reached(id) ? "available" : "inactive");
+  return {
+    nodes: nodes.map(({ id, label, type }) => ({ id, label, decision: type === "decision", state: stateOf(id) as keyof typeof STATE })),
+    edges: edges.map(edge => ({ ...edge, inactive: !open.has(edge.id), label: nodes.find(node => node.id === edge.source)?.options?.find(option => option.id === edge.option)?.label })),
+  };
+}
+
+/** Every difference between the drawing and the rules, in words. */
 function differences(workflow: Workflow, session: Session | null, view: string | null, locale: Locale, shared = false): string[] {
   const text = mapTexts[locale];
   const wrong: string[] = [];
   const check = (ok: boolean, what: string) => {
     if (!ok) wrong.push(`${locale} ${workflow.id}: ${what}`);
   };
-  const unplaced = { nodes: workflow.nodes.map(node => ({ node, position: { x: 0, y: 0 } })), routes: new Map() };
-  const model = diagramModel(workflow, session, view, unplaced);
+  const model = expectedStates(workflow, session);
   const rows = readMap(draw(workflow, session, view, locale));
   const at = new Map(rows.flatMap((row, i) => (row.id ? [[row.id, i] as const] : [])));
   const stateOf = new Map(model.nodes.map(node => [node.id, node.state]));
@@ -48,7 +66,7 @@ function differences(workflow: Workflow, session: Session | null, view: string |
     check(row.name === node.label && row.note.startsWith(word), `${node.id} shows "${row.seen}"`);
     check((row.note === "") === (word === "" && !row.note.includes("“")), `${node.id} shows "${row.note}" without a reason`);
     check(row.spoken.startsWith([row.name, row.note].filter(Boolean).join(", ")), `${node.id} is not spoken as it is written: "${row.spoken}"`);
-    check(!node.decision || row.spoken.includes(text.decision), `${node.id} is not called a decision`);
+    check(!node.decision || row.spoken.includes(text.kinds.decision), `${node.id} is not called a decision`);
     check(row.pressed === (view === node.id) && row.current === (node.state === "active"), `marks of ${node.id}`);
     check(row.begin === begin, `ring of ${node.id}`);
   }
@@ -75,8 +93,8 @@ function differences(workflow: Workflow, session: Session | null, view: string |
   return wrong;
 }
 
-/** The rules in other words: a step or line is lost when no way that agrees with the choices goes through it. Only for graphs with few ways. */
-function expectedStates({ entryNode, edges, nodes }: Workflow, session: Session | null) {
+/** The same rules a third time: a step or line is lost when no way that agrees with the choices goes through it. Only for graphs with few ways. */
+function statesByWays({ entryNode, edges, nodes }: Workflow, session: Session | null) {
   const ways: Workflow["edges"][] = [];
   (function walk(id: string, seen: Workflow["edges"]) {
     const next = edges.filter(edge => edge.source === id);
@@ -100,7 +118,10 @@ it("follows the rules about sessions, checked by listing the ways", () => {
     for (const session of [null, ...everySession(workflow)]) {
       const { stateOf, visibleEdges } = graphState(workflow, session);
       const lines = workflow.edges.filter(edge => visibleEdges.has(edge.id)).map(edge => edge.id);
-      expect({ steps: workflow.nodes.map(node => stateOf(node.id)), lines }, workflow.id).toEqual(expectedStates(workflow, session));
+      const ways = statesByWays(workflow, session);
+      expect({ steps: workflow.nodes.map(node => stateOf(node.id)), lines }, workflow.id).toEqual(ways);
+      const { nodes, edges } = expectedStates(workflow, session);
+      expect({ steps: nodes.map(node => node.state), lines: edges.filter(edge => !edge.inactive).map(edge => edge.id) }, workflow.id).toEqual(ways);
     }
   }
 });
@@ -128,7 +149,7 @@ it("draws saved progress and a changed choice", () => {
   expect(wrong.slice(0, 20)).toEqual([]);
 }, 60_000);
 
-it("does with a damaged record what today's diagram does", () => {
+it("draws a damaged record by the same rules and refuses one that is no session of the workflow", () => {
   const attempt = (act: () => unknown) => {
     try {
       act();
@@ -140,18 +161,17 @@ it("does with a damaged record what today's diagram does", () => {
   for (const workflow of real.vi) {
     const good = everySession(workflow).at(-1) as Session;
     const choice = workflow.nodes.find(node => node.type === "decision")?.id ?? "nothing";
-    const damaged = [
-      { ...good, decisions: { [choice]: "gone" } },
-      { ...good, activeNodeId: "gone" },
-      { ...good, completedNodeIds: [] },
-      { ...good, completedNodeIds: [...good.completedNodeIds, "gone"] },
-      { ...good, decisions: {} },
-      { workflowId: workflow.id } as unknown as Session,
+    const damaged: [record: Session, expected: "drawn" | "refused"][] = [
+      [{ ...good, decisions: { [choice]: "gone" } }, choice === "nothing" ? "drawn" : "refused"],
+      [{ ...good, activeNodeId: "gone" }, "drawn"],
+      [{ ...good, completedNodeIds: [] }, "drawn"],
+      [{ ...good, completedNodeIds: [...good.completedNodeIds, "gone"] }, "drawn"],
+      [{ ...good, decisions: {} }, "drawn"],
+      [{ workflowId: workflow.id } as unknown as Session, "refused"],
     ];
-    for (const record of damaged) {
-      const today = attempt(() => diagramModel(workflow, record, null));
-      expect(attempt(() => draw(workflow, record, null))).toBe(today);
-      if (today === "drawn") expect(differences(workflow, record, null, "vi", true)).toEqual([]);
+    for (const [record, expected] of damaged) {
+      expect(attempt(() => draw(workflow, record, null))).toBe(expected);
+      if (expected === "drawn") expect(differences(workflow, record, null, "vi", true)).toEqual([]);
     }
   }
 }, 60_000);

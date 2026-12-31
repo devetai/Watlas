@@ -7,14 +7,12 @@ Done on 28 December 2026 at revision `5922871`, by three independent readers. A 
 - 480 package versions in two lockfiles, no strong copyleft, unknown or missing license.
 - LGPL-3.0 (`@img/sharp-libvips`) and MPL-2.0 (`lightningcss`) occur in build tools only. They are neither shipped nor
   changed. Check again before distributing a container image, a server bundle or `node_modules`.
-- About 24 packages are inside the browser scripts, all MIT, ISC or BSD-3-Clause. These licenses require their notice to
+- Few packages are inside the browser scripts (about 24 before React Flow and Dagre left in Phase 19.7), all MIT, ISC or BSD-3-Clause. These licenses require their notice to
   travel with copies, and minification had removed all of them. **Fixed in this phase**: the build writes
   `/third-party-notices.txt` from the modules it really bundled, and fails if a package has no text. It cannot see a
-  package that another one already contains. `@dagrejs/graphlib` inside dagre is therefore listed by hand; look for
-  others on every upgrade.
+  package that another one already contains: look for that on every upgrade.
 - `pnpm security:licenses` fails when a package with another license is installed. Adding a license to the list is a
   decision: name the package, where it is used and whether it is shipped.
-- The “React Flow” link in the map is a credit of that library and stays visible.
 
 ## Images, fonts and icons
 

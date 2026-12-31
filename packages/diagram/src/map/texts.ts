@@ -1,8 +1,12 @@
-/** Words of the map. The parts that today's diagram says too come from there. */
+/** Words of the map, per language of the page. */
 import type { LineState, StepKind } from "@watlas/design-system/cartography/graph";
-import { texts as shared } from "../state";
 
-type Words = {
+export type MapText = {
+  map: string;
+  zoomIn: string;
+  zoomOut: string;
+  fit: string;
+  available: string;
   kinds: Record<StepKind, string>;
   here: string;
   begin: string;
@@ -16,8 +20,13 @@ type Words = {
   lines: Record<Exclude<LineState, "unavailable">, string>;
 };
 
-const vi: Words = {
-  kinds: { start: "Bắt đầu", action: "Thực hiện", decision: shared.vi.decision, checkpoint: "Điểm kiểm tra", end: "Kết thúc" },
+const vi: MapText = {
+  map: "Sơ đồ các bước và nhánh",
+  zoomIn: "Phóng to",
+  zoomOut: "Thu nhỏ",
+  fit: "Vừa khung",
+  available: "Có thể xem",
+  kinds: { start: "Bắt đầu", action: "Thực hiện", decision: "Quyết định", checkpoint: "Điểm kiểm tra", end: "Kết thúc" },
   here: "bạn đang ở đây",
   begin: "bắt đầu từ đây",
   done: "đã xong",
@@ -29,8 +38,13 @@ const vi: Words = {
   key: "Cách đọc sơ đồ",
   lines: { done: "đã đi", next: "đoạn kế tiếp", ahead: "còn ở phía trước", alternative: "nhánh không chọn" },
 };
-const en: Words = {
-  kinds: { start: "Start", action: "Action", decision: shared.en.decision, checkpoint: "Checkpoint", end: "End" },
+const en: MapText = {
+  map: "Map of steps and branches",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  fit: "Fit to view",
+  available: "Available",
+  kinds: { start: "Start", action: "Action", decision: "Decision", checkpoint: "Checkpoint", end: "End" },
   here: "you are here",
   begin: "begin here",
   done: "done",
@@ -43,5 +57,4 @@ const en: Words = {
   lines: { done: "walked", next: "the next piece", ahead: "still ahead", alternative: "branch not chosen" },
 };
 
-export const mapTexts = { vi: { ...shared.vi, ...vi }, en: { ...shared.en, ...en } };
-export type MapText = (typeof mapTexts)["vi"];
+export const mapTexts = { vi, en };

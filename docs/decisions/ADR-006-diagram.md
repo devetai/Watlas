@@ -1,6 +1,7 @@
 # ADR-006: React Flow + Dagre
 
-Status: Accepted direction (project-owner planning discussion); implementation details subject to Phase 0 evidence.
+Status: **Replaced by [ADR-023](ADR-023-diagram-architecture.md)** in Phase 19.7 on `release/watlas-v2`. Production uses it until Phase 19.10.
+Before: accepted direction (project-owner planning discussion); implementation details subject to Phase 0 evidence.
 
 ## Context
 Watlas MVP needs reliable interactive, content-first workflow delivery while limiting operational complexity.

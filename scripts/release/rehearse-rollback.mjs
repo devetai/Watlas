@@ -35,6 +35,13 @@ const workflow = "/vi/workflows/technical-blog/";
 const sessionKey = "watlas:session:v1:technical-blog";
 const saved = page => page.evaluate(() => JSON.stringify(Object.entries({ ...localStorage }).sort()));
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+/** By name and by the id that both releases have, not by class: their designs may differ. */
+const finished = page => page.locator("#workflow-workspace").getByRole("heading", { name: "Hoàn thành workflow" }).waitFor();
+/** The workspace of a workflow, also where it is a view of its own. A changed fragment alone would not load the page. */
+const openWorkspace = async page => {
+  await page.goto("about:blank");
+  await page.goto(`${workflow}#workflow-workspace`);
+};
 
 try {
   await exportSources(previous, revision);
@@ -84,18 +91,18 @@ try {
   await host.activate(outputOf(previous));
   const { files, requests } = await smoke(previous);
   const recovered = performance.now();
-  await page.goto(workflow);
+  await openWorkspace(page);
   assert.equal(await saved(page), written, "Rollback changed the reader's saved data");
   await button(page, "Hoàn thành bước này").click();
-  await page.locator(".workspace-guide").getByRole("heading", { name: "Hoàn thành workflow" }).waitFor();
+  await finished(page);
   const continued = await saved(page);
   assert.notEqual(continued, written, "The previous version could not continue the saved progress");
 
   // Roll forward with the fix: nothing the reader did on the old version is lost.
   await host.activate(outputOf(next));
   await smoke(next);
-  await page.goto(workflow);
-  await page.locator(".workspace-guide").getByRole("heading", { name: "Hoàn thành workflow" }).waitFor();
+  await openWorkspace(page);
+  await finished(page);
   assert.equal(await saved(page), continued, "Roll forward changed the reader's saved data");
   assert.deepEqual(errors, [], "Uncaught page errors");
   assert.equal(await readFile(join(next, "release-output/manifest.json"), "utf8"), `${JSON.stringify(after, null, 2)}\n`);

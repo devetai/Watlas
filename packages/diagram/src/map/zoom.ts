@@ -5,7 +5,7 @@
  */
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 
-/** Limits of today's map. */
+/** Limits of the scale. */
 const LEAST = 0.004;
 const MOST = 2;
 const MARGIN = 16;

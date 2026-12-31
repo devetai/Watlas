@@ -6,7 +6,7 @@ guided steps, local state, search and exploration filters. Tailwind CSS + semant
 variables, Radix UI primitives, Lucide icons. Node and pnpm versions are selected from
 verified compatibility in Phase 0; do not assert a version before checks.
 
-Pure TypeScript Workflow Core; React Flow (@xyflow/react) read-only rendering, Dagre layout.
+Pure TypeScript Workflow Core; read-only map drawn by our own code (ADR-023).
 JSON Schema + Ajv, Unified/Remark Restricted MDX AST → allowlisted serializable blocks,
 no dynamic code evaluation. MiniSearch keyword index generated at build, loaded on demand.
 React reducer/context; storage adapter over LocalStorage. Vitest + Playwright. GitHub Actions.

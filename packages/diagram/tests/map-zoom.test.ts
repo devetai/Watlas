@@ -42,7 +42,7 @@ it("ends in the whole map when a phone zooms out, and can enlarge again", () => 
   expect(scale()).toBeCloseTo((500 / 900) * 1.2);
 });
 
-it("keeps today's limits on a wide screen", () => {
+it("keeps the limits of the scale on a wide screen", () => {
   const { zoom, scale } = made(false);
   zoom.start();
   for (let i = 0; i < 60; i++) zoom.by(1 / 1.2);

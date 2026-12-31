@@ -82,6 +82,16 @@ The new workflow page and React Flow do not fit into 8,192 bytes of CSS together
 the custom map is used on `release/watlas-v2` from Phase 19.7. **Condition 1 is not dropped:** screen reader, real phone and Safari are tried by a person
 before the release in Phase 19.10, and that release waits for it. Production keeps React Flow until then. All other conditions are met in Phase 19.7.
 
+| Condition | State in Phase 19.7 |
+| --- | --- |
+| 1 | **Open.** Nobody has tried a screen reader, a real phone or Safari yet |
+| 2, 3, 4, 7, 9 | Met before. State parity no longer needs the old model: the test holds the rules a second time |
+| 5 | The workspace uses the map; the tests of the site are changed together with it |
+| 6 | JavaScript of a workflow page 113,764 of 204,800 bytes. CSS is measured when the whole page is finished |
+| 8 | Forced colors and the phone dialog run in CI ([ADR-026](ADR-026-browser-tests.md)); all 17 deliberate errors are found |
+
+React Flow and Dagre are removed as a change of its own: 22 packages leave the lockfile, none is added or changed.
+
 ## Independent review of the prototype
 
 The reviewer accepted C as the direction and refused it as finished: after a double tap on a phone the reader was held in the enlarged map, on a wide
