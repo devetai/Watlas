@@ -9,5 +9,10 @@ export const RouteStrip = ({ item }: { item: WorkflowProgress }) => <Strip {...d
 /** Across the page, and as a strip where that has no room. */
 export function LeadRoute({ item, here, label }: { item: WorkflowProgress; here: string; label: string }) {
   const drawing = drawn(item);
-  return <><WideRoute {...drawing} field={item.workflow.domain} names="here" here={here} label={label} /><Strip {...drawing} field={item.workflow.domain} /></>;
+  return (
+    <>
+      <div className="desk-wide"><WideRoute {...drawing} field={item.workflow.domain} names="here" here={here} label={label} /></div>
+      <div className="desk-strip"><Strip {...drawing} field={item.workflow.domain} /></div>
+    </>
+  );
 }

@@ -81,23 +81,13 @@
   align-items: center;
   gap: var(--s2) var(--s5);
 }
-.desk-act .main {
-  flex: 1 1 100%;
-}
-.desk-act .text,
-.desk-index .text {
-  font-size: var(--small);
-}
 /* The room of a route, also while it is on its way. */
 .desk-route {
   min-height: 4.5rem;
   padding-top: var(--s5);
 }
-.desk-route > .wm-wide {
+.desk-wide {
   display: none;
-}
-.sheet h2 {
-  padding-bottom: var(--s3);
 }
 .desk-two {
   align-items: start;
@@ -106,12 +96,6 @@
 /* Two sections side by side: the grid keeps them apart, not the rhythm of the sheet. */
 .desk-two > * {
   margin-top: 0;
-}
-.desk-two .notice {
-  margin-bottom: var(--s4);
-}
-.sheet ul + .button {
-  margin-top: var(--s4);
 }
 :is(.desk-index, .desk-trouble) h3 {
   font: 500 var(--entry)/1.35 var(--serif);
@@ -133,20 +117,11 @@
   font-size: var(--small);
   color: var(--muted);
 }
-.desk-index :is(p, .facts) a {
-  display: inline-block;
-  min-height: max(1.5rem, 24px);
-  color: var(--ink);
-}
-.desk-index .button.text {
-  min-height: max(1.5rem, 24px);
-  color: var(--muted);
-}
 .desk-trouble > p {
   max-width: 44rem;
   color: var(--muted);
 }
-.desk-trouble > :is(.button, ul) {
+.desk-trouble > :not(h2, p) {
   margin-top: var(--s4);
 }
 .desk-trouble li {
@@ -184,17 +159,14 @@
   .desk-at {
     min-height: 3em;
   }
-  .desk-act .main {
-    flex: none;
-  }
   .desk-route {
     min-height: 10rem;
     padding: 4rem 0 1rem;
   }
-  .desk-route > .wm-wide {
+  .desk-wide {
     display: block;
   }
-  .desk-route > .strip {
+  .desk-strip {
     display: none;
   }
 }

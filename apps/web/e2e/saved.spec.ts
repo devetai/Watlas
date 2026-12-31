@@ -99,7 +99,7 @@ test("dashboard has a usable initial action and honest pre-hydration and no-scri
   // Block the client island to observe the server-rendered loading state.
   let finishHydration!: () => void;
   const hydrationGate = new Promise<void>(resolve => { finishHydration = resolve; });
-  await page.route(/Desk\.[^/]+\.js$/, async route => {
+  await page.route(/MyWorkflows\.[^/]+\.js$/, async route => {
     await hydrationGate;
     await route.continue();
   });

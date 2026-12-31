@@ -72,7 +72,6 @@
 
   .progress-way {
     grid-area: auto;
-    max-width: none;
   }
 }
 

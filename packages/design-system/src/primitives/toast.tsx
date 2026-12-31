@@ -1,11 +1,12 @@
-import { type FocusEvent, useEffect, useRef, useSyncExternalStore } from "react";
+import { type FocusEvent, type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
 import "./toast.css";
 
 export type ToastAction = { label: string; onAct: () => void };
 export type ToastProps = {
-  text: string;
+  /** A sentence. It can mark a name in another language. */
+  text: ReactNode;
   kind?: "success" | "error";
   /** Takes back what the message tells. */
   undo?: ToastAction;
@@ -45,7 +46,7 @@ const subscribe = (watcher: () => void) => {
 };
 
 /** Says what has just happened, one message at a time, from any part of the page. Call it in the browser only. */
-export const toast = (text: string, more: Pick<ToastProps, "kind" | "undo"> = {}) => set({ id: ++count, text, ...more });
+export const toast = (text: ReactNode, more: Pick<ToastProps, "kind" | "undo"> = {}) => set({ id: ++count, text, ...more });
 export const dismissToast = () => set(null);
 
 export type ToastsProps = { closeLabel: string };

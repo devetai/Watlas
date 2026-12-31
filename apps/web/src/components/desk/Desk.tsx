@@ -9,7 +9,7 @@ import { type Locale, localePath } from "../../i18n/locale";
 import { savedTexts } from "../../i18n/saved";
 import { bookmarksChanged, type DashboardWorkflow, resetInvalidBookmarks, setBookmark } from "../../lib/bookmarks";
 import { dataClient } from "../../lib/data-client";
-import { removeProgress, storedProgressIds } from "../../lib/progress";
+import { progressKey, removeProgress, storedProgressIds } from "../../lib/progress";
 import BackupPanel from "../BackupPanel";
 import { ActiveRow, DoneRow, Lead, SavedRow, workspaceOf, WorkflowName } from "./rows";
 import { Some } from "./Some";
@@ -24,15 +24,20 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
   const text = savedTexts[locale];
   const [question, setQuestion] = useState<Question | null>(null);
   /** Runs when the dialog has closed and given the focus back: behind an open dialog nothing can take it. */
+  const asked = useRef(false);
   const agreed = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (question) return;
+    if (question) {
+      asked.current = true;
+      return;
+    }
     const act = agreed.current;
     agreed.current = null;
-    act?.();
+    if (act) act();
+    // Another tab took away what the question was about, and with it the place to return to.
+    else if (asked.current && document.activeElement === document.body) setWanted([lead, activeHeading, page]);
+    asked.current = false;
   }, [question]);
-  const [message, setMessage] = useState("");
-  const [forgotten, setForgotten] = useState<DashboardWorkflow | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [dataMessage, setDataMessage] = useState("");
   const [checking, setChecking] = useState(false);
@@ -46,11 +51,10 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
   const attentionShown = useRef(0);
   const unavailableHeading = useRef<HTMLHeadingElement>(null);
   const unavailableShown = useRef(0);
-  const unavailableSection = useRef<HTMLElement>(null);
   const hadFocus = useRef(false);
   const beforeUpdate = useCallback(() => {
     const { activeElement } = document;
-    hadFocus.current ||= !!activeElement && (!!unavailableSection.current?.contains(activeElement) || !!activeElement.closest("[data-loading]"));
+    hadFocus.current ||= !!activeElement?.closest("main section");
   }, []);
   const { data, actions } = useDesk(locale, workflows, beforeUpdate);
   /** A section can be gone with its last entry: then the next one above it, and at last the title of the page. */
@@ -75,14 +79,20 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
   if (!data) return reading;
 
   function forget({ workflow, status }: Shown) {
+    const stored = () => window.localStorage.getItem(progressKey(workflow.id));
+    let before: string | null = null;
+    try { before = stored(); } catch { /* The deletion says it. */ }
     setQuestion({
       text: text.confirmForget(workflow.title), yes: text.forget, act: () => {
         try {
-          removeProgress(workflow.id, window.localStorage);
-          setMessage(text.forgotten(workflow.title));
-          setForgotten(workflow);
+          // The answer was about what stood here when the question came.
+          if (stored() !== before) toast(text.changed, { kind: "error" });
+          else {
+            removeProgress(workflow.id, window.localStorage);
+            toast(<Titled text={text.forgotten(workflow.title)} workflow={workflow} />);
+          }
         } catch {
-          setMessage(text.notForgotten);
+          toast(text.notForgotten, { kind: "error" });
         }
         actions.current.sync();
         if (status === "completed") focusOn(completedHeading);
@@ -96,7 +106,7 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
       const result = setBookmark(window.localStorage, workflow.id, saved, locale);
       setListError(result.error);
       window.dispatchEvent(new Event(bookmarksChanged));
-      if (!result.error && !saved) toast(text.removed(workflow.title), { undo: { label: text.undo, onAct: () => changeBookmark(workflow, true) } });
+      if (!result.error && !saved) toast(<Titled text={text.removed(workflow.title)} workflow={workflow} />, { undo: { label: text.undo, onAct: () => changeBookmark(workflow, true) } });
     } catch {
       setListError(text.noStorage);
     }
@@ -174,9 +184,9 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
             </> : <a href={explore}>{text.explore}</a>}
           </nav>
         </header>
-        <output className="desk-said">{(message || status) && <Notice compact onGround><Titled text={status || message} workflow={status ? null : forgotten} /></Notice>}</output>
-        {/* Heard, not seen: the entries that wait say so themselves. */}
-        <output className="said">{pending && text.pending}</output>
+        <output className="desk-said">{status && <Notice compact onGround>{status}</Notice>}</output>
+        {/* Heard, not seen: the entries and the sections below say so themselves. */}
+        <output className="said">{pending ? text.pending : [needsAttention.length > 0 && text.attention, dataUnavailable.length > 0 && text.unavailable].filter(Boolean).join(". ")}</output>
         <output className="desk-said">
           {closed ? <Notice kind="warning" onGround title={text.closed}>{text.closedNote}</Notice> : progressUnavailable && <Notice kind="warning" onGround>{text.partial}</Notice>}
         </output>
@@ -184,7 +194,7 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
           <ButtonLink href={explore} iconEnd="next">{text.explore}</ButtonLink>
           <ButtonLink look="plain" href={localePath(locale, "collections/")}>{text.paths}</ButtonLink>
         </>}>{text.how} {text.noSaved}</Empty>}
-        {first && <Lead locale={locale} item={first} headingRef={lead} onForget={forget} />}
+        {first && <Lead key={first.workflow.id} locale={locale} item={first} headingRef={lead} onForget={forget} />}
       </div>
       {!nothing && !closed && <div className="sheet"><div className="wrap">
         {needsAttention.length > 0 && <section className="desk-trouble" aria-labelledby="my-attention">
@@ -195,7 +205,7 @@ export default function Desk({ locale, title, workflows, reading }: { locale: Lo
               <ButtonLink look="plain" href={workspaceOf(locale, workflow)} aria-label={text.openLabel(text.check, workflow.title)}>{text.check}</ButtonLink></li>
           ))}</ul>
         </section>}
-        {dataUnavailable.length > 0 && <section className="desk-trouble" ref={unavailableSection} aria-labelledby="my-unavailable">
+        {dataUnavailable.length > 0 && <section className="desk-trouble" aria-labelledby="my-unavailable">
           <h2 tabIndex={-1} ref={unavailableHeading} id="my-unavailable">{text.unavailable}</h2>
           <p>{text.unavailableNote}</p>
           <Button look="plain" icon="reset" busy={data.retrying} onClick={() => { if (!data.retrying) actions.current.retry(); }}>{text.retry}</Button>

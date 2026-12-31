@@ -1,0 +1,31 @@
+/* Parts of the design system as My workflows has them. The layout stands in patterns/desk.css. */
+.desk-act .main {
+  flex: 1 1 100%;
+}
+.desk-act .text,
+.desk-index .text {
+  font-size: var(--small);
+}
+.sheet h2 {
+  padding-bottom: var(--s3);
+}
+.desk-two .notice {
+  margin-bottom: var(--s4);
+}
+.sheet ul + .button {
+  margin-top: var(--s4);
+}
+.desk-index :is(p, .facts) a {
+  display: inline-block;
+  min-height: max(1.5rem, 24px);
+  color: var(--ink);
+}
+.desk-index .button.text {
+  min-height: max(1.5rem, 24px);
+  color: var(--muted);
+}
+@media (min-width: 48rem) {
+  .desk-act .main {
+    flex: none;
+  }
+}

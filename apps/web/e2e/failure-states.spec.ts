@@ -143,7 +143,7 @@ test("deleting progress is confirmed while other progress still loads", async ({
   await page.goto("/vi/my-workflows/");
   await page.getByRole("button", { name: `Xóa tiến độ: ${titleOf(blog)}` }).click();
   await answer(page, true);
-  await expect(page.locator(".desk-said").first()).toContainText("Đã xóa tiến độ");
+  await expect(page.locator(".toasts")).toContainText("Đã xóa tiến độ");
   expect(await stored(page, blog)).toBeNull();
 });
 

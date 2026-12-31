@@ -4,7 +4,6 @@ import { readDiscovery } from "../../../catalog-discovery";
 import MyWorkflows from "../../../components/MyWorkflows";
 import { SOURCE_LOCALE } from "../../../i18n/locale";
 import { pageTexts } from "../../../i18n/pages";
-import { savedTexts } from "../../../i18n/saved";
 import Page from "../../../layouts/Page.astro";
 import { type DashboardWorkflow, projectDashboardWorkflow } from "../../../lib/bookmarks";
 
@@ -21,6 +20,6 @@ const workflows = readCatalog().map(workflow => {
 });
 ---
 <Page italic locale={locale} title={text.title} summary={text.summary}>
-  <MyWorkflows client:load locale={locale} text={{ title: text.title, explore: text.explore, reading: savedTexts[locale].reading }} workflows={workflows} />
+  <MyWorkflows client:load locale={locale} title={text.title} workflows={workflows} />
   <noscript><p class="wrap">{text.noScript}</p></noscript>
 </Page>

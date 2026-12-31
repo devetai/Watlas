@@ -15,7 +15,9 @@ const groups = [
   { name: 'session', priority: 1, test: /[\\/]packages[\\/]workflow-core[\\/]src[\\/]|[\\/]apps[\\/]web[\\/]src[\\/](?:lib[\\/]progress|components[\\/]home[\\/]find-latest)\.ts$/ },
   // Parts of the design system and words that more than one interactive part uses. A text field comes with the button that copies an address: no other page has one.
   { name: 'parts', priority: 1, minShareCount: 2, test: /[\\/]packages[\\/]design-system[\\/]src[\\/](?!primitives[\\/](?:text-field|confirm-dialog)\.|cartography[\\/])|[\\/]src[\\/]i18n[\\/](?:search|site)\.ts$/ },
-  // What only a workflow and My workflows use: drawings of a session, questions before something is lost. Other pages must not carry it.
+  // Drawings of a session: My workflows and the home page load them only for a reader with progress.
+  { name: 'map', priority: 1, minShareCount: 2, test: /[\\/]packages[\\/](?:diagram[\\/]src|design-system[\\/]src[\\/]cartography)[\\/]/ },
+  // What else only a workflow and My workflows use, as questions before something is lost. Other pages must not carry it.
   { name: 'work', priority: 0, minShareCount: 2, test: /[\\/]packages[\\/](?:diagram|design-system)[\\/]src[\\/]/ }
 ];
 export default defineConfig({

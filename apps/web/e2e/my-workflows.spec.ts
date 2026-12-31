@@ -108,11 +108,56 @@ test("drawings that do not load leave the page usable", async ({ page }) => {
 
 test("a page whose main script does not load says so and touches nothing", async ({ page }) => {
   await fill(page, mixed);
-  await page.route(/Desk\.[^/]+\.js$/, route => route.abort());
+  await page.route(/MyWorkflows\.[^/]+\.js$/, route => route.abort());
   await page.goto(my);
   await expect(page.locator("#load-error")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Khám phá workflow" })).toBeVisible();
   expect(await page.evaluate(name => localStorage.getItem(name), bookmarks)).toBe(mixed[bookmarks]);
+});
+
+test("progress that changed in another tab after the question is not deleted", async ({ page, context }) => {
+  await fill(page, mixed);
+  await page.goto(my);
+  await lead(page).getByRole("button", { name: /^Xóa tiến độ/ }).click();
+  const other = await context.newPage();
+  await other.goto("/vi/about/");
+  const newer = JSON.stringify(walk("debug-reproduction", 99));
+  await other.evaluate(([name, value]) => localStorage.setItem(name, value), [key("debug-reproduction"), newer] as const);
+  await answer(page, true);
+  await expect(page.locator(".toasts")).toContainText("nên chưa xóa gì");
+  expect(await page.evaluate(name => localStorage.getItem(name), key("debug-reproduction"))).toBe(newer);
+});
+
+test("the focus stays in the page when another tab removes what the question was about", async ({ page, context }) => {
+  await fill(page, mixed);
+  await page.goto(my);
+  await lead(page).getByRole("button", { name: /^Xóa tiến độ/ }).click();
+  const other = await context.newPage();
+  await other.goto("/vi/about/");
+  await other.evaluate(name => localStorage.removeItem(name), key("debug-reproduction"));
+  await expect(page.locator(".desk-first h2")).toHaveText(titleOf("prompt-improvement"));
+  await answer(page, false);
+  await expect(lead(page)).toBeFocused();
+  await other.evaluate(name => localStorage.removeItem(name), key("prompt-improvement"));
+  await expect(page.getByRole("heading", { name: "Đang thực hiện", exact: true })).toBeFocused();
+});
+
+test("a deletion that fails is told where the reader is", async ({ page }) => {
+  await fill(page, mixed);
+  await page.addInitScript(() => { Storage.prototype.removeItem = () => { throw new Error("blocked"); }; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(my);
+  await region(page, "Đã hoàn thành").getByRole("button", { name: /^Xóa tiến độ/ }).click();
+  await answer(page, true);
+  await expect(page.locator(".toasts").getByText("Không thể xóa tiến độ")).toBeInViewport();
+  await expect(region(page, "Đã hoàn thành").getByRole("listitem")).toHaveCount(1);
+});
+
+test("data that does not load the first time is announced", async ({ page }) => {
+  await fill(page, mixed);
+  await page.route("**/vi/data/execution/*.json", route => route.abort());
+  await page.goto(my);
+  await expect(page.getByRole("status").filter({ hasText: "Chưa tải được dữ liệu workflow" })).toHaveCount(1);
 });
 
 test("removing a bookmark keeps the progress, and can be taken back by keyboard", async ({ page }) => {
@@ -145,7 +190,7 @@ test("deleting progress asks first and keeps the bookmark", async ({ page }) => 
   await answer(page, true);
   await expect(region(page, "Đã hoàn thành").getByRole("heading", { level: 2 })).toBeFocused();
   await expect(saved(page).getByRole("listitem")).toHaveCount(3);
-  await expect(page.locator(".desk-said").first()).toContainText(title);
+  await expect(page.locator(".toasts")).toContainText(title);
 });
 
 test("one damaged entry does not hide the others", async ({ page }) => {

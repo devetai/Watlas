@@ -66,7 +66,7 @@ if (!english) {
     await page.goto("/en/my-workflows/");
     await page.getByRole("button", { name: /^Delete progress/ }).click();
     await answer(page, true);
-    await expect(page.locator("output span[lang=vi]")).toHaveText(titleOf(only.id));
+    await expect(page.locator(".toasts span[lang=vi]")).toHaveText(titleOf(only.id));
   });
 
   test("progress of a workflow that left the library is not offered in any language", async ({ page }) => {
