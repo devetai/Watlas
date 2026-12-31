@@ -99,7 +99,8 @@ html:has(.workspace-dock) {
 }
 @media (min-width: 75rem) {
   .workspace-body {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5.2fr) minmax(0, 3fr);
+    /* The names of the map need no more; what a wide screen adds goes to the text. */
+    grid-template-columns: 24rem minmax(0, 1.7fr) minmax(0, 1fr);
   }
   /* The map limits its own height. */
   .workspace-map {

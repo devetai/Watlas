@@ -62,6 +62,11 @@ Vietnamese build, gzip bytes unless told otherwise.
 
 **There is almost no room left:** 1 byte of CSS on a workflow page, 34 of script on Explore, about 700 bytes for the whole artifact, no further file. The next new workflow or part needs room first.
 
+## After the owner tried the preview
+
+Width, pointers, selection and small answers to the hand, with new limits and `img-src 'self'`: [ADR-027](../../decisions/ADR-027-play-and-room.md). Now 8,664 of 10,240 bytes of CSS on a workflow page,
+32,212 of 40,960 for the site, 5,771,643 of 6,291,456 bytes raw, 294 of 300 files. The table and the sentence above stand for the state before.
+
 ## Map
 
 Processor slowed four times, medians, 12 and 40 steps: a ticked box 1.3 to 1.8 ms (before 4 to 14), another step shown 3.4 to 7 ms (before 6 to 16). The first drawing is not faster, perhaps slower: 46 to 55 ms

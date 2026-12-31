@@ -54,14 +54,17 @@
   --s8: 4rem;
   --edge-x: clamp(1.25rem, 4.5vw, 4rem);
   --gap: clamp(1rem, 2.25vw, 2rem);
-  --page: 88rem;
+  --page: clamp(88rem, 90vw, 116rem);
   --control: 2.75rem;
   --r-s: .625rem;
   --r-m: 1.25rem;
   --r-l: 1.75rem;
   --round: 99rem;
   --fast: 140ms;
+  --calm: 240ms;
+  --walk: 700ms;
   --ease: cubic-bezier(.3, 0, .2, 1);
+  --spring: cubic-bezier(.3, 1.6, .5, 1);
 }
 [data-field="ai"] {
   --route: var(--ai);

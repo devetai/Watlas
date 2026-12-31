@@ -23,7 +23,7 @@ const mimeTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json",
-  ".xml": "application/xml; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8"
 };
 
@@ -73,6 +73,7 @@ function assertPolicy(result, html) {
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-(?:inline|eval)'/);
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /(?:^|; )font-src 'self'(?:;|$)/);
+  assert.match(csp, /(?:^|; )img-src 'self'(?:;|$)/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /script-src-attr 'none'/);
   assert.equal(result.headers["x-content-type-options"], "nosniff");

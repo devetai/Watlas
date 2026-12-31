@@ -24,6 +24,7 @@ await esbuild.build({
   legalComments: "none",
   logLevel: "warning",
   define: { "process.env.NODE_ENV": '"production"' },
+  loader: { ".svg": "dataurl" },
   target: "chrome123",
 });
 writeFileSync(`${here}dist/index.html`, `<!doctype html>

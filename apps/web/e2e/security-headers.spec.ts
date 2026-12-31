@@ -75,6 +75,26 @@ test("fonts come from the site and from nowhere else", async ({ page }) => {
   expect(outcome).toBe("font-src");
 });
 
+test("the pointers are pictures of the site, and no other picture may load", async ({ page }) => {
+  const refused: string[] = [];
+  page.on("console", message => { if (/Content Security Policy/.test(message.text())) refused.push(message.text()); });
+  await page.goto("/");
+  const pointers = await page.evaluate(() => ["html", "main p", "main a"].map(part => getComputedStyle(document.querySelector(part) as Element).cursor));
+  const names = pointers.map(pointer => pointer.match(/\/_astro\/(\w+)\.[\w-]+\.svg"\) \d+ \d+, (?:auto|text|pointer)$/)?.[1]);
+  expect(names).toEqual(["needle", "line", "here"]);
+  const load = (address: string) => page.evaluate(src => new Promise<boolean>(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = src;
+  }), address);
+  for (const pointer of pointers) expect(await load(pointer.match(/url\("([^"]+)"/)?.[1] ?? "")).toBe(true);
+  expect(refused).toEqual([]);
+  expect(await load("https://pictures.invalid/x.png")).toBe(false);
+  expect(await load("data:image/gif;base64,R0lGODlhAQABAAAAACw=")).toBe(false);
+  await expect.poll(() => refused.length).toBe(2);
+});
+
 test("static preview rejects unsafe methods and preserves error status", async ({ request }) => {
   const post = await request.post("/");
   expect(post.status()).toBe(405);

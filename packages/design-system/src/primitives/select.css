@@ -51,7 +51,7 @@
   background: var(--tint);
   color: var(--muted);
   border-color: var(--rule);
-  cursor: not-allowed;
+  cursor: var(--closed);
 }
 
 /* The list looks like that of a Dropdown where the browser allows it. Others show the list of the system; keys and meaning are the same. */

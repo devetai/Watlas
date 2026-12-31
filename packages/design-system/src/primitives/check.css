@@ -26,7 +26,7 @@
   margin-top: .05rem;
   border: 1.5px solid var(--ink);
   border-radius: .4rem;
-  transition: background var(--fast);
+  transition: background var(--fast), scale var(--fast);
   forced-color-adjust: none;
 }
 
@@ -38,6 +38,10 @@
   background: var(--act);
 }
 
+.check:active input:enabled {
+  scale: .85;
+}
+
 .check input:checked::after {
   content: "";
   width: .75rem;
@@ -47,10 +51,16 @@
   border-radius: 0 0 0 1px;
   rotate: -45deg;
   translate: 0 -1px;
+  animation: tick var(--calm) var(--ease);
+}
+@keyframes tick {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 
 .check:has(:disabled) {
-  cursor: default;
+  cursor: var(--closed);
   color: var(--muted);
 }
 

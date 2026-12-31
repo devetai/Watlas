@@ -47,7 +47,7 @@ The same step gives custom properties short names, the same in every sheet, exce
 
 ## 32 KiB for the site
 
-Accepted by the project owner on 31 December 2026, in Phase 19.7. The limit of a page stays 8 KiB.
+Accepted by the project owner on 31 December 2026, in Phase 19.7. Later the same day [ADR-027](ADR-027-play-and-room.md) set 40 KiB for the site and 10 KiB for a page.
 
 The page of a workflow holds two views, the description and the workspace, and the frame. In two sheets it needs about 1,000 bytes more than in one, because sheets are
 packed apart. As one whole sheet, like Home, it fits; but then it repeats the frame, and the site total passes 28 KiB. No reader downloads that total.

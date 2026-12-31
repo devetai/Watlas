@@ -21,7 +21,8 @@ const mimeTypes = {
   ".xml": ["application/xml", "text/xml"],
   ".txt": ["text/plain"],
   ".png": ["image/png"],
-  ".woff2": ["font/woff2"]
+  ".woff2": ["font/woff2"],
+  ".svg": ["image/svg+xml"]
 };
 
 async function verifiedFiles(root, settings) {

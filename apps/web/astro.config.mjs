@@ -21,5 +21,6 @@ export default defineConfig({
   // Style sheets stay files: a page packs them together, and its limit counts what stands in the HTML as well (ADR-025).
   build: { inlineStylesheets: 'never' },
   integrations: [react(), preloadIslands()],
-  vite: { plugins: [thirdPartyNotices()], environments: { client: { build: { rolldownOptions: { output: { codeSplitting: { groups } } } } } } }
+  // Pictures stay files: the security policy allows those of the site and no data: addresses.
+  vite: { build: { assetsInlineLimit: file => file.endsWith('.svg') ? false : undefined }, plugins: [thirdPartyNotices()], environments: { client: { build: { rolldownOptions: { output: { codeSplitting: { groups } } } } } } }
 });

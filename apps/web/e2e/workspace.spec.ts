@@ -495,3 +495,20 @@ test.describe("from the overview into the workspace and back", () => {
     expect(wide).toBeGreaterThan(0);
   });
 });
+
+test("a wide screen gives its room to the text, a usual one keeps the frame", async ({ page }) => {
+  const width = (part: string) => page.locator(part).first().evaluate(element => element.getBoundingClientRect().width);
+  const sizes: number[][] = [];
+  for (const window of [1440, 1896]) {
+    await page.setViewportSize({ width: window, height: 900 });
+    await page.goto(`${ai}?${window}#workflow-workspace`);
+    await expect(page.locator(".workspace-map")).toBeVisible();
+    sizes.push([await width(".workspace-body"), await width(".workspace-map"), await width(".workspace-step")]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(window);
+  }
+  const [[usual = 0, map = 0, step = 0] = [], [wide = 0, sameMap = 0, wideStep = 0] = []] = sizes;
+  expect(usual).toBeLessThanOrEqual(1200);
+  expect(wide).toBeGreaterThan(1500);
+  expect(Math.abs(map - sameMap)).toBeLessThan(1);
+  expect(wideStep).toBeGreaterThan(step * 1.4);
+});

@@ -67,7 +67,7 @@
   background: var(--tint);
   color: var(--muted);
   border-color: var(--edge);
-  cursor: not-allowed;
+  cursor: var(--closed);
   translate: none;
 }
 

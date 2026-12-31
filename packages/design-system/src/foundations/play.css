@@ -1,0 +1,68 @@
+/* Small pleasures: pointers drawn like the maps, the color of a selection, and answers to the hand. Nothing here carries a meaning that is not
+   also said in words or shapes. */
+:root {
+  --point: auto;
+  --write: auto;
+  --press: pointer;
+  --closed: not-allowed;
+}
+/* A finger has no pointer. Where a drawing fails, the pointer of the system stands behind it. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    /* The needle of a compass */
+    --point: url("./cursors/needle.svg") 3 2, auto;
+    /* A piece of the route between two stops */
+    --write: url("./cursors/line.svg") 14 14, text;
+    /* The step where the reader is */
+    --press: url("./cursors/here.svg") 16 16, pointer;
+    /* A step that is not taken */
+    --closed: url("./cursors/closed.svg") 16 16, not-allowed;
+  }
+}
+html {
+  cursor: var(--point);
+  scrollbar-color: var(--edge) transparent;
+}
+:is(h1, h2, h3, h4, p, li, dt, dd, th, td, small, pre, blockquote),
+input:not([type="checkbox"]) {
+  cursor: var(--write);
+}
+a,
+button,
+select,
+label,
+summary {
+  cursor: var(--press);
+}
+:is(a, button, label, summary) * {
+  cursor: inherit;
+}
+::selection {
+  background: var(--route);
+  color: var(--on-field);
+}
+input {
+  caret-color: var(--here);
+}
+.button .icon {
+  transition: translate var(--calm) var(--spring);
+}
+.button:hover .icon:last-child:not(:first-child) {
+  translate: .3rem 0;
+}
+.brand svg {
+  transition: rotate var(--calm) var(--spring);
+}
+.brand:hover svg {
+  rotate: -8deg;
+}
+/* The route of an entry is walked once while the hand is on it. */
+:is(.entry, .path-entry):hover .route-art path {
+  stroke-dasharray: 700;
+  animation: walk var(--walk) var(--ease);
+}
+@keyframes walk {
+  from {
+    stroke-dashoffset: 700;
+  }
+}

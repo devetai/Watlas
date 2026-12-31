@@ -22,7 +22,8 @@ const options = {
   charset: "utf8",
   legalComments: "none",
   logLevel: "warning",
-  define: { "process.env.NODE_ENV": '"production"' }
+  define: { "process.env.NODE_ENV": '"production"' },
+  loader: { ".svg": "dataurl" }
 };
 await esbuild.build({ ...options, entryPoints: [`${here}showcase.tsx`], outfile: `${dist}showcase.js`, format: "iife", target: "chrome123", minifySyntax: true });
 // The tests need situations that a showcase should not have: see tests/browser/lab.tsx.

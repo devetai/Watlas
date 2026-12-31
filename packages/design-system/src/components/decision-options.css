@@ -43,7 +43,7 @@
   background: none;
   border-color: var(--rule);
   color: var(--muted);
-  cursor: not-allowed;
+  cursor: var(--closed);
 }
 
 .decision-chosen {

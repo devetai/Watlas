@@ -68,7 +68,7 @@ export const primitive = {
   frame: {
     edge: "clamp(1.25rem, 4.5vw, 4rem)",
     gap: "clamp(1rem, 2.25vw, 2rem)",
-    page: "88rem"
+    page: "clamp(88rem, 90vw, 116rem)"
   },
   /** Height of a button or field: for a finger, and for a mouse on a large screen. tokens.css chooses. */
   control: {
@@ -85,11 +85,15 @@ export const primitive = {
   },
   duration: {
     fast: "140ms",
-    // The longest a drawing may take to follow. No part uses it yet, so it is not sent.
-    calm: "240ms"
+    /** Signs that answer the hand. */
+    calm: "240ms",
+    /** The route of an entry, walked once. Nothing else may take so long. */
+    walk: "700ms"
   },
   easing: {
-    standard: "cubic-bezier(.3, 0, .2, 1)"
+    standard: "cubic-bezier(.3, 0, .2, 1)",
+    /** Goes a little too far and comes back: small signs that answer the hand. */
+    spring: "cubic-bezier(.3, 1.6, .5, 1)"
   }
 } as const;
 
@@ -229,7 +233,10 @@ export const measure = {
   "r-l": primitive.radius.large,
   round: primitive.radius.round,
   fast: primitive.duration.fast,
-  ease: primitive.easing.standard
+  calm: primitive.duration.calm,
+  walk: primitive.duration.walk,
+  ease: primitive.easing.standard,
+  spring: primitive.easing.spring
 } as const;
 
 export type TokenName = ColorName | keyof typeof alias | keyof typeof measure;

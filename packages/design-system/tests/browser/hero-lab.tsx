@@ -4,6 +4,7 @@ import { HeroRoute } from "../../src/cartography/hero-route";
 import { ButtonLink } from "../../src/primitives/button";
 import "../../src/tokens/tokens.css";
 import "../../src/foundations/base.css";
+import "../../src/foundations/play.css";
 import "./hero-lab.css";
 
 /** Words of Home, only long enough to stand where the real ones stand. */

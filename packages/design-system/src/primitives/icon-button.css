@@ -15,7 +15,7 @@
 .icon-button:is(:disabled, [aria-disabled="true"]) {
   background: none;
   color: var(--edge);
-  cursor: not-allowed;
+  cursor: var(--closed);
 }
 
 .icon-button[aria-busy="true"] {

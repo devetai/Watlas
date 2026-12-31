@@ -26,6 +26,10 @@
   border-top: 1px solid var(--rule);
   font-size: var(--small);
   color: var(--muted);
+  transition: background var(--fast);
+}
+.explore-table tbody tr:hover {
+  background: color-mix(in srgb, var(--route) 8%, transparent);
 }
 
 /* The title and the save button fill the first line, the facts follow. */

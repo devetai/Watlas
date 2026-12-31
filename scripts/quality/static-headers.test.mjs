@@ -12,6 +12,7 @@ test("the policy has exactly these directives", () => {
   assert.deepEqual(Object.fromEntries(directives("<p>x</p>")), {
     "default-src": ["'none'"], "script-src": ["'self'"], "script-src-attr": ["'none'"], "style-src": ["'self'"],
     "font-src": ["'self'"], // fonts of the site itself, 30 December 2026
+    "img-src": ["'self'"], // pointers drawn by us, 31 December 2026
     "connect-src": ["'self'"], "object-src": ["'none'"], "base-uri": ["'none'"], "frame-ancestors": ["'none'"], "form-action": ["'self'"],
   });
 });

@@ -11,6 +11,7 @@ import { IconButton } from "../../src/primitives/icon-button";
 import { Toasts, toast } from "../../src/primitives/toast";
 import "../../src/tokens/tokens.css";
 import "../../src/foundations/base.css";
+import "../../src/foundations/play.css";
 
 /**
  * Situations that no page should show: a caller that refuses, a form around a locked button, a part that comes and goes.

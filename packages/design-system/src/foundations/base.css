@@ -94,12 +94,6 @@ select {
   color: var(--muted);
   opacity: 1;
 }
-button,
-select,
-label,
-summary {
-  cursor: pointer;
-}
 svg {
   overflow: visible;
 }
@@ -130,7 +124,8 @@ svg {
   padding: var(--s3) var(--s4);
 }
 
-/* Movement only follows an act of the reader and ends within 240 ms. Nothing repeats by itself. */
+/* Movement only follows an act of the reader and ends within 240 ms; only the route of an entry takes longer
+   (play.css). Nothing repeats by itself. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

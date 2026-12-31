@@ -9,6 +9,7 @@
     "./tokens/tokens": "./src/tokens/tokens.ts",
     "./tokens/tokens.css": "./src/tokens/tokens.css",
     "./foundations/base.css": "./src/foundations/base.css",
+    "./foundations/play.css": "./src/foundations/play.css",
     "./foundations/font-files": "./src/foundations/font-files.ts",
     "./foundations/font-mono.css": "./src/foundations/font-mono.css",
     "./foundations/fonts.css": "./src/foundations/fonts.css",

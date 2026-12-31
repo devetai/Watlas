@@ -31,9 +31,8 @@ test("tier follows the corpus size; an unreviewed size has no budget", () => {
 test("no limit that predates Phase 12 is raised for the published corpus", () => {
   const [{ visit, build }] = tiers;
   for (const [actual, cap] of [[visit.htmlMax, 18], [visit.dashboardHtml, 18], [visit.firstSearch, 12],
-    [build.jsGzipTotal, 230], [visit.cssPage, 8],
-    // Raised by the owner on 29 December 2026 (ADR-022), in exchange for counting CSS inside HTML, and on 31 December 2026 (ADR-025).
-    [build.cssGzipTotal, 32], [build.rawTotal, 2560]]) assert.ok(actual <= cap * 1024);
+    [build.jsGzipTotal, 230], // Raised by the owner on 29 December 2026 (ADR-022), in exchange for counting CSS inside HTML, and twice on 31 December 2026 (ADR-025, ADR-027).
+    [visit.cssPage, 10], [build.cssGzipTotal, 40], [build.rawTotal, 2560]]) assert.ok(actual <= cap * 1024);
   for (const { build: { routes } } of tiers) assert.ok(routes < 2048, "Vercel routes per deployment");
 });
 

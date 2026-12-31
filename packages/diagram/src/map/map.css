@@ -73,6 +73,11 @@ dialog .wm-box {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.wm .node > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--calm) var(--spring);
+}
 /* A finger leaves a hover behind, which looks like the step on screen. */
 @media (hover: hover) {
   .wm button:hover {
@@ -119,5 +124,14 @@ dialog .wm-box {
   }
   .wm button[aria-pressed=true] {
     outline: 2px solid Highlight;
+  }
+}
+/* The sign answers the hand on its name. */
+@media (hover: hover) {
+  .wm button:hover .wm-name {
+    color: var(--route);
+  }
+  .wm li:has(button:hover) .node > * {
+    scale: 1.22;
   }
 }

@@ -23,9 +23,10 @@ describe("generated files", () => {
   });
 
   it("stay small: every page carries tokens.css", () => {
-    // Comments and white space do not reach the reader. The approved mockup took 893 bytes; the two sizes that the owner asked for add about 30. 
+    // Comments and white space do not reach the reader. The approved mockup took 893 bytes; the two sizes that the owner asked for add about 30,
+    // the movements of ADR-027 about 40. 
     const minified = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/([:,;{])\s+/g, "$1").replace(/\s+\{/g, "{");
-    expect(gzipSync(minified, { level: 9 }).length).toBeLessThanOrEqual(930);
+    expect(gzipSync(minified, { level: 9 }).length).toBeLessThanOrEqual(980);
   });
 });
 
