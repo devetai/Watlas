@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TAXONOMY } from "@watlas/search";
 import { start } from "@watlas/workflow-core";
+import { active } from "../e2e/desk";
 import { baseline, baselineHrefs, definitions, neededShards, quantile, shardCount, workflows } from "./support";
 
 const explore = "/vi/explore/";
@@ -218,9 +219,8 @@ test("filters, pagination, reload and history agree at 300 workflows", async ({ 
 
 test("the dashboard requests execution data only for saved sessions", async ({ page }) => {
   const data = recordData(page);
-  const inProgress = page.getByRole("region", { name: /Đang thực hiện/ });
   await page.goto("/vi/my-workflows/");
-  await expect(inProgress).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chưa có gì ở đây" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(data, "a visitor without progress").toEqual([]);
 
@@ -229,11 +229,31 @@ test("the dashboard requests execution data only for saved sessions", async ({ p
     for (const session of sessions) localStorage.setItem(`watlas:session:v1:${session.workflowId}`, JSON.stringify(session));
   }, chosen.map(start));
   await page.reload();
-  await expect(inProgress.getByRole("heading", { level: 3 })).toHaveCount(3);
+  await expect(active(page)).toHaveCount(3);
   await page.waitForLoadState("networkidle");
-  const links = await inProgress.getByRole("heading", { level: 3 }).getByRole("link").evaluateAll(items => items.map(item => item.getAttribute("href")));
+  const links = await active(page).getByRole("link").evaluateAll(items => items.map(item => item.getAttribute("href")));
   expect(links.sort()).toEqual(chosen.map(href).sort());
-  // Summaries may come from the shared catalog; graphs never in bulk.
+  // Graphs never in bulk.
   expect(data.filter(name => name.startsWith("execution/")).sort()).toEqual(chosen.map(({ id }) => `execution/${id}`).sort());
   expect(data.filter(name => name.startsWith("search/"))).toEqual([]);
+});
+
+test("a reader with 300 workflows under way and saved gets the page in parts", async ({ page }) => {
+  await page.addInitScript(sessions => {
+    for (const session of sessions) localStorage.setItem(`watlas:session:v1:${session.workflowId}`, JSON.stringify(session));
+    localStorage.setItem("watlas:bookmarks:v1", JSON.stringify({ storageVersion: 1, workflowIds: sessions.map(({ workflowId }) => workflowId) }));
+  }, definitions.map(start));
+  let open = 0;
+  let most = 0;
+  const graph = (url: string) => url.includes("/data/execution/");
+  page.on("request", request => { if (graph(request.url())) most = Math.max(most, ++open); });
+  page.on("requestfinished", request => { if (graph(request.url())) open--; });
+  await page.goto("/vi/my-workflows/");
+  // The first of them can be continued before the others have loaded.
+  await expect(page.locator(".desk-first").getByRole("link", { name: /^Tiếp tục từ đây/ })).toBeVisible();
+  await expect(page.getByText("Đang tải dữ liệu để đọc tiến độ")).toHaveCount(0, { timeout: 30_000 });
+  expect(most).toBeLessThanOrEqual(6);
+  await expect(active(page)).toHaveCount(11);
+  await expect(page.getByRole("region", { name: "Đã lưu" }).getByRole("listitem")).toHaveCount(12);
+  expect(await page.evaluate(() => document.querySelectorAll("*").length)).toBeLessThan(1500);
 });

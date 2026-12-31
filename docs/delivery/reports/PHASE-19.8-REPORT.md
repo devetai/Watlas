@@ -63,14 +63,16 @@ On Windows 11, Chrome, Node 24:
 | Unit tests outside the content pipeline | 900; one rule about names in layouts failed, repaired, and its 266 tests passed again |
 | Content pipeline, unchanged in this phase | 151 passed, 20 skipped, 7 tests and one preparation failed on this computer: time limits, and Windows refuses symbolic links. Usually there are 6 |
 | 100, 300 and 2 × 100 workflows | Inside the limits |
-| 30 and 100 entries of a reader | At most 6 requests at once, under 1,500 elements |
+| 30, 100 and 300 entries of a reader | At most 6 requests at once, under 1,500 elements |
 | Moving layout while progress loads | 0 to 0.02, limit 0.1 |
 | Types, lint, secrets | Passed |
 | Rehearsals of the private release and of the rollback | **Not run** here: they need Linux. CI runs them |
+
+**Found by CI after the merge:** one browser test of the rehearsal with 300 workflows still looked for a part of the old page. It had not been run here with the browser. The test is adapted, and a new one opens
+the page with 300 workflows of one reader.
 
 Changed on purpose in older tests: the counts "(n)" in headings and the progress bar are gone, and saved entries need no catalog any more. No check of safety was removed.
 
 ## Not checked
 
-- 300 entries of one reader: the library has 100 workflows, and progress exists only for them. With 300 workflows the build and its limits were checked, not a full personal list.
 - A real phone, Safari, Firefox and a screen reader. That trial stands before Phase 19.10 anyway.
