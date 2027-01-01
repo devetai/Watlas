@@ -50,6 +50,13 @@ input {
 .button:hover .icon:last-child:not(:first-child) {
   translate: .3rem 0;
 }
+/* A press on a sign: save, theme, close. */
+.icon-button .icon {
+  transition: scale var(--calm) var(--spring);
+}
+.icon-button:active .icon {
+  scale: .8;
+}
 .brand svg {
   transition: rotate var(--calm) var(--spring);
 }

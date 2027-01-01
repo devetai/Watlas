@@ -1,4 +1,5 @@
 ---
+import icon from "../icon.svg?url";
 import { type Locale, localeInfo } from "../i18n/locale";
 import { serializeStructuredData } from "../lib/structured-data";
 import { alternatesOf, pageMetadata, readReleaseSettings, socialImage } from "../release-site";
@@ -37,6 +38,7 @@ const headScript = [
     {metadata.canonical && <link rel="canonical" href={metadata.canonical} />}
     {alternates.map(({ lang, path }) => <link rel="alternate" hreflang={lang} href={`${settings.origin}${path}`} />)}
     <meta name="description" content={summary} />
+    <link rel="icon" href={icon} type="image/svg+xml" />
     <title>{title} · Watlas</title>
     <meta property="og:title" content={`${title} · Watlas`} />
     <meta property="og:description" content={summary} />

@@ -1,16 +1,23 @@
 ---
+import { ButtonLink } from "@watlas/design-system/primitives/button";
 import { publishedLocales } from "../catalog";
 import { homePath } from "../i18n/locale";
-import Shell from "../layouts/Shell.astro";
+import Page from "../layouts/Page.astro";
+import "@watlas/design-system/patterns/editorial.css";
+import "../components/about.css";
+
+const title = "Không tìm thấy trang";
 const summary = "Trang bạn tìm không tồn tại hoặc đường dẫn đã thay đổi.";
 ---
-<Shell locale="vi" title="Không tìm thấy trang" summary={summary} errorPage>
-  <section class="page-intro">
-    <h1>Không tìm thấy trang</h1>
-    <p>{summary}</p>
-    <a class="back" href="/">Về thư viện workflow</a>
-    <a class="back" href="/vi/explore/">Khám phá workflow</a>
+<Page locale="vi" title={title} summary={summary} errorPage>
+  <div class="wrap lost">
+    <h1 class="editorial-display">{title}</h1>
+    <p class="lead about-lead">{summary}</p>
+    <div class="about-more">
+      <ButtonLink href="/">Về thư viện workflow</ButtonLink>
+      <ButtonLink look="plain" href="/vi/explore/">Khám phá workflow</ButtonLink>
+    </div>
     {/* The host has one page for every missing address, whatever its language. */}
     {publishedLocales().includes("en") && <p lang="en">This page does not exist. <a href={homePath("en")}>Go to the English library</a></p>}
-  </section>
-</Shell>
+  </div>
+</Page>

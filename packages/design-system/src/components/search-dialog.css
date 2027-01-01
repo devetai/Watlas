@@ -68,8 +68,8 @@
   margin-left: auto;
 }
 
-/* Phones: the whole screen, because the keyboard takes half of it. No hints about keys without a keyboard. */
-@media (max-width: 47.99rem) {
+/* Phones, upright and lying down: the whole screen, because the keyboard takes half of it. No hints about keys without a keyboard. */
+@media (max-width: 47.99rem), (max-height: 30rem) {
   /* The page behind cannot be seen, so it must not move either. */
   html:has(.search[open]) {
     overflow: hidden;

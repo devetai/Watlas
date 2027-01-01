@@ -1,19 +1,34 @@
 ---
+import { ButtonLink } from "@watlas/design-system/primitives/button";
 import { publishedLocales, readDiscovery } from "../../../catalog-discovery";
 import AboutEn from "../../../components/AboutEn.astro";
 import AboutVi from "../../../components/AboutVi.astro";
-import type { Texts } from "../../../i18n/locale";
-import Shell from "../../../layouts/Shell.astro";
+import { localePath, type Texts } from "../../../i18n/locale";
+import Page from "../../../layouts/Page.astro";
+import "@watlas/design-system/patterns/editorial.css";
+import "@watlas/design-system/primitives/prose";
+import "../../../components/about.css";
 
 export const getStaticPaths = () => publishedLocales().map(locale => ({ params: { locale }, props: { locale } }));
 const { locale } = Astro.props;
-const texts: Texts<{ title: string; summary: string }> = {
-  vi: { title: "Giới thiệu Watlas", summary: "Watlas là thư viện workflow tương tác dành cho developer và tech creator." },
-  en: { title: "About Watlas", summary: "Watlas is a library of interactive workflows for developers and tech creators." },
+const texts: Texts<{ title: string; summary: string; explore: string; guides: string }> = {
+  vi: { title: "Giới thiệu Watlas", summary: "Watlas là thư viện workflow tương tác dành cho developer và tech creator.", explore: "Khám phá workflow", guides: "Đọc hướng dẫn" },
+  en: { title: "About Watlas", summary: "Watlas is a library of interactive workflows for developers and tech creators.", explore: "Explore workflows", guides: "Read the guides" },
 };
+const { title, summary, explore, guides } = texts[locale];
 const { workflows, collections } = readDiscovery(locale);
-const props = { ...texts[locale], workflows: workflows.length, collections: collections.length };
+const counts = { workflows: workflows.length, collections: collections.length };
 ---
-<Shell locale={locale} {...texts[locale]}>
-  {locale === "en" ? <AboutEn {...props} all={readDiscovery().workflows.length} /> : <AboutVi {...props} />}
-</Shell>
+<Page italic locale={locale} title={title} summary={summary}>
+  <header class="wrap editorial-top">
+    <h1 class="editorial-display">{title}</h1>
+    <p class="lead about-lead">{summary}</p>
+  </header>
+  <div class="sheet">
+    <div class="wrap about">{locale === "en" ? <AboutEn {...counts} all={readDiscovery().workflows.length} /> : <AboutVi {...counts} />}</div>
+  </div>
+  <div class="wrap about-more">
+    <ButtonLink href={localePath(locale, "explore/")} iconEnd="next">{explore}</ButtonLink>
+    <ButtonLink look="plain" href={localePath(locale, "guides/")}>{guides}</ButtonLink>
+  </div>
+</Page>

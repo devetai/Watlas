@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tokens.css": "./tokens.css",
-    "./primitives.css": "./primitives.css",
     "./tokens/tokens": "./src/tokens/tokens.ts",
     "./tokens/tokens.css": "./src/tokens/tokens.css",
     "./foundations/base.css": "./src/foundations/base.css",

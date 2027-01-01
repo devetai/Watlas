@@ -29,6 +29,12 @@
   padding: .15rem 1.25rem 1.1rem;
   font: 400 .875rem/1.6 var(--mono);
   overflow-x: auto;
+  /* A shade at the side where the text goes on. Two covers move with the text and hide it at the end. */
+  background:
+    linear-gradient(90deg, var(--tint) 40%, transparent) 0 0 / 2.5rem 100% local no-repeat,
+    linear-gradient(-90deg, var(--tint) 40%, transparent) 100% 0 / 2.5rem 100% local no-repeat,
+    linear-gradient(90deg, var(--rule), transparent) 0 0 / .75rem 100% no-repeat,
+    linear-gradient(-90deg, var(--rule), transparent) 100% 0 / .75rem 100% no-repeat;
 }
 
 .code pre:focus-visible {
@@ -47,6 +53,7 @@
 }
 
 .code[data-kind="prompt"] pre {
+  background: none;
   font: 400 1rem/1.65 var(--sans);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

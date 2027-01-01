@@ -27,6 +27,7 @@
   font-size: var(--note);
   line-height: 1.4;
   pointer-events: auto;
+  animation: rise var(--calm) var(--ease);
 }
 
 .toast > span {

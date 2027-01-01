@@ -90,6 +90,13 @@ select {
   background: none;
   padding: 0;
 }
+/* One answer for every control, and a press that is felt. A part with an answer of its own weighs more. */
+:where(button, label > span) {
+  transition: background var(--fast), border-color var(--fast);
+}
+:where(button:not([aria-disabled="true"], .icon-button)):active {
+  translate: 0 1px;
+}
 ::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -122,6 +129,13 @@ svg {
   background: var(--surface);
   color: var(--ink);
   padding: var(--s3) var(--s4);
+}
+
+/* What comes over the page or takes its place: from a little below. Never faded, so it can be read at once. */
+@keyframes rise {
+  from {
+    translate: 0 .75rem;
+  }
 }
 
 /* Movement only follows an act of the reader and ends within 240 ms; only the route of an entry takes longer

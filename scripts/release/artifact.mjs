@@ -17,8 +17,8 @@ const allowed = (name) => !name.includes("lab-workflow-") && (staticFiles.has(na
   /^vi\/data\/execution\/[a-z][a-z0-9-]{0,63}\.json$/.test(name) ||
   /^social\/(?:watlas|ai|development|content-creation)\.png$/.test(name) ||
   /^_astro\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8,}\.(?:js|css|woff2)$/.test(name) ||
-  // The pointers; no other picture without a decision.
-  /^_astro\/(?:needle|line|here|closed)\.[A-Za-z0-9_-]{8,}\.svg$/.test(name));
+  // The pointers and the icon; no other picture without a decision.
+  /^_astro\/(?:needle|line|here|closed|icon)\.[A-Za-z0-9_-]{8,}\.svg$/.test(name));
 const files = [];
 async function walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

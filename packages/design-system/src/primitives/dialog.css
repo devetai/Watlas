@@ -12,12 +12,16 @@
   outline: 1px solid transparent;
 }
 
+.dialog[open] {
+  animation: rise var(--calm) var(--ease);
+}
+
 .dialog::backdrop {
   background: var(--veil);
 }
 
-/* On a phone the map needs the whole screen. */
-@media (max-width: 47.99rem) {
+/* On a phone the map and the search need the whole screen, upright and lying down. */
+@media (max-width: 47.99rem), (max-height: 30rem) {
   .dialog[data-screen] {
     width: 100vw;
     max-width: none;

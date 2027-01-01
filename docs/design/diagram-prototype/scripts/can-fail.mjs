@@ -39,7 +39,7 @@ for (const [i, [name, checks, file, from, to]] of errors.entries()) {
   const dir = mkdtempSync(join(tmpdir(), "watlas-map-")), copy = join(dir, "docs/design/diagram-prototype");
   try {
     cpSync(here, copy, { recursive: true, filter: s => !/[\\/]dist$/.test(s) });
-    for (const p of ["packages/diagram/src", "packages/design-system/tokens.css"]) cpSync(join(root, p), join(dir, p), { recursive: true });
+    for (const p of ["packages/diagram/src"]) cpSync(join(root, p), join(dir, p), { recursive: true });
     if (file) { const path = join(copy, file), old = readFileSync(path, "utf8").replaceAll("\r\n", "\n"), now = old.replace(from, () => to); if (now === old) throw new Error(`The error "${name}" no longer fits the source`); writeFileSync(path, now); }
     const run = (script, ...args) => spawnSync(process.execPath, [join(copy, script), ...args], { cwd: root, env, encoding: "utf8" }), built = run("build.mjs");
     if (built.status) throw new Error(`"${name}" does not build: ${built.stderr.slice(0, 400)}`);

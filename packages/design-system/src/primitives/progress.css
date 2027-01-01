@@ -19,6 +19,7 @@
   border-radius: var(--round);
   border: 1px solid var(--edge);
   forced-color-adjust: none;
+  transition: background var(--calm), border-color var(--calm);
 }
 
 .progress i[data-state="done"] {

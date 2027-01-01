@@ -1,4 +1,4 @@
-@import "../../../../packages/design-system/tokens.css";
+@import "../tokens-v1.css";
 * { box-sizing: border-box; }
 html { background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--body); }
 body { margin: 0; }
