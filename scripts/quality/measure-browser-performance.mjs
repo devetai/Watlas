@@ -30,12 +30,12 @@ const button = name => page => page.getByRole("button", { name, exact: true }).f
 const routes = [
   { path: "/", ready: "#global-query:not([disabled])", act: page => page.locator("#global-query").pressSequentially("ki", { delay: 80 }) },
   { path: "/vi/explore/", ready: "#explore-query:not([disabled])", act: page => page.locator("#explore-query").pressSequentially("ki", { delay: 80 }) },
-  { path: "/vi/workflows/rag-design/", ready: '.workspace button:has-text("Bắt đầu workflow")', act: button("Bắt đầu workflow") },
+  { path: "/vi/workflows/rag-design/", ready: 'button:visible:has-text("Bắt đầu workflow") >> nth=0', act: button("Bắt đầu workflow") },
   { path: "/vi/my-workflows/", ready: "#my-data" }
 ];
 if (existsSync(resolve(web, "dist/en"))) routes.push(
   { path: "/en/", ready: "#global-query:not([disabled])", act: page => page.locator("#global-query").pressSequentially("ap", { delay: 80 }) },
-  { path: "/en/workflows/rag-design/", ready: '.workspace button:has-text("Start workflow")', act: button("Start workflow") });
+  { path: "/en/workflows/rag-design/", ready: 'button:visible:has-text("Start workflow") >> nth=0', act: button("Start workflow") });
 const viewports = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 
 function observe() {

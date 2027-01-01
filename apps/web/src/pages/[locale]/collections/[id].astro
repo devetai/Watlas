@@ -44,7 +44,7 @@ const [first] = workflows;
 const questions = (collection.sections ?? []).map((section, i) => ({ section, id: `section-${i + 1}` }));
 const [entry, ...others] = questions;
 ---
-<Page bold={false} locale={locale} title={collection.title} summary={collection.summary} image={image}
+<Page locale={locale} title={collection.title} summary={collection.summary} image={image}
   structured={canonical => [collectionPage(canonical, collection, workflows, path, locale), breadcrumbs(canonical, [
     { name: text.title, path: to("collections/") }, { name: collection.title, path: to(`collections/${collection.id}/`) }
   ])]}>

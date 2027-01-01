@@ -191,3 +191,9 @@
     grid-column: 5 / 11;
   }
 }
+/* Its links are fewer while the page reads what is stored. A row of their own from the start, so nothing moves when the others come. */
+@media (max-width: 47.99rem) {
+  .desk-head nav {
+    flex-basis: 100%;
+  }
+}

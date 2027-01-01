@@ -113,3 +113,24 @@ test("closing the search twice at once does not leave the page", async ({ page }
   await page.waitForTimeout(300);
   await expect(page).toHaveURL(/\/vi\/collections\/$/);
 });
+
+test("My workflows stands still when what is stored has been read, also on a slow phone", async ({ page }) => {
+  await page.addInitScript(() => {
+    const moved: string[] = [];
+    Object.assign(window, { moved });
+    new PerformanceObserver(list => {
+      for (const { value, sources } of list.getEntries() as unknown as { value: number; sources: { node?: Node }[] }[]) {
+        if (value > 0.02) moved.push(`${value.toFixed(3)} ${sources.map(({ node }) => node instanceof Element ? node.className : node?.nodeName).join(", ")}`);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  // The page is seen before its script arrives.
+  await page.route(/MyWorkflows\.[^/]+\.js$/, async route => { await new Promise(done => setTimeout(done, 700)); await route.continue(); });
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/vi/my-workflows/");
+    await expect(page.getByRole("heading", { name: "Chưa có gì ở đây" })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { moved: string[] }).moved), `${width}`).toEqual([]);
+  }
+});

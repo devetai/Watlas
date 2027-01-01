@@ -54,7 +54,7 @@ const facts = [
   ...(tools ? [[workflowTexts[locale].tools, tools]] : [])
 ];
 ---
-<Page italic locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
+<Page locale={locale} title={workflow.title} summary={workflow.summary} image={workflow.domain}
   structured={canonical => [workflowResource(canonical, details, level, locale), breadcrumbs(canonical, [
     { name: text.library, path: homePath(locale) }, { name: domain?.label ?? workflow.domain, path: to(`explore/${workflow.domain}/`) },
     { name: workflow.title, path: to(`workflows/${workflow.id}/`) }

@@ -19,7 +19,7 @@ const workflows = readCatalog().map(workflow => {
   return { ...projectDashboardWorkflow(own ?? workflow), difficulty: levels.get(workflow.id) as DashboardWorkflow["difficulty"], ...(!own && { lang: SOURCE_LOCALE }) };
 });
 ---
-<Page italic locale={locale} title={text.title} summary={text.summary}>
+<Page locale={locale} title={text.title} summary={text.summary}>
   <MyWorkflows client:load locale={locale} title={text.title} workflows={workflows} />
   <noscript><p class="wrap">{text.noScript}</p></noscript>
 </Page>

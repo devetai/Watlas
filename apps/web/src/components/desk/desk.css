@@ -30,3 +30,9 @@
     flex: none;
   }
 }
+/* How long the page gets is not known yet: the footer shows when it has its place. */
+@media (scripting: enabled) {
+  .page:has(.desk-reading) ~ footer {
+    visibility: hidden;
+  }
+}

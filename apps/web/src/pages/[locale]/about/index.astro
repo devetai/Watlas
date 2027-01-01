@@ -19,7 +19,7 @@ const { title, summary, explore, guides } = texts[locale];
 const { workflows, collections } = readDiscovery(locale);
 const counts = { workflows: workflows.length, collections: collections.length };
 ---
-<Page italic locale={locale} title={title} summary={summary}>
+<Page locale={locale} title={title} summary={summary}>
   <header class="wrap editorial-top">
     <h1 class="editorial-display">{title}</h1>
     <p class="lead about-lead">{summary}</p>

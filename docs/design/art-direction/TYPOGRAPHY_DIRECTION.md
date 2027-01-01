@@ -136,7 +136,7 @@ measured. OFL permits it under the conditions above.
 1. Host the files on the same origin, named by content hash. No font service.
 2. Split by `unicode-range` as in the kit: a Latin and a Vietnamese file. Almost every Vietnamese page needs both.
 3. Preload at most two files: the Latin and Vietnamese file of the face in the page title. Everything else is found through
-   CSS. A preload competes with the first script, so measure before keeping it.
+   CSS. A preload competes with the first script, so measure before keeping it. *Measured in Phase 19.9: no preload, see DESIGN_SYSTEM.*
 4. Use `font-display: swap` for text faces, `optional` for the italic of A and for mono. Text is then never invisible.
 5. Load mono only on workflow pages. In B this fails today: Home and Explore use mono for minutes and counts.
 
