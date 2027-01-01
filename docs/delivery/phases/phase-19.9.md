@@ -8,7 +8,7 @@ Goal: every screen is of one piece, at every width, in both themes and languages
 - [x] WTL-P19.9-002 The last pages in the new look: About and the page for a missing address; old styles deleted.
 - [x] WTL-P19.9-003 Icon and sharing images with the approved mark.
 - [x] WTL-P19.9-004 Answers of controls, motion, code blocks, a phone lying down.
-- [ ] WTL-P19.9-005 Tests in Chrome and Firefox, accessibility, performance, independent review, scorecard, report.
+- [x] WTL-P19.9-005 Tests in Chrome and Firefox, accessibility, performance, independent review, scorecard, report.
 
 How the brief was read:
 

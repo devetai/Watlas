@@ -11,6 +11,8 @@ polish. Complexity: S, M, L. Problems are observed. User impact is a hypothesis 
 | --- | ---: | ---: | ---: | ---: |
 | 45 | 1 | 14 | 23 | 7 |
 
+*State after Phase 19.9: what became of each area stands in the [scorecard of that phase](../../delivery/reports/PHASE-19.9-REPORT.md#scorecard).*
+
 ## P0
 
 | ID | Page / component | Category | Screenshot | Problem | User impact | Direction | Cx | Source |

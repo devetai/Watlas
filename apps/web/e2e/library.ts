@@ -55,8 +55,6 @@ export async function chooseTheme(page: Page, value: keyof typeof themes) {
 export async function expectChosenTheme(page: Page, value: keyof typeof themes) {
   await expect(themeButton(page, "Giao diện")).toHaveAccessibleName(`Giao diện: ${themes[value]}`);
 }
-/** Links of the header, not those that the footer repeats. */
-export const mainNavigation = (page: Page) => page.getByRole("navigation", { name: "Điều hướng chính" });
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 type Violation = { id: string; nodes: { target: string[]; failureSummary: string }[] };

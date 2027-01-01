@@ -30,8 +30,12 @@ P1 is a fault for readers, P2 an inconsistency or lesser fault, P3 polish.
 | 9 | Dialogs, messages and presses had no answer (W19-41) | P3 | Repaired |
 | 10 | Forced colors: a code block has no shade | P3 | Kept: cut letters are the sign there |
 | 11 | English pages share the image with Vietnamese words | P3 | Kept: two or more files, and two are left in the limit |
-| 12 | Drawings of fields are cut at their edges | – | By design: the route goes on |
-| 13 | Safe areas of phones with a notch | – | Nothing to do: the page does not ask for the area under the notch, so the browser keeps out of it. To confirm on a real phone |
+| 12 | My workflows jumped on phones while it read what is stored (0.23 on a slow phone, limit 0.1) | P2 | Repaired, with a test: now 0 |
+| 13 | The search closed again when it was opened right after closing | P3 | Repaired in `Dialog`, with a test |
+| 14 | Field page at 768 px: lines break anew when the fonts come late (0.26) | P2 | **Open.** One width of several tried; see Speed |
+| 15 | Slow phones wait over 4 seconds for the first text on two pages | P2 | **Open.** See Speed |
+| 16 | Drawings of fields are cut at their edges | – | By design: the route goes on |
+| 17 | Safe areas of phones with a notch | – | Nothing to do: the page does not ask for the area under the notch, so the browser keeps out of it. To confirm on a real phone |
 
 The code names colors only in the files of tokens, and all durations are tokens.
 
@@ -48,26 +52,26 @@ States seen: loading, empty, error, damaged, storage closed, no JavaScript (Phas
 
 | Browser | What ran | Result |
 | --- | --- | --- |
-| Chrome 159, Windows | Everything | @CHROME@ |
-| Firefox 162, Windows, as installed | @FF@ | |
-| Chromium on Linux | CI | @CI@ |
+| Chrome 159, Windows | Everything | 390 of 390 tests of the site, 172 of 172 of the design system and the map |
+| Firefox 162, Windows, as installed | Layout, navigation, search, workspace, My workflows, home, collections; then by hand | Partly checked, see below |
+| Chromium on Linux | CI | Read after the push; see CURRENT |
 | Safari, real phones, screen readers | – | **Not checked.** Needs devices; stands before Phase 19.10 |
 
 **Firefox.** The suite was written for Chrome, and its Firefox runs are not green. Each kind of failure that was followed up:
 
 - Filling a field by the tool sends an event without the signs of typing, and the search did not hear it. Real typing, paste and cut were tried by hand and found the right results.
-- With scripts switched off by the tool, Firefox still says that scripts are on. The look without scripts is therefore not proved there.
+- The tool cannot switch scripts off or ask for reduced motion there: Firefox still says the opposite. With the real settings of Firefox both were tried and are right.
 - The tool stood still for 5 to 11 seconds now and then, also on an empty page, while the page itself never paused. This explains time limits that were exceeded.
 - `newCDPSession` exists only in Chromium.
-- @FOCUS@
+- One real fault was among them: the lost focus, issue 2. Map, search, Back and the question before deleting were tried by hand after the repair.
 
-What was not followed up one by one counts as not checked: the details of backup and import, and collections, home and discovery in Firefox.
+The last run of layout, home and collections: 48 passed, 13 failed. Not followed up one by one, so **not checked** in Firefox: two tabs at the same time, axe, backup and import, and Explore in detail.
 
 ## Accessibility
 
 Goal WCAG 2.2 AA; **no claim of conformance**.
 
-- axe: no finding on all kinds of pages in both themes, at 390 and 1440 px.
+- axe: no finding on all kinds of pages in both themes, at 390 and 1440 px. The reviewer once saw an empty table header on a field page that was still loading; it did not come again.
 - Keyboard: order, visible focus, return of the focus from every dialog, no trap.
 - Forced colors, text at 200%, 320 px and reduced motion were checked. Controls have 37.5 px with a mouse and 44 px with a finger.
 - Contrast is measured on every kind of page in both themes.
@@ -75,15 +79,36 @@ Goal WCAG 2.2 AA; **no claim of conformance**.
 
 ## Speed
 
-@SPEED@
+In the laboratory, Chrome, worst of three cold visits. These are no numbers of real visits. A slow phone here has a processor four times slower and 1.5 Mbit/s with 560 ms delay.
+
+| Slow phone, 390 px | Largest paint | Movement | Usable | Answer to a press |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 3.9 s | 0 | 5.4 s | 432 ms |
+| Explore | 3.1 s | 0.007 | 4.6 s | 152 ms |
+| Workflow | 3.1 s | 0 | 4.9 s | **528 ms** |
+| My workflows | **4.3 s** | 0 | 4.4 s | – |
+| Limit of the project | 4.0 s | 0.1 | – | 500 ms |
+
+Bold is over the limit. **6 of 12 measurements are over it**: these two, and at 1280 px Home (4.1 s), My workflows (4.3 s) and the start of a workflow in both languages (600 to 736 ms). On this computer without slowing down the
+largest paint came after 0.3 to 1.1 s, and starting a workflow took 80 to 210 ms. The tool did not find the start button any more since Phase 19.7, so nobody had seen these numbers; it is repaired.
+
+**What holds up the first text:** the page preloads its 6 to 8 font files, and Chrome waits for them. Tried and measured on Home:
+
+| Way | First text | Movement |
+| --- | ---: | --- |
+| As it is: all faces, low priority, behind the style sheet | 3.7 s | 0 on Home |
+| No preload | 1.4 s | up to 0.24 on a field page, 0.15 on a workflow at 320 px |
+| All faces first in the head | 1.6 s | up to 0.29 on the English home page |
+
+Text that jumps was judged worse than text that comes later, so nothing was changed. The way out is fewer faces or stand-in letters that fit better. That touches the approved typography and needs its own decision.
 
 | gzip bytes unless told otherwise | Before | Now | Limit |
 | --- | ---: | ---: | ---: |
-| CSS of the largest page | @ | 8,864 | 10,240 |
-| CSS of the site | 34,067 | 33,484 | 40,960 |
-| Script of Explore | 93,733 | 93,899 | 94,208 |
-| Script of My workflows | 102,904 | 103,060 | 106,496 |
-| Whole artifact, raw | 5,849,316 | 5,899,455 | 6,291,456 |
+| CSS of the largest page | – | 8,864 | 10,240 |
+| CSS of the site | 34,067 | 33,537 | 40,960 |
+| Script of Explore | 93,733 | 93,935 | 94,208 |
+| Script of My workflows | 102,904 | 103,111 | 106,496 |
+| Whole artifact, raw | 5,849,316 | 5,890,887 | 6,291,456 |
 | Files | 297 | 298 | 300 |
 
 ## Pictures to compare with
@@ -111,7 +136,7 @@ The same 16 areas and the same scale as in [Phase 19.1](../../design/redesign/DE
 | Mobile experience | 5 | 7 | Sound at 320 and 390 px; long pages, no real device tried |
 | Dark mode | 7 | 8 | Own layers and field colors, no flash |
 | Accessibility | 7 | 8 | axe and keyboard good; no screen reader |
-| Perceived performance | 8 | 7 | No layout shift; the reviewer measured beside a running test. See Speed |
+| Perceived performance | 8 | 7 | No layout shift; slow phones wait long for the first text. See Speed |
 | Overall maturity | 6 | 8 | One product; trials with devices and users are missing |
 
 ## Review
@@ -121,7 +146,21 @@ documents. The reviewer has not seen the repairs.
 
 ## Tests
 
-@TESTS@
+On Windows 11, Chrome 159, Node 24, on the final state unless told otherwise:
+
+| Check | Result |
+| --- | --- |
+| Site in the browser | 390 passed |
+| Design system and map in the browser | 172 passed. Four pictures were renewed after looking: the shade of code, and buttons that stand still with reduced motion |
+| Unit tests | 900 passed outside the content pipeline. There, before the last repair of `Dialog`, 7 tests and one preparation failed as usual on this computer; nothing in it changed. Time limits, and Windows refuses symbolic links |
+| 100, 300 and 2 x 100 workflows, with the browser at 300; also before that repair | Passed |
+| Limits, manifest, secrets, licenses, SVG, content, types, lint | Passed |
+| Test of the manifest | One failed: symbolic links on Windows |
+| Rehearsal with public data | Passed |
+| Private release and way back | **Not run** here: Linux only. CI runs them |
+
+New: `polish.spec.ts` with widths, text at 200%, icon and letters, axe on the last two pages, reduced motion, phone lying down, code, quick closing and opening, and the calm of My workflows. Changed: tests that knew the old frame. The header of the
+old pages had a link to the search of Home; its test now opens that address directly. On About and 404 controls are measured like everywhere with a mouse, 37.5 px instead of 44.
 
 ## Before the release (Phase 19.10)
 
@@ -136,6 +175,7 @@ Advised:
 
 - [ ] Look at the sharing images in a real message and at the icon in a light and a dark browser.
 - [ ] Decide on a Linux baseline for pictures.
+- [ ] Decide on fonts and the first text on slow phones (issues 14 and 15).
 - [ ] More room in the limits before new content: 2 files and about 300 bytes of the Explore script are left.
 - [ ] Measure speed on production after the release and compare with Phase 19.1.
 - [ ] Read the production look once in both languages, then watch the address list of sharing services: they keep old images for days.

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { packCatalog, parseCatalog } from "@watlas/search/catalog";
-import { conditions, expectTheme, exploreCount, firstPage, homeSearch, homeSubmit, inDomain, library, mainNavigation, metadata, pageCount, pageSize, rowLinks, rows, titleOf, withTopic, violations } from "./library";
+import { conditions, expectTheme, exploreCount, firstPage, homeSearch, homeSubmit, inDomain, library, metadata, pageCount, pageSize, rowLinks, rows, titleOf, withTopic, violations } from "./library";
 
 const blogTitle = titleOf("technical-blog");
 
