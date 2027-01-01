@@ -24,7 +24,7 @@ import { siteTexts } from "../i18n/site";
 import { languageLinks } from "../site-pages";
 import Head, { type Props as HeadProps } from "./Head.astro";
 
-/** Frame of a page in the look of Design System 2.0. Shell.astro is the frame of the pages that have not moved yet; no page uses both. */
+/** Frame of every page, in the look of Design System 2.0. */
 type Props = HeadProps & {
   /** Which letters this page has besides the usual ones. navigation.spec.ts compares it with what the page really loads. */
   bold?: boolean;

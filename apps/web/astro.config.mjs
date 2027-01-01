@@ -6,7 +6,7 @@ import thirdPartyNotices from './third-party-notices.mjs';
 const src = files => new RegExp(String.raw`[\\/]apps[\\/]web[\\/]src[\\/](?:${files.replaceAll('/', String.raw`[\\/]`)})\.tsx?$`);
 const groups = [
   // Every page.
-  { name: 'shared', priority: 4, test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]|[\\/]@astrojs[\\/]react[\\/]dist[\\/]client|[\\/]src[\\/]i18n[\\/](?:locale|controls)\.ts$|[\\/]src[\\/]lib[\\/]language-link\.ts$|vite[\\/]preload-helper/ },
+  { name: 'shared', priority: 4, test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]|[\\/]@astrojs[\\/]react[\\/]dist[\\/]client|[\\/]src[\\/]i18n[\\/](?:locale|controls)\.ts$|[\\/]src[\\/]lib[\\/]step-back\.ts$|[\\/]src[\\/]lib[\\/]language-link\.ts$|vite[\\/]preload-helper/ },
   // What this browser keeps, as far as pages without the engine read it. A group takes along what its files import, so nothing here may import the engine.
   { name: 'reader', priority: 2, test: src('lib/(?:stored-progress|bookmark-list|recent)|i18n/storage|components/(?:useBookmarks|site/unfinished|site/resume)') },
   // The search and its data.

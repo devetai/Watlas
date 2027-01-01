@@ -63,6 +63,8 @@ test("motion is short, and with reduced motion there is none", async ({ page }) 
   await expect(page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })).toBeVisible();
   await page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCSS("animation", /rise/);
+  await expect(page.getByRole("dialog")).toHaveCSS("animation-duration", "0.24s");
   for (const duration of await moving()) expect(duration).toBeLessThanOrEqual(240);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${workflow}#workflow-workspace`);
@@ -84,4 +86,30 @@ test("a code block shows that it goes on, and can be moved by keyboard", async (
   await code.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => code.evaluate(box => box.scrollLeft)).toBeGreaterThan(0);
+});
+
+test("a press moves nothing for a reader who wants no motion", async ({ page }) => {
+  const placeOf = (reducedMotion: "reduce" | "no-preference") => page.emulateMedia({ reducedMotion }).then(async () => {
+    const button = page.getByRole("main").getByRole("link", { name: "Về thư viện workflow" });
+    await button.hover();
+    await page.mouse.down();
+    const moved = await button.evaluate(link => [getComputedStyle(link).translate, getComputedStyle(link.querySelector(".icon:last-child") ?? link).translate]);
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    return moved;
+  });
+  await page.goto("/404.html");
+  expect(await placeOf("reduce")).toEqual(["none", "none"]);
+  expect((await placeOf("no-preference"))[0]).toBe("0px 1px");
+});
+
+test("closing the search twice at once does not leave the page", async ({ page }) => {
+  await page.goto("/vi/guides/");
+  await page.goto("/vi/collections/");
+  await page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }).click();
+  const close = page.getByRole("dialog").getByRole("button", { name: "Đóng" });
+  await close.evaluate((button: HTMLElement) => { button.click(); button.click(); });
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/vi\/collections\/$/);
 });

@@ -38,8 +38,10 @@
   background: var(--act);
 }
 
-.check:active input:enabled {
-  scale: .85;
+@media (prefers-reduced-motion: no-preference) {
+  .check:active input:enabled {
+    scale: .85;
+  }
 }
 
 .check input:checked::after {

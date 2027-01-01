@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { expect, type Page, test } from "@playwright/test";
 import { chooseTheme, inDomain, library, titleOf } from "./library";
 
-// Header, menu, search panel and footer of the new frame (layouts/Page.astro). Pages with the old frame are not named here.
+// Header, menu, search panel and footer of the frame (layouts/Page.astro).
 const VI = "/";
 const EN = "/en/";
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");

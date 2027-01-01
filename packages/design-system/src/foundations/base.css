@@ -94,8 +94,10 @@ select {
 :where(button, label > span) {
   transition: background var(--fast), border-color var(--fast);
 }
-:where(button:not([aria-disabled="true"], .icon-button)):active {
-  translate: 0 1px;
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:not([aria-disabled="true"], .icon-button)):active {
+    translate: 0 1px;
+  }
 }
 ::placeholder {
   color: var(--muted);

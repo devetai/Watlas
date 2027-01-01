@@ -15,7 +15,7 @@ fails when they are out of date.
 | 2 Meaning | `--ink`, `--surface`, `--read`, `--s5` | Every part and page. `tokens.css`, on every page |
 | 3 One part | `--band-over`, `--panel-shadow` | The part that imports `band.css`, `panel.css` or `toast.css`; nobody else pays for them |
 
-Names are short because each page may carry 8 KB of CSS. A color has a light and a dark value in one `light-dark()`, so `data-theme` on any
+Names are short because each page may carry 10 KiB of CSS. A color has a light and a dark value in one `light-dark()`, so `data-theme` on any
 element switches everything inside it. In forced colors every color becomes a color of the system.
 
 ### Color

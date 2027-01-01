@@ -23,8 +23,10 @@
   overflow-wrap: anywhere;
 }
 
-.button:active {
-  translate: 0 1px;
+@media (prefers-reduced-motion: no-preference) {
+  .button:active {
+    translate: 0 1px;
+  }
 }
 
 .button.main {

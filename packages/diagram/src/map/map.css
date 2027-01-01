@@ -13,6 +13,11 @@ dialog .wm-box {
   --shown: var(--tint);
   max-height: calc(100dvh - 7.5rem);
 }
+@media (max-width: 47.99rem), (max-height: 30rem) {
+  dialog .wm-box {
+    max-height: calc(100dvh - 5.5rem);
+  }
+}
 .wm-tools {
   display: flex;
   flex-wrap: wrap;
