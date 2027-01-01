@@ -29,5 +29,7 @@
     margin: 0;
     max-height: none;
     border-radius: 0;
+    /* It covers everything: on its way the page would show at its edge. */
+    animation: none;
   }
 }

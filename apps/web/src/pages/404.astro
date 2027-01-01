@@ -10,14 +10,22 @@ const title = "Không tìm thấy trang";
 const summary = "Trang bạn tìm không tồn tại hoặc đường dẫn đã thay đổi.";
 ---
 <Page locale="vi" title={title} summary={summary} errorPage>
-  <div class="wrap lost">
-    <h1 class="editorial-display">{title}</h1>
-    <p class="lead about-lead">{summary}</p>
-    <div class="about-more">
-      <ButtonLink href="/">Về thư viện workflow</ButtonLink>
-      <ButtonLink look="plain" href="/vi/explore/">Khám phá workflow</ButtonLink>
-    </div>
-    {/* The host has one page for every missing address, whatever its language. */}
-    {publishedLocales().includes("en") && <p lang="en">This page does not exist. <a href={homePath("en")}>Go to the English library</a></p>}
+  {/* The host has one page for every missing address, whatever its language. */}
+  <div class="wrap grid lost">
+    <section>
+      <h1 class="editorial-display">{title}</h1>
+      <p class="lead about-lead">{summary}</p>
+      <div class="about-more">
+        <ButtonLink href="/" iconEnd="next">Về thư viện workflow</ButtonLink>
+        <ButtonLink look="plain" href="/vi/explore/">Khám phá workflow</ButtonLink>
+      </div>
+    </section>
+    {publishedLocales().includes("en") && (
+      <section lang="en">
+        <h2>Page not found</h2>
+        <p class="lead about-lead">This page does not exist, or its address has changed.</p>
+        <div class="about-more"><ButtonLink look="plain" href={homePath("en")}>Go to the English library</ButtonLink></div>
+      </section>
+    )}
   </div>
 </Page>

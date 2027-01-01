@@ -13,4 +13,3 @@ Applies to everyone who builds interface for Watlas from Phase 19.5 on. The appr
 - A new or changed part needs an entry in the showcase and a test. A change of a property that callers use needs a step in the migration plan.
 - No dependency without the owner's consent.
 - Renew comparison pictures only when a reviewed design change explains the difference; say so in the commit.
-- `tokens.css` and `primitives.css` in the package root serve the site of today. Repair faults there, add nothing.

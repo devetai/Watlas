@@ -7,9 +7,10 @@ const guide = (page: Page) => page.locator(".workspace-body");
 const begin = (page: Page) => page.getByRole("button", { name: "Bắt đầu workflow", exact: true });
 const search = (page: Page) => homeSearch(page);
 
-test("home search lives in the address, focuses from the header and offers a way on", async ({ page }) => {
+test("home search lives in the address, takes the focus from a link to it and offers a way on", async ({ page }) => {
   await page.goto("/vi/about/");
-  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  // The header of the old pages led here; such links may be kept somewhere.
+  await page.goto("/#tim-kiem");
   await expect(search(page)).toBeFocused();
   await page.keyboard.type("kiem thu");
   await page.keyboard.press("Enter");

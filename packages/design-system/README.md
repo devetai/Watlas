@@ -1,13 +1,6 @@
 # @watlas/design-system
 
-Two versions live here until all pages have moved.
-
-| | Files | Used by |
-| --- | --- | --- |
-| 1, legacy | `tokens.css`, `primitives.css` | The site today. Repairs only |
-| 2 | `src/` | The showcase. Pages from Phase 19.5 on |
-
-A page loads one version, never both: they share names such as `--ink` and `.button`.
+The look of every page of the site. Version 1 (`tokens.css`, `primitives.css`) left with Phase 19.9.
 
 ## Direction
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, type Page, test } from "@playwright/test";
-import { inDomain, library, titleOf } from "./library";
+import { chooseTheme, inDomain, library, titleOf } from "./library";
 
 // Header, menu, search panel and footer of the new frame (layouts/Page.astro). Pages with the old frame are not named here.
 const VI = "/";
@@ -174,11 +174,11 @@ test.describe("theme", () => {
     await expect(page.locator("body")).not.toHaveCSS("background-color", light);
   });
 
-  test("follows another tab, whichever frame that tab has", async ({ context }) => {
+  test("follows another tab", async ({ context }) => {
     const [first, second] = [await context.newPage(), await context.newPage()];
     await first.goto("/vi/about/");
     await open(second);
-    await first.getByRole("combobox", { name: "Giao diện" }).selectOption("dark");
+    await chooseTheme(first, "dark");
     await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(header(second).getByRole("button", { name: "Giao diện: Tối" })).toBeAttached();
   });

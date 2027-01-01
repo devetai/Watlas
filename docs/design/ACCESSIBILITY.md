@@ -13,7 +13,7 @@ code horizontal scroll without page overflow. Check empty/error/success states.
 - Live regions exist before they are needed; only their text changes.
 - The map has a skip control. Every node is also a button in the step list.
 - Selection never depends on color alone, including in forced colors.
-- Text hidden for layout uses `.sr-only`; a shortened label has its full text elsewhere.
+- Text hidden for layout uses `.said`; a shortened label has its full text elsewhere.
 - Layout shift stays under 0.1 on every page type, also when returning to work in progress.
 
 Checked by `apps/web/e2e/accessibility.spec.ts` and `ux-journeys.spec.ts`. Not covered: a real

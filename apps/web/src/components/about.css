@@ -20,8 +20,21 @@
 }
 .lost {
   min-height: 60vh;
-  padding-block: clamp(2.5rem, 9vw, 7rem) var(--s8);
+  align-content: start;
+  align-items: end;
+  padding-top: clamp(2.5rem, 9vw, 7rem);
 }
-.lost [lang="en"] {
-  margin-top: var(--s6);
+.lost h2 {
+  font-size: var(--title);
+}
+.lost .about-more {
+  padding-block: var(--s6) var(--s7);
+}
+@media (min-width: 60rem) {
+  .lost > :first-child {
+    grid-column: 1 / 8;
+  }
+  .lost > [lang="en"] {
+    grid-column: 8 / -1;
+  }
 }

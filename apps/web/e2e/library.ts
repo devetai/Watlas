@@ -35,28 +35,25 @@ export const rowLinks = (page: Page) => rows(page).getByRole("rowheader").getByR
 export const exploreCount = (page: Page) => page.getByRole("region", { name: "Workflow phù hợp" }).getByRole("heading", { level: 2 });
 export const conditions = (page: Page) => page.getByRole("button", { name: /^Bỏ lọc / });
 
-/** The choice of the theme: a list in the frame of today, a button with a panel or the menu of a phone in the new one (layouts/Page.astro). */
+/** The choice of the theme: a button with a panel, or the menu of a phone. */
 const themes = { light: "Sáng", dark: "Tối", system: "Hệ thống" };
-const oldTheme = (page: Page, name: string) => page.getByRole("banner").getByRole("combobox", { name });
-const newTheme = (page: Page, name: string) => page.getByRole("banner").getByRole("button", { name: new RegExp(`^${name}: `) });
+const themeButton = (page: Page, name: string) => page.getByRole("banner").getByRole("button", { name: new RegExp(`^${name}: `) });
 export async function expectTheme(page: Page, name = "Giao diện") {
   const menu = page.getByRole("banner").getByRole("button", { name: "Menu" });
-  await expect(oldTheme(page, name).or(newTheme(page, name)).or(menu)).toBeVisible();
+  await expect(themeButton(page, name).or(menu)).toBeVisible();
   if (!await menu.isVisible()) return;
   await menu.click();
   await expect(page.getByRole("banner").getByRole("group", { name })).toBeVisible();
 }
 export async function chooseTheme(page: Page, value: keyof typeof themes) {
   await expectTheme(page);
-  if (await oldTheme(page, "Giao diện").isVisible()) return void await oldTheme(page, "Giao diện").selectOption(value);
-  if (await newTheme(page, "Giao diện").isVisible()) await newTheme(page, "Giao diện").click();
+  if (await themeButton(page, "Giao diện").isVisible()) await themeButton(page, "Giao diện").click();
   await page.getByRole("banner").getByRole("group", { name: "Giao diện" }).getByRole("button", { name: themes[value] }).click();
   await page.keyboard.press("Escape");
 }
 /** Whether `value` is the choice that the header shows. */
 export async function expectChosenTheme(page: Page, value: keyof typeof themes) {
-  if (await oldTheme(page, "Giao diện").count()) await expect(oldTheme(page, "Giao diện")).toHaveValue(value);
-  else await expect(newTheme(page, "Giao diện")).toHaveAccessibleName(`Giao diện: ${themes[value]}`);
+  await expect(themeButton(page, "Giao diện")).toHaveAccessibleName(`Giao diện: ${themes[value]}`);
 }
 /** Links of the header, not those that the footer repeats. */
 export const mainNavigation = (page: Page) => page.getByRole("navigation", { name: "Điều hướng chính" });

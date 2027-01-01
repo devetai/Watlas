@@ -5,7 +5,7 @@ What must survive: [FEATURE_PRESERVATION](redesign/FEATURE_PRESERVATION.md). Tod
 
 ## State today
 
-The site uses version 1: `tokens.css`, `primitives.css` and four stylesheets of the app. Version 2 is complete beside it and no page uses it.
+**Finished in Phase 19.9.** Every page uses version 2; `Shell.astro`, `site.css`, `Theme`, `Metadata`, `DiscoveryList` and the files of version 1 are deleted. This plan stays as a record.
 
 ## Rules for a move
 
@@ -53,7 +53,7 @@ both. **Deprecate:** goes with version 1.
 
 | Today | Way | Version 2 |
 | --- | --- | --- |
-| `Shell.astro` | Refactor | `site-header`, `site-footer`, `themeScript`. Head, metadata, structured data and load error stay |
+| `Shell.astro` | Done in Phase 19.9 | `site-header`, `site-footer`, `themeScript`. Head, metadata, structured data and load error stay |
 | `Theme` | Replace | `createThemeStore("watlas:theme")` with `dropdown` and `option-list`. The rewriting of `header a[hreflang]` stays in the app |
 | `GlobalSearch` | Replaced in Phase 19.5 | `components/home/HomeSearch`, `Results` and `Latest` with `search-field`, `workflow-entry`, `resume`; the header has `search-dialog`; `useDiscoverySearch` stays |
 | `Explore`, `ExplorePage` | Refactor | `search-field`, `select`, `chip`, `workflow-table`, `pagination`, `empty`, `error-state`; pattern `discovery` |
@@ -62,16 +62,16 @@ both. **Deprecate:** goes with version 1.
 | `CollectionList` | Replaced in Phase 19.6 | `components/collections/parts` with `collection-entry`, `collection-forms`, `collection-cover`, `path-entry`; Home uses the same |
 | `Metadata` | Replace | `facts` |
 | `EditorialSections` | Replaced in Phase 19.6 | Collections: `Answer` in `components/collections/parts`; guides: pattern `reading` with `page-nav`, `section-links` and `sign-legend` |
-| `AboutVi`, `AboutEn` | Retain | `prose`; patterns `reading`, `editorial`. Anchors `giay-phep` and `license` stay |
+| `AboutVi`, `AboutEn` | Done in Phase 19.9 | `prose`; pattern `editorial`. Anchors `giay-phep` and `license` stay |
 | `Workspace` | Done in Phase 19.7 | `components/workspace/*` with `step-heading`, `decision-options`, `checklist`, `checkpoint`, `step-action`, `step-turn`, `strip`; pattern `workspace`. The rules in `useSession` are the same |
 | `Content` | Done in Phase 19.7 | `prose`, `code`, `callout` |
-| `MyWorkflows` | Refactor | `resume`, `dash-list`, `progress-summary`, `confirm-dialog`, `toast`, `empty`; pattern `desk` |
-| `BackupPanel` | Refactor | `button`, `checkbox`, `notice` |
-| `Bookmark` | Refactor | `bookmark-button`; messages and storage stay |
+| `MyWorkflows` | Done in Phase 19.8 | `resume`, `dash-list`, `progress-summary`, `confirm-dialog`, `toast`, `empty`; pattern `desk` |
+| `BackupPanel` | Done in Phase 19.8 | `button`, `checkbox`, `notice` |
+| `Bookmark` | Done in Phase 19.8 | `bookmark-button`; messages and storage stay |
 | `CopyLink` | Done in Phase 19.7 | One for collections and workflow pages, with `button` and `text-field` |
 | `WorkflowDiagram` | Removed in Phase 19.7 | `@watlas/diagram/map` |
 | `site.css`, `workspace.css`, `my-workflows.css`, `bookmark.css`, scoped styles | Deprecate | Removed with the last page that uses them |
-| `tokens.css`, `primitives.css` of version 1 | Deprecate | Removed in group 6 |
+| `tokens.css`, `primitives.css` of version 1 | Removed in Phase 19.9 | |
 
 Two parts were split in Phase 19.5, so that Home does not carry looks that it does not show: `path-entry` is the large look of `path-row` (Collections; the one inside running text is `path-brief` since Phase 19.6), `collection-forms` the three
 other arrangements of a group of collections (Collections page). A dialog has its title bar as a part of its own since Phase 19.5: `<DialogHead title closeLabel onClose />` is the first child of `Dialog` (workspace map, questions).

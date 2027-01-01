@@ -92,7 +92,7 @@ test("discovery remains navigable without JavaScript", async ({ browser, baseURL
     ["Giới thiệu", "/vi/about/"],
     ["Workflow của tôi", "/vi/my-workflows/"]
   ]) {
-    await mainNavigation(page).getByRole("link", { name: label, exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(path));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }

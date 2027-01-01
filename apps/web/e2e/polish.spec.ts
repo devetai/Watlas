@@ -1,0 +1,87 @@
+import { expect, test, type Page } from "@playwright/test";
+import { violations } from "./library";
+
+// What holds for every screen: one look, no sideways scrolling, calm motion.
+const workflow = "/vi/workflows/article-performance-review/";
+const screens = ["/", "/?q=prompt", "/vi/explore/", "/vi/explore/ai/", "/vi/collections/", "/vi/collections/path-new-developer/", "/vi/guides/using-watlas/", workflow,
+  `${workflow}#workflow-workspace`, "/vi/my-workflows/", "/vi/about/", "/404.html", "/en/", "/en/explore/development/", "/en/workflows/build-in-public-video/", "/en/about/"];
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** The workspace has its columns only after the start. */
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  if (path.endsWith("#workflow-workspace")) await page.locator(".workspace").getByRole("button", { name: "Bắt đầu workflow" }).first().click();
+}
+
+// Between the widths where the layout changes too, one below and one at each of them.
+const widths = [320, 359, 390, 415, 416, 430, 479, 480, 600, 639, 640, 767, 768, 900, 959, 960, 1024, 1199, 1200, 1280, 1440, 1920, 2560];
+for (const path of screens) test(`${path} never scrolls sideways`, async ({ page }) => {
+  await open(page, path);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), `${width}`).toBe(0);
+  }
+  // Text at twice its size on a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  expect(await sideways(page), "text at 200%").toBe(0);
+});
+
+test("every screen has the frame, the icon and the letters of the site", async ({ page, request }) => {
+  for (const path of screens) {
+    await page.goto(path);
+    await expect(page.getByRole("banner").locator(".brand svg"), path).toBeVisible();
+    await expect(page.getByRole("contentinfo"), path).toBeVisible();
+    expect(await page.locator("h1").first().evaluate(title => getComputedStyle(title).fontFamily), path).toMatch(/^Newsreader/);
+  }
+  const icon = await page.locator("link[rel=icon]").getAttribute("href");
+  const answer = await request.get(icon ?? "");
+  expect(answer.headers()["content-type"]).toContain("image/svg+xml");
+  expect(await answer.text()).toContain("<svg");
+});
+
+for (const colorScheme of ["light", "dark"] as const) test(`axe finds nothing on About and the page for a missing address, ${colorScheme}`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+  for (const path of ["/vi/about/", "/en/about/", "/404.html"]) for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path);
+    expect(await violations(page), `${path} ${width}`).toEqual([]);
+  }
+});
+
+test("a phone lying down gives the search its whole screen", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }).click();
+  const box = await page.getByRole("dialog").boundingBox();
+  expect([box?.x, box?.y, box?.width, box?.height].map(value => Math.round(value ?? -1))).toEqual([0, 0, 844, 390]);
+});
+
+test("motion is short, and with reduced motion there is none", async ({ page }) => {
+  const moving = () => page.evaluate(() => document.getAnimations().map(animation => Number(animation.effect?.getComputedTiming().duration)));
+  await page.goto("/vi/explore/");
+  // The header answers once its script runs.
+  await expect(page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const duration of await moving()) expect(duration).toBeLessThanOrEqual(240);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${workflow}#workflow-workspace`);
+  await page.locator(".workspace").getByRole("button", { name: "Bắt đầu workflow" }).first().click();
+  await page.locator(".workspace-body").getByRole("checkbox").first().check();
+  expect(await moving()).toEqual([]);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
+  expect(await moving()).toEqual([]);
+});
+
+test("a code block shows that it goes on, and can be moved by keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${workflow}#workflow-workspace`);
+  await page.locator(".workspace").getByRole("button", { name: "Bắt đầu workflow" }).first().click();
+  const code = page.locator(".workspace-body pre").first();
+  await expect(code).toHaveAttribute("tabindex", "0");
+  await expect(code).toHaveCSS("background-image", /linear-gradient/);
+  await code.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => code.evaluate(box => box.scrollLeft)).toBeGreaterThan(0);
+});

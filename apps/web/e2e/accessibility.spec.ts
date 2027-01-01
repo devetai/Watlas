@@ -20,7 +20,6 @@ const namesOf = (route: string) => names[route.startsWith("/en/") ? "en" : "vi"]
 
 // Pages of Design System 2.0. With a mouse a control is 37.5 px high there and with a finger 44, as docs/design/DESIGN_SYSTEM.md says in
 // "Sizes on a computer and on a phone". What stands outside of a sentence and is no control has 24 px at least (WCAG 2.2, 2.5.8). Every other page: 44 px always.
-const versionTwo = (route: string) => ["/", "/en/"].includes(route) || /^\/(vi|en)\/(explore|collections|guides|workflows|my-workflows)\//.test(route);
 
 async function contrastFindings(page: Page, least = 44, others = 0) {
   return page.evaluate(({ least, others }) => {
@@ -178,8 +177,7 @@ const contrastTest = (name: string, theme: "light" | "dark", pages: string[], fi
           }
         }
       }
-      const home = versionTwo(route);
-      expect(await contrastFindings(page, home && !finger ? 37.5 : 44, home ? 24 : 0), route).toEqual([]);
+      expect(await contrastFindings(page, finger ? 44 : 37.5, 24), route).toEqual([]);
     }
   });
 };
@@ -205,12 +203,9 @@ test("desktop header visual order follows keyboard focus", async ({ page }) => {
   const home = page.getByRole("banner").getByRole("link", { name: "Watlas – Trang chủ" });
   const language = page.getByRole("banner").getByRole("link", { name: "English" });
   const link = (name: string) => navigation.getByRole("link", { name });
-  const frames = {
-    "/": [home, link("Khám phá"), link("Bộ sưu tập"), link("Hướng dẫn"), link("Giới thiệu"), page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }),
-      page.getByRole("banner").getByRole("link", { name: "Workflow của tôi" }), language, page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })],
-    "/vi/about/": [home, language, page.getByRole("combobox", { name: "Giao diện" }), link("Tìm kiếm")],
-  };
-  for (const [path, stops] of Object.entries(frames)) {
+  const stops = [home, link("Khám phá"), link("Bộ sưu tập"), link("Hướng dẫn"), link("Giới thiệu"), page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }),
+      page.getByRole("banner").getByRole("link", { name: "Workflow của tôi" }), language, page.getByRole("banner").getByRole("button", { name: /^Giao diện: / })];
+  for (const path of ["/", "/vi/about/"]) {
     await page.goto(path);
     await expectTheme(page);
     await page.keyboard.press("Tab");

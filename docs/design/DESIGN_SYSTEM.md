@@ -148,8 +148,16 @@ states had been equal to the mockup in 132 comparisons.
 
 ## Motion
 
-Color and lines change in `--fast` (140 ms). A drawing may follow a change for up to 240 ms; no part needs it yet, so that value is only in
-`tokens.ts`. Text, focus and content change at once. Nothing repeats or moves without an act of the reader. With reduced motion nothing moves.
+Color and lines change in `--fast` (140 ms). Movement takes `--calm` (240 ms) at most; only the route of an entry is walked for `--walk` (700 ms) ([ADR-027](../decisions/ADR-027-play-and-room.md)).
+
+| Act | Answer |
+| --- | --- |
+| Hover | Ground, border or underline changes |
+| Press | A control moves 1 px, a sign gets smaller for a moment |
+| A dialog or a message comes | It rises 12 px. It is never faded in, so it can be read at once |
+| Progress | The piece of the bar takes its color |
+
+Text, focus and content change at once. Nothing repeats or moves without an act of the reader. With reduced motion nothing moves; one rule in `base.css` does it for all parts.
 
 ## Patterns
 
@@ -168,10 +176,4 @@ Columns inside a part belong to the part: the rows of My workflows, the numbered
 
 ## Version 1
 
-`tokens.css` and `primitives.css` in the package root serve the site until its pages have moved. They get repairs only.
-
-- Colors: `--line` separates, `--control-line` outlines controls (3:1). AI is violet, development blue, creation orange.
-- Classes: `.button` with `.primary` or `.quiet`, `.sr-only`.
-- Breakpoints: 24, 40, 48, 56.25 and 70rem.
-- Fonts are named but not shipped. Cambria stands before Georgia, because Georgia has no stacked Vietnamese letters; a browser test measures them.
-- Both versions use names such as `--ink` and `.button`: never load both on one page.
+Gone since Phase 19.9. Its tokens stand as `tokens-v1.css` in the archived [map prototype](diagram-prototype/), which still needs them.
