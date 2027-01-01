@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { stepBack } from "../../lib/step-back";
 
 const wordsIn = (state: unknown) => {
   const words = (state as { search?: unknown } | null)?.search;
@@ -46,7 +47,7 @@ export function useHistoryPanel() {
   const close = useCallback(() => {
     setOpen(false);
     const back = wordsIn(history.state) !== null;
-    if (back) history.back();
+    if (back) stepBack();
     return back;
   }, []);
   const type = useCallback((next: string) => {

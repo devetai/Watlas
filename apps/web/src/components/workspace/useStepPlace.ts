@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { stepBack } from "../../lib/step-back";
 
 export const WORKSPACE = "#workflow-workspace";
 type Place = { step: string | null; map: boolean };
@@ -125,7 +126,7 @@ export function useStepPlace(known: (id: string) => boolean, onArrive: () => voi
   const closeMap = useCallback(() => {
     if (!now.current.map) return;
     show({ ...now.current, map: false });
-    if (isMap()) history.back();
+    if (isMap()) stepBack();
   }, [show]);
   return { ...place, open, openMap, closeMap };
 }
