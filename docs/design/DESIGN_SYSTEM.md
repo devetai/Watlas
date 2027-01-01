@@ -119,8 +119,7 @@ Together 150,948 bytes, before cutting 243,048. An English page without Vietname
 - **Room:** about 520,000 bytes are left in the limit for the whole artifact ([ADR-027](../decisions/ADR-027-play-and-room.md)).
 - **Pointers, selection and answers to the hand** stand in `foundations/play.css`; a part uses `var(--press)`, `var(--closed)` and never a picture of its own.
 
-No page preloads a font: Chrome then shows nothing until the font is there, and on a slow phone the first text came after 3.6 instead of 1.4 seconds
-(Phase 19.9). Until our fonts arrive the reader sees Cambria or Times New Roman,
+The page preloads the upright Newsreader and Be Vietnam Pro 400, no more. Until our fonts arrive the reader sees Cambria or Times New Roman,
 and Segoe UI or Arial, fitted in width and baseline. The values were measured in Chrome on Windows with 60,000 letters of our content in each
 language, against the split files. Cutting changes no widths, so the values hold. On Android no fitted face exists, so text may move once there.
 

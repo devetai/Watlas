@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { stepBack } from "../../lib/step-back";
+import { afterStepBack, stepBack } from "../../lib/step-back";
 
 const wordsIn = (state: unknown) => {
   const words = (state as { search?: unknown } | null)?.search;
@@ -35,13 +35,15 @@ export function useHistoryPanel() {
   const show = useCallback(() => {
     // A second press while the panel is on its way keeps what is typed.
     if (open) return;
-    if (wordsIn(history.state) === null) {
-      try {
-        history.pushState({ ...history.state, search: "" }, "");
-      } catch { /* As in write. */ }
-    }
-    setWords("");
-    setOpen(true);
+    afterStepBack(() => {
+      if (wordsIn(history.state) === null) {
+        try {
+          history.pushState({ ...history.state, search: "" }, "");
+        } catch { /* As in write. */ }
+      }
+      setWords("");
+      setOpen(true);
+    });
   }, [open]);
   /** Says whether it goes back in the history: the browser then moves the page to its old place, a moment later. */
   const close = useCallback(() => {

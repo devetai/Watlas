@@ -597,30 +597,19 @@ test("without script every link works and no dead control is shown", async ({ br
   await context.close();
 });
 
-// Each face costs 15 to 40 KB. None is preloaded: Chrome would show nothing until it is there.
-test("each page asks for the faces it uses, and no other", async ({ page }) => {
-  const faces = (italic: boolean, bold: boolean, vietnamese: boolean) => [
-    ...["be-vietnam-pro-400", ...(bold ? ["be-vietnam-pro-600"] : []), "newsreader", ...(italic ? ["newsreader-italic"] : [])].flatMap(face => vietnamese ? [`${face}-latin`, `${face}-vietnamese`] : [`${face}-latin`]),
-    // The link to the Vietnamese page.
-    ...(vietnamese ? [] : ["be-vietnam-pro-400-vietnamese"]),
-  ].sort();
-  for (const [path, italic, bold] of [[VI, true, true], [EN, true, true], ["/vi/explore/", false, true], ["/en/explore/", false, true], ["/vi/explore/ai/", false, true], ["/vi/collections/", false, false],
-    ["/en/collections/", false, false], ["/vi/collections/agent-building/", false, false], ["/vi/guides/", false, true], ["/en/guides/", false, true], ["/vi/guides/choose-learning-path/", false, true]] as const) {
+// A face that only the style sheet names comes before the scripts of the page and holds up its controls; one too many costs for nothing.
+test("each page names the faces it uses, and no other", async ({ page }) => {
+  for (const path of [VI, EN, "/vi/explore/", "/en/explore/", "/vi/explore/ai/", "/vi/collections/", "/en/collections/", "/vi/collections/agent-building/", "/vi/guides/", "/en/guides/", "/vi/guides/choose-learning-path/"]) {
     await page.goto(path, { waitUntil: "networkidle" });
-    const asked = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => /([a-z0-9-]+)\.[^/]*\.woff2$/.exec(name)?.[1]).filter(name => name !== undefined).sort());
-    expect(asked, path).toEqual(faces(italic, bold, !path.startsWith("/en/")));
-    await expect(page.locator("link[rel=preload][as=font]"), path).toHaveCount(0);
+    const { named, loaded } = await page.evaluate(() => ({
+      named: [...document.querySelectorAll<HTMLLinkElement>("link[rel=preload][as=font][fetchpriority=low]")].map(link => link.href).sort(),
+      // Not the letters of the system that stand in until then. A face that is only named stays "unloaded".
+      loaded: [...document.fonts].filter(({ family, status }) => /Newsreader|Be Vietnam Pro/.test(family) && status === "loaded").length,
+    }));
+    const asked = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name).filter(name => name.endsWith(".woff2")).sort());
+    expect(asked, path).toEqual(named);
+    expect(loaded, path).toBe(named.length);
   }
-});
-
-test("the text is there before the fonts are", async ({ page }) => {
-  let arrive = () => {};
-  const fonts = new Promise<void>(done => { arrive = done; });
-  await page.route("**/*.woff2", async route => { await fonts; await route.continue(); });
-  await page.goto(VI, { waitUntil: "domcontentloaded" });
-  await expect.poll(() => page.evaluate(() => performance.getEntriesByName("first-contentful-paint").length)).toBe(1);
-  expect(await page.evaluate(() => [...document.fonts].some(({ family, status }) => family === "Newsreader" && status === "loaded"))).toBe(false);
-  arrive();
 });
 
 test("nothing moves when the header begins to answer", async ({ page }) => {

@@ -134,3 +134,16 @@ test("My workflows stands still when what is stored has been read, also on a slo
     expect(await page.evaluate(() => (window as unknown as { moved: string[] }).moved), `${width}`).toEqual([]);
   }
 });
+
+test("the search opens again right after it was closed", async ({ page }) => {
+  await page.goto("/vi/guides/");
+  await page.getByRole("banner").getByRole("button", { name: "Tìm kiếm" }).click();
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
+  await page.getByRole("dialog").getByRole("button", { name: "Đóng" }).evaluate((button: HTMLElement) => {
+    button.click();
+    setTimeout(() => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, metaKey: navigator.platform.startsWith("Mac"), bubbles: true, cancelable: true })));
+  });
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
+  await expect(page).toHaveURL(/\/vi\/guides\/$/);
+});

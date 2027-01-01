@@ -53,9 +53,9 @@ export function Dialog({ open, onClose, label, screen, className, children, ...r
         event.preventDefault();
         onClose();
       }}
-      // The caller's own close arrives here as well. Any other one is the browser's.
-      onClose={() => {
-        if (!open) return;
+      // The caller's own close arrives here as well, a moment late: the dialog may be open again. Any other one is the browser's.
+      onClose={event => {
+        if (!open || event.currentTarget.open) return;
         onClose();
         setCloses(times => times + 1);
       }}

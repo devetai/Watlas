@@ -21,7 +21,7 @@ const groups = sets.length < 8 ? [{ field: undefined, list: sets }]
   : (["ai", "development", "content-creation"] as const).map(field => ({ field, list: sets.filter(collection => fieldOf(collection) === field) })).filter(({ list }) => list.length > 0);
 const forms = [undefined, "right", "column"] as const;
 ---
-<Page locale={locale} title={text.title} summary={text.summary}>
+<Page bold={false} locale={locale} title={text.title} summary={text.summary}>
   <header class="wrap grid collections-head">
     <h1>{text.title}</h1>
     <p class="lead">{text.summary}</p>

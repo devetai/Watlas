@@ -10,6 +10,7 @@ import "@watlas/design-system/components/error-state";
 import "@watlas/design-system/components/facts";
 import "@watlas/design-system/primitives/key";
 import "@watlas/design-system/primitives/loading";
+import { fontFiles } from "@watlas/design-system/foundations/font-files";
 import { Notice } from "@watlas/design-system/primitives/notice";
 import type { FieldId } from "@watlas/design-system/primitives/sign";
 import { taxonomyFor } from "@watlas/search";
@@ -25,6 +26,9 @@ import Head, { type Props as HeadProps } from "./Head.astro";
 
 /** Frame of every page, in the look of Design System 2.0. */
 type Props = HeadProps & {
+  /** Which letters this page has besides the usual ones. navigation.spec.ts compares it with what the page really loads. */
+  bold?: boolean;
+  italic?: boolean;
 };
 const { locale, errorPage = false, bold = true, italic = false, ...head } = Astro.props;
 const { shell, saved, workflow } = pageTexts[locale];
@@ -42,11 +46,16 @@ const packed = packFrame({
   }),
 });
 const { home, pages, language } = readFrame(packed);
+const faces = [fontFiles.serif, fontFiles.sans, ...(bold ? [fontFiles.bold] : []), ...(italic ? [fontFiles.italic] : [])];
+const fonts = faces.flatMap(face => locale === "vi" ? [face.latin, face.vietnamese] : [face.latin]);
+// The link to the Vietnamese page.
+if (locale !== "vi" && other) fonts.push(fontFiles.sans.vietnamese);
 ---
 <!doctype html>
 <html lang={locale}>
   <head>
     <Head locale={locale} errorPage={errorPage} {...head} />
+    {fonts.map(href => <link rel="preload" href={href} as="font" fetchpriority="low" crossorigin />)}
   </head>
   <body>
     <Header client:load frame={packed} />

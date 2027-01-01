@@ -15,11 +15,19 @@ export function stepBack() {
     listening.abort();
   };
   addEventListener("focusin", ({ target }) => { had = target; }, { signal });
-  addEventListener("popstate", () => requestAnimationFrame(() => {
-    if (!signal.aborted && document.activeElement === document.body && had instanceof HTMLElement) had.focus({ preventScroll: true });
+  addEventListener("popstate", () => {
     end();
-  }), { signal });
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body && had instanceof HTMLElement) had.focus({ preventScroll: true });
+    });
+  }, { signal });
   // Another way may have been taken meanwhile. This page can come back later and must not remember it.
-  setTimeout(end, 1000);
+  setTimeout(() => { if (!signal.aborted) end(); }, 1000);
   history.back();
+}
+
+/** At once, or when the step back has arrived: it would take away what is opened before. */
+export function afterStepBack(act: () => void) {
+  if (onTheWay) addEventListener("popstate", () => setTimeout(act), { once: true });
+  else act();
 }
